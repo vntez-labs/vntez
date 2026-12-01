@@ -92,7 +92,7 @@ export function DocsSkeleton({ className }: { className?: string }) {
       </main>
 
       {/* Col 3: Terminal Code Console Skeleton */}
-      <aside className="w-96 shrink-0 border-l border-border bg-[#0b0f19] p-6 space-y-4 hidden xl:block">
+      <aside className="w-96 shrink-0 border-l border-border bg-[#18181B] p-6 space-y-4 hidden xl:block">
         <div className="flex items-center justify-between pb-3 border-b border-white/10">
           <div className="flex items-center gap-2">
             <Skeleton className="h-6 w-16 rounded-md bg-white/10" />
@@ -128,7 +128,7 @@ export function ProductsGridSkeleton({
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="flex flex-col justify-between space-y-4">
           <div className="space-y-4">
-            <div className="aspect-[16/10] w-full rounded-2xl bg-zinc-100 dark:bg-[#0c121e] border border-border flex items-center justify-center p-6 relative overflow-hidden">
+            <div className="aspect-[16/10] w-full rounded-2xl bg-zinc-100 dark:bg-[#202023] border border-border flex items-center justify-center p-6 relative overflow-hidden">
               <Skeleton className="size-24 rounded-2xl" />
               <div className="absolute top-3.5 left-3.5">
                 <Skeleton className="h-5 w-20 rounded-md" />

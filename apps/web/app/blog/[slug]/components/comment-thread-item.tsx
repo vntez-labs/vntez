@@ -76,7 +76,7 @@ export function CommentThreadItem({
   return (
     <div className="space-y-3">
       {/* Comment Card */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#0c121e] border border-slate-200/70 dark:border-white/[0.06] shadow-2xs space-y-2">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[#202023] border border-zinc-200/70 dark:border-white/[0.06] shadow-2xs space-y-2">
         {/* Header */}
         <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-2.5">
@@ -93,11 +93,11 @@ export function CommentThreadItem({
               </div>
             )}
             <div className="flex items-center gap-2">
-              <strong className="font-semibold text-slate-900 dark:text-white">
+              <strong className="font-semibold text-zinc-900 dark:text-white">
                 {comment.author}
               </strong>
               {comment.replyToAuthor && (
-                <span className="text-[11px] text-slate-400 font-mono flex items-center gap-1">
+                <span className="text-[11px] text-zinc-400 font-mono flex items-center gap-1">
                   <IconCornerDownRight className="size-3 text-primary opacity-70" />
                   <span className="text-primary font-medium">@{comment.replyToAuthor}</span>
                 </span>
@@ -105,13 +105,13 @@ export function CommentThreadItem({
             </div>
           </div>
 
-          <span className="text-[10px] font-mono text-slate-400">
+          <span className="text-[10px] font-mono text-zinc-400">
             {formattedDate}
           </span>
         </div>
 
         {/* Content */}
-        <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed pl-9">
+        <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed pl-9">
           {comment.content}
         </p>
 
@@ -121,7 +121,7 @@ export function CommentThreadItem({
             type="button"
             onClick={handleToggleLike}
             className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
-              hasLiked ? "text-rose-600 font-semibold" : "text-slate-400 hover:text-rose-500"
+              hasLiked ? "text-rose-600 font-semibold" : "text-zinc-400 hover:text-rose-500"
             }`}
           >
             <IconHeart className={`size-3.5 ${hasLiked ? "fill-rose-500 text-rose-500" : ""}`} />
@@ -131,7 +131,7 @@ export function CommentThreadItem({
           <button
             type="button"
             onClick={() => setIsReplying(!isReplying)}
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-primary transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 hover:text-primary transition-colors cursor-pointer"
           >
             <IconCornerDownRight className="size-3.5" />
             <span>{isReplying ? "Hủy trả lời" : "Trả lời"}</span>
@@ -142,24 +142,24 @@ export function CommentThreadItem({
         {isReplying && (
           <form
             onSubmit={handleSendReply}
-            className="mt-3 p-3.5 rounded-xl bg-slate-50 dark:bg-[#131b2e]/60 border border-slate-200/80 dark:border-white/[0.08] space-y-2.5 ml-9 animate-in fade-in duration-150"
+            className="mt-3 p-3.5 rounded-xl bg-zinc-50 dark:bg-[#27272A]/60 border border-zinc-200/80 dark:border-white/[0.08] space-y-2.5 ml-9 animate-in fade-in duration-150"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+              <span className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1">
                 <span>Trả lời cho</span>
                 <span className="text-primary font-bold">@{comment.author}</span>
               </span>
               <button
                 type="button"
                 onClick={() => setIsReplying(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
               >
                 <IconX className="size-3.5" />
               </button>
             </div>
 
             {isAuthenticated && loggedInName ? (
-              <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-[#0c121e]/80 text-[11px] text-slate-700 dark:text-slate-300">
+              <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-[#202023]/80 text-[11px] text-zinc-700 dark:text-zinc-300">
                 {user?.avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={user.avatar} alt={loggedInName} className="size-5 rounded-full object-cover" />
@@ -169,7 +169,7 @@ export function CommentThreadItem({
                   </div>
                 )}
                 <span>
-                  Phản hồi với tư cách: <strong className="text-slate-900 dark:text-white font-semibold">{loggedInName}</strong>
+                  Phản hồi với tư cách: <strong className="text-zinc-900 dark:text-white font-semibold">{loggedInName}</strong>
                 </span>
               </div>
             ) : (
@@ -179,7 +179,7 @@ export function CommentThreadItem({
                 placeholder="Tên của bạn *"
                 value={replyAuthor}
                 onChange={(e) => setReplyAuthor(e.target.value)}
-                className="w-full rounded-lg bg-white dark:bg-[#0c121e] px-3 py-1.5 text-xs text-slate-900 dark:text-white ring-1 ring-slate-200 dark:ring-white/[0.1] focus:ring-primary focus:outline-hidden"
+                className="w-full rounded-lg bg-white dark:bg-[#202023] px-3 py-1.5 text-xs text-zinc-900 dark:text-white ring-1 ring-zinc-200 dark:ring-white/[0.1] focus:ring-primary focus:outline-hidden"
               />
             )}
 
@@ -189,7 +189,7 @@ export function CommentThreadItem({
               placeholder={`Viết phản hồi cho @${comment.author}...`}
               value={replyContent}
               onChange={(e) => setReplyContent(e.target.value)}
-              className="w-full rounded-lg bg-white dark:bg-[#0c121e] p-2.5 text-xs text-slate-900 dark:text-white ring-1 ring-slate-200 dark:ring-white/[0.1] focus:ring-primary focus:outline-hidden resize-none"
+              className="w-full rounded-lg bg-white dark:bg-[#202023] p-2.5 text-xs text-zinc-900 dark:text-white ring-1 ring-zinc-200 dark:ring-white/[0.1] focus:ring-primary focus:outline-hidden resize-none"
             />
 
             <div className="flex justify-end gap-2 pt-1">
@@ -221,7 +221,7 @@ export function CommentThreadItem({
         <div
           className={`space-y-3 ${
             depth < 3
-              ? "border-l-2 border-slate-200/80 dark:border-white/[0.08] ml-4 sm:ml-6 pl-3 sm:pl-4"
+              ? "border-l-2 border-zinc-200/80 dark:border-white/[0.08] ml-4 sm:ml-6 pl-3 sm:pl-4"
               : "ml-2 sm:ml-3 pl-2 sm:pl-3"
           }`}
         >

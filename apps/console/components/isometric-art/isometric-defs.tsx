@@ -6,7 +6,7 @@ export function IsometricDefs() {
       {/* Gradients for Pipelines */}
       <linearGradient id="pipe-auth-grad" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stopColor="#f77241" />
-        <stop offset="100%" stopColor="#fb291a" />
+        <stop offset="100%" stopColor="#E5484D" />
       </linearGradient>
 
       <linearGradient id="pipe-storage-grad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -38,7 +38,7 @@ export function IsometricDefs() {
       {/* Core BaaS Platform Plate */}
       <linearGradient id="baas-plate-rim" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stopColor="#a855f7" />
-        <stop offset="50%" stopColor="#fb291a" />
+        <stop offset="50%" stopColor="#E5484D" />
         <stop offset="100%" stopColor="#06b6d4" />
       </linearGradient>
     </defs>

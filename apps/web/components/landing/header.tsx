@@ -43,7 +43,7 @@ export function Header() {
     <header
       className={`sticky top-0 z-40 transition-all duration-200 ${
         scrolled
-          ? "bg-[#FAF7F4]/90 dark:bg-[#080c14]/85 backdrop-blur-md border-b border-stone-200/60 dark:border-white/[0.04]"
+          ? "bg-[#FAFAFA]/90 dark:bg-[#18181B]/85 backdrop-blur-md border-b border-zinc-200/60 dark:border-white/[0.04]"
           : "bg-transparent"
       }`}
     >
@@ -51,7 +51,7 @@ export function Header() {
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 group">
           <VntezLogo size={28} />
-          <span className="font-display text-xl font-bold tracking-tight text-[#1C1917] dark:text-white group-hover:text-[#F03E2F] transition-colors">
+          <span className="font-display text-xl font-bold tracking-tight text-[#18181B] dark:text-white group-hover:text-[#E5484D] transition-colors">
             vntez
           </span>
         </Link>
@@ -69,7 +69,7 @@ export function Header() {
                 <a
                   key={link.href}
                   href={link.href}
-                  className="relative py-1 transition-colors text-[#57534E] dark:text-stone-300 hover:text-[#1C1917] dark:hover:text-white"
+                  className="relative py-1 transition-colors text-[#71717A] dark:text-zinc-300 hover:text-[#18181B] dark:hover:text-white"
                 >
                   {link.label}
                 </a>
@@ -82,15 +82,15 @@ export function Header() {
                 href={link.href}
                 className={`relative py-1 transition-colors ${
                   isActive
-                    ? "font-semibold text-[#F03E2F]"
-                    : "text-[#57534E] dark:text-stone-300 hover:text-[#1C1917] dark:hover:text-white"
+                    ? "font-semibold text-[#E5484D]"
+                    : "text-[#71717A] dark:text-zinc-300 hover:text-[#18181B] dark:hover:text-white"
                 }`}
               >
                 {link.label}
                 {isActive && (
                   <motion.div
                     layoutId="headerActiveIndicator"
-                    className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#F03E2F] rounded-full"
+                    className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#E5484D] rounded-full"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                   />
                 )}
@@ -127,7 +127,7 @@ export function Header() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="md:hidden border-b border-black/[0.06] dark:border-white/[0.06] bg-white/95 dark:bg-[#080c14]/95 backdrop-blur-lg px-6 py-4 space-y-3"
+            className="md:hidden border-b border-black/[0.06] dark:border-white/[0.06] bg-white/95 dark:bg-[#18181B]/95 backdrop-blur-lg px-6 py-4 space-y-3"
           >
             {NAV_LINKS.map((link) => {
               const isActive =
@@ -140,7 +140,7 @@ export function Header() {
                   <a
                     key={link.href}
                     href={link.href}
-                    className="block py-2 text-sm font-medium transition-colors text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white"
+                    className="block py-2 text-sm font-medium transition-colors text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
                   >
                     {link.label}
                   </a>
@@ -153,15 +153,15 @@ export function Header() {
                   href={link.href}
                   className={`block py-2 text-sm font-medium transition-colors ${
                     isActive
-                      ? "font-semibold text-[#F03E2F]"
-                      : "text-[#57534E] dark:text-stone-300 hover:text-[#1C1917]"
+                      ? "font-semibold text-[#E5484D]"
+                      : "text-[#71717A] dark:text-zinc-300 hover:text-[#18181B]"
                   }`}
                 >
                   {link.label}
                 </Link>
               )
             })}
-            <div className="pt-2 border-t border-stone-200/80 dark:border-white/[0.06] flex items-center justify-between">
+            <div className="pt-2 border-t border-zinc-200/80 dark:border-white/[0.06] flex items-center justify-between">
               <HeaderUserMenu />
             </div>
           </motion.div>

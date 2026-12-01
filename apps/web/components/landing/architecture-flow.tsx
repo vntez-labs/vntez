@@ -25,14 +25,14 @@ export function ArchitectureFlow() {
               onClick={() => setActiveStep(step.id)}
               className={`group relative flex items-center justify-center text-center p-3 sm:py-3.5 sm:px-2 rounded-xl transition-all cursor-pointer border ${
                 isActive
-                  ? "bg-white dark:bg-[#0c121e] border-[#E7E5E4] dark:border-stone-700 shadow-[0_2px_12px_rgba(28,25,23,0.06)]"
-                  : "bg-white/60 dark:bg-stone-900/40 border-stone-200/60 dark:border-stone-800/60 hover:bg-white dark:hover:bg-stone-800/60 hover:border-[#E7E5E4] dark:hover:border-stone-700 shadow-[0_1px_3px_rgba(28,25,23,0.02)]"
+                  ? "bg-white dark:bg-[#202023] border-[#E4E4E7] dark:border-zinc-700 shadow-[0_2px_12px_rgba(24,24,27,0.06)]"
+                  : "bg-white/60 dark:bg-zinc-900/40 border-zinc-200/60 dark:border-zinc-800/60 hover:bg-white dark:hover:bg-zinc-800/60 hover:border-[#E4E4E7] dark:hover:border-zinc-700 shadow-[0_1px_3px_rgba(24,24,27,0.02)]"
               }`}
             >
               {isActive && (
                 <motion.div
                   layoutId="activeArchitectureTab"
-                  className="absolute bottom-0 inset-x-3 h-[2px] bg-[#F03E2F] rounded-full"
+                  className="absolute bottom-0 inset-x-3 h-[2px] bg-[#E5484D] rounded-full"
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                 />
               )}
@@ -40,20 +40,20 @@ export function ArchitectureFlow() {
                 <span
                   className={
                     isActive
-                      ? "text-[#F03E2F] font-bold font-mono"
-                      : "text-[#78716C] dark:text-stone-500 font-mono group-hover:text-[#F03E2F]"
+                      ? "text-[#E5484D] font-bold font-mono"
+                      : "text-[#71717A] dark:text-zinc-500 font-mono group-hover:text-[#E5484D]"
                   }
                 >
                   {step.stepNum}
                 </span>
-                <span className="text-[#D6D3D1] dark:text-stone-600 select-none">
+                <span className="text-[#D4D4D8] dark:text-zinc-600 select-none">
                   ·
                 </span>
                 <span
                   className={
                     isActive
-                      ? "text-[#1C1917] dark:text-white font-bold"
-                      : "text-[#57534E] dark:text-stone-400 font-medium group-hover:text-[#1C1917] dark:group-hover:text-stone-200"
+                      ? "text-[#18181B] dark:text-white font-bold"
+                      : "text-[#71717A] dark:text-zinc-400 font-medium group-hover:text-[#18181B] dark:group-hover:text-zinc-200"
                   }
                 >
                   {stepLabel}
@@ -77,15 +77,15 @@ export function ArchitectureFlow() {
               transition={{ duration: 0.2, ease: "easeOut" }}
               className="space-y-4"
             >
-              <div className="text-xs font-mono font-bold uppercase tracking-wider text-[#F03E2F]">
+              <div className="text-xs font-mono font-bold uppercase tracking-wider text-[#E5484D]">
                 BƯỚC {current.stepNum} // {current.role}
               </div>
 
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1C1917] dark:text-white leading-[1.2] text-balance">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#18181B] dark:text-white leading-[1.2] text-balance">
                 {current.title}
               </h2>
 
-              <p className="text-sm sm:text-base text-[#57534E] dark:text-stone-300 leading-relaxed font-sans text-balance">
+              <p className="text-sm sm:text-base text-[#71717A] dark:text-zinc-300 leading-relaxed font-sans text-balance">
                 {current.desc}
               </p>
 
@@ -94,12 +94,12 @@ export function ArchitectureFlow() {
                 {current.highlights.map((item, idx) => (
                   <React.Fragment key={item}>
                     {idx > 0 && (
-                      <span className="text-[#D6D3D1] dark:text-stone-700 font-bold select-none">
+                      <span className="text-[#D4D4D8] dark:text-zinc-700 font-bold select-none">
                         /
                       </span>
                     )}
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800/60 border border-[#E7E5E4] dark:border-stone-700 text-[#1C1917] dark:text-stone-200 font-medium shadow-[0_1px_2px_rgba(28,25,23,0.02)]">
-                      <IconCheck className="size-3.5 text-[#F03E2F] shrink-0" />
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-800/60 border border-[#E4E4E7] dark:border-zinc-700 text-[#18181B] dark:text-zinc-200 font-medium shadow-[0_1px_2px_rgba(24,24,27,0.02)]">
+                      <IconCheck className="size-3.5 text-[#E5484D] shrink-0" />
                       <span>{item}</span>
                     </div>
                   </React.Fragment>

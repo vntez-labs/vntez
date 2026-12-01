@@ -1,11 +1,12 @@
 "use client";
 
+import { VntezLogo } from "@workspace/ui/components/vntez-logo";
+
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { api } from "@workspace/ui/lib/api-client";
 import {
-  IconTerminal2,
   IconLayoutDashboard,
   IconLayoutDashboardFilled,
   IconApps,
@@ -95,7 +96,7 @@ export function ConsoleSidebar() {
     { id: string; name: string; avatarUrl?: string | null; color?: string }[]
   >([
     { id: "solotype", name: "SoloType", color: "#0ea5e9" },
-    { id: "vntez-iam", name: "VNTEZ IAM", color: "#fb291a" },
+    { id: "vntez-iam", name: "VNTEZ IAM", color: "#E5484D" },
     { id: "workers-hub", name: "Workers Hub", color: "#f59e0b" },
     { id: "bonsai-reader", name: "Bonsai Reader", color: "#10b981" },
     { id: "gitvn", name: "GitVN", color: "#6366f1" },
@@ -138,8 +139,8 @@ export function ConsoleSidebar() {
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 2xl:w-72 flex-col border-r border-border bg-card md:flex shadow-xs transition-all duration-200">
       {/* Brand Header */}
       <div className="flex h-14 2xl:h-16 items-center gap-3 border-b border-border px-4 2xl:px-6 bg-card transition-all">
-        <div className="flex h-8 w-8 2xl:h-9 2xl:w-9 items-center justify-center rounded-xl bg-primary text-white shadow-xs shrink-0">
-          <IconTerminal2 className="h-4.5 w-4.5 2xl:h-5 2xl:w-5" />
+        <div className="flex h-8 w-8 2xl:h-9 2xl:w-9 items-center justify-center shrink-0">
+          <VntezLogo size={36} />
         </div>
         <div>
           <span className="text-[9px] 2xl:text-[10px] font-mono font-bold uppercase tracking-wider text-primary block leading-tight">
@@ -223,7 +224,7 @@ export function ConsoleSidebar() {
                             <div
                               className="h-4 w-4 2xl:h-4.5 2xl:w-4.5 rounded-md flex items-center justify-center text-white text-[9px] font-bold shrink-0 shadow-2xs"
                               style={{
-                                backgroundColor: app.color || "#fb291a",
+                                backgroundColor: app.color || "#E5484D",
                               }}
                             >
                               {app.name.slice(0, 1).toUpperCase()}

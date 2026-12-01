@@ -106,7 +106,7 @@ export function DocsCodeHighlight({
         {showLineNumbers && (
           <div
             aria-hidden="true"
-            className="select-none pr-4 text-right text-slate-500 font-mono text-[13px] sm:text-[14px] shrink-0 border-r border-white/10 mr-4"
+            className="select-none pr-4 text-right text-zinc-500 font-mono text-[13px] sm:text-[14px] shrink-0 border-r border-white/10 mr-4"
           >
             {lines.map((_, i) => (
               <div key={i} className="leading-[1.75]">
@@ -117,7 +117,7 @@ export function DocsCodeHighlight({
         )}
         <div className="flex-1 min-w-0">
           <pre
-            className="prism-code text-slate-100 whitespace-pre font-mono leading-[1.75] select-all"
+            className="prism-code text-zinc-100 whitespace-pre font-mono leading-[1.75] select-all"
             dangerouslySetInnerHTML={{ __html: highlightedHtml }}
           />
         </div>

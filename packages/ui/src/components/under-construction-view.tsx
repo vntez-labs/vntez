@@ -38,22 +38,22 @@ export function UnderConstructionView({
           <span>Đang hoàn thiện • Giai đoạn: {phase}</span>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
           {featureName} đang được phát triển
         </h1>
-        <p className="mx-auto mt-2 max-w-md text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+        <p className="mx-auto mt-2 max-w-md text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
           Đội ngũ kỹ sư VNTEZ đang hoàn thiện các pipeline kiến trúc cuối cùng trước khi đưa vào sản xuất thương mại.
         </p>
 
         {/* Development Progress Bar */}
-        <div className="mt-6 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 dark:border-white/10 dark:bg-white/5">
+        <div className="mt-6 rounded-2xl border border-zinc-200/80 bg-zinc-50/80 p-4 dark:border-white/10 dark:bg-white/5">
           <div className="flex items-center justify-between text-xs font-medium mb-2">
-            <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+            <span className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300">
               <Layers className="h-3.5 w-3.5 text-primary" /> Tiến độ hoàn thiện
             </span>
             <span className="font-mono font-bold text-primary">{progressPercent}%</span>
           </div>
-          <div className="h-2.5 w-full rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+          <div className="h-2.5 w-full rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
             <div
               className="h-full rounded-full bg-gradient-to-r from-amber-500 via-primary to-emerald-500 transition-all duration-1000"
               style={{ width: `${progressPercent}%` }}
@@ -76,7 +76,7 @@ export function UnderConstructionView({
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Nhập email nhận thông báo ra mắt..."
                 required
-                className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/30 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                className="flex-1 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-primary/30 dark:border-white/10 dark:bg-white/5 dark:text-white"
               />
               <button
                 type="submit"
@@ -92,11 +92,11 @@ export function UnderConstructionView({
         <div className="mt-6 flex items-center justify-center gap-3">
           <a
             href={backHref}
-            className="flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors"
+            className="flex items-center gap-2 text-xs font-semibold text-zinc-600 hover:text-primary dark:text-zinc-400 dark:hover:text-white transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Quay về trang trước
           </a>
-          <span className="text-slate-300 dark:text-white/20">•</span>
+          <span className="text-zinc-300 dark:text-white/20">•</span>
           <a
             href={docsHref}
             className="text-xs font-semibold text-primary hover:underline"

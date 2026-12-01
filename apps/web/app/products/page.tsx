@@ -37,8 +37,8 @@ export default async function ProductsPage() {
     <div className="mx-auto max-w-6xl px-6 pt-10 sm:pt-14 pb-20 sm:pb-28 space-y-20">
       {/* Grid Products */}
       {products.length === 0 ? (
-        <div className="py-24 text-center space-y-3 bg-[#F5F1EB]/50 dark:bg-white/[0.02] rounded-3xl border border-dashed border-stone-200 dark:border-white/[0.06] p-8">
-          <p className="text-base font-bold text-stone-800 dark:text-slate-200">Chưa có sản phẩm nào được công bố</p>
+        <div className="py-24 text-center space-y-3 bg-[#F4F4F5]/50 dark:bg-white/[0.02] rounded-3xl border border-dashed border-zinc-200 dark:border-white/[0.06] p-8">
+          <p className="text-base font-bold text-zinc-800 dark:text-zinc-200">Chưa có sản phẩm nào được công bố</p>
           <p className="text-xs text-muted-foreground max-w-md mx-auto">
             Hệ sinh thái đang sẵn sàng. Hãy tạo sản phẩm đầu tiên trong VNTEZ Console để hiển thị tại đây.
           </p>
@@ -74,13 +74,13 @@ export default async function ProductsPage() {
                       href={targetHref}
                       target={isExternal ? "_blank" : undefined}
                       rel={isExternal ? "noreferrer" : undefined}
-                      className="relative aspect-[16/10] w-full rounded-2xl bg-white dark:bg-[#0c121e] border border-stone-200 dark:border-stone-800 shadow-[0_2px_12px_rgba(28,25,23,0.04)] flex items-center justify-center p-6 sm:p-8 overflow-hidden group-hover:border-[#fb291a]/40 dark:group-hover:bg-[#0e1626] transition-all block cursor-pointer"
+                      className="relative aspect-[16/10] w-full rounded-2xl bg-white dark:bg-[#202023] border border-zinc-200 dark:border-zinc-800 shadow-[0_2px_12px_rgba(24,24,27,0.04)] flex items-center justify-center p-6 sm:p-8 overflow-hidden group-hover:border-[#E5484D]/40 dark:group-hover:bg-[#0e1626] transition-all block cursor-pointer"
                     >
                       {/* Category badge */}
                       {prod.category && (
                         <div className="absolute top-3.5 left-3.5 z-10">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-[#FAF7F4] dark:bg-[#131b2e] border border-stone-200/80 dark:border-white/10 text-stone-700 dark:text-slate-300 shadow-2xs">
-                            <span className="size-1.5 rounded-full" style={{ backgroundColor: prod.color || "#fb291a" }} />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-[#FAFAFA] dark:bg-[#27272A] border border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-300 shadow-2xs">
+                            <span className="size-1.5 rounded-full" style={{ backgroundColor: prod.color || "#E5484D" }} />
                             {prod.category}
                           </span>
                         </div>
@@ -101,11 +101,11 @@ export default async function ProductsPage() {
                       )}
                     </a>
                   ) : (
-                    <div className="relative aspect-[16/10] w-full rounded-2xl bg-white dark:bg-[#0c121e] border border-stone-200 dark:border-stone-800 shadow-[0_2px_12px_rgba(28,25,23,0.04)] flex items-center justify-center p-6 sm:p-8 overflow-hidden">
+                    <div className="relative aspect-[16/10] w-full rounded-2xl bg-white dark:bg-[#202023] border border-zinc-200 dark:border-zinc-800 shadow-[0_2px_12px_rgba(24,24,27,0.04)] flex items-center justify-center p-6 sm:p-8 overflow-hidden">
                       {/* Category badge */}
                       <div className="absolute top-3.5 left-3.5 z-10">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-[#FAF7F4] dark:bg-[#131b2e] border border-stone-200/80 dark:border-white/10 text-stone-700 dark:text-slate-300 shadow-2xs">
-                          <span className="size-1.5 rounded-full" style={{ backgroundColor: prod.color || "#fb291a" }} />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-[#FAFAFA] dark:bg-[#27272A] border border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-300 shadow-2xs">
+                          <span className="size-1.5 rounded-full" style={{ backgroundColor: prod.color || "#E5484D" }} />
                           {prod.category}
                         </span>
                       </div>
@@ -126,7 +126,7 @@ export default async function ProductsPage() {
                   )}
 
                   {/* Title & Interactive Arrow */}
-                  <h2 className="mt-6 font-display text-lg font-bold text-stone-900 dark:text-white group-hover:text-[#fb291a] transition-colors">
+                  <h2 className="mt-6 font-display text-lg font-bold text-zinc-900 dark:text-white group-hover:text-[#E5484D] transition-colors">
                     {hasLink ? (
                       <a
                         href={targetHref}
@@ -135,7 +135,7 @@ export default async function ProductsPage() {
                         className="inline-flex items-center gap-1.5"
                       >
                         <span>{prod.name}</span>
-                        <IconArrowUpRight className="size-4 opacity-0 -translate-x-1 translate-y-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all text-[#fb291a]" />
+                        <IconArrowUpRight className="size-4 opacity-0 -translate-x-1 translate-y-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all text-[#E5484D]" />
                       </a>
                     ) : (
                       <span>{prod.name}</span>
@@ -143,7 +143,7 @@ export default async function ProductsPage() {
                   </h2>
 
                   {/* Description - Clamped to 3 lines */}
-                  <p className="mt-2.5 text-[13px] sm:text-sm text-stone-600 dark:text-slate-400 leading-relaxed font-sans line-clamp-3">
+                  <p className="mt-2.5 text-[13px] sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed font-sans line-clamp-3">
                     {prod.description}
                   </p>
                 </div>
@@ -155,7 +155,7 @@ export default async function ProductsPage() {
                       {prod.platforms.map((plat) => (
                         <span
                           key={plat}
-                          className="inline-flex items-center gap-1 rounded-md bg-stone-100 dark:bg-zinc-800/60 px-2 py-0.5 text-[10px] font-mono text-stone-600 dark:text-zinc-400"
+                          className="inline-flex items-center gap-1 rounded-md bg-zinc-100 dark:bg-zinc-800/60 px-2 py-0.5 text-[10px] font-mono text-zinc-600 dark:text-zinc-400"
                         >
                           <IconDeviceDesktop className="size-2.5 opacity-60" />
                           {plat}
@@ -165,12 +165,12 @@ export default async function ProductsPage() {
                   )}
 
                   {hasLink && (
-                    <div className="pt-2 border-t border-stone-200/60 dark:border-white/[0.06] flex items-center justify-between text-xs">
+                    <div className="pt-2 border-t border-zinc-200/60 dark:border-white/[0.06] flex items-center justify-between text-xs">
                       <a
                         href={targetHref}
                         target={isExternal ? "_blank" : undefined}
                         rel={isExternal ? "noreferrer" : undefined}
-                        className="inline-flex items-center gap-1 font-semibold text-[#fb291a] hover:text-[#d91f12] transition-colors"
+                        className="inline-flex items-center gap-1 font-semibold text-[#E5484D] hover:text-[#d91f12] transition-colors"
                       >
                         <span>Khám phá sản phẩm</span>
                         <IconArrowUpRight className="size-3.5" />
@@ -185,12 +185,12 @@ export default async function ProductsPage() {
       )}
 
       {/* Developer Quick-Access Bar */}
-      <div className="rounded-2xl bg-slate-50 dark:bg-[#070b14] border border-slate-200/80 dark:border-white/[0.06] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="rounded-2xl bg-zinc-50 dark:bg-[#18181B] border border-zinc-200/80 dark:border-white/[0.06] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="space-y-1 text-center sm:text-left">
-          <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+          <h2 className="font-display text-base font-bold text-zinc-900 dark:text-white">
             Cần tích hợp hoặc tài liệu API chi tiết?
           </h2>
-          <p className="text-xs text-slate-600 dark:text-slate-300">
+          <p className="text-xs text-zinc-600 dark:text-zinc-300">
             Tra cứu hướng dẫn cài đặt SDK hoặc truy cập cổng điều khiển để cấu hình dịch vụ.
           </p>
         </div>

@@ -140,7 +140,7 @@ export function CustomSelect({
         <div
           className={`absolute left-0 ${
             openUpward ? "bottom-full mb-1.5" : "top-full mt-1.5"
-          } w-full min-w-[200px] max-h-64 overflow-hidden rounded-2xl bg-white dark:bg-[#0c121e] border border-border p-1.5 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-100 flex flex-col`}
+          } w-full min-w-[200px] max-h-64 overflow-hidden rounded-2xl bg-white dark:bg-[#202023] border border-border p-1.5 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-100 flex flex-col`}
         >
           {searchable && (
             <div className="relative p-1 border-b border-zinc-100 dark:border-zinc-800 mb-1">

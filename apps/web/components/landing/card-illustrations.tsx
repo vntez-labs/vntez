@@ -14,39 +14,39 @@ export function IsometricStorageArt({ className = "w-full h-full" }: { className
       <defs>
         <linearGradient id="iso-storage-grad" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#f77241" stopOpacity="0.85" />
-          <stop offset="100%" stopColor="#F03E2F" stopOpacity="0.85" />
+          <stop offset="100%" stopColor="#E5484D" stopOpacity="0.85" />
         </linearGradient>
       </defs>
 
       {/* Isometric Server Rack */}
       <g transform="translate(60, 20)">
         {/* Top Face */}
-        <polygon points="40,0 80,20 40,40 0,20" stroke="currentColor" strokeWidth="1.2" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.02" />
+        <polygon points="40,0 80,20 40,40 0,20" stroke="currentColor" strokeWidth="1.2" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.02" />
         {/* Left Face */}
-        <polygon points="0,20 40,40 40,110 0,90" stroke="currentColor" strokeWidth="1.2" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.03" />
+        <polygon points="0,20 40,40 40,110 0,90" stroke="currentColor" strokeWidth="1.2" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.03" />
         {/* Right Face */}
-        <polygon points="40,40 80,20 80,90 40,110" stroke="currentColor" strokeWidth="1.2" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.01" />
+        <polygon points="40,40 80,20 80,90 40,110" stroke="currentColor" strokeWidth="1.2" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.01" />
 
         {/* Server Bays Dividers */}
-        <line x1="0" y1="42" x2="40" y2="62" stroke="currentColor" strokeWidth="1" className="text-slate-300 dark:text-slate-700" />
-        <line x1="40" y1="62" x2="80" y2="42" stroke="currentColor" strokeWidth="1" className="text-slate-300 dark:text-slate-700" />
-        <line x1="0" y1="65" x2="40" y2="85" stroke="currentColor" strokeWidth="1" className="text-slate-300 dark:text-slate-700" />
-        <line x1="40" y1="85" x2="80" y2="65" stroke="currentColor" strokeWidth="1" className="text-slate-300 dark:text-slate-700" />
-        <line x1="0" y1="88" x2="40" y2="108" stroke="currentColor" strokeWidth="1" className="text-slate-300 dark:text-slate-700" />
-        <line x1="40" y1="108" x2="80" y2="88" stroke="currentColor" strokeWidth="1" className="text-slate-300 dark:text-slate-700" />
+        <line x1="0" y1="42" x2="40" y2="62" stroke="currentColor" strokeWidth="1" className="text-zinc-300 dark:text-zinc-700" />
+        <line x1="40" y1="62" x2="80" y2="42" stroke="currentColor" strokeWidth="1" className="text-zinc-300 dark:text-zinc-700" />
+        <line x1="0" y1="65" x2="40" y2="85" stroke="currentColor" strokeWidth="1" className="text-zinc-300 dark:text-zinc-700" />
+        <line x1="40" y1="85" x2="80" y2="65" stroke="currentColor" strokeWidth="1" className="text-zinc-300 dark:text-zinc-700" />
+        <line x1="0" y1="88" x2="40" y2="108" stroke="currentColor" strokeWidth="1" className="text-zinc-300 dark:text-zinc-700" />
+        <line x1="40" y1="108" x2="80" y2="88" stroke="currentColor" strokeWidth="1" className="text-zinc-300 dark:text-zinc-700" />
 
         {/* LED Lights */}
         <circle cx="15" cy="52" r="2" fill="#10b981" />
         <circle cx="23" cy="56" r="2" fill="#06b6d4" />
-        <circle cx="15" cy="75" r="2" fill="#F03E2F" />
+        <circle cx="15" cy="75" r="2" fill="#E5484D" />
         <circle cx="23" cy="79" r="2" fill="#10b981" />
       </g>
 
       {/* Floating S3 Block */}
       <g transform="translate(10, 60)">
-        <polygon points="25,0 50,12 25,24 0,12" stroke="url(#iso-storage-grad)" strokeWidth="1.2" fill="#F03E2F" fillOpacity="0.06" />
-        <polygon points="0,12 25,24 25,36 0,24" stroke="url(#iso-storage-grad)" strokeWidth="1.2" fill="#F03E2F" fillOpacity="0.08" />
-        <polygon points="25,24 50,12 50,24 25,36" stroke="url(#iso-storage-grad)" strokeWidth="1.2" fill="#F03E2F" fillOpacity="0.04" />
+        <polygon points="25,0 50,12 25,24 0,12" stroke="url(#iso-storage-grad)" strokeWidth="1.2" fill="#E5484D" fillOpacity="0.06" />
+        <polygon points="0,12 25,24 25,36 0,24" stroke="url(#iso-storage-grad)" strokeWidth="1.2" fill="#E5484D" fillOpacity="0.08" />
+        <polygon points="25,24 50,12 50,24 25,36" stroke="url(#iso-storage-grad)" strokeWidth="1.2" fill="#E5484D" fillOpacity="0.04" />
       </g>
 
       <path d="M35 72 Q 70 85 85 95" stroke="#10b981" strokeWidth="1.2" strokeDasharray="3 3" />
@@ -63,7 +63,7 @@ export function IsometricSecurityArt({ className = "w-full h-full" }: { classNam
       <defs>
         <linearGradient id="iso-sec-grad" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#f77241" stopOpacity="0.85" />
-          <stop offset="100%" stopColor="#F03E2F" stopOpacity="0.85" />
+          <stop offset="100%" stopColor="#E5484D" stopOpacity="0.85" />
         </linearGradient>
       </defs>
 
@@ -74,7 +74,7 @@ export function IsometricSecurityArt({ className = "w-full h-full" }: { classNam
           points="50,10 95,30 95,85 50,115 5,85 5,30"
           stroke="currentColor"
           strokeWidth="1.2"
-          className="text-slate-300 dark:text-slate-700"
+          className="text-zinc-300 dark:text-zinc-700"
           fill="currentColor"
           fillOpacity="0.02"
         />
@@ -83,19 +83,19 @@ export function IsometricSecurityArt({ className = "w-full h-full" }: { classNam
           points="50,22 85,38 85,80 50,102 15,80 15,38"
           stroke="url(#iso-sec-grad)"
           strokeWidth="1.4"
-          fill="#F03E2F"
+          fill="#E5484D"
           fillOpacity="0.05"
         />
 
         {/* Biometric Thumbprint Scanning Arcs */}
         <path d="M50 42 C40 42 32 50 32 62 C32 74 40 82 50 86" stroke="#f77241" strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M50 48 C44 48 38 54 38 63 C38 71 44 77 50 79" stroke="#F03E2F" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M50 48 C44 48 38 54 38 63 C38 71 44 77 50 79" stroke="#E5484D" strokeWidth="1.8" strokeLinecap="round" />
         <path d="M50 55 C46 55 44 58 44 63 C44 68 47 72 50 74" stroke="#d60238" strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M56 52 C64 58 64 68 60 76" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className="text-slate-400 dark:text-slate-600" />
-        <path d="M62 44 C72 54 72 70 66 82" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className="text-slate-400 dark:text-slate-600" />
+        <path d="M56 52 C64 58 64 68 60 76" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className="text-zinc-400 dark:text-zinc-600" />
+        <path d="M62 44 C72 54 72 70 66 82" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className="text-zinc-400 dark:text-zinc-600" />
 
         {/* Laser Scanning Horizon */}
-        <line x1="22" y1="62" x2="78" y2="62" stroke="#F03E2F" strokeWidth="1.4" strokeDasharray="3 2" />
+        <line x1="22" y1="62" x2="78" y2="62" stroke="#E5484D" strokeWidth="1.4" strokeDasharray="3 2" />
 
         {/* Verified Passkey Token Dot */}
         <circle cx="50" cy="102" r="3.5" fill="#10b981" />
@@ -118,13 +118,13 @@ export function IsometricOfflineArt({ className = "w-full h-full" }: { className
 
       {/* Isometric Tablet / POS Screen */}
       <g transform="translate(55, 15)">
-        <polygon points="45,0 90,22 45,45 0,22" stroke="currentColor" strokeWidth="1.2" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.02" />
-        <polygon points="0,22 45,45 45,55 0,32" stroke="currentColor" strokeWidth="1.2" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.03" />
-        <polygon points="45,45 90,22 90,32 45,55" stroke="currentColor" strokeWidth="1.2" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.01" />
+        <polygon points="45,0 90,22 45,45 0,22" stroke="currentColor" strokeWidth="1.2" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.02" />
+        <polygon points="0,22 45,45 45,55 0,32" stroke="currentColor" strokeWidth="1.2" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.03" />
+        <polygon points="45,45 90,22 90,32 45,55" stroke="currentColor" strokeWidth="1.2" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.01" />
 
         {/* Screen Content Lines */}
         <line x1="20" y1="26" x2="65" y2="38" stroke="#06b6d4" strokeWidth="1.2" strokeOpacity="0.6" />
-        <line x1="25" y1="32" x2="55" y2="40" stroke="currentColor" strokeWidth="1" className="text-slate-400" />
+        <line x1="25" y1="32" x2="55" y2="40" stroke="currentColor" strokeWidth="1" className="text-zinc-400" />
       </g>
 
       {/* Isometric Local SQLite Database Cylinder below */}
@@ -163,14 +163,14 @@ export function IsometricSupplyChainArt({ className = "w-full h-full" }: { class
       {/* Isometric Smart Warehouse Racking (WMS) */}
       <g transform="translate(20, 25)">
         {/* Shelving Frame */}
-        <line x1="0" y1="15" x2="0" y2="95" stroke="currentColor" strokeWidth="1.4" className="text-slate-300 dark:text-slate-750" />
-        <line x1="40" y1="35" x2="40" y2="115" stroke="currentColor" strokeWidth="1.4" className="text-slate-300 dark:text-slate-750" />
-        <line x1="75" y1="18" x2="75" y2="98" stroke="currentColor" strokeWidth="1.4" className="text-slate-300 dark:text-slate-750" />
+        <line x1="0" y1="15" x2="0" y2="95" stroke="currentColor" strokeWidth="1.4" className="text-zinc-300 dark:text-zinc-750" />
+        <line x1="40" y1="35" x2="40" y2="115" stroke="currentColor" strokeWidth="1.4" className="text-zinc-300 dark:text-zinc-750" />
+        <line x1="75" y1="18" x2="75" y2="98" stroke="currentColor" strokeWidth="1.4" className="text-zinc-300 dark:text-zinc-750" />
 
         {/* Shelves Planes */}
-        <polygon points="0,35 40,55 75,38 35,18" stroke="currentColor" strokeWidth="1.2" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.02" />
-        <polygon points="0,65 40,85 75,68 35,48" stroke="currentColor" strokeWidth="1.2" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.02" />
-        <polygon points="0,95 40,115 75,98 35,78" stroke="currentColor" strokeWidth="1.2" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.02" />
+        <polygon points="0,35 40,55 75,38 35,18" stroke="currentColor" strokeWidth="1.2" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.02" />
+        <polygon points="0,65 40,85 75,68 35,48" stroke="currentColor" strokeWidth="1.2" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.02" />
+        <polygon points="0,95 40,115 75,98 35,78" stroke="currentColor" strokeWidth="1.2" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.02" />
 
         {/* Isometric Storage Bin 1 (High Velocity - Emerald) */}
         <g transform="translate(10, 36)">
@@ -204,9 +204,9 @@ export function IsometricSupplyChainArt({ className = "w-full h-full" }: { class
 
       {/* Destination Waypoint Pin */}
       <g transform="translate(170, 32)">
-        <circle cx="10" cy="10" r="5" fill="#F03E2F" />
-        <circle cx="10" cy="10" r="10" stroke="#F03E2F" strokeWidth="1" strokeDasharray="2 2" />
-        <path d="M10 10 L10 24" stroke="#F03E2F" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="10" cy="10" r="5" fill="#E5484D" />
+        <circle cx="10" cy="10" r="10" stroke="#E5484D" strokeWidth="1" strokeDasharray="2 2" />
+        <path d="M10 10 L10 24" stroke="#E5484D" strokeWidth="1.5" strokeLinecap="round" />
       </g>
     </svg>
   )
@@ -225,9 +225,9 @@ export function IsometricTelemetryArt({ className = "w-full h-full" }: { classNa
 
       {/* Isometric Funnel Layer 1 (Top / Largest) */}
       <g transform="translate(40, 15)">
-        <polygon points="55,0 110,25 55,50 0,25" stroke="currentColor" strokeWidth="1.2" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.02" />
-        <polygon points="0,25 55,50 55,62 0,37" stroke="currentColor" strokeWidth="1.2" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.03" />
-        <polygon points="55,50 110,25 110,37 55,62" stroke="currentColor" strokeWidth="1.2" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.01" />
+        <polygon points="55,0 110,25 55,50 0,25" stroke="currentColor" strokeWidth="1.2" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.02" />
+        <polygon points="0,25 55,50 55,62 0,37" stroke="currentColor" strokeWidth="1.2" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.03" />
+        <polygon points="55,50 110,25 110,37 55,62" stroke="currentColor" strokeWidth="1.2" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.01" />
       </g>
 
       {/* Isometric Funnel Layer 2 (Middle) */}
@@ -248,8 +248,8 @@ export function IsometricTelemetryArt({ className = "w-full h-full" }: { classNa
       <circle cx="95" cy="115" r="8" stroke="#10b981" strokeWidth="1" strokeDasharray="2 2" />
 
       {/* Telemetry Sparkline on Left */}
-      <path d="M20 70 L35 70 L45 50 L55 85 L65 65 L75 70" stroke="#F03E2F" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="75" cy="70" r="2" fill="#F03E2F" />
+      <path d="M20 70 L35 70 L45 50 L55 85 L65 65 L75 70" stroke="#E5484D" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="75" cy="70" r="2" fill="#E5484D" />
     </svg>
   )
 }
@@ -274,16 +274,16 @@ export function IsometricEcosystemArt({ className = "w-full h-full" }: { classNa
 
       {/* Left Supporting Node (Commerce & Storage) */}
       <g transform="translate(25, 60)">
-        <polygon points="22,0 44,11 22,22 0,11" stroke="currentColor" strokeWidth="1" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.02" />
-        <polygon points="0,11 22,22 22,40 0,29" stroke="currentColor" strokeWidth="1" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.03" />
-        <polygon points="22,22 44,11 44,29 22,40" stroke="currentColor" strokeWidth="1" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.01" />
+        <polygon points="22,0 44,11 22,22 0,11" stroke="currentColor" strokeWidth="1" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.02" />
+        <polygon points="0,11 22,22 22,40 0,29" stroke="currentColor" strokeWidth="1" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.03" />
+        <polygon points="22,22 44,11 44,29 22,40" stroke="currentColor" strokeWidth="1" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.01" />
       </g>
 
       {/* Right Supporting Node (Logistics & Fleet) */}
       <g transform="translate(115, 60)">
-        <polygon points="22,0 44,11 22,22 0,11" stroke="currentColor" strokeWidth="1" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.02" />
-        <polygon points="0,11 22,22 22,40 0,29" stroke="currentColor" strokeWidth="1" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.03" />
-        <polygon points="22,22 44,11 44,29 22,40" stroke="currentColor" strokeWidth="1" className="text-slate-300 dark:text-slate-700" fill="currentColor" fillOpacity="0.01" />
+        <polygon points="22,0 44,11 22,22 0,11" stroke="currentColor" strokeWidth="1" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.02" />
+        <polygon points="0,11 22,22 22,40 0,29" stroke="currentColor" strokeWidth="1" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.03" />
+        <polygon points="22,22 44,11 44,29 22,40" stroke="currentColor" strokeWidth="1" className="text-zinc-300 dark:text-zinc-700" fill="currentColor" fillOpacity="0.01" />
       </g>
 
       {/* Interconnecting Data Rays */}

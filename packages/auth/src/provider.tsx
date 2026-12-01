@@ -23,26 +23,33 @@ export function AuthProvider({ children, initialUser, initialToken }: AuthProvid
     try {
       const res = await fetch('/api/auth/me', {
         method: 'GET',
-        headers: { credentials: 'include' },
+        credentials: 'same-origin',
         cache: 'no-store',
       });
 
       if (res.ok) {
         const data = await res.json();
         if (data?.user) {
-          setAuthenticated(data.user, data.accessToken);
+          setAuthenticated(data.user);
           return true;
         }
       }
+      setUnauthenticated();
       return false;
     } catch {
+      setUnauthenticated();
       return false;
     }
-  }, [setAuthenticated]);
+  }, [setAuthenticated, setUnauthenticated]);
 
   useEffect(() => {
     if (!initialized.current) {
       initialized.current = true;
+      // Migrate these server-managed applications away from legacy SDK token storage.
+      try {
+        localStorage.removeItem('vntez_access_token');
+        localStorage.removeItem('vntez_user_profile');
+      } catch {}
       if (initialUser) {
         setAuthenticated(initialUser, initialToken ?? undefined);
       } else {

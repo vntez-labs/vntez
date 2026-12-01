@@ -90,10 +90,10 @@ export function DocsContentResponses({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
           Phản hồi tiêu chuẩn (Response Specs)
         </h2>
-        <span className="text-[11px] text-slate-400">
+        <span className="text-[11px] text-zinc-400">
           Xem mẫu JSON chi tiết ở cột bên phải
         </span>
       </div>
@@ -113,11 +113,11 @@ export function DocsContentResponses({
                 >
                   {res.status}
                 </span>
-                <span className="font-semibold text-slate-900 dark:text-white">
+                <span className="font-semibold text-zinc-900 dark:text-white">
                   {label}
                 </span>
               </div>
-              <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-xs sm:text-[13px]">
+              <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed text-xs sm:text-[13px]">
                 {res.description}
               </p>
             </div>

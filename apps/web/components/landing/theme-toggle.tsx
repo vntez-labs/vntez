@@ -30,7 +30,7 @@ export function ThemeToggle() {
       {theme === "dark" ? (
         <IconSun className="size-4.5 text-amber-400" />
       ) : (
-        <IconMoon className="size-4.5 text-slate-700" />
+        <IconMoon className="size-4.5 text-zinc-700" />
       )}
     </Button>
   )

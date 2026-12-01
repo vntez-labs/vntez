@@ -21,10 +21,10 @@ export function DocsContentMdxView({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+          <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white">
             Mã nguồn MDX (Markdown + Metadata)
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
             Tương thích với Nextra, Mintlify, Docusaurus, Astro và Fumadocs.
           </p>
         </div>
@@ -32,7 +32,7 @@ export function DocsContentMdxView({
         <div className="flex items-center gap-2">
           <button
             onClick={() => onCopy(`${section.id}-mdx`, mdxSource)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-white/5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-primary transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-white/5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:text-primary transition-all cursor-pointer shadow-xs"
           >
             {copiedId === `${section.id}-mdx` ? (
               <>
@@ -49,7 +49,7 @@ export function DocsContentMdxView({
 
           <button
             onClick={() => downloadMdxFile(section)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-white/5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-primary transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-white/5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:text-primary transition-all cursor-pointer shadow-xs"
             title="Tải về file .mdx"
           >
             <Download className="h-3.5 w-3.5" />

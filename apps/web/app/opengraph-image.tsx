@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises"
+import { join } from "node:path"
 import { ImageResponse } from "next/og"
 
 export const alt = "vntez — Hệ điều hành & Hạ tầng Công nghệ Doanh nghiệp"
@@ -7,7 +9,9 @@ export const size = {
 }
 export const contentType = "image/png"
 
-export default function Image() {
+export default async function Image() {
+  const logo = await readFile(join(process.cwd(), "public/logo.png"));
+  const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
   return new ImageResponse(
     (
       <div
@@ -18,7 +22,7 @@ export default function Image() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "70px 80px",
-          background: "linear-gradient(135deg, #080c14 0%, #0f1626 50%, #1a0808 100%)",
+          background: "#18181B",
           color: "#ffffff",
           fontFamily: "sans-serif",
           position: "relative",
@@ -32,7 +36,7 @@ export default function Image() {
             right: 0,
             width: "500px",
             height: "500px",
-            background: "radial-gradient(circle, rgba(251, 41, 26, 0.25) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(229, 72, 77, 0.25) 0%, transparent 70%)",
             filter: "blur(60px)",
           }}
         />
@@ -40,17 +44,7 @@ export default function Image() {
         {/* Top Header: Logo + Brand Tag */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-            <svg
-              width="48"
-              height="48"
-              viewBox="0 0 100 100"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path d="M 12 18 L 36 18 L 52 74 L 38 88 L 12 18 Z" fill="#fb291a" />
-              <path d="M 38 88 L 52 74 L 74 38 L 86 38 L 54 88 L 38 88 Z" fill="#fb291a" />
-              <path d="M 64 20 L 88 20 L 76 38 L 52 38 L 64 20 Z" fill="#ff7a50" />
-            </svg>
+            <img src={logoSrc} alt="VNTEZ" width={56} height={56} style={{ objectFit: "contain" }} />
             <span style={{ fontSize: "36px", fontWeight: "bold", letterSpacing: "-0.04em" }}>
               vntez
             </span>
@@ -62,9 +56,9 @@ export default function Image() {
               gap: "8px",
               padding: "8px 16px",
               borderRadius: "999px",
-              background: "rgba(251, 41, 26, 0.15)",
-              border: "1px solid rgba(251, 41, 26, 0.4)",
-              color: "#fb291a",
+              background: "rgba(229, 72, 77, 0.15)",
+              border: "1px solid rgba(229, 72, 77, 0.4)",
+              color: "#E5484D",
               fontSize: "14px",
               fontWeight: "bold",
               letterSpacing: "0.06em",
@@ -79,6 +73,8 @@ export default function Image() {
         <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "950px" }}>
           <h1
             style={{
+              display: "flex",
+              flexDirection: "column",
               fontSize: "58px",
               fontWeight: 800,
               lineHeight: 1.15,
@@ -86,13 +82,13 @@ export default function Image() {
               margin: 0,
             }}
           >
-            Những gì doanh nghiệp bạn <br />
-            <span style={{ color: "#fb291a" }}>thực sự cần.</span>
+            <span>Những gì doanh nghiệp bạn</span>
+            <span style={{ color: "#E5484D" }}>thực sự cần.</span>
           </h1>
           <p
             style={{
               fontSize: "22px",
-              color: "#94a3b8",
+              color: "#A1A1AA",
               lineHeight: 1.5,
               margin: 0,
             }}
@@ -124,7 +120,7 @@ export default function Image() {
           </div>
           <span>•</span>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#fb291a" }} />
+            <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#E5484D" }} />
             <span>IAM & RBAC Security</span>
           </div>
           <span>•</span>

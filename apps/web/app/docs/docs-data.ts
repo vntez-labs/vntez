@@ -59,7 +59,7 @@ export const DOC_SECTIONS: DocSection[] = [
 
 export const APP_FILTERS: AppFilter[] = [
   { id: "workers-hub", label: "Workers Hub (Edge Cloud)", version: "v2.1.0", color: "#f59e0b" },
-  { id: "vntez-iam", label: "VNTEZ IAM (SSO & RBAC)", version: "v2.5.0", color: "#fb291a" },
+  { id: "vntez-iam", label: "VNTEZ IAM (SSO & RBAC)", version: "v2.5.0", color: "#E5484D" },
   { id: "solotype", label: "SoloType (Typing Engine)", version: "v1.2.0", color: "#0284c7" },
   { id: "bonsai-reader", label: "Bonsai Reader (ePub/MDX)", version: "v1.0.4", color: "#10b981" },
   { id: "gitvn", label: "GitVN (Zero-Friction Git)", version: "v1.0.0", color: "#6366f1" },

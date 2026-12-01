@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@vntez/sdk": "^0.1.0",
+    "@vntez/sdk": "0.2.0",
     "zustand": "^5.0.3"
   },
   "peerDependencies": {
@@ -23,7 +23,7 @@
     "@types/react-dom": "^19",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
-    "next": "16.4.2",
+    "next": "16.4.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "^5"
@@ -38,6 +38,8 @@
     "./provider": "./src/provider.tsx",
     "./server": "./src/server.ts",
     "./sdk": "./src/sdk.ts",
-    "./permissions": "./src/permissions.ts"
+    "./permissions": "./src/permissions.ts",
+    "./oauth": "./src/oauth.ts",
+    "./csrf": "./src/csrf.ts"
   }
 }

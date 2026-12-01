@@ -12,19 +12,19 @@ const DOCS_URL =
 
 export function Footer() {
   return (
-    <footer className="bg-[#FAF9F6] dark:bg-[#060a10] py-16 sm:py-20 text-[#57534E] dark:text-stone-400 transition-colors duration-200 border-t border-[#E7E5E4] dark:border-stone-800">
+    <footer className="bg-[#FAFAFA] dark:bg-[#18181B] py-16 sm:py-20 text-[#71717A] dark:text-zinc-400 transition-colors duration-200 border-t border-[#E4E4E7] dark:border-zinc-800">
       <div className="mx-auto max-w-6xl px-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 lg:gap-12">
           {/* Cột 1: Thương hiệu & Trạng thái */}
           <div className="space-y-4">
             <Link href="/" className="flex items-center gap-2.5 group w-fit">
               <VntezLogo size={26} />
-              <span className="font-display text-xl font-bold text-[#1C1917] dark:text-white tracking-tight group-hover:text-[#F03E2F] transition-colors">
+              <span className="font-display text-xl font-bold text-[#18181B] dark:text-white tracking-tight group-hover:text-[#E5484D] transition-colors">
                 vntez
               </span>
             </Link>
 
-            <p className="text-[#57534E] dark:text-stone-400 max-w-xs leading-relaxed font-sans text-sm">
+            <p className="text-[#71717A] dark:text-zinc-400 max-w-xs leading-relaxed font-sans text-sm">
               Hạ tầng lưu trữ Edge tốc độ cao, định danh &amp; phân quyền IAM (vntez-iam) và giải pháp bán lẻ offline-first tại Việt Nam.
             </p>
 
@@ -44,7 +44,7 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="GitHub @hnamhocit"
-                className="flex size-9 items-center justify-center rounded-lg border border-[#E7E5E4] dark:border-stone-800 bg-white dark:bg-[#0c121e] text-[#1C1917] dark:text-stone-300 hover:text-[#F03E2F] hover:border-[#F03E2F]/40 shadow-xs transition-all"
+                className="flex size-9 items-center justify-center rounded-lg border border-[#E4E4E7] dark:border-zinc-800 bg-white dark:bg-[#202023] text-[#18181B] dark:text-zinc-300 hover:text-[#E5484D] hover:border-[#E5484D]/40 shadow-xs transition-all"
               >
                 <IconBrandGithub className="size-4.5" />
               </a>
@@ -53,7 +53,7 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Facebook @hnamhocit"
-                className="flex size-9 items-center justify-center rounded-lg border border-[#E7E5E4] dark:border-stone-800 bg-white dark:bg-[#0c121e] text-[#1C1917] dark:text-stone-300 hover:text-[#F03E2F] hover:border-[#F03E2F]/40 shadow-xs transition-all"
+                className="flex size-9 items-center justify-center rounded-lg border border-[#E4E4E7] dark:border-zinc-800 bg-white dark:bg-[#202023] text-[#18181B] dark:text-zinc-300 hover:text-[#E5484D] hover:border-[#E5484D]/40 shadow-xs transition-all"
               >
                 <IconBrandFacebook className="size-4.5" />
               </a>
@@ -62,34 +62,34 @@ export function Footer() {
 
           {/* Cột 2: Sản phẩm hệ sinh thái */}
           <div>
-            <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-[#1C1917] dark:text-stone-200">
+            <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-[#18181B] dark:text-zinc-200">
               Sản phẩm
             </h4>
             <ul className="mt-4 space-y-3 text-sm">
               <li>
-                <Link href="/products#storage" className="hover:text-[#1C1917] dark:hover:text-white transition-colors">
+                <Link href="/products#storage" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
                   vntez Storage &amp; Edge S3
                 </Link>
               </li>
               <li>
-                <Link href="/products#vntez-iam" className="hover:text-[#1C1917] dark:hover:text-white transition-colors">
+                <Link href="/products#vntez-iam" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
                   vntez-iam (Định danh &amp; Phân quyền)
                 </Link>
               </li>
               <li>
-                <Link href="/products#bman-pos" className="hover:text-[#1C1917] dark:hover:text-white transition-colors">
+                <Link href="/products#bman-pos" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
                   BMAN POS (Offline-First)
                 </Link>
               </li>
               <li>
-                <Link href="/products#supply-chain" className="hover:text-[#1C1917] dark:hover:text-white transition-colors">
+                <Link href="/products#supply-chain" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
                   Fleet &amp; Logistics WMS
                 </Link>
               </li>
               <li>
                 <Link
                   href="/products"
-                  className="inline-flex items-center gap-1 font-semibold text-[#F03E2F] hover:underline pt-1 text-xs"
+                  className="inline-flex items-center gap-1 font-semibold text-[#E5484D] hover:underline pt-1 text-xs"
                 >
                   <span>Xem tất cả sản phẩm</span>
                   <IconArrowUpRight className="size-3" />
@@ -100,22 +100,22 @@ export function Footer() {
 
           {/* Cột 3: Tài nguyên & Lập trình viên */}
           <div>
-            <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-[#1C1917] dark:text-stone-200">
+            <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-[#18181B] dark:text-zinc-200">
               Tài nguyên
             </h4>
             <ul className="mt-4 space-y-3 text-sm">
               <li>
-                <a href={DOCS_URL} className="hover:text-[#1C1917] dark:hover:text-white transition-colors">
+                <a href={DOCS_URL} className="hover:text-[#18181B] dark:hover:text-white transition-colors">
                   Tài liệu kỹ thuật (Docs)
                 </a>
               </li>
               <li>
-                <Link href="/blog" className="hover:text-[#1C1917] dark:hover:text-white transition-colors">
+                <Link href="/blog" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
                   Bài viết &amp; Kỹ thuật (Blog)
                 </Link>
               </li>
               <li>
-                <a href={`${DOCS_URL}/docs/workers-hub`} className="hover:text-[#1C1917] dark:hover:text-white transition-colors">
+                <a href={`${DOCS_URL}/docs/workers-hub`} className="hover:text-[#18181B] dark:hover:text-white transition-colors">
                   Hướng dẫn cài đặt SDK
                 </a>
               </li>
@@ -124,10 +124,10 @@ export function Footer() {
                   href="https://github.com/hnamhocit"
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-[#1C1917] dark:hover:text-white transition-colors flex items-center gap-1.5"
+                  className="hover:text-[#18181B] dark:hover:text-white transition-colors flex items-center gap-1.5"
                 >
                   <span>GitHub @hnamhocit</span>
-                  <IconArrowUpRight className="size-3 text-stone-400" />
+                  <IconArrowUpRight className="size-3 text-zinc-400" />
                 </a>
               </li>
               <li>
@@ -135,10 +135,10 @@ export function Footer() {
                   href="https://facebook.com/hnamhocit"
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-[#1C1917] dark:hover:text-white transition-colors flex items-center gap-1.5"
+                  className="hover:text-[#18181B] dark:hover:text-white transition-colors flex items-center gap-1.5"
                 >
                   <span>Facebook @hnamhocit</span>
-                  <IconArrowUpRight className="size-3 text-stone-400" />
+                  <IconArrowUpRight className="size-3 text-zinc-400" />
                 </a>
               </li>
             </ul>
@@ -146,27 +146,27 @@ export function Footer() {
 
           {/* Cột 4: Chính sách & Pháp lý */}
           <div>
-            <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-[#1C1917] dark:text-stone-200">
+            <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-[#18181B] dark:text-zinc-200">
               Chính sách
             </h4>
             <ul className="mt-4 space-y-3 text-sm">
               <li>
-                <Link href="/terms" className="hover:text-[#1C1917] dark:hover:text-white transition-colors">
+                <Link href="/terms" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
                   Điều khoản dịch vụ
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="hover:text-[#1C1917] dark:hover:text-white transition-colors">
+                <Link href="/privacy" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
                   Chính sách bảo mật thông tin
                 </Link>
               </li>
               <li>
-                <Link href="/#philosophy" className="hover:text-[#1C1917] dark:hover:text-white transition-colors">
+                <Link href="/#philosophy" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
                   Triết lý chủ quyền dữ liệu
                 </Link>
               </li>
               <li>
-                <a href="mailto:support@vntez.net" className="hover:text-[#1C1917] dark:hover:text-white transition-colors">
+                <a href="mailto:support@vntez.net" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
                   Liên hệ: support@vntez.net
                 </a>
               </li>
@@ -175,9 +175,9 @@ export function Footer() {
         </div>
 
         {/* Bottom copyright row */}
-        <div className="mt-14 pt-6 border-t border-[#E7E5E4] dark:border-stone-800 flex flex-col sm:flex-row items-center justify-between text-xs text-[#78716C] dark:text-stone-400 gap-3">
+        <div className="mt-14 pt-6 border-t border-[#E4E4E7] dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between text-xs text-[#71717A] dark:text-zinc-400 gap-3">
           <div>© 2026 vntez. All rights reserved.</div>
-          <div className="flex items-center gap-4 font-mono text-xs text-stone-400">
+          <div className="flex items-center gap-4 font-mono text-xs text-zinc-400">
             <span className="flex items-center gap-1">
               <IconShieldCheck className="size-3.5 text-emerald-500" />
               Zero Vendor Lock-in

@@ -14,12 +14,12 @@ export async function GET() {
 
   if (!session) {
     return NextResponse.json(
-      { authenticated: false, user: null, accessToken: null },
+      { authenticated: false, user: null },
       { status: 401 }
     );
   }
 
-  const { user, accessToken } = session;
+  const { user } = session;
 
   // 1. Fetch real role & metadata from Supabase Auth & iam_user_roles
   let realRole = "viewer";
@@ -66,13 +66,13 @@ export async function GET() {
     permissions,
   };
 
-  // 3. Sliding session: extend persistent cookie lifespan for another 30 days
+  // Profile reads never extend credential lifetime.
   await refreshServerSessionCookie(enrichedUser);
 
   return NextResponse.json({
     authenticated: true,
     user: enrichedUser,
-    accessToken: accessToken ? `${accessToken.slice(0, 8)}...` : null,
+
   });
 }
 

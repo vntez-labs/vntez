@@ -1,3 +1,4 @@
+import { toPublicApp } from "@workspace/ui/lib/public-app";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { verifyAdminSession } from "@/lib/admin-guard";
@@ -31,17 +32,16 @@ const createAppSchema = z.object({
 export async function GET() {
   const [apps, metaMap] = await Promise.all([
     getStoredApps(),
-    fetchAppMetadataMap(),
+    fetchAppMetadataMap().catch(() => ({} as Awaited<ReturnType<typeof fetchAppMetadataMap>>)),
   ]);
 
   const enriched = apps.map((a) => {
     const meta = metaMap[a.id];
-    return {
-      ...a,
-      clientId: meta?.clientId || generateAppClientId(a.id),
-      redirectUris: meta?.redirectUris || [`https://${a.id}.vntez.net/auth/callback`],
-      isInternal: meta?.isInternal ?? true,
-    };
+    return toPublicApp(a, {
+      clientId: meta?.clientId || a.clientId || generateAppClientId(a.id),
+      redirectUris: meta?.redirectUris || a.redirectUris || [`https://${a.id}.vntez.net/auth/callback`],
+      isInternal: meta?.isInternal ?? a.isInternal ?? true,
+    });
   });
 
   return NextResponse.json({ success: true, apps: enriched });
@@ -86,7 +86,7 @@ export async function POST(req: Request) {
       category: category?.trim() || "Tiện ích & Hệ sinh thái",
       releaseDate: body.releaseDate || new Date().toLocaleDateString("vi-VN", { month: "2-digit", year: "numeric" }),
       platforms: platforms && platforms.length > 0 ? platforms : ["Web"],
-      color: color || "#fb291a",
+      color: color || "#E5484D",
       ctaLink: resolvedUrl || ctaLink || `/docs/${id}`,
       avatarUrl: avatarUrl || null,
       illustrationKey: illustrationKey || "ecosystem",

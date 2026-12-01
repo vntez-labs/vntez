@@ -82,38 +82,38 @@ const LEGAL_DOCUMENTS = [
   lastUpdated="2026-11-07"
 >
   <!-- Hero Section -->
-  <section class="text-center py-8 sm:py-12 border-b border-slate-200 dark:border-slate-800">
+  <section class="text-center py-8 sm:py-12 border-b border-zinc-200 dark:border-zinc-800">
     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-400 border border-red-200 dark:border-red-900/60 mb-4">
       <span class="w-2 h-2 rounded-full bg-red-500"></span>
       MINH BẠCH • AN TOÀN • CHỦ QUYỀN
     </div>
-    <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white max-w-3xl mx-auto leading-tight">
+    <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-zinc-900 dark:text-white max-w-3xl mx-auto leading-tight">
       Trung Tâm Pháp Lý & Cam Kết Dịch Vụ VNTEZ
     </h1>
-    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto mt-4 leading-relaxed font-normal">
+    <p class="text-base sm:text-lg text-zinc-600 dark:text-zinc-300 max-w-2xl mx-auto mt-4 leading-relaxed font-normal">
       Mọi điều khoản được xây dựng rõ ràng, không thuật ngữ đánh đố, bảo vệ quyền lợi tối đa cho lập trình viên và doanh nghiệp.
     </p>
   </section>
 
   <!-- 3 Trust Pillars -->
-  <section class="py-12 border-b border-slate-200 dark:border-slate-800">
+  <section class="py-12 border-b border-zinc-200 dark:border-zinc-800">
     <div class="text-center mb-8">
-      <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+      <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
         Triết Lý Vận Hành
       </h2>
-      <p class="text-xl font-bold text-slate-900 dark:text-white mt-1">
+      <p class="text-xl font-bold text-zinc-900 dark:text-white mt-1">
         3 Trụ Cột Cam Kết Không Thể Thỏa Hiệp
       </p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       {TRUST_PILLARS.map((pillar) => (
-        <div class="p-6 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition-all">
+        <div class="p-6 rounded-2xl bg-white dark:bg-[#27272A] border border-zinc-200 dark:border-zinc-800 shadow-xs hover:border-zinc-300 dark:hover:border-zinc-700 transition-all">
           <div class="text-3xl mb-3">{pillar.icon}</div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">
+          <h3 class="text-base font-bold text-zinc-900 dark:text-white mb-2">
             {pillar.title}
           </h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {pillar.description}
           </p>
         </div>
@@ -124,17 +124,17 @@ const LEGAL_DOCUMENTS = [
   <!-- Legal Documents Cards -->
   <section class="py-12">
     <div class="text-center mb-8">
-      <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+      <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
         Văn Bản Quy Chuẩn
       </h2>
-      <p class="text-xl font-bold text-slate-900 dark:text-white mt-1">
+      <p class="text-xl font-bold text-zinc-900 dark:text-white mt-1">
         Các Thỏa Thuận & Chính Sách Hiện Hành
       </p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       {LEGAL_DOCUMENTS.map((doc) => (
-        <div class="flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-xs hover:border-red-500/50 dark:hover:border-red-500/50 transition-all group">
+        <div class="flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-[#27272A] border border-zinc-200 dark:border-zinc-800 shadow-xs hover:border-red-500/50 dark:hover:border-red-500/50 transition-all group">
           <div>
             <div class="flex items-center justify-between gap-2 mb-4">
               <span class="text-2xl">{doc.icon}</span>
@@ -143,20 +143,20 @@ const LEGAL_DOCUMENTS = [
               </span>
             </div>
 
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
+            <h3 class="text-lg font-bold text-zinc-900 dark:text-white group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
               {doc.title}
             </h3>
-            <span class="text-[11px] font-mono text-slate-400 block mb-3">
+            <span class="text-[11px] font-mono text-zinc-400 block mb-3">
               {doc.subtitle} • Hiệu lực: {doc.effectiveDate}
             </span>
 
-            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+            <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4">
               {doc.description}
             </p>
 
-            <ul class="space-y-2 mb-6 border-t border-slate-100 dark:border-slate-800/80 pt-4">
+            <ul class="space-y-2 mb-6 border-t border-zinc-100 dark:border-zinc-800/80 pt-4">
               {doc.highlights.map((item) => (
-                <li class="flex items-start gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+                <li class="flex items-start gap-2 text-[11px] text-zinc-600 dark:text-zinc-300">
                   <span class="text-red-500 shrink-0 font-bold">✓</span>
                   <span>{item}</span>
                 </li>
@@ -166,7 +166,7 @@ const LEGAL_DOCUMENTS = [
 
           <a
             href={`/${doc.slug}`}
-            class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-xs text-white bg-slate-900 dark:bg-slate-800 hover:bg-red-600 dark:hover:bg-red-600 transition-colors shadow-xs"
+            class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-xs text-white bg-zinc-900 dark:bg-zinc-800 hover:bg-red-600 dark:hover:bg-red-600 transition-colors shadow-xs"
           >
             <span>Đọc văn bản chi tiết</span>
             <span class="group-hover:translate-x-1 transition-transform">→</span>
@@ -177,12 +177,12 @@ const LEGAL_DOCUMENTS = [
   </section>
 
   <!-- Human Contact Support Banner -->
-  <section class="mt-4 p-8 rounded-2xl bg-slate-100 dark:bg-[#161f30] border border-slate-200 dark:border-slate-800 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6">
+  <section class="mt-4 p-8 rounded-2xl bg-zinc-100 dark:bg-[#161f30] border border-zinc-200 dark:border-zinc-800 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6">
     <div class="space-y-1">
-      <h3 class="text-base font-bold text-slate-900 dark:text-white">
+      <h3 class="text-base font-bold text-zinc-900 dark:text-white">
         Cần Hỗ Trợ Pháp Lý Doanh Nghiệp Hoặc Ký Thỏa Thuận Riêng (DPA)?
       </h3>
-      <p class="text-xs text-slate-600 dark:text-slate-300">
+      <p class="text-xs text-zinc-600 dark:text-zinc-300">
         Bộ phận Pháp chế và Cán bộ Bảo vệ Dữ liệu (DPO) của VNTEZ luôn sẵn sàng đồng hành cùng bạn.
       </p>
     </div>

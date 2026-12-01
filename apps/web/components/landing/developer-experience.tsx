@@ -28,15 +28,15 @@ export function DeveloperExperience() {
       {/* Top Header Section */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-4">
         <div className="space-y-4 max-w-2xl">
-          <div className="text-xs font-mono font-bold tracking-wider text-[#F03E2F] uppercase">
+          <div className="text-xs font-mono font-bold tracking-wider text-[#E5484D] uppercase">
             TRẢI NGHIỆM PHÁT TRIỂN // SDK &amp; API
           </div>
 
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#1C1917] dark:text-white leading-[1.15] text-balance">
-            Đơn giản cho lập trình viên, mạnh mẽ cho <span className="text-[#F03E2F]">hệ thống</span>.
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#18181B] dark:text-white leading-[1.15] text-balance">
+            Đơn giản cho lập trình viên, mạnh mẽ cho <span className="text-[#E5484D]">hệ thống</span>.
           </h2>
 
-          <p className="text-base sm:text-lg text-[#57534E] dark:text-stone-300 leading-relaxed font-sans text-balance">
+          <p className="text-base sm:text-lg text-[#71717A] dark:text-zinc-300 leading-relaxed font-sans text-balance">
             Thư viện chính thức hỗ trợ TypeScript, C# (.NET 8) và REST API. Tương thích 100% chuẩn AWS S3 API và tích hợp sẵn giải pháp quản trị định danh &amp; phân quyền IAM.
           </p>
         </div>
@@ -47,24 +47,24 @@ export function DeveloperExperience() {
             href="https://github.com/hnamhocit"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E7E5E4] dark:border-stone-800 bg-white dark:bg-[#0c121e] px-4 py-2.5 text-xs font-semibold text-[#1C1917] dark:text-stone-200 hover:border-[#F03E2F]/40 hover:text-[#F03E2F] shadow-[0_1px_3px_rgba(28,25,23,0.03)] transition-all"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#E4E4E7] dark:border-zinc-800 bg-white dark:bg-[#202023] px-4 py-2.5 text-xs font-semibold text-[#18181B] dark:text-zinc-200 hover:border-[#E5484D]/40 hover:text-[#E5484D] shadow-[0_1px_3px_rgba(24,24,27,0.03)] transition-all"
           >
-            <IconBrandGithub className="size-4 text-stone-500" />
+            <IconBrandGithub className="size-4 text-zinc-500" />
             <span>Mã nguồn mở SDK</span>
           </a>
 
           <a
             href={process.env.NEXT_PUBLIC_DOCS_URL || "https://vntez-docs.vercel.app"}
-            className="inline-flex items-center gap-2 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 px-4 py-2.5 text-xs font-semibold text-[#1C1917] dark:text-stone-200 transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-4 py-2.5 text-xs font-semibold text-[#18181B] dark:text-zinc-200 transition-colors"
           >
-            <IconBook className="size-4 text-stone-500" />
+            <IconBook className="size-4 text-zinc-500" />
             <span>Tài liệu API</span>
           </a>
         </div>
       </div>
 
       {/* Code Card Shell with dark charcoal background (#141413) */}
-      <div className="rounded-2xl border border-white/[0.08] bg-[#141413] shadow-sm overflow-hidden text-stone-200 font-mono">
+      <div className="rounded-2xl border border-white/[0.08] bg-[#141413] shadow-sm overflow-hidden text-zinc-200 font-mono">
         {/* Top bar with tabs & actions */}
         <div className="flex flex-wrap items-center justify-between border-b border-white/[0.06] bg-black/40 px-4 sm:px-6 py-3 gap-3">
           {/* Language selector tabs */}
@@ -79,7 +79,7 @@ export function DeveloperExperience() {
                   className={`relative px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     isActive
                       ? "text-white"
-                      : "text-stone-400 hover:text-stone-200 hover:bg-white/[0.04]"
+                      : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04]"
                   }`}
                 >
                   {isActive && (
@@ -97,14 +97,14 @@ export function DeveloperExperience() {
 
           {/* Copy and Filename actions */}
           <div className="flex items-center gap-3">
-            <span className="text-xs text-stone-400 select-none hidden sm:inline">
+            <span className="text-xs text-zinc-400 select-none hidden sm:inline">
               {currentSnippet.filename}
             </span>
 
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] px-3 py-1.5 text-xs font-sans font-medium text-stone-300 hover:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] px-3 py-1.5 text-xs font-sans font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer"
             >
               {copied ? (
                 <>
@@ -138,13 +138,13 @@ export function DeveloperExperience() {
         </div>
 
         {/* Micro-benchmarking footer with authentic metadata */}
-        <div className="flex flex-wrap items-center justify-between border-t border-white/[0.06] bg-black/30 px-6 py-3 text-[11px] font-mono text-stone-400 gap-3">
+        <div className="flex flex-wrap items-center justify-between border-t border-white/[0.06] bg-black/30 px-6 py-3 text-[11px] font-mono text-zinc-400 gap-3">
           <div className="flex items-center gap-2">
-            <IconCode className="size-3.5 text-[#F03E2F]" />
+            <IconCode className="size-3.5 text-[#E5484D]" />
             <span>@vntez/sdk · TypeScript &amp; .NET 8 · MIT License</span>
           </div>
 
-          <div className="flex items-center gap-4 text-stone-400">
+          <div className="flex items-center gap-4 text-zinc-400">
             <span className="text-emerald-400 font-semibold">
               Kích thước: &lt; 8.4 KB (gzipped)
             </span>

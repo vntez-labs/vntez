@@ -16,7 +16,7 @@ const METHOD_STYLES: Record<string, string> = {
 
 export function MethodBadge({ method, className = "" }: MethodBadgeProps) {
   const upper = method.toUpperCase();
-  const style = METHOD_STYLES[upper] || "bg-slate-500/10 text-slate-600 border-slate-500/20";
+  const style = METHOD_STYLES[upper] || "bg-zinc-500/10 text-zinc-600 border-zinc-500/20";
 
   return (
     <span

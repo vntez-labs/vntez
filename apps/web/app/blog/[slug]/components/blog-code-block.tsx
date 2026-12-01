@@ -78,12 +78,12 @@ export function BlogCodeBlock({ code, language = "typescript" }: BlogCodeBlockPr
   };
 
   return (
-    <div className="my-6 rounded-2xl border border-slate-800 bg-[#0b0f19] shadow-xl overflow-hidden font-mono text-xs text-slate-100">
+    <div className="my-6 rounded-2xl border border-zinc-800 bg-[#18181B] shadow-xl overflow-hidden font-mono text-xs text-zinc-100">
       {/* Top Header */}
-      <div className="flex items-center justify-between border-b border-slate-800/80 bg-slate-950/60 px-4 py-2.5">
+      <div className="flex items-center justify-between border-b border-zinc-800/80 bg-zinc-950/60 px-4 py-2.5">
         <div className="flex items-center gap-2">
-          <Terminal className="h-3.5 w-3.5 text-slate-400" />
-          <span className="text-[11px] font-bold font-mono tracking-wider text-slate-400">
+          <Terminal className="h-3.5 w-3.5 text-zinc-400" />
+          <span className="text-[11px] font-bold font-mono tracking-wider text-zinc-400">
             {displayLang}
           </span>
         </div>
@@ -92,7 +92,7 @@ export function BlogCodeBlock({ code, language = "typescript" }: BlogCodeBlockPr
           type="button"
           onClick={handleCopy}
           aria-label="Sao chép mã nguồn"
-          className="flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/70 transition-colors cursor-pointer"
         >
           {copied ? (
             <>
@@ -101,7 +101,7 @@ export function BlogCodeBlock({ code, language = "typescript" }: BlogCodeBlockPr
             </>
           ) : (
             <>
-              <Copy className="h-3.5 w-3.5 text-slate-400" />
+              <Copy className="h-3.5 w-3.5 text-zinc-400" />
               <span className="text-[11px]">Sao chép</span>
             </>
           )}
@@ -111,7 +111,7 @@ export function BlogCodeBlock({ code, language = "typescript" }: BlogCodeBlockPr
       {/* Code Display with Line Numbers & Highlighted Tokens */}
       <div className="flex overflow-x-auto p-4 leading-relaxed">
         {lines.length > 1 && (
-          <div className="select-none pr-4 text-right text-slate-600 font-mono border-r border-slate-800/80 mr-4 shrink-0">
+          <div className="select-none pr-4 text-right text-zinc-600 font-mono border-r border-zinc-800/80 mr-4 shrink-0">
             {lines.map((_, i) => (
               <div key={i}>{i + 1}</div>
             ))}

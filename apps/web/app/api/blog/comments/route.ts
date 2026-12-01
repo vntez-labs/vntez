@@ -1,3 +1,4 @@
+import { verifyAdminSession } from "@/lib/admin-guard";
 import { NextResponse } from "next/server";
 import { addComment, deleteComment, getLiveBlogPosts } from "@/lib/blog-storage";
 
@@ -42,6 +43,8 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  const auth = await verifyAdminSession();
+  if (!auth.authorized) return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {
     const { searchParams } = new URL(req.url);
     const slug = searchParams.get("slug");

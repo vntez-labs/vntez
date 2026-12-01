@@ -32,7 +32,7 @@ export function BlogCard({ post, onEdit, onDelete }: BlogCardProps) {
           ) : (
             <div
               className="flex h-full w-full items-center justify-center text-white/90 shadow-2xs relative"
-              style={{ backgroundColor: post.color || "#fb291a" }}
+              style={{ backgroundColor: post.color || "#E5484D" }}
             >
               <Newspaper className="h-10 w-10 opacity-70" />
               <div className="absolute inset-0 bg-black/20 pointer-events-none" />
@@ -45,7 +45,7 @@ export function BlogCard({ post, onEdit, onDelete }: BlogCardProps) {
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-black/60 text-white backdrop-blur-md shadow-xs border border-white/20">
                 <span
                   className="size-1.5 rounded-full"
-                  style={{ backgroundColor: post.color || "#fb291a" }}
+                  style={{ backgroundColor: post.color || "#E5484D" }}
                 />
                 {post.category}
               </span>

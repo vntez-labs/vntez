@@ -25,32 +25,32 @@ export function DiagramSvgCanvas({
         {/* Auxiliary Direct Inter-Service Meshes */}
         <path
           d="M 90 74 L 90 206"
-          stroke="#E7E5E4"
+          stroke="#E4E4E7"
           strokeWidth="1.2"
           strokeDasharray="3 3"
-          className="opacity-40 dark:opacity-30 dark:stroke-stone-700"
+          className="opacity-40 dark:opacity-30 dark:stroke-zinc-700"
         />
         <path
           d="M 450 74 L 450 206"
-          stroke="#E7E5E4"
+          stroke="#E4E4E7"
           strokeWidth="1.2"
           strokeDasharray="3 3"
-          className="opacity-40 dark:opacity-30 dark:stroke-stone-700"
+          className="opacity-40 dark:opacity-30 dark:stroke-zinc-700"
         />
         <path
           d="M 152 40 C 270 12, 270 12, 388 40"
-          stroke="#E7E5E4"
+          stroke="#E4E4E7"
           strokeWidth="1.2"
           strokeDasharray="4 4"
-          className="opacity-40 dark:opacity-30 dark:stroke-stone-700"
+          className="opacity-40 dark:opacity-30 dark:stroke-zinc-700"
         />
         {/* Bottom Data Bus Trunk */}
         <path
           d="M 270 172 L 270 216"
-          stroke="#E7E5E4"
+          stroke="#E4E4E7"
           strokeWidth="1.2"
           strokeDasharray="3 3"
-          className="opacity-50 dark:opacity-30 dark:stroke-stone-700"
+          className="opacity-50 dark:opacity-30 dark:stroke-zinc-700"
         />
 
         {/* 5 Inter-Service Paths connecting to vntez CORE */}
@@ -61,17 +61,17 @@ export function DiagramSvgCanvas({
               <path
                 d={p.d}
                 fill="none"
-                stroke={isActive ? "#F03E2F" : "#E7E5E4"}
+                stroke={isActive ? "#E5484D" : "#E4E4E7"}
                 strokeWidth={isActive ? "2.5" : "1.5"}
                 strokeOpacity={isActive ? 1 : 0.5}
-                className="transition-all duration-300 dark:stroke-stone-700"
-                style={isActive ? { stroke: "#F03E2F" } : undefined}
+                className="transition-all duration-300 dark:stroke-zinc-700"
+                style={isActive ? { stroke: "#E5484D" } : undefined}
               />
               {isActive && (
                 <path
                   d={p.d}
                   fill="none"
-                  stroke="#F03E2F"
+                  stroke="#E5484D"
                   strokeWidth="2.5"
                   strokeDasharray="6 8"
                   strokeLinecap="round"
@@ -95,7 +95,7 @@ export function DiagramSvgCanvas({
           const isActive = isAll || activeStep === p.stepId
           if (!isActive) return null
           return (
-            <circle key={`particle-${p.stepId}`} r="3.5" fill="#F03E2F">
+            <circle key={`particle-${p.stepId}`} r="3.5" fill="#E5484D">
               <animateMotion dur="1.6s" repeatCount="indefinite" path={p.d} />
             </circle>
           )
@@ -113,16 +113,16 @@ export function DiagramSvgCanvas({
             height="64"
             rx="14"
             className="fill-white dark:fill-[#121927]"
-            stroke={isAll ? "#F03E2F" : "#E7E5E4"}
+            stroke={isAll ? "#E5484D" : "#E4E4E7"}
             strokeWidth={isAll ? "2" : "1.2"}
-            style={isAll ? { stroke: "#F03E2F" } : undefined}
+            style={isAll ? { stroke: "#E5484D" } : undefined}
           />
-          <circle cx="218" cy="130" r="3.5" fill="#F03E2F" />
+          <circle cx="218" cy="130" r="3.5" fill="#E5484D" />
           <text
             x="270"
             y="134"
             textAnchor="middle"
-            className="text-[12px] font-bold font-mono fill-[#1C1917] dark:fill-white"
+            className="text-[12px] font-bold font-mono fill-[#18181B] dark:fill-white"
           >
             vntez CORE
           </text>
@@ -130,7 +130,7 @@ export function DiagramSvgCanvas({
             x="270"
             y="153"
             textAnchor="middle"
-            className="text-[9px] font-mono fill-[#78716C] dark:fill-stone-400"
+            className="text-[9px] font-mono fill-[#71717A] dark:fill-zinc-400"
           >
             Event Bus &amp; Gateway
           </text>
@@ -153,15 +153,15 @@ export function DiagramSvgCanvas({
                 height={node.h}
                 rx="12"
                 className="fill-white dark:fill-[#121927]"
-                stroke={isActive ? "#F03E2F" : "#E7E5E4"}
+                stroke={isActive ? "#E5484D" : "#E4E4E7"}
                 strokeWidth={isActive ? "2" : "1"}
-                style={isActive ? { stroke: "#F03E2F" } : undefined}
+                style={isActive ? { stroke: "#E5484D" } : undefined}
               />
               <circle
                 cx={node.x + 14}
                 cy={node.y + 19}
                 r="2.5"
-                fill={isActive ? "#F03E2F" : "#D6D3D1"}
+                fill={isActive ? "#E5484D" : "#D4D4D8"}
               />
               <text
                 x={cx + 4}
@@ -169,8 +169,8 @@ export function DiagramSvgCanvas({
                 textAnchor="middle"
                 className={`text-[11px] font-bold font-mono transition-colors ${
                   isActive
-                    ? "fill-[#F03E2F]"
-                    : "fill-[#1C1917] dark:fill-stone-200"
+                    ? "fill-[#E5484D]"
+                    : "fill-[#18181B] dark:fill-zinc-200"
                 }`}
               >
                 {node.title}
@@ -179,7 +179,7 @@ export function DiagramSvgCanvas({
                 x={cx}
                 y={node.y + 38}
                 textAnchor="middle"
-                className="text-[9px] font-mono fill-[#78716C] dark:fill-stone-400"
+                className="text-[9px] font-mono fill-[#71717A] dark:fill-zinc-400"
               >
                 {node.subtitle}
               </text>

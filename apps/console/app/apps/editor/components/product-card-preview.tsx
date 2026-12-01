@@ -44,13 +44,13 @@ export function ProductCardPreview({
       <article className="w-full max-w-sm mx-auto flex flex-col justify-between group pt-2">
         <div>
           {/* Thumbnail Box */}
-          <div className="relative aspect-[16/10] w-full rounded-2xl bg-zinc-50 dark:bg-[#0c121e] flex items-center justify-center p-6 sm:p-8 overflow-hidden shadow-xs border border-zinc-100 dark:border-zinc-800/80">
+          <div className="relative aspect-[16/10] w-full rounded-2xl bg-zinc-50 dark:bg-[#202023] flex items-center justify-center p-6 sm:p-8 overflow-hidden shadow-xs border border-zinc-100 dark:border-zinc-800/80">
             {/* Category badge */}
             <div className="absolute top-3.5 left-3.5 z-10">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-white dark:bg-[#131b2e] text-zinc-700 dark:text-zinc-300 shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-white dark:bg-[#27272A] text-zinc-700 dark:text-zinc-300 shadow-2xs">
                 <span
                   className="size-1.5 rounded-full"
-                  style={{ backgroundColor: color || "#fb291a" }}
+                  style={{ backgroundColor: color || "#E5484D" }}
                 />
                 {category || "Danh mục"}
               </span>
@@ -67,7 +67,7 @@ export function ProductCardPreview({
             ) : (
               <div
                 className="size-20 rounded-2xl flex items-center justify-center text-white shadow-sm"
-                style={{ backgroundColor: color || "#fb291a" }}
+                style={{ backgroundColor: color || "#E5484D" }}
               >
                 <Layers className="size-10 opacity-80" />
               </div>

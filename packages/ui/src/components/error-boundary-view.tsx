@@ -93,7 +93,7 @@ export function ErrorBoundaryView({
 
           <a
             href={homeHref}
-            className="inline-flex items-center gap-2 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#0c121e] px-6 py-2.5 text-xs sm:text-sm font-semibold text-foreground shadow-2xs transition-all hover:bg-zinc-50 dark:hover:bg-zinc-800"
+            className="inline-flex items-center gap-2 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#202023] px-6 py-2.5 text-xs sm:text-sm font-semibold text-foreground shadow-2xs transition-all hover:bg-zinc-50 dark:hover:bg-zinc-800"
           >
             <Home className="h-4 w-4 text-muted-foreground" />
             <span>Về trang chủ</span>
@@ -103,7 +103,7 @@ export function ErrorBoundaryView({
         {/* Technical Diagnostics Terminal Accordion */}
         {error.message && (
           <div className="pt-6 text-left">
-            <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#0c121e] shadow-xs overflow-hidden">
+            <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#202023] shadow-xs overflow-hidden">
               <div className="flex items-center justify-between p-3.5 bg-zinc-50/70 dark:bg-zinc-900/40 border-b border-zinc-100 dark:border-zinc-800">
                 <button
                   type="button"
@@ -163,7 +163,7 @@ export function ErrorBoundaryView({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left">
             <a
               href={docsHref}
-              className="flex items-center gap-3 rounded-xl border border-zinc-200/70 bg-white dark:bg-[#0c121e] p-3 shadow-2xs hover:border-primary/40 transition-colors"
+              className="flex items-center gap-3 rounded-xl border border-zinc-200/70 bg-white dark:bg-[#202023] p-3 shadow-2xs hover:border-primary/40 transition-colors"
             >
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 shrink-0">
                 <BookOpen className="h-4 w-4" />
@@ -176,7 +176,7 @@ export function ErrorBoundaryView({
 
             <a
               href={consoleHref}
-              className="flex items-center gap-3 rounded-xl border border-zinc-200/70 bg-white dark:bg-[#0c121e] p-3 shadow-2xs hover:border-primary/40 transition-colors"
+              className="flex items-center gap-3 rounded-xl border border-zinc-200/70 bg-white dark:bg-[#202023] p-3 shadow-2xs hover:border-primary/40 transition-colors"
             >
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0">
                 <LayoutDashboard className="h-4 w-4" />
@@ -189,7 +189,7 @@ export function ErrorBoundaryView({
 
             <a
               href="https://iam.vntez.cloud"
-              className="flex items-center gap-3 rounded-xl border border-zinc-200/70 bg-white dark:bg-[#0c121e] p-3 shadow-2xs hover:border-primary/40 transition-colors"
+              className="flex items-center gap-3 rounded-xl border border-zinc-200/70 bg-white dark:bg-[#202023] p-3 shadow-2xs hover:border-primary/40 transition-colors"
             >
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
                 <ShieldCheck className="h-4 w-4" />

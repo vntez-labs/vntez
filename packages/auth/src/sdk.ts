@@ -14,7 +14,7 @@
 
 'use client';
 
-import { VntezClient } from '@vntez/sdk';
+import { VntezClient, getUserInfo } from '@vntez/sdk';
 
 export const VNTEZ_DEFAULT_IAM_URL = 'https://vntez-iam.vercel.app';
 export const VNTEZ_DEFAULT_APP_ID = 'vntez';
@@ -66,10 +66,15 @@ export async function signInWithVntez(redirectUri?: string): Promise<void> {
 }
 
 /**
- * Returns true when the SDK holds an access token for the current app.
+ * Verifies the public-client credential with IAM; token presence is insufficient.
  */
-export function isVntezAuthenticated(): boolean {
-  return getVntezClient().auth.isAuthenticated();
+export async function isVntezAuthenticated(): Promise<boolean> {
+  const token = getVntezClient().auth.getToken();
+  if (!token) return false;
+  try {
+    await getUserInfo({ clientId: resolveVntezAppId(), iamUrl: resolveVntezIamUrl() }, token);
+    return true;
+  } catch { return false; }
 }
 
 /**

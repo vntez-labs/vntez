@@ -3,7 +3,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@workspace/auth/store";
-import { signOutFromVntez } from "@workspace/auth/sdk";
 import { fixVietnameseEncoding } from "@workspace/auth/encoding";
 import {
   LogOut,
@@ -169,7 +168,7 @@ export function UserDropdown() {
               onClick={async () => {
                 setIsOpen(false);
                 await logout();
-                signOutFromVntez(`${window.location.origin}/login`);
+                await useAuthStore.getState().logout();
               }}
               className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
             >

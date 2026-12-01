@@ -1,3 +1,5 @@
+import { commentDTO } from "@workspace/ui/lib/blog-comments";
+import { APP_PUBLIC_COLUMNS, toPublicApp } from "@workspace/ui/lib/public-app";
 import type { AppItem, BlogPostItem } from "./content-types.js";
 
 export const R2_WORKER_BASE =
@@ -9,7 +11,6 @@ const SUPABASE_REST_URL =
   "https://stbswcnsitztbusqrdhi.supabase.co";
 
 const SUPABASE_REST_KEY =
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
   process.env.SUPABASE_ANON_KEY ||
   "sb_publishable_Pjw68YY4m28WZaTUgiT17A_LZUhMGLx";
@@ -34,7 +35,7 @@ async function getR2SignedUrl(key: string): Promise<string | null> {
 export async function fetchLiveApps(): Promise<AppItem[]> {
   // 1. Fetch real apps directly from Supabase Postgres REST API
   try {
-    const res = await fetch(`${SUPABASE_REST_URL}/rest/v1/apps?select=*&order=created_at.desc`, {
+    const res = await fetch(`${SUPABASE_REST_URL}/rest/v1/apps?select=${APP_PUBLIC_COLUMNS}&order=name.asc`, {
       headers: {
         apikey: SUPABASE_REST_KEY,
         Authorization: `Bearer ${SUPABASE_REST_KEY}`,
@@ -44,20 +45,7 @@ export async function fetchLiveApps(): Promise<AppItem[]> {
     if (res.ok) {
       const rows = await res.json();
       if (Array.isArray(rows) && rows.length > 0) {
-        return rows.map((r: Record<string, unknown>) => ({
-          id: String(r.id),
-          name: String(r.name || ""),
-          category: String(r.category || ""),
-          description: String(r.description || ""),
-          releaseDate: typeof r.release_date === "string" ? r.release_date : undefined,
-          platforms: Array.isArray(r.platforms) ? r.platforms.map(String) : [],
-          color: typeof r.color === "string" ? r.color : "#fb291a",
-          ctaLink: typeof r.cta_link === "string" ? r.cta_link : `/docs/${r.id}`,
-          avatarUrl: typeof r.avatar_url === "string" ? r.avatar_url : null,
-          illustrationKey: (r.illustration_key as AppItem["illustrationKey"]) || "ecosystem",
-          status: (r.status as AppItem["status"]) || "active",
-          updatedAt: typeof r.updated_at === "string" ? r.updated_at : new Date().toISOString(),
-        }));
+        return rows.map((row: Record<string, unknown>) => toPublicApp(row));
       }
     }
   } catch (err) {
@@ -72,7 +60,7 @@ export async function fetchLiveApps(): Promise<AppItem[]> {
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data)) {
-          return data;
+          return data.map((item) => toPublicApp(item));
         }
       }
     }
@@ -95,13 +83,18 @@ export async function fetchLiveBlogPosts(): Promise<BlogPostItem[]> {
     if (res.ok) {
       const rows = await res.json();
       if (Array.isArray(rows) && rows.length > 0) {
+        const response = await fetch(`${SUPABASE_REST_URL}/rest/v1/blog_comments?select=*&order=created_at.desc`, {
+          headers: { apikey: SUPABASE_REST_KEY, Authorization: `Bearer ${SUPABASE_REST_KEY}` }, cache: "no-store",
+        });
+        if (!response.ok) throw new Error("Comment lookup unavailable");
+        const comments: Record<string, any>[] = await response.json();
         return rows.map((r: Record<string, unknown>) => ({
           slug: String(r.slug),
           title: String(r.title || ""),
           excerpt: String(r.excerpt || ""),
           content: String(r.content || ""),
           category: String(r.category || ""),
-          color: typeof r.color === "string" ? r.color : "#fb291a",
+          color: typeof r.color === "string" ? r.color : "#E5484D",
           author: String(r.author || ""),
           date: String(r.date || ""),
           readTime: String(r.read_time || "5 phút đọc"),
@@ -111,7 +104,7 @@ export async function fetchLiveBlogPosts(): Promise<BlogPostItem[]> {
           illustrationKey: typeof r.illustration_key === "string" ? r.illustration_key : undefined,
           thumbnailUrl: typeof r.thumbnail_url === "string" ? r.thumbnail_url : undefined,
           status: (r.status as BlogPostItem["status"]) || "published",
-          comments: Array.isArray(r.comments) ? (r.comments as BlogPostItem["comments"]) : [],
+          comments: comments.filter(c => c.post_slug === r.slug).map(commentDTO),
           updatedAt: typeof r.updated_at === "string" ? r.updated_at : new Date().toISOString(),
         }));
       }

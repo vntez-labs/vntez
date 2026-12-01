@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises"
+import { join } from "node:path"
 import { ImageResponse } from "next/og"
 
 export const alt = "VNTEZ Console — Trung tâm Điều hành BaaS & Quản trị Bảo mật"
@@ -7,7 +9,9 @@ export const size = {
 }
 export const contentType = "image/png"
 
-export default function Image() {
+export default async function Image() {
+  const logo = await readFile(join(process.cwd(), "public/logo.png"));
+  const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
   return new ImageResponse(
     (
       <div
@@ -18,7 +22,7 @@ export default function Image() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "70px 80px",
-          background: "linear-gradient(135deg, #070a12 0%, #0c121e 50%, #170707 100%)",
+          background: "#18181B",
           color: "#ffffff",
           fontFamily: "sans-serif",
           position: "relative",
@@ -32,7 +36,7 @@ export default function Image() {
             right: "-50px",
             width: "550px",
             height: "550px",
-            background: "radial-gradient(circle, rgba(251, 41, 26, 0.22) 0%, transparent 65%)",
+            background: "radial-gradient(circle, rgba(229, 72, 77, 0.22) 0%, transparent 65%)",
             filter: "blur(50px)",
           }}
         />
@@ -40,24 +44,13 @@ export default function Image() {
         {/* Top Header: Logo & Status Badge */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-            <svg
-              width="48"
-              height="48"
-              viewBox="0 0 100 100"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path d="M 16 22 L 38 22 L 52 74 L 40 86 L 16 22 Z" fill="#fb291a" />
-              <path d="M 40 86 L 52 74 L 72 40 L 84 40 L 54 86 L 40 86 Z" fill="#fb291a" />
-              <path d="M 64 22 L 86 22 L 75 38 L 53 38 L 64 22 Z" fill="#ff7a50" />
-              <path d="M 75 20 L 92 20 L 81 32 L 67 32 L 75 20 Z" fill="#ff7a50" />
-            </svg>
+            <img src={logoSrc} alt="VNTEZ" width={56} height={56} style={{ objectFit: "contain" }} />
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <span style={{ fontSize: "12px", fontFamily: "monospace", letterSpacing: "0.15em", color: "#fb291a", textTransform: "uppercase" }}>
+              <span style={{ fontSize: "12px", fontFamily: "monospace", letterSpacing: "0.15em", color: "#E5484D", textTransform: "uppercase" }}>
                 Management Console
               </span>
-              <span style={{ fontSize: "32px", fontWeight: "bold", letterSpacing: "-0.03em" }}>
-                VNTEZ <span style={{ color: "#fb291a" }}>CONSOLE</span>
+              <span style={{ fontSize: "32px", fontWeight: "bold", letterSpacing: "-0.03em", display: "flex", gap: "8px" }}>
+                VNTEZ <span style={{ color: "#E5484D" }}>CONSOLE</span>
               </span>
             </div>
           </div>
@@ -93,6 +86,8 @@ export default function Image() {
         <div style={{ display: "flex", flexDirection: "column", gap: "18px", maxWidth: "980px" }}>
           <h1
             style={{
+              display: "flex",
+              flexDirection: "column",
               fontSize: "56px",
               fontWeight: 800,
               lineHeight: 1.15,
@@ -100,13 +95,13 @@ export default function Image() {
               margin: 0,
             }}
           >
-            Bảng Điều Khiển Quản Trị <br />
-            <span style={{ color: "#fb291a" }}>Hạ Tầng BaaS & Dịch Vụ Biên.</span>
+            <span>Bảng Điều Khiển Quản Trị</span>
+            <span style={{ color: "#E5484D" }}>Hạ Tầng BaaS & Dịch Vụ Biên.</span>
           </h1>
           <p
             style={{
               fontSize: "20px",
-              color: "#94a3b8",
+              color: "#A1A1AA",
               lineHeight: 1.5,
               margin: 0,
             }}

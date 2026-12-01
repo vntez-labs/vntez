@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { KeyRound, ArrowRight, Loader2 } from "lucide-react";
-import { getVntezClient } from "@workspace/auth/sdk";
 
 export function LoginButton() {
   const [isLoading, setIsLoading] = useState(false);
@@ -10,10 +9,7 @@ export function LoginButton() {
   const handleSignIn = async () => {
     try {
       setIsLoading(true);
-      const vntez = getVntezClient();
-      await vntez.auth.signIn({
-        redirectUri: `${window.location.origin}/auth/callback`,
-      });
+      window.location.assign(`/api/auth/login${window.location.search}`);
     } catch (err) {
       console.error("VNTEZ IAM sign in failed:", err);
       setIsLoading(false);
@@ -25,7 +21,7 @@ export function LoginButton() {
       type="button"
       onClick={handleSignIn}
       disabled={isLoading}
-      className="w-full h-12 rounded-xl bg-[#fb291a] hover:bg-[#e02012] disabled:opacity-75 text-white font-semibold text-sm flex items-center justify-between px-6 transition-colors cursor-pointer shadow-xs group"
+      className="w-full h-12 rounded-xl bg-[#E5484D] hover:bg-[#BE3038] disabled:opacity-75 text-white font-semibold text-sm flex items-center justify-between px-6 transition-colors cursor-pointer shadow-xs group"
     >
       <div className="flex items-center gap-3">
         {isLoading ? (

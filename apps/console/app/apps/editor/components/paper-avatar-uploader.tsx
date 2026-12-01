@@ -39,7 +39,7 @@ export function PaperAvatarUploader({
           ) : (
             <div
               className="flex h-20 w-20 items-center justify-center rounded-2xl text-white font-bold shadow-sm transition-transform"
-              style={{ backgroundColor: color || "#fb291a" }}
+              style={{ backgroundColor: color || "#E5484D" }}
             >
               <ImageIcon className="h-9 w-9 opacity-80" />
             </div>

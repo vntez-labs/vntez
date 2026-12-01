@@ -21,11 +21,11 @@ export default async function PrivacyPage() {
           <span>CHÍNH SÁCH BẢO MẬT & QUYỀN RIÊNG TƯ</span>
         </div>
 
-        <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
           {doc?.title || "Chính sách Bảo vệ Dữ liệu & Quyền riêng tư"}
         </h1>
 
-        <p className="text-sm text-slate-500 font-mono">
+        <p className="text-sm text-zinc-500 font-mono">
           Phiên bản {doc?.version || "2.5.0"} • Hiệu lực từ: {doc?.effectiveDate || "01/01/2026"} • Tuân thủ Nghị định 13/2023/NĐ-CP
         </p>
       </div>
@@ -33,13 +33,13 @@ export default async function PrivacyPage() {
       {doc?.content ? (
         <BlogMarkdownReader content={doc.content} />
       ) : (
-        <div className="space-y-6 text-sm text-slate-700 dark:text-slate-300">
+        <div className="space-y-6 text-sm text-zinc-700 dark:text-zinc-300">
           <p>Dữ liệu đang được đồng bộ từ cơ sở dữ liệu chính...</p>
         </div>
       )}
 
-      <div className="pt-6 border-t border-black/[0.06] dark:border-white/[0.06] flex items-center justify-between text-xs text-slate-500">
-        <Link href="/" className="text-[#fb291a] font-semibold hover:underline">
+      <div className="pt-6 border-t border-black/[0.06] dark:border-white/[0.06] flex items-center justify-between text-xs text-zinc-500">
+        <Link href="/" className="text-[#E5484D] font-semibold hover:underline">
           ← Quay về trang chủ
         </Link>
         <Link href="/terms" className="hover:underline">

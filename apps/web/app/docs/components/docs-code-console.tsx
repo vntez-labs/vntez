@@ -87,7 +87,7 @@ export function DocsCodeConsole({
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm transition-all cursor-pointer ${
               activeMode === "request"
                 ? "bg-white/20 text-white font-semibold shadow-xs"
-                : "text-slate-400 hover:text-white"
+                : "text-zinc-400 hover:text-white"
             }`}
           >
             <Code2 className="h-4 w-4" />
@@ -105,7 +105,7 @@ export function DocsCodeConsole({
                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer ${
                   isSelected
                     ? `${meta.pill} ring-1 font-semibold shadow-xs`
-                    : "text-slate-400 hover:text-white hover:bg-white/5 font-medium"
+                    : "text-zinc-400 hover:text-white hover:bg-white/5 font-medium"
                 }`}
               >
                 <span
@@ -124,7 +124,7 @@ export function DocsCodeConsole({
         {/* Copy Button */}
         <button
           onClick={() => onCopy(copyKey, activeContent)}
-          className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/20 hover:text-white transition-all cursor-pointer shadow-xs active:scale-95"
+          className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-white/20 hover:text-white transition-all cursor-pointer shadow-xs active:scale-95"
         >
           {copiedId === copyKey ? (
             <>
@@ -133,7 +133,7 @@ export function DocsCodeConsole({
             </>
           ) : (
             <>
-              <Copy className="h-3.5 w-3.5 text-slate-300" />
+              <Copy className="h-3.5 w-3.5 text-zinc-300" />
               <span>Sao chép</span>
             </>
           )}
@@ -163,7 +163,7 @@ export function DocsCodeConsole({
                     className={`relative z-10 ${
                       isActive
                         ? "text-white font-semibold"
-                        : "text-slate-400 hover:text-white"
+                        : "text-zinc-400 hover:text-white"
                     }`}
                   >
                     {tab.label}
@@ -174,7 +174,7 @@ export function DocsCodeConsole({
           </div>
         )
       ) : (
-        <div className="px-3.5 py-2 rounded-xl text-xs sm:text-sm leading-relaxed border bg-white/[0.04] border-white/10 text-slate-200">
+        <div className="px-3.5 py-2 rounded-xl text-xs sm:text-sm leading-relaxed border bg-white/[0.04] border-white/10 text-zinc-200">
           <span className="font-bold font-mono text-primary mr-1.5">
             {selectedResponse.status}
           </span>
@@ -184,7 +184,7 @@ export function DocsCodeConsole({
 
       {/* Full-height Code Display with Smooth Fade/Slide Animation */}
       <div className="rounded-2xl border border-white/10 bg-[#12141d] p-4 sm:p-5 font-mono shadow-2xl">
-        <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10 text-xs text-slate-400">
+        <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10 text-xs text-zinc-400">
           <span className="flex items-center gap-2 font-mono">
             <Terminal className="h-4 w-4 text-primary" />
             {activeMode === "request"
@@ -215,13 +215,13 @@ export function DocsCodeConsole({
       </div>
 
       {/* External Tester Link */}
-      <div className="pt-2 flex items-center justify-between text-xs text-slate-400 border-t border-white/5">
+      <div className="pt-2 flex items-center justify-between text-xs text-zinc-400 border-t border-white/5">
         <span>Cần chạy thử trực tiếp?</span>
         <a
           href="https://iam.vntez.cloud/developers"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1.5 text-slate-300 hover:text-primary font-medium transition-colors"
+          className="flex items-center gap-1.5 text-zinc-300 hover:text-primary font-medium transition-colors"
         >
           <span>Mở VNTEZ Tester</span>
           <ExternalLink className="h-3.5 w-3.5" />

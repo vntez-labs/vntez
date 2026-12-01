@@ -29,24 +29,24 @@ export function DocsContentColumn({
       <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-black/[0.06] dark:border-white/[0.06]">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="font-semibold text-primary">{section.category}</span>
-          <span className="text-slate-300 dark:text-slate-600">•</span>
-          <span className="rounded-md bg-slate-100 dark:bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-300">
+          <span className="text-zinc-300 dark:text-zinc-600">•</span>
+          <span className="rounded-md bg-zinc-100 dark:bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-zinc-600 dark:text-zinc-300">
             {section.badge}
           </span>
-          <span className="text-slate-300 dark:text-slate-600">•</span>
+          <span className="text-zinc-300 dark:text-zinc-600">•</span>
           <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
             OpenAPI 3.1
           </span>
         </div>
 
         {/* View Toggle: Specs vs MDX */}
-        <div className="flex items-center gap-1 bg-slate-100 dark:bg-white/[0.06] p-1 rounded-xl text-xs">
+        <div className="flex items-center gap-1 bg-zinc-100 dark:bg-white/[0.06] p-1 rounded-xl text-xs">
           <button
             onClick={() => setViewFormat("spec")}
             className={`flex items-center gap-1.5 px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
               viewFormat === "spec"
-                ? "bg-white dark:bg-white/20 text-slate-900 dark:text-white font-semibold shadow-xs"
-                : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                ? "bg-white dark:bg-white/20 text-zinc-900 dark:text-white font-semibold shadow-xs"
+                : "text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
             }`}
           >
             <Code2 className="h-3.5 w-3.5" />
@@ -56,8 +56,8 @@ export function DocsContentColumn({
             onClick={() => setViewFormat("mdx")}
             className={`flex items-center gap-1.5 px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
               viewFormat === "mdx"
-                ? "bg-white dark:bg-white/20 text-slate-900 dark:text-white font-semibold shadow-xs"
-                : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                ? "bg-white dark:bg-white/20 text-zinc-900 dark:text-white font-semibold shadow-xs"
+                : "text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
             }`}
           >
             <FileText className="h-3.5 w-3.5 text-primary" />
@@ -76,10 +76,10 @@ export function DocsContentColumn({
       ) : (
         <>
           <div className="space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
               {section.title}
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
+            <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-3xl">
               {section.desc}
             </p>
           </div>
@@ -101,7 +101,7 @@ export function DocsContentColumn({
                 >
                   {method}
                 </span>
-                <code className="font-mono text-sm sm:text-base font-bold text-slate-900 dark:text-white select-all break-all">
+                <code className="font-mono text-sm sm:text-base font-bold text-zinc-900 dark:text-white select-all break-all">
                   {path}
                 </code>
               </div>
@@ -109,7 +109,7 @@ export function DocsContentColumn({
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => onCopy(`${section.id}-endpoint`, path)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-100 dark:hover:bg-white/5 transition-all cursor-pointer shrink-0"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-primary dark:hover:text-primary hover:bg-zinc-100 dark:hover:bg-white/5 transition-all cursor-pointer shrink-0"
                 >
                   {copiedId === `${section.id}-endpoint` ? (
                     <>
@@ -128,7 +128,7 @@ export function DocsContentColumn({
 
                 <button
                   onClick={() => onCopy(`${section.id}-mdx`, mdxSource)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-100 dark:hover:bg-white/5 transition-all cursor-pointer shrink-0"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-primary dark:hover:text-primary hover:bg-zinc-100 dark:hover:bg-white/5 transition-all cursor-pointer shrink-0"
                   title="Sao chép toàn bộ trang dạng MDX"
                 >
                   <FileText className="h-3.5 w-3.5" />
@@ -154,10 +154,10 @@ export function DocsContentColumn({
                   <Sparkles className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="font-semibold text-slate-900 dark:text-white">
+                  <p className="font-semibold text-zinc-900 dark:text-white">
                     Tích hợp 1 chạm bằng Cursor / Claude Code
                   </p>
-                  <p className="text-slate-500 dark:text-slate-400 text-xs">
+                  <p className="text-zinc-500 dark:text-zinc-400 text-xs">
                     Toàn bộ prompt định nghĩa mẫu sẵn sàng ở cột mã nguồn bên
                     phải.
                   </p>

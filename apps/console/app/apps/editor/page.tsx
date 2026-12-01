@@ -41,7 +41,7 @@ function AppsEditorContent() {
   const [id, setId] = useState("");
   const [category, setCategory] = useState("Dịch vụ Đám mây");
   const [description, setDescription] = useState("");
-  const [color, setColor] = useState("#fb291a");
+  const [color, setColor] = useState("#E5484D");
   const [platforms, setPlatforms] = useState<string[]>(["Web"]);
   const [ctaLink, setCtaLink] = useState("/docs");
   const [status, setStatus] = useState<"active" | "draft">("active");
@@ -60,7 +60,7 @@ function AppsEditorContent() {
             setId(found.id);
             setCategory(found.category || "Dịch vụ Đám mây");
             setDescription(found.description || "");
-            setColor(found.color || "#fb291a");
+            setColor(found.color || "#E5484D");
             setPlatforms(found.platforms || ["Web"]);
             setCtaLink(found.ctaLink || "/docs");
             setStatus(found.status || "active");
@@ -182,7 +182,7 @@ function AppsEditorContent() {
       )}
 
       {/* Full-width Paper Document Canvas - Direct Side-by-Side Split View */}
-      <div className="w-full max-w-full min-w-0 bg-white dark:bg-[#0c121e] rounded-3xl p-8 sm:p-12 lg:p-14 shadow-xs border border-zinc-200/70 dark:border-zinc-800/70">
+      <div className="w-full max-w-full min-w-0 bg-white dark:bg-[#202023] rounded-3xl p-8 sm:p-12 lg:p-14 shadow-xs border border-zinc-200/70 dark:border-zinc-800/70">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 w-full max-w-full">
           {/* Form Fields Column */}
           <div className="space-y-8">

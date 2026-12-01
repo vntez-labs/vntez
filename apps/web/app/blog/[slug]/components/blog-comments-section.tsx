@@ -116,11 +116,11 @@ export function BlogCommentsSection({ slug, initialComments }: BlogCommentsSecti
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <IconMessageCircle className="size-5 text-primary" />
-          <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+          <h3 className="font-display text-lg font-bold text-zinc-900 dark:text-white">
             Thảo luận & Phản hồi ({comments.length})
           </h3>
         </div>
-        <span className="text-xs text-slate-400 font-mono">
+        <span className="text-xs text-zinc-400 font-mono">
           {commentTree.length} chủ đề
         </span>
       </div>
@@ -128,9 +128,9 @@ export function BlogCommentsSection({ slug, initialComments }: BlogCommentsSecti
       {/* Root Comment Form */}
       <form
         onSubmit={handleRootSubmit}
-        className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-[#0c121e] border border-slate-200/80 dark:border-white/[0.06] space-y-3 text-xs"
+        className="p-4 sm:p-5 rounded-2xl bg-zinc-50 dark:bg-[#202023] border border-zinc-200/80 dark:border-white/[0.06] space-y-3 text-xs"
       >
-        <span className="font-semibold text-slate-800 dark:text-slate-200 block text-xs">
+        <span className="font-semibold text-zinc-800 dark:text-zinc-200 block text-xs">
           Để lại ý kiến hoặc câu hỏi của bạn
         </span>
 
@@ -141,7 +141,7 @@ export function BlogCommentsSection({ slug, initialComments }: BlogCommentsSecti
         )}
 
         {isAuthenticated && loggedInName ? (
-          <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white dark:bg-[#131b2e] ring-1 ring-slate-200/80 dark:ring-white/[0.08]">
+          <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white dark:bg-[#27272A] ring-1 ring-zinc-200/80 dark:ring-white/[0.08]">
             {user?.avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={user.avatar} alt={loggedInName} className="size-6 rounded-full object-cover" />
@@ -150,8 +150,8 @@ export function BlogCommentsSection({ slug, initialComments }: BlogCommentsSecti
                 {loggedInName.slice(0, 2).toUpperCase()}
               </div>
             )}
-            <span className="text-xs text-slate-700 dark:text-slate-300">
-              Đang bình luận với tư cách: <strong className="text-slate-900 dark:text-white font-semibold">{loggedInName}</strong>
+            <span className="text-xs text-zinc-700 dark:text-zinc-300">
+              Đang bình luận với tư cách: <strong className="text-zinc-900 dark:text-white font-semibold">{loggedInName}</strong>
             </span>
           </div>
         ) : (
@@ -166,10 +166,10 @@ export function BlogCommentsSection({ slug, initialComments }: BlogCommentsSecti
                   setAuthor(e.target.value);
                   if (error) setError(null);
                 }}
-                className="w-full rounded-xl bg-white dark:bg-[#131b2e] px-3 py-2 text-xs text-slate-900 dark:text-white ring-1 ring-slate-200 dark:ring-white/[0.1] focus:ring-primary focus:outline-hidden"
+                className="w-full rounded-xl bg-white dark:bg-[#27272A] px-3 py-2 text-xs text-zinc-900 dark:text-white ring-1 ring-zinc-200 dark:ring-white/[0.1] focus:ring-primary focus:outline-hidden"
               />
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-zinc-400">
               Hoặc{" "}
               <Link
                 href={`/api/auth/login?redirect=${encodeURIComponent(pathname || "/")}`}
@@ -191,7 +191,7 @@ export function BlogCommentsSection({ slug, initialComments }: BlogCommentsSecti
             setContent(e.target.value);
             if (error) setError(null);
           }}
-          className="w-full rounded-xl bg-white dark:bg-[#131b2e] p-3 text-xs text-slate-900 dark:text-white ring-1 ring-slate-200 dark:ring-white/[0.1] focus:ring-primary focus:outline-hidden resize-none"
+          className="w-full rounded-xl bg-white dark:bg-[#27272A] p-3 text-xs text-zinc-900 dark:text-white ring-1 ring-zinc-200 dark:ring-white/[0.1] focus:ring-primary focus:outline-hidden resize-none"
         />
 
         <div className="flex justify-end">
@@ -210,7 +210,7 @@ export function BlogCommentsSection({ slug, initialComments }: BlogCommentsSecti
       {/* Deep Nested Comment Threads List */}
       <div className="space-y-4 pt-2">
         {commentTree.length === 0 ? (
-          <p className="py-8 text-center text-xs text-slate-500 italic bg-slate-50/50 dark:bg-white/[0.02] rounded-2xl border border-dashed border-slate-200 dark:border-white/[0.06]">
+          <p className="py-8 text-center text-xs text-zinc-500 italic bg-zinc-50/50 dark:bg-white/[0.02] rounded-2xl border border-dashed border-zinc-200 dark:border-white/[0.06]">
             Chưa có bình luận nào. Hãy là người đầu tiên để lại ý kiến thảo luận!
           </p>
         ) : (

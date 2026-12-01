@@ -52,23 +52,21 @@ export const useAuthStore = create<AuthState>((set) => ({
     }),
 
   logout: async () => {
+    set({ status: 'loading', isLoading: true });
     try {
-      set({ status: 'loading', isLoading: true });
-      await fetch('/api/auth/logout', { method: 'POST' });
-    } catch (err) {
-      console.error('Logout error:', err);
-    } finally {
-      set({
-        user: null,
-        accessToken: null,
-        status: 'unauthenticated',
-        isAuthenticated: false,
-        isLoading: false,
-        error: null,
-      });
-      if (typeof window !== 'undefined') {
-        window.location.href = '/login';
-      }
+      const response = await fetch('/api/auth/logout', { method: 'POST' });
+      if (!response.ok) throw new Error('Local session logout failed');
+      try {
+        localStorage.removeItem('vntez_access_token');
+        localStorage.removeItem('vntez_user_profile');
+        sessionStorage.removeItem('vntez_oauth_state');
+        sessionStorage.removeItem('vntez_code_verifier');
+      } catch {}
+      set({ user: null, accessToken: null, status: 'unauthenticated',
+        isAuthenticated: false, isLoading: false, error: null });
+      window.location.href = '/';
+    } catch {
+      set({ status: 'idle', isLoading: false, error: 'Logout failed. Please retry.' });
     }
   },
 }));

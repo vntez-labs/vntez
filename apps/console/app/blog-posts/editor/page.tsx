@@ -152,7 +152,7 @@ function BlogEditorContent() {
         author: author.trim(),
         date: new Date().toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }),
         readTime: readTime.trim(),
-        color: "#fb291a",
+        color: "#E5484D",
         commentsCount: comments?.length || 0,
         likesCount,
         viewsCount,
@@ -215,7 +215,7 @@ function BlogEditorContent() {
 
       {/* Collapsible Metadata Section */}
       {showMeta && (
-        <div className={`w-full bg-white dark:bg-[#0c121e] rounded-2xl p-6 sm:p-8 shadow-xs border border-zinc-200/80 dark:border-zinc-800 ${isFullscreen ? "shrink-0 max-h-56 overflow-y-auto mb-3" : ""}`}>
+        <div className={`w-full bg-white dark:bg-[#202023] rounded-2xl p-6 sm:p-8 shadow-xs border border-zinc-200/80 dark:border-zinc-800 ${isFullscreen ? "shrink-0 max-h-56 overflow-y-auto mb-3" : ""}`}>
           <PaperBlogMeta
             title={title}
             setTitle={setTitle}
@@ -278,7 +278,7 @@ function BlogEditorContent() {
 
   if (isFullscreen) {
     return (
-      <div className="fixed inset-0 z-50 bg-white dark:bg-[#080c14] flex flex-col p-4 sm:p-6 overflow-hidden">
+      <div className="fixed inset-0 z-50 bg-white dark:bg-[#18181B] flex flex-col p-4 sm:p-6 overflow-hidden">
         {editorLayout}
       </div>
     );

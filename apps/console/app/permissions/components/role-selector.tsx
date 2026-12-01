@@ -91,7 +91,7 @@ export function RoleSelector() {
 
           {/* Searchable Dropdown Popover */}
           {isOpen && (
-            <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl bg-white dark:bg-[#0c121e] border border-zinc-200/80 dark:border-zinc-800 p-2 shadow-xl z-50 animate-in fade-in zoom-in-95 duration-100 flex flex-col">
+            <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl bg-white dark:bg-[#202023] border border-zinc-200/80 dark:border-zinc-800 p-2 shadow-xl z-50 animate-in fade-in zoom-in-95 duration-100 flex flex-col">
               <div className="relative mb-2">
                 <IconSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                 <input

@@ -1,7 +1,10 @@
+import { verifyAdminSession } from "@/lib/admin-guard";
 import { NextResponse } from "next/server";
 import { getStoredBlogPosts, saveStoredBlogPosts } from "@/lib/storage-content";
 
 export async function POST(req: Request) {
+  const auth = await verifyAdminSession();
+  if (!auth.authorized) return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {
     const { slug, action } = await req.json();
     if (!slug) {

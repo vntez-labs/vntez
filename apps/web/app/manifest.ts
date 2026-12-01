@@ -8,11 +8,11 @@ export default function manifest(): MetadataRoute.Manifest {
       "Hệ sinh thái công nghệ đa tầng: Hạ tầng lưu trữ Edge S3, Định danh & Phân quyền IAM (vntez-iam) và Bán lẻ Offline-First tại Việt Nam.",
     start_url: "/",
     display: "standalone",
-    background_color: "#080c14",
-    theme_color: "#fb291a",
+    background_color: "#FAFAFA",
+    theme_color: "#E5484D",
     icons: [
       {
-        src: "/icon.svg",
+        src: "/favicon.svg?v=2",
         sizes: "any",
         type: "image/svg+xml",
       },

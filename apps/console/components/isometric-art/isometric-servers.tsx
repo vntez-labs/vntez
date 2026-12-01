@@ -30,13 +30,13 @@ export function IsometricServers() {
 
         <circle cx="12" cy="52" r="2" fill="#10b981" />
         <circle cx="20" cy="56" r="2" fill="#06b6d4" />
-        <circle cx="12" cy="75" r="2" fill="#fb291a" />
+        <circle cx="12" cy="75" r="2" fill="#E5484D" />
         <circle cx="20" cy="79" r="2" fill="#10b981" />
         <circle cx="12" cy="98" r="2" fill="#10b981" />
         <circle cx="20" cy="102" r="2" fill="#10b981" />
 
-        <rect x="-8" y="125" width="96" height="20" rx="6" fill="#090d16" stroke="#fb291a" strokeWidth="1" />
-        <text x="40" y="139" textAnchor="middle" fontFamily="monospace" fontSize="9" fontWeight="bold" fill="#fb291a">
+        <rect x="-8" y="125" width="96" height="20" rx="6" fill="#202023" stroke="#E5484D" strokeWidth="1" />
+        <text x="40" y="139" textAnchor="middle" fontFamily="monospace" fontSize="9" fontWeight="bold" fill="#E5484D">
           SERVER: HAN-01
         </text>
       </g>
@@ -70,10 +70,10 @@ export function IsometricServers() {
         <circle cx="68" cy="48" r="2" fill="#06b6d4" />
         <circle cx="60" cy="75" r="2" fill="#10b981" />
         <circle cx="68" cy="71" r="2" fill="#10b981" />
-        <circle cx="60" cy="98" r="2" fill="#fb291a" />
+        <circle cx="60" cy="98" r="2" fill="#E5484D" />
         <circle cx="68" cy="94" r="2" fill="#10b981" />
 
-        <rect x="-8" y="125" width="96" height="20" rx="6" fill="#090d16" stroke="#06b6d4" strokeWidth="1" />
+        <rect x="-8" y="125" width="96" height="20" rx="6" fill="#202023" stroke="#06b6d4" strokeWidth="1" />
         <text x="40" y="139" textAnchor="middle" fontFamily="monospace" fontSize="9" fontWeight="bold" fill="#06b6d4">
           SERVER: SGN-02
         </text>

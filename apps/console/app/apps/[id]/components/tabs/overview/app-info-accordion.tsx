@@ -133,13 +133,13 @@ export function AppInfoAccordion({
             <div className="flex items-center gap-2">
               <input
                 type="color"
-                value={app.color || "#fb291a"}
+                value={app.color || "#E5484D"}
                 onChange={(e) => onUpdate({ color: e.target.value })}
                 className="h-10 w-12 rounded-xl cursor-pointer border border-input bg-card p-1 shadow-2xs"
               />
               <input
                 type="text"
-                value={app.color || "#fb291a"}
+                value={app.color || "#E5484D"}
                 onChange={(e) => onUpdate({ color: e.target.value })}
                 className="flex-1 px-3.5 py-2 text-xs rounded-xl bg-card border border-input font-mono text-foreground shadow-2xs focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all"
               />

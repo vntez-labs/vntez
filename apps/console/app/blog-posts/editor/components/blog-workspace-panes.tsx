@@ -70,7 +70,7 @@ export function BlogWorkspacePanes({
           <div
             className={`h-full overflow-y-auto p-4 sm:p-6 lg:p-8 ${
               viewMode === "split" ? "w-full lg:w-1/2" : "w-full"
-            } bg-zinc-50/40 dark:bg-[#0B0F19]/40`}
+            } bg-zinc-50/40 dark:bg-[#18181B]/40`}
           >
             <div className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground font-semibold pb-2 mb-4 border-b border-border flex items-center justify-between">
               <span>Xem trước thời gian thực (Live Preview)</span>

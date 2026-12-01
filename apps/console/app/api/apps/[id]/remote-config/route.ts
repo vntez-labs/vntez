@@ -1,3 +1,4 @@
+import { toPublicConfig } from "@workspace/ui/lib/public-config";
 import { NextResponse } from "next/server";
 import { verifyAdminSession } from "@/lib/admin-guard";
 import {
@@ -35,7 +36,7 @@ export async function GET(_req: Request, { params }: RouteParams) {
       app_id: app.id,
       name: app.name,
       status: app.status,
-      remote_config: app.remoteConfig || {},
+      remote_config: toPublicConfig(app.remoteConfig || {}),
       updated_at: app.updatedAt,
     },
     {

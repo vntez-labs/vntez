@@ -61,8 +61,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAF7F4" },
-    { media: "(prefers-color-scheme: dark)", color: "#080c14" },
+    { media: "(prefers-color-scheme: light)", color: "#FAFAFA" },
+    { media: "(prefers-color-scheme: dark)", color: "#18181B" },
   ],
   colorScheme: "dark light",
 }
@@ -95,12 +95,9 @@ export const metadata: Metadata = {
   creator: "hnamhocit",
   publisher: "VNTEZ LABS",
   icons: {
-    icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico", sizes: "any" },
-    ],
-    shortcut: "/favicon.ico",
-    apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: "/favicon.svg?v=2", type: "image/svg+xml", sizes: "any" }],
+    shortcut: "/favicon.svg?v=2",
+    apple: [{ url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" }],
   },
   manifest: "/manifest.webmanifest",
   openGraph: {
@@ -143,7 +140,7 @@ const jsonLd = {
       "@id": "https://vntez.net/#organization",
       name: "VNTEZ LABS",
       url: "https://vntez.net",
-      logo: "https://vntez.net/icon.svg",
+      logo: "https://vntez.net/logo.png",
       sameAs: [
         "https://github.com/hnamhocit",
         "https://facebook.com/hnamhocit",
@@ -177,7 +174,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const { user, accessToken } = await getServerSession()
+  const { user } = await getServerSession()
 
   return (
     <html
@@ -187,7 +184,7 @@ export default async function RootLayout({
         beVietnamPro.variable,
         plusJakartaSans.variable,
         jetbrainsMono.variable,
-        "font-sans antialiased selection:bg-[#fb291a]/20 selection:text-[#fb291a]"
+        "font-sans antialiased selection:bg-[#E5484D]/20 selection:text-[#E5484D]"
       )}
     >
       <head>
@@ -201,7 +198,7 @@ export default async function RootLayout({
         className="min-h-screen bg-background text-foreground antialiased font-sans transition-colors duration-200"
       >
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-          <AuthProvider initialUser={user} initialToken={accessToken}>
+          <AuthProvider initialUser={user}>
             <TopProgressBar />
             <Toaster />
             <div className="min-h-screen flex flex-col bg-background text-foreground antialiased font-sans transition-colors duration-200">

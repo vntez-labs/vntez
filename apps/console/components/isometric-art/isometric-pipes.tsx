@@ -12,7 +12,7 @@ export function IsometricPipes() {
         strokeDasharray="5 3"
         strokeLinecap="round"
       />
-      <circle cx="200" cy="165" r="3" fill="#fb291a" />
+      <circle cx="200" cy="165" r="3" fill="#E5484D" />
 
       {/* Pipeline 2: S3 Storage & NVMe Bus (Violet-Purple, Left Rack to Center) */}
       <path
@@ -55,15 +55,15 @@ export function IsometricPipes() {
       {/* 5. SATELLITE PIPELINE NODES (AUTH, STORAGE, SQL, TELEMETRY) */}
       {/* Top Node: Auth Pipeline (OAuth 2.0 PKCE) */}
       <g transform="translate(120, 105)">
-        <rect x="-48" y="-12" width="96" height="24" rx="6" fill="#090d16" stroke="#fb291a" strokeWidth="1.2" />
-        <text x="0" y="4" textAnchor="middle" fontFamily="monospace" fontSize="9" fontWeight="bold" fill="#fb291a">
+        <rect x="-48" y="-12" width="96" height="24" rx="6" fill="#202023" stroke="#E5484D" strokeWidth="1.2" />
+        <text x="0" y="4" textAnchor="middle" fontFamily="monospace" fontSize="9" fontWeight="bold" fill="#E5484D">
           ⚡ AUTH.PKCE
         </text>
       </g>
 
       {/* Bottom-Left Node: SQLite & Offline Sync Pipeline */}
       <g transform="translate(130, 500)">
-        <rect x="-55" y="-12" width="110" height="24" rx="6" fill="#090d16" stroke="#10b981" strokeWidth="1.2" />
+        <rect x="-55" y="-12" width="110" height="24" rx="6" fill="#202023" stroke="#10b981" strokeWidth="1.2" />
         <text x="0" y="4" textAnchor="middle" fontFamily="monospace" fontSize="9" fontWeight="bold" fill="#10b981">
           🔄 SQLITE.WAL.SYNC
         </text>
@@ -71,7 +71,7 @@ export function IsometricPipes() {
 
       {/* Bottom-Right Node: S3 Object Storage Pipeline */}
       <g transform="translate(410, 500)">
-        <rect x="-55" y="-12" width="110" height="24" rx="6" fill="#090d16" stroke="#c084fc" strokeWidth="1.2" />
+        <rect x="-55" y="-12" width="110" height="24" rx="6" fill="#202023" stroke="#c084fc" strokeWidth="1.2" />
         <text x="0" y="4" textAnchor="middle" fontFamily="monospace" fontSize="9" fontWeight="bold" fill="#c084fc">
           📦 S3.NVME.PIPE
         </text>

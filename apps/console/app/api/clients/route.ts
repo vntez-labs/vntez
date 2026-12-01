@@ -24,8 +24,9 @@ export async function GET() {
 
     const [clientsRes, codesRes] = await Promise.all([
       supabaseClient
-        .from("oauth_clients")
-        .select("*")
+        .from("apps")
+        .select("id,name,description,redirect_uris,avatar_url,is_internal,created_at,client_type")
+        .in("client_type", ["public", "confidential"])
         .order("created_at", { ascending: false }),
       supabaseClient.from("oauth_codes").select("client_id"),
     ]);
@@ -43,14 +44,14 @@ export async function GET() {
     });
 
     const clients: OAuthClientRecord[] = (clientsRes.data || []).map((cl) => ({
-      client_id: cl.client_id,
+      client_id: cl.id,
       name: cl.name,
       description: cl.description,
       redirect_uris: Array.isArray(cl.redirect_uris) ? cl.redirect_uris : [],
       created_at: cl.created_at,
-      logo_url: cl.logo_url,
+      logo_url: cl.avatar_url,
       is_internal: Boolean(cl.is_internal),
-      codes_count: codeCounts[cl.client_id] || 0,
+      codes_count: codeCounts[cl.id] || 0,
     }));
 
     return NextResponse.json({
@@ -113,20 +114,23 @@ export async function POST(req: Request) {
         : `vntez_${crypto.randomBytes(12).toString("hex")}`;
 
     const newRecord = {
-      client_id: finalClientId,
+      id: finalClientId,
+      client_type: "public",
+      app_secret: null,
+      status: "active",
       name: name.trim(),
-      description: description?.trim() || null,
+      description: description?.trim() || "",
       redirect_uris: parsedUris,
-      logo_url: logo_url?.trim() || null,
+      avatar_url: logo_url?.trim() || null,
       is_internal: Boolean(is_internal),
       created_at: new Date().toISOString(),
     };
 
     const supabaseClient = getSupabaseAdminClient();
     const { data, error } = await supabaseClient
-      .from("oauth_clients")
+      .from("apps")
       .insert([newRecord])
-      .select()
+      .select("id,name,description,redirect_uris,avatar_url,is_internal,created_at,client_type")
       .single();
 
     if (error) {
@@ -136,7 +140,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       success: true,
       message: "Tạo Client OAuth thành công",
-      client: data,
+      client: { ...data, client_id: data.id, logo_url: data.avatar_url },
     });
   } catch (err) {
     console.error("POST /api/clients error:", err);
@@ -183,15 +187,16 @@ export async function PUT(req: Request) {
     if (name) updates.name = String(name).trim();
     if (description !== undefined) updates.description = description ? String(description).trim() : null;
     if (parsedUris.length > 0) updates.redirect_uris = parsedUris;
-    if (logo_url !== undefined) updates.logo_url = logo_url ? String(logo_url).trim() : null;
+    if (logo_url !== undefined) updates.avatar_url = logo_url ? String(logo_url).trim() : null;
     if (is_internal !== undefined) updates.is_internal = Boolean(is_internal);
 
     const supabaseClient = getSupabaseAdminClient();
     const { data, error } = await supabaseClient
-      .from("oauth_clients")
+      .from("apps")
       .update(updates)
-      .eq("client_id", client_id)
-      .select()
+      .eq("id", client_id)
+      .in("client_type", ["public", "confidential"])
+      .select("id,name,description,redirect_uris,avatar_url,is_internal,created_at,client_type")
       .single();
 
     if (error) {
@@ -201,7 +206,7 @@ export async function PUT(req: Request) {
     return NextResponse.json({
       success: true,
       message: "Cập nhật Client thành công",
-      client: data,
+      client: { ...data, client_id: data.id, logo_url: data.avatar_url },
     });
   } catch (err) {
     console.error("PUT /api/clients error:", err);
@@ -243,13 +248,15 @@ export async function DELETE(req: Request) {
     const supabaseClient = getSupabaseAdminClient();
 
     // 1. Delete any cascading auth codes referencing this client
-    await supabaseClient.from("oauth_codes").delete().eq("client_id", clientId);
+    const { error: codesError } = await supabaseClient.from("oauth_codes").delete().eq("client_id", clientId);
+    if (codesError) throw new Error("OAuth code cleanup failed; client deletion aborted");
 
     // 2. Delete the client itself
     const { error } = await supabaseClient
-      .from("oauth_clients")
+      .from("apps")
       .delete()
-      .eq("client_id", clientId);
+      .eq("id", clientId)
+      .in("client_type", ["public", "confidential"]);
 
     if (error) {
       throw error;

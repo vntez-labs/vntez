@@ -9,40 +9,40 @@ export function StorageDeepDive() {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
       {/* Left Column: Text & Features */}
       <div className="lg:col-span-6 space-y-6">
-        <div className="text-xs font-mono font-bold tracking-wider text-[#F03E2F] uppercase">
+        <div className="text-xs font-mono font-bold tracking-wider text-[#E5484D] uppercase">
           LƯU TRỮ BIÊN // NVME CLUSTER
         </div>
 
-        <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#1C1917] dark:text-white leading-[1.15] text-balance">
-          Lưu trữ Edge tốc độ cao với <span className="text-[#F03E2F]">NVMe</span>.
+        <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#18181B] dark:text-white leading-[1.15] text-balance">
+          Lưu trữ Edge tốc độ cao với <span className="text-[#E5484D]">NVMe</span>.
         </h2>
 
-        <p className="text-base sm:text-lg text-[#57534E] dark:text-stone-300 leading-relaxed font-sans text-balance">
+        <p className="text-base sm:text-lg text-[#71717A] dark:text-zinc-300 leading-relaxed font-sans text-balance">
           Hạ tầng lưu trữ tương thích AWS S3 chuẩn hóa, vận hành trực tiếp trên cụm ổ cứng NVMe Enterprise tại Hà Nội và TP.HCM. Tốc độ phản hồi cực nhanh, không phí tải về bất ngờ.
         </p>
 
         {/* 2 Compact Inline Stat Callouts */}
         <div className="grid grid-cols-2 gap-4 pt-2">
-          <div className="p-4 rounded-xl bg-white dark:bg-[#0c121e] border border-[#E7E5E4] dark:border-stone-800 shadow-[0_2px_8px_rgba(28,25,23,0.03)]">
-            <div className="text-2xl sm:text-3xl font-extrabold font-mono text-[#1C1917] dark:text-white">
+          <div className="p-4 rounded-xl bg-white dark:bg-[#202023] border border-[#E4E4E7] dark:border-zinc-800 shadow-[0_2px_8px_rgba(24,24,27,0.03)]">
+            <div className="text-2xl sm:text-3xl font-extrabold font-mono text-[#18181B] dark:text-white">
               &lt; 15ms
             </div>
-            <div className="text-xs font-semibold text-[#1C1917] dark:text-stone-200 mt-1">
+            <div className="text-xs font-semibold text-[#18181B] dark:text-zinc-200 mt-1">
               Độ trễ nội địa
             </div>
-            <div className="text-[11px] text-[#78716C] dark:text-stone-400 mt-0.5">
+            <div className="text-[11px] text-[#71717A] dark:text-zinc-400 mt-0.5">
               NVMe cluster HAN-01 &amp; SGN-01
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-white dark:bg-[#0c121e] border border-[#E7E5E4] dark:border-stone-800 shadow-[0_2px_8px_rgba(28,25,23,0.03)]">
-            <div className="text-2xl sm:text-3xl font-extrabold font-mono text-[#F03E2F]">
+          <div className="p-4 rounded-xl bg-white dark:bg-[#202023] border border-[#E4E4E7] dark:border-zinc-800 shadow-[0_2px_8px_rgba(24,24,27,0.03)]">
+            <div className="text-2xl sm:text-3xl font-extrabold font-mono text-[#E5484D]">
               100%
             </div>
-            <div className="text-xs font-semibold text-[#1C1917] dark:text-stone-200 mt-1">
+            <div className="text-xs font-semibold text-[#18181B] dark:text-zinc-200 mt-1">
               Tương thích S3 SDK
             </div>
-            <div className="text-[11px] text-[#78716C] dark:text-stone-400 mt-0.5">
+            <div className="text-[11px] text-[#71717A] dark:text-zinc-400 mt-0.5">
               Thay đổi endpoint, không đổi code
             </div>
           </div>
@@ -54,13 +54,13 @@ export function StorageDeepDive() {
         <motion.div
           whileHover={{ y: -3 }}
           transition={{ type: "spring", stiffness: 350, damping: 25 }}
-          className="rounded-2xl border border-[#E7E5E4] dark:border-stone-800 bg-white dark:bg-[#0c121e] shadow-[0_2px_12px_rgba(28,25,23,0.04)] overflow-hidden"
+          className="rounded-2xl border border-[#E4E4E7] dark:border-zinc-800 bg-white dark:bg-[#202023] shadow-[0_2px_12px_rgba(24,24,27,0.04)] overflow-hidden"
         >
           {/* Telemetry Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-[#E7E5E4] dark:border-stone-800 bg-[#FAF9F6] dark:bg-[#090e18]">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E4E7] dark:border-zinc-800 bg-[#FAFAFA] dark:bg-[#202023]">
             <div className="flex items-center gap-2">
-              <IconServer className="size-4 text-[#F03E2F]" />
-              <span className="font-mono text-xs font-semibold text-[#1C1917] dark:text-stone-200">
+              <IconServer className="size-4 text-[#E5484D]" />
+              <span className="font-mono text-xs font-semibold text-[#18181B] dark:text-zinc-200">
                 storage_telemetry.cluster
               </span>
             </div>
@@ -75,27 +75,27 @@ export function StorageDeepDive() {
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
-                  <IconCloudUpload className="size-4 text-[#F03E2F]" />
-                  <span className="font-mono font-semibold text-[#1C1917] dark:text-white">
+                  <IconCloudUpload className="size-4 text-[#E5484D]" />
+                  <span className="font-mono font-semibold text-[#18181B] dark:text-white">
                     enterprise_catalog_assets.tar
                   </span>
                 </div>
-                <span className="font-mono text-[11px] text-[#78716C] dark:text-stone-400">
+                <span className="font-mono text-[11px] text-[#71717A] dark:text-zinc-400">
                   48.2 GB · 420 MB/s · HAN-01
                 </span>
               </div>
 
-              <div className="h-2 w-full bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden">
+              <div className="h-2 w-full bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
                 <motion.div
                   initial={{ width: "0%" }}
                   whileInView={{ width: "90%" }}
                   viewport={{ once: true }}
                   transition={{ duration: 1.2, ease: "easeOut" }}
-                  className="h-full bg-[#F03E2F] rounded-full"
+                  className="h-full bg-[#E5484D] rounded-full"
                 />
               </div>
 
-              <div className="flex items-center justify-between text-[11px] font-mono text-[#78716C] dark:text-stone-400">
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#71717A] dark:text-zinc-400">
                 <span>Multipart: 18/20 parts song song</span>
                 <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
                   <span className="size-1.5 rounded-full bg-emerald-500 animate-ping" />
@@ -105,15 +105,15 @@ export function StorageDeepDive() {
             </div>
 
             {/* Divider */}
-            <div className="border-t border-[#E7E5E4] dark:border-stone-800" />
+            <div className="border-t border-[#E4E4E7] dark:border-zinc-800" />
 
             {/* Cost Predictability Comparison */}
             <div className="space-y-4">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#1C1917] dark:text-stone-200">
+                <span className="font-semibold text-[#18181B] dark:text-zinc-200">
                   Dự báo ngân sách mở rộng
                 </span>
-                <span className="font-mono text-[11px] text-[#78716C] dark:text-stone-400">
+                <span className="font-mono text-[11px] text-[#71717A] dark:text-zinc-400">
                   Chi phí Egress
                 </span>
               </div>
@@ -121,14 +121,14 @@ export function StorageDeepDive() {
               {/* AWS S3 Bar */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-[#57534E] dark:text-stone-400 truncate">
+                  <span className="text-[#71717A] dark:text-zinc-400 truncate">
                     AWS S3 Egress
                   </span>
                   <span className="text-rose-600 dark:text-rose-400 font-medium text-[11px] shrink-0">
                     Phí tải về leo thang
                   </span>
                 </div>
-                <div className="h-2.5 w-full bg-stone-100 dark:bg-stone-800 rounded-md overflow-hidden">
+                <div className="h-2.5 w-full bg-zinc-100 dark:bg-zinc-800 rounded-md overflow-hidden">
                   <motion.div
                     initial={{ width: "0%" }}
                     whileInView={{ width: "88%" }}
@@ -142,15 +142,15 @@ export function StorageDeepDive() {
               {/* VNTEZ Bar */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="font-bold text-[#1C1917] dark:text-white truncate flex items-center gap-1.5">
-                    <span className="size-2 rounded-full bg-[#F03E2F]" />
+                  <span className="font-bold text-[#18181B] dark:text-white truncate flex items-center gap-1.5">
+                    <span className="size-2 rounded-full bg-[#E5484D]" />
                     vntez Edge Storage — Cố định, không phí tải về
                   </span>
                   <span className="text-emerald-600 dark:text-emerald-400 font-bold text-[11px] shrink-0">
                     Chi phí ổn định
                   </span>
                 </div>
-                <div className="h-2.5 w-full bg-stone-100 dark:bg-stone-800 rounded-md overflow-hidden">
+                <div className="h-2.5 w-full bg-zinc-100 dark:bg-zinc-800 rounded-md overflow-hidden">
                   <motion.div
                     initial={{ width: "0%" }}
                     whileInView={{ width: "32%" }}
@@ -164,7 +164,7 @@ export function StorageDeepDive() {
           </div>
 
           {/* Telemetry Footer */}
-          <div className="px-6 py-3 border-t border-[#E7E5E4] dark:border-stone-800 bg-[#FAF9F6] dark:bg-[#090e18] flex items-center justify-between text-[11px] font-mono text-[#78716C] dark:text-stone-400">
+          <div className="px-6 py-3 border-t border-[#E4E4E7] dark:border-zinc-800 bg-[#FAFAFA] dark:bg-[#202023] flex items-center justify-between text-[11px] font-mono text-[#71717A] dark:text-zinc-400">
             <span className="flex items-center gap-1.5">
               <span className="size-1.5 rounded-full bg-emerald-500" />
               Tương thích 100% chuẩn AWS S3 API

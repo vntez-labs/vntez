@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { supabase } from "./supabase-public";
 
 export interface LegalDocData {
   title: string;

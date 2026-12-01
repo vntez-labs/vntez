@@ -139,11 +139,10 @@ export async function DELETE(req: Request) {
 
     const supabaseClient = getSupabaseAdminClient();
 
-    // Delete associated codes and user in Supabase Auth concurrently
-    const [, deleteUserRes] = await Promise.all([
-      supabaseClient.from("oauth_codes").delete().eq("user_id", userId),
-      supabaseClient.auth.admin.deleteUser(userId),
-    ]);
+    // Abort user deletion if required code cleanup fails.
+    const { error: codesError } = await supabaseClient.from("oauth_codes").delete().eq("user_id", userId);
+    if (codesError) throw new Error("OAuth code cleanup failed; user deletion aborted");
+    const deleteUserRes = await supabaseClient.auth.admin.deleteUser(userId);
 
     if (deleteUserRes.error) {
       throw deleteUserRes.error;

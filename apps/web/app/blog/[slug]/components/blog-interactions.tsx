@@ -81,7 +81,7 @@ export function BlogInteractions({ slug, initialLikes, initialViews }: BlogInter
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 py-5 my-8 border-y border-slate-200/80 dark:border-white/[0.08]">
+    <div className="flex flex-wrap items-center justify-between gap-4 py-5 my-8 border-y border-zinc-200/80 dark:border-white/[0.08]">
       {/* Views & Likes */}
       <div className="flex items-center gap-3">
         <Button
@@ -100,7 +100,7 @@ export function BlogInteractions({ slug, initialLikes, initialViews }: BlogInter
           <span>{likes} Thả tim</span>
         </Button>
 
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/70 dark:bg-[#0c121e] text-xs font-mono text-slate-600 dark:text-slate-400">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100/70 dark:bg-[#202023] text-xs font-mono text-zinc-600 dark:text-zinc-400">
           <IconEye className="size-3.5 text-cyan-600" />
           <span>{views} Lượt xem</span>
         </span>
@@ -111,7 +111,7 @@ export function BlogInteractions({ slug, initialLikes, initialViews }: BlogInter
         variant="ghost"
         size="sm"
         onClick={handleShare}
-        className="h-9 gap-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+        className="h-9 gap-1.5 text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
       >
         {copied ? <IconCheck className="size-4 text-emerald-600" /> : <IconShare className="size-4" />}
         <span>{copied ? "Đã chép link!" : "Chia sẻ bài viết"}</span>

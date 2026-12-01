@@ -1,3 +1,4 @@
+import { supabase } from "./supabase-public";
 import crypto from "crypto";
 import { getSupabaseAdminClient } from "@/lib/supabase";
 import type { ClientRequestRecord } from "./client-requests-types";
@@ -11,30 +12,13 @@ export async function getAllClientRequests(): Promise<{
 }> {
   try {
     const supabaseClient = getSupabaseAdminClient();
-    let { data, error } = await supabaseClient
-      .from("oauth_client_requests")
-      .select("*")
+    const { data, error } = await supabaseClient.from("app_requests")
+      .select("id,app_name,team_email,redirect_uris,url,status,created_at")
       .order("created_at", { ascending: false });
-
-    if (error || !data || data.length === 0) {
-      const fallback = await supabaseClient
-        .from("app_requests")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (!fallback.error && fallback.data && fallback.data.length > 0) {
-        data = fallback.data;
-        error = fallback.error;
-      }
-    }
 
     if (!error && Array.isArray(data)) {
       return {
-        records: data.map((r) => ({
-          ...r,
-          requested_redirect_uris: Array.isArray(r.requested_redirect_uris)
-            ? r.requested_redirect_uris
-            : [],
-        })),
+        records: data.map(requestDTO),
         isUsingSupabase: true,
       };
     }
@@ -52,74 +36,33 @@ export async function getAllClientRequests(): Promise<{
 export async function createClientRequest(
   input: Omit<ClientRequestRecord, "id" | "status" | "admin_notes" | "approved_client_id" | "created_at" | "updated_at">
 ): Promise<ClientRequestRecord> {
-  const newRecord: ClientRequestRecord = {
-    id: crypto.randomUUID(),
-    user_id: input.user_id || null,
-    applicant_name: input.applicant_name.trim(),
-    applicant_email: input.applicant_email.trim().toLowerCase(),
-    applicant_phone: input.applicant_phone?.trim() || null,
-    identity_proof: input.identity_proof?.trim() || null,
-    project_name: input.project_name.trim(),
-    project_idea: input.project_idea.trim(),
-    project_website: input.project_website?.trim() || null,
-    requested_redirect_uris: input.requested_redirect_uris || [],
-    deal_type: input.deal_type || "individual",
-    status: "pending",
-    admin_notes: null,
-    approved_client_id: null,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  };
-
-  const supabaseClient = getSupabaseAdminClient();
-  const { data, error } = await supabaseClient
-    .from("oauth_client_requests")
-    .insert([newRecord])
-    .select()
-    .single();
-
-  if (error || !data) {
-    throw new Error(error?.message || "Không thể lưu yêu cầu client vào cơ sở dữ liệu");
-  }
-
-  return {
-    ...data,
-    requested_redirect_uris: Array.isArray(data.requested_redirect_uris)
-      ? data.requested_redirect_uris
-      : [],
-  };
+  const row = { id: crypto.randomUUID(), app_name: input.project_name.trim(),
+    team_email: input.applicant_email.trim().toLowerCase(), redirect_uris: input.requested_redirect_uris || [],
+    url: input.project_website?.trim() || null };
+  // No representation request: public INSERT grants do not imply SELECT permission.
+  const { error } = await supabase.from("app_requests").insert(row);
+  if (error) throw new Error("Application request save failed");
+  return requestDTO({ ...row, status: "pending", created_at: new Date().toISOString() });
 }
 
-// 3. Update client request
-export async function updateClientRequest(
-  id: string,
-  updates: Partial<ClientRequestRecord>
-): Promise<ClientRequestRecord | null> {
-  const cleanUpdates = {
-    ...updates,
-    updated_at: new Date().toISOString(),
-  };
-
-  const supabaseClient = getSupabaseAdminClient();
-  const { data, error } = await supabaseClient
-    .from("oauth_client_requests")
-    .update(cleanUpdates)
-    .eq("id", id)
-    .select()
-    .single();
-
-  if (error || !data) {
-    return null;
-  }
-
-  return data;
+export async function updateClientRequest(id: string, updates: Partial<ClientRequestRecord>): Promise<ClientRequestRecord | null> {
+  if (updates.status === "approved" || updates.approved_client_id) throw new Error("Automated approval is temporarily unavailable");
+  const patch: Record<string, unknown> = {};
+  if (updates.status) patch.status = updates.status;
+  if (updates.project_name !== undefined) patch.app_name = updates.project_name;
+  if (updates.applicant_email !== undefined) patch.team_email = updates.applicant_email;
+  if (updates.requested_redirect_uris !== undefined) patch.redirect_uris = updates.requested_redirect_uris;
+  if (updates.project_website !== undefined) patch.url = updates.project_website;
+  const { data, error } = await getSupabaseAdminClient().from("app_requests").update(patch).eq("id", id)
+    .select("id,app_name,team_email,redirect_uris,url,status,created_at").single();
+  return error || !data ? null : requestDTO(data);
 }
 
 // 4. Delete client request
 export async function deleteClientRequest(id: string): Promise<boolean> {
   const supabaseClient = getSupabaseAdminClient();
   const { error } = await supabaseClient
-    .from("oauth_client_requests")
+    .from("app_requests")
     .delete()
     .eq("id", id);
 
@@ -131,51 +74,7 @@ export async function approveClientRequest(
   id: string,
   adminNotes?: string
 ): Promise<{ success: boolean; client_id: string; record: ClientRequestRecord }> {
-  const { records } = await getAllClientRequests();
-  const target = records.find((r) => r.id === id);
-
-  if (!target) {
-    throw new Error(`Không tìm thấy yêu cầu [${id}]`);
-  }
-
-  const generatedClientId = `vntez_${crypto.randomBytes(12).toString("hex")}`;
-  const supabaseClient = getSupabaseAdminClient();
-
-  // Create active OAuth client
-  const { error: clientError } = await supabaseClient
-    .from("oauth_clients")
-    .insert([
-      {
-        client_id: generatedClientId,
-        name: target.project_name,
-        description: target.project_idea,
-        redirect_uris: target.requested_redirect_uris,
-        logo_url: null,
-        is_internal: false,
-        created_at: new Date().toISOString(),
-      },
-    ]);
-
-  if (clientError) {
-    console.error("Failed to insert into oauth_clients:", clientError);
-  }
-
-  // Update status in request table
-  const updated = await updateClientRequest(id, {
-    status: "approved",
-    admin_notes: adminNotes || `Đã phê duyệt và cấp phát Client ID: ${generatedClientId}`,
-    approved_client_id: generatedClientId,
-  });
-
-  return {
-    success: true,
-    client_id: generatedClientId,
-    record: updated || {
-      ...target,
-      status: "approved",
-      approved_client_id: generatedClientId,
-    },
-  };
+  throw new Error("Automated approval is temporarily unavailable");
 }
 
 // 6. Decline Client Request
@@ -208,7 +107,11 @@ export async function checkUserClientStatus(
   rejectedRequests: ClientRequestRecord[];
   approvedRequests: ClientRequestRecord[];
 }> {
-  const isSuperAdmin = userEmail === "hnamhocit@gmail.com" || userEmail.endsWith("@vntez.com") || userEmail.includes("admin");
+  const { data: rootRoles, error: roleError } = await getSupabaseAdminClient()
+    .from("iam_user_roles").select("role_id").eq("user_id", userId)
+    .eq("role_id", "admin").is("app_id", null).limit(1);
+  if (roleError) throw new Error("Cannot verify Root IAM role");
+  const isSuperAdmin = rootRoles.length > 0;
   const { records } = await getAllClientRequests();
   const userRequests = records.filter(
     (r) => (r.user_id && r.user_id === userId) || r.applicant_email.toLowerCase() === userEmail.toLowerCase()
@@ -241,4 +144,12 @@ export async function checkUserClientStatus(
     rejectedRequests,
     approvedRequests,
   };
+}
+
+function requestDTO(row: Record<string, any>): ClientRequestRecord {
+  return { id: row.id, user_id: null, applicant_name: row.app_name, applicant_email: row.team_email,
+    applicant_phone: null, identity_proof: null, project_name: row.app_name, project_idea: "",
+    project_website: row.url, requested_redirect_uris: row.redirect_uris || [], deal_type: "individual",
+    status: row.status, admin_notes: null, approved_client_id: null,
+    created_at: row.created_at, updated_at: row.created_at };
 }
