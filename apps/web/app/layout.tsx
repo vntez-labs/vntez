@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Be_Vietnam_Pro, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google"
+import { Be_Vietnam_Pro, Geist, JetBrains_Mono } from "next/font/google"
 import "@workspace/ui/globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { AuthProvider } from "@workspace/auth/provider"
@@ -28,9 +28,9 @@ const beVietnamPro = Be_Vietnam_Pro({
 })
 
 // Display Font for Headings, Metrics & Numbers: geometric, high-impact big tech display
-const plusJakartaSans = Plus_Jakarta_Sans({
+const geist = Geist({
   weight: ["500", "600", "700", "800"],
-  subsets: ["latin", "vietnamese"],
+  subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
   fallback: [
@@ -182,7 +182,7 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={cn(
         beVietnamPro.variable,
-        plusJakartaSans.variable,
+        geist.variable,
         jetbrainsMono.variable,
         "font-sans antialiased selection:bg-[#E5484D]/20 selection:text-[#E5484D]"
       )}
