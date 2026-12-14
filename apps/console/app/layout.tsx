@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Inter, JetBrains_Mono, Manrope } from "next/font/google"
 import "@workspace/ui/globals.css"
 import "./console.css"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -9,15 +9,21 @@ import { cn } from "@workspace/ui/lib/utils"
 import { TopProgressBar } from "@workspace/ui/components/top-progress-bar"
 import { Toaster } from "@workspace/ui/components/toaster"
 
-const geist = Geist({
+const inter = Inter({
   subsets: ["latin", "vietnamese"],
-  variable: "--font-geist-sans",
+  variable: "--font-sans",
   display: "swap",
-  style: ["normal", "italic"],
 })
-const geistMono = Geist_Mono({
+const manrope = Manrope({
+  weight: ["500", "600", "700", "800"],
   subsets: ["latin", "vietnamese"],
-  variable: "--font-geist-mono",
+  variable: "--font-display",
+  display: "swap",
+})
+const jetbrainsMono = JetBrains_Mono({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-mono",
   display: "swap",
 })
 
@@ -59,8 +65,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAFAFA" },
-    { media: "(prefers-color-scheme: dark)", color: "#18181B" },
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -76,8 +82,9 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
       className={cn(
-        geist.variable,
-        geistMono.variable,
+        inter.variable,
+        manrope.variable,
+        jetbrainsMono.variable,
         "font-sans antialiased"
       )}
     >

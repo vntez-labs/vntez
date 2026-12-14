@@ -1,4 +1,7 @@
 import type { NextConfig } from "next"
+import createNextIntlPlugin from "next-intl/plugin"
+
+const withNextIntl = createNextIntlPlugin("./i18n/request.ts")
 
 const DOCS_BASE_URL =
   process.env.NEXT_PUBLIC_DOCS_URL || "https://vntez-docs.vercel.app"
@@ -56,4 +59,4 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default nextConfig
+export default withNextIntl(nextConfig)

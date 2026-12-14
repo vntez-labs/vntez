@@ -1,0 +1,244 @@
+{
+  "Metadata": {
+    "title": "VNTEZ — Build. Connect. Transform.",
+    "description": "Technology and digital infrastructure company operating across VNTEZ Cloud, VNTEZ Business, VNTEZ Products and VNTEZ Services."
+  },
+  "Nav": {
+    "cloud": "Cloud",
+    "solutions": "Solutions",
+    "products": "Products",
+    "services": "Services",
+    "docs": "Docs",
+    "about": "About",
+    "contact": "Contact",
+    "signIn": "Sign in",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close menu",
+    "languageLabel": "Language"
+  },
+  "Hero": {
+    "headlineLine1": "Build. Connect.",
+    "headlineLine2": "Transform.",
+    "subtitle": "A unified technology ecosystem spanning cloud infrastructure, business solutions, digital products and engineering services.",
+    "primaryCta": "Explore VNTEZ",
+    "secondaryCta": "Contact us",
+    "artworkAlt": "VNTEZ technology ecosystem architecture"
+  },
+  "Cloud": {
+    "title": "VNTEZ Cloud.",
+    "titleAccent": "Build more. Manage less.",
+    "subtitle": "Infrastructure for building, connecting and operating digital products.",
+    "overviewLink": "Explore VNTEZ Cloud",
+    "iam": {
+      "label": "VNTEZ IAM",
+      "headline": "One identity. Every application.",
+      "desc": "Centralized authentication connecting every application in your ecosystem under one unified identity.",
+      "link": "Explore VNTEZ IAM"
+    },
+    "storage": {
+      "label": "Edge Storage",
+      "headline": "Store anything.",
+      "desc": "S3-compatible object storage organized for images, invoices and application assets.",
+      "link": "Explore Edge Storage"
+    },
+    "workers": {
+      "label": "Workers Hub",
+      "headline": "See everything.",
+      "badge": "Illustrative telemetry",
+      "desc": "Logs, distributed traces, endpoint latency and runtime visibility in one place.",
+      "statusLabel": "In development",
+      "link": "Explore Workers Hub"
+    }
+  },
+  "Business": {
+    "title": "VNTEZ Business.",
+    "titleAccent": "Software for real-world operations.",
+    "pos": {
+      "label": "BMAN POS · Available",
+      "headline": "Keep selling. Even offline.",
+      "desc": "Keep checkout and receipts running smoothly at the counter during internet interruptions, with automatic sync when connectivity returns.",
+      "link": "Explore BMAN POS"
+    },
+    "planned": {
+      "wms": {
+        "title": "Warehouse Management",
+        "desc": "Multi-branch inventory tracking synchronized with retail sales.",
+        "status": "Planned"
+      },
+      "automation": {
+        "title": "Business Automation",
+        "desc": "Connected order fulfillment and internal workflows on a shared data flow.",
+        "status": "Planned"
+      }
+    }
+  },
+  "Products": {
+    "title": "VNTEZ Products.",
+    "titleAccent": "Focused tools for daily work.",
+    "subtitle": "Independent digital applications built for typing precision, calm focus and distraction-free reading.",
+    "viewAll": "View all products",
+    "details": "Learn more",
+    "solotype": {
+      "headline": "Precision typing at your own cadence.",
+      "desc": "Built for Vietnamese diacritics and programming syntax practice.",
+      "sampleViPrefix": "Design big enough, ",
+      "sampleViActive": "finish",
+      "sampleViSuffix": " small enough."
+    },
+    "pomoduo": {
+      "headline": "A calm space for deep focus.",
+      "desc": "Rhythmic 25-minute focus sessions with preferences synced via VNTEZ."
+    },
+    "bonsai": {
+      "headline": "Distraction-free reading.",
+      "desc": "Clean editorial typography and personal document storage via Edge Storage.",
+      "chapter": "Chapter 02 · System Design",
+      "excerpt": "Clarity comes from placing the right tool at the exact moment it is needed."
+    }
+  },
+  "Services": {
+    "title": "VNTEZ Services.",
+    "titleAccent": "Your ideas. Our engineering.",
+    "subtitle": "We design, build and maintain software around your business.",
+    "ctaPrimary": "Discuss your project",
+    "ctaSecondary": "Explore services",
+    "imageAlt": "VNTEZ Services software engineering workflow",
+    "items": {
+      "custom": {
+        "title": "Web & Mobile Development",
+        "desc": "Custom web and mobile apps tailored to real workflows."
+      },
+      "integration": {
+        "title": "System Integration",
+        "desc": "Centralized sign-on and reliable sync across existing tools."
+      },
+      "architecture": {
+        "title": "Cloud & Architecture",
+        "desc": "Pragmatic database, storage and scalability guidance."
+      },
+      "support": {
+        "title": "Maintenance & Technical Support",
+        "desc": "Ongoing incident response and iterative upgrades."
+      }
+    }
+  },
+  "Cases": {
+    "title": "Engineering in practice.",
+    "subtitle": "Internal products designed, built and operated directly by VNTEZ.",
+    "viewAll": "View case studies",
+    "internalTag": "Internal Product",
+    "readMore": "Read case study",
+    "problemLabel": "Problem",
+    "approachLabel": "Approach"
+  },
+  "Trust": {
+    "statusTitle": "System Status",
+    "statusDesc": "Live endpoint checks and transparent monitoring scope.",
+    "changelogTitle": "Product Changelog",
+    "changelogDesc": "Documented releases, improvements and verified fixes.",
+    "securityTitle": "Security & Trust",
+    "securityDesc": "Data ownership, authentication standards and vulnerability reporting."
+  },
+  "Architecture": {
+    "title": "Clear service boundaries by design.",
+    "subtitle": "Select each layer to inspect how applications, identity and data infrastructure communicate.",
+    "layers": {
+      "clients": {
+        "boundary": "CLIENT BOUNDARY",
+        "title": "Applications & Edge Terminals",
+        "detail": "Applications communicate over HTTPS and OAuth 2.0 PKCE without storing static secrets in the browser.",
+        "flow": "Client → /oauth/authorize (PKCE S256) → Authorization Code"
+      },
+      "identity": {
+        "boundary": "IDENTITY & ACCESS",
+        "title": "VNTEZ IAM Gateway",
+        "detail": "Centralized authentication issuing app-scoped JWT Access Tokens verifiable locally via /.well-known/jwks.json.",
+        "flow": "IAM → JWT RS256 (aud, sub, roles) → Verified by Services"
+      },
+      "services": {
+        "boundary": "DATA & INFRASTRUCTURE",
+        "title": "Data, Storage & Telemetry",
+        "detail": "S3-compatible object storage, application databases and centralized runtime trace and error streams.",
+        "flow": "Authorized Request → S3 / Database / Telemetry Stream"
+      }
+    }
+  },
+  "About": {
+    "slogan": "Build. Connect. Transform.",
+    "philosophy": "Design a brand big enough for the future, yet build products small enough to finish in the present.",
+    "paragraph1": "VNTEZ is building a practical technology and digital infrastructure company where cloud foundations, enterprise solutions, consumer software and engineering services reinforce one another.",
+    "paragraph2": "Rather than overpromising, each VNTEZ product is scoped to solve a real problem cleanly today while keeping an open architecture ready for long-term growth.",
+    "link": "More about VNTEZ"
+  },
+  "Cta": {
+    "title": "Ready to discuss your project?",
+    "subtitle": "Submit a project inquiry or connect directly with VNTEZ through our official channels.",
+    "primary": "Start a project inquiry",
+    "support": "Technical support"
+  },
+  "Contact": {
+    "title": "Connect directly with the VNTEZ team.",
+    "subtitle": "Share your engineering requirements, integration questions or product plans through our official channels below.",
+    "floatingOpen": "Open VNTEZ contact channels",
+    "floatingClose": "Close contact panel",
+    "floatingTitle": "Contact VNTEZ",
+    "floatingSubtitle": "Choose a channel that works best for you.",
+    "supportTitle": "Technical Support",
+    "topicsTitle": "How VNTEZ can help",
+    "topics": [
+      "Custom web and mobile software development",
+      "VNTEZ IAM Single Sign-On & RBAC integration",
+      "BMAN POS Offline-First retail deployment",
+      "Data architecture, storage consulting & technical support"
+    ],
+    "channels": {
+      "zalo": { "label": "Zalo", "desc": "Message us on Zalo" },
+      "facebook": { "label": "Facebook", "desc": "Message or follow VNTEZ" },
+      "phone": { "label": "Phone" },
+      "email": { "label": "Email" }
+    }
+  },
+  "Footer": {
+    "description": "Technology and digital infrastructure company building Cloud, Business Solutions, Digital Products and Engineering Services.",
+    "divisionsTitle": "Divisions",
+    "resourcesTitle": "Resources",
+    "legalTitle": "Legal",
+    "docs": "Documentation",
+    "blog": "Engineering Blog",
+    "about": "About VNTEZ",
+    "contact": "Contact",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "scrollToTop": "Scroll to top"
+  },
+  "Divisions": {
+    "statusAvailable": "Available",
+    "statusDev": "In development",
+    "statusDirection": "Planned",
+    "learnMore": "Learn more",
+    "cloud": {
+      "eyebrow": "VNTEZ Cloud",
+      "title": "Cloud infrastructure for modern applications.",
+      "subtitle": "From OAuth 2.0 PKCE identity and S3-compatible storage to application observability.",
+      "cta": "View technical docs"
+    },
+    "solutions": {
+      "eyebrow": "VNTEZ Business",
+      "title": "Software built for business operations.",
+      "subtitle": "Focused on offline-first retail checkout today, expanding thoughtfully into warehouse and logistics.",
+      "cta": "Discuss solutions"
+    },
+    "services": {
+      "eyebrow": "VNTEZ Services",
+      "title": "Custom software design, development and integration.",
+      "subtitle": "Partnering with organizations from architecture planning through deployment and ongoing support.",
+      "cta": "Talk to our engineers"
+    },
+    "about": {
+      "eyebrow": "About VNTEZ",
+      "title": "Building digital infrastructure and software with engineering rigor.",
+      "subtitle": "Structured across four divisions: Cloud Infrastructure, Business Solutions, Digital Products and Technology Services.",
+      "cta": "Explore products"
+    }
+  }
+}

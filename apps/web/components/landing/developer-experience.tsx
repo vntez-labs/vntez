@@ -28,15 +28,15 @@ export function DeveloperExperience() {
       {/* Top Header Section */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-4">
         <div className="space-y-4 max-w-2xl">
-          <div className="text-xs font-mono font-bold tracking-wider text-[#E5484D] uppercase">
+          <div className="text-xs font-mono font-bold tracking-wider text-primary uppercase">
             TRẢI NGHIỆM PHÁT TRIỂN // SDK &amp; API
           </div>
 
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#18181B] dark:text-white leading-[1.15] text-balance">
-            Đơn giản cho lập trình viên, mạnh mẽ cho <span className="text-[#E5484D]">hệ thống</span>.
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground leading-[1.15] text-balance">
+            Đơn giản cho lập trình viên, mạnh mẽ cho <span className="text-primary">hệ thống</span>.
           </h2>
 
-          <p className="text-base sm:text-lg text-[#71717A] dark:text-zinc-300 leading-relaxed font-sans text-balance">
+          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed font-sans text-balance">
             Thư viện chính thức hỗ trợ TypeScript, C# (.NET 8) và REST API. Tương thích 100% chuẩn AWS S3 API và tích hợp sẵn giải pháp quản trị định danh &amp; phân quyền IAM.
           </p>
         </div>
@@ -47,7 +47,7 @@ export function DeveloperExperience() {
             href="https://github.com/hnamhocit"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E4E4E7] dark:border-zinc-800 bg-white dark:bg-[#202023] px-4 py-2.5 text-xs font-semibold text-[#18181B] dark:text-zinc-200 hover:border-[#E5484D]/40 hover:text-[#E5484D] shadow-[0_1px_3px_rgba(24,24,27,0.03)] transition-all"
+            className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-semibold text-[#18181B] dark:text-zinc-200 hover:border-primary/40 hover:text-primary shadow-[0_1px_3px_rgba(24,24,27,0.03)] transition-all"
           >
             <IconBrandGithub className="size-4 text-zinc-500" />
             <span>Mã nguồn mở SDK</span>
@@ -140,7 +140,7 @@ export function DeveloperExperience() {
         {/* Micro-benchmarking footer with authentic metadata */}
         <div className="flex flex-wrap items-center justify-between border-t border-white/[0.06] bg-black/30 px-6 py-3 text-[11px] font-mono text-zinc-400 gap-3">
           <div className="flex items-center gap-2">
-            <IconCode className="size-3.5 text-[#E5484D]" />
+            <IconCode className="size-3.5 text-primary" />
             <span>@vntez/sdk · TypeScript &amp; .NET 8 · MIT License</span>
           </div>
 

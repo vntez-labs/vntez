@@ -1,172 +1,140 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { motion, AnimatePresence } from "motion/react"
-import { IconMenu2, IconX } from "@tabler/icons-react"
-import { Button } from "@workspace/ui/components/button"
-import { VntezLogo } from "./vntez-logo"
-import { ThemeToggle } from "./theme-toggle"
-import { HeaderUserMenu } from "./header-user-menu"
+import NextLink from "next/link"
+import { Menu, X } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { Link, usePathname } from "@/i18n/navigation"
+import { VntezLogo } from "@workspace/ui/components/vntez-logo"
+import { ThemeToggle } from "@/components/landing/theme-toggle"
+import { HeaderUserMenu } from "@/components/landing/header-user-menu"
+import { LanguageSwitcher } from "@/components/landing/language-switcher"
 
-const DOCS_URL =
-  process.env.NEXT_PUBLIC_DOCS_URL || "https://vntez-docs.vercel.app"
-
-const NAV_LINKS = [
-  { label: "Sản phẩm", href: "/products", isExternal: false },
-  { label: "Tài liệu", href: `${DOCS_URL}/docs/workers-hub`, isExternal: true },
-  { label: "Kiến trúc", href: "/#architecture", isExternal: false },
-  { label: "Blog", href: "/blog", isExternal: false },
-]
+const NAV_ITEMS = [
+  { key: "cloud", href: "/cloud", externalDocs: false },
+  { key: "solutions", href: "/solutions", externalDocs: false },
+  { key: "products", href: "/products", externalDocs: false },
+  { key: "services", href: "/services", externalDocs: false },
+  { key: "docs", href: "/docs", externalDocs: true },
+  { key: "about", href: "/about", externalDocs: false },
+] as const
 
 export function Header() {
+  const t = useTranslations("Nav")
+  const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const pathname = usePathname()
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10)
-    }
-    handleScroll()
-    window.addEventListener("scroll", handleScroll, { passive: true })
-    return () => window.removeEventListener("scroll", handleScroll)
+    const onScroll = () => setScrolled(window.scrollY > 12)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  // Close mobile menu on route change
   useEffect(() => {
     setMobileMenuOpen(false)
   }, [pathname])
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-all duration-200 ${
-        scrolled
-          ? "bg-[#FAFAFA]/90 dark:bg-[#18181B]/85 backdrop-blur-md border-b border-zinc-200/60 dark:border-white/[0.04]"
-          : "bg-transparent"
+      className={`sticky top-0 z-50 transition-all duration-300 ${
+        scrolled ? "bg-background/85 backdrop-blur-xl" : "bg-background/0"
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
-        {/* Brand */}
-        <Link href="/" className="flex items-center gap-2.5 group">
+      <div className="vntez-container h-16 flex items-center justify-between gap-4">
+        <Link
+          href="/"
+          aria-label="VNTEZ Home"
+          className="flex items-center gap-2 shrink-0 group transition-opacity hover:opacity-80"
+        >
           <VntezLogo size={28} />
-          <span className="font-display text-xl font-bold tracking-tight text-[#18181B] dark:text-white group-hover:text-[#E5484D] transition-colors">
+          <span className="font-display font-bold text-lg tracking-tight text-foreground">
             vntez
           </span>
         </Link>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium">
-          {NAV_LINKS.map((link) => {
-            const isActive =
-              !link.isExternal &&
-              (link.href === pathname ||
-                (link.href !== "/" && pathname.startsWith(link.href)))
+        <nav className="hidden lg:flex items-center gap-7" aria-label="Main navigation">
+          {NAV_ITEMS.map((item) => {
+            const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`)
+            const cls = `text-[13px] font-medium transition-colors whitespace-nowrap ${
+              isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+            }`
 
-            if (link.isExternal) {
+            if (item.externalDocs) {
               return (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="relative py-1 transition-colors text-[#71717A] dark:text-zinc-300 hover:text-[#18181B] dark:hover:text-white"
-                >
-                  {link.label}
-                </a>
+                <NextLink key={item.href} href={item.href} className={cls}>
+                  {t(item.key)}
+                </NextLink>
               )
             }
-
             return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`relative py-1 transition-colors ${
-                  isActive
-                    ? "font-semibold text-[#E5484D]"
-                    : "text-[#71717A] dark:text-zinc-300 hover:text-[#18181B] dark:hover:text-white"
-                }`}
-              >
-                {link.label}
-                {isActive && (
-                  <motion.div
-                    layoutId="headerActiveIndicator"
-                    className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#E5484D] rounded-full"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                )}
+              <Link key={item.href} href={item.href} className={cls}>
+                {t(item.key)}
               </Link>
             )
           })}
         </nav>
 
-        {/* Action Button & Theme Switcher */}
-        <div className="flex items-center gap-3">
-          <HeaderUserMenu />
-
-          {/* Theme Switcher Sun/Moon */}
+        <div className="hidden lg:flex items-center gap-2 shrink-0">
+          <LanguageSwitcher />
           <ThemeToggle />
+          <HeaderUserMenu />
+        </div>
 
-          {/* Mobile Menu Button using Shadcn Button */}
-          <Button
-            variant="outline"
-            size="icon-sm"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Chuyển đổi menu di động"
-            className="md:hidden size-9"
+        <div className="flex lg:hidden items-center gap-1.5">
+          <LanguageSwitcher />
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="p-2 text-foreground rounded-full hover:bg-card transition-colors"
+            aria-label={mobileMenuOpen ? t("closeMenu") : t("openMenu")}
+            aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <IconX className="size-4.5" /> : <IconMenu2 className="size-4.5" />}
-          </Button>
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Dropdown Menu */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="md:hidden border-b border-black/[0.06] dark:border-white/[0.06] bg-white/95 dark:bg-[#18181B]/95 backdrop-blur-lg px-6 py-4 space-y-3"
-          >
-            {NAV_LINKS.map((link) => {
-              const isActive =
-                !link.isExternal &&
-                (link.href === pathname ||
-                  (link.href !== "/" && pathname.startsWith(link.href)))
-
-              if (link.isExternal) {
-                return (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    className="block py-2 text-sm font-medium transition-colors text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
-                  >
-                    {link.label}
-                  </a>
-                )
-              }
-
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`block py-2 text-sm font-medium transition-colors ${
-                    isActive
-                      ? "font-semibold text-[#E5484D]"
-                      : "text-[#71717A] dark:text-zinc-300 hover:text-[#18181B]"
-                  }`}
+      {mobileMenuOpen && (
+        <div className="lg:hidden bg-background/95 backdrop-blur-xl px-6 py-5 space-y-2">
+          <nav className="flex flex-col space-y-1" aria-label="Mobile navigation">
+            {NAV_ITEMS.map((item) =>
+              item.externalDocs ? (
+                <NextLink
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-2.5 text-sm font-medium text-foreground hover:text-primary transition-colors"
                 >
-                  {link.label}
+                  {t(item.key)}
+                </NextLink>
+              ) : (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-2.5 text-sm font-medium text-foreground hover:text-primary transition-colors"
+                >
+                  {t(item.key)}
                 </Link>
               )
-            })}
-            <div className="pt-2 border-t border-zinc-200/80 dark:border-white/[0.06] flex items-center justify-between">
-              <HeaderUserMenu />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            )}
+            <Link
+              href="/contact"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2.5 text-sm font-medium text-foreground hover:text-primary transition-colors"
+            >
+              {t("contact")}
+            </Link>
+          </nav>
+
+          <div className="pt-3 border-t border-border/50 flex items-center justify-between">
+            <HeaderUserMenu />
+          </div>
+        </div>
+      )}
     </header>
   )
 }

@@ -1,190 +1,155 @@
-import Link from "next/link"
-import { VntezLogo } from "./vntez-logo"
-import {
-  IconShieldCheck,
-  IconBrandGithub,
-  IconBrandFacebook,
-  IconArrowUpRight,
-} from "@tabler/icons-react"
+"use client"
 
-const DOCS_URL =
-  process.env.NEXT_PUBLIC_DOCS_URL || "https://vntez-docs.vercel.app"
+import NextLink from "next/link"
+import { useLocale, useTranslations } from "next-intl"
+import { Link } from "@/i18n/navigation"
+import { VntezLogo } from "@workspace/ui/components/vntez-logo"
+import { getConfiguredContactChannels } from "@/lib/contact-config"
 
 export function Footer() {
+  const t = useTranslations("Footer")
+  const nav = useTranslations("Nav")
+  const locale = useLocale()
+  const isEn = locale === "en"
+  const channels = getConfiguredContactChannels()
+
   return (
-    <footer className="bg-[#FAFAFA] dark:bg-[#18181B] py-16 sm:py-20 text-[#71717A] dark:text-zinc-400 transition-colors duration-200 border-t border-[#E4E4E7] dark:border-zinc-800">
-      <div className="mx-auto max-w-6xl px-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 lg:gap-12">
-          {/* Cột 1: Thương hiệu & Trạng thái */}
-          <div className="space-y-4">
-            <Link href="/" className="flex items-center gap-2.5 group w-fit">
-              <VntezLogo size={26} />
-              <span className="font-display text-xl font-bold text-[#18181B] dark:text-white tracking-tight group-hover:text-[#E5484D] transition-colors">
+    <footer className="bg-background py-14 sm:py-16">
+      <div className="vntez-container">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12">
+          <div className="sm:col-span-2 lg:col-span-4 space-y-4 min-w-0">
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <VntezLogo size={24} />
+              <span className="font-display font-bold text-base tracking-tight text-foreground">
                 vntez
               </span>
             </Link>
-
-            <p className="text-[#71717A] dark:text-zinc-400 max-w-xs leading-relaxed font-sans text-sm">
-              Hạ tầng lưu trữ Edge tốc độ cao, định danh &amp; phân quyền IAM (vntez-iam) và giải pháp bán lẻ offline-first tại Việt Nam.
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
+              {t("description")}
             </p>
-
-            {/* Trạng thái máy chủ (All systems operational) */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-mono font-medium text-emerald-700 dark:text-emerald-400">
-              <span className="relative flex size-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full size-2 bg-emerald-500" />
-              </span>
-              <span>All systems operational</span>
-            </div>
-
-            {/* Social Icons */}
-            <div className="pt-2 flex items-center gap-3">
-              <a
-                href="https://github.com/hnamhocit"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="GitHub @hnamhocit"
-                className="flex size-9 items-center justify-center rounded-lg border border-[#E4E4E7] dark:border-zinc-800 bg-white dark:bg-[#202023] text-[#18181B] dark:text-zinc-300 hover:text-[#E5484D] hover:border-[#E5484D]/40 shadow-xs transition-all"
-              >
-                <IconBrandGithub className="size-4.5" />
-              </a>
-              <a
-                href="https://facebook.com/hnamhocit"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Facebook @hnamhocit"
-                className="flex size-9 items-center justify-center rounded-lg border border-[#E4E4E7] dark:border-zinc-800 bg-white dark:bg-[#202023] text-[#18181B] dark:text-zinc-300 hover:text-[#E5484D] hover:border-[#E5484D]/40 shadow-xs transition-all"
-              >
-                <IconBrandFacebook className="size-4.5" />
-              </a>
-            </div>
+            <p className="text-xs font-medium text-foreground">
+              Build. Connect. Transform.
+            </p>
           </div>
 
-          {/* Cột 2: Sản phẩm hệ sinh thái */}
-          <div>
-            <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-[#18181B] dark:text-zinc-200">
-              Sản phẩm
-            </h4>
-            <ul className="mt-4 space-y-3 text-sm">
+          <div className="lg:col-span-2 space-y-3 min-w-0">
+            <div className="text-xs font-semibold text-foreground">
+              {t("divisionsTitle")}
+            </div>
+            <ul className="space-y-2.5 text-xs text-muted-foreground">
               <li>
-                <Link href="/products#storage" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
-                  vntez Storage &amp; Edge S3
+                <Link href="/cloud" className="hover:text-foreground transition-colors">
+                  VNTEZ Cloud
                 </Link>
               </li>
               <li>
-                <Link href="/products#vntez-iam" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
-                  vntez-iam (Định danh &amp; Phân quyền)
+                <Link href="/solutions" className="hover:text-foreground transition-colors">
+                  VNTEZ Solutions
                 </Link>
               </li>
               <li>
-                <Link href="/products#bman-pos" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
-                  BMAN POS (Offline-First)
+                <Link href="/products" className="hover:text-foreground transition-colors">
+                  VNTEZ Products
                 </Link>
               </li>
               <li>
-                <Link href="/products#supply-chain" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
-                  Fleet &amp; Logistics WMS
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/products"
-                  className="inline-flex items-center gap-1 font-semibold text-[#E5484D] hover:underline pt-1 text-xs"
-                >
-                  <span>Xem tất cả sản phẩm</span>
-                  <IconArrowUpRight className="size-3" />
+                <Link href="/services" className="hover:text-foreground transition-colors">
+                  VNTEZ Services
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Cột 3: Tài nguyên & Lập trình viên */}
-          <div>
-            <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-[#18181B] dark:text-zinc-200">
-              Tài nguyên
-            </h4>
-            <ul className="mt-4 space-y-3 text-sm">
+          <div className="lg:col-span-2 space-y-3 min-w-0">
+            <div className="text-xs font-semibold text-foreground">
+              {t("resourcesTitle")}
+            </div>
+            <ul className="space-y-2.5 text-xs text-muted-foreground">
               <li>
-                <a href={DOCS_URL} className="hover:text-[#18181B] dark:hover:text-white transition-colors">
-                  Tài liệu kỹ thuật (Docs)
-                </a>
+                <NextLink href="/docs" className="hover:text-foreground transition-colors">
+                  {t("docs")}
+                </NextLink>
               </li>
               <li>
-                <Link href="/blog" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
-                  Bài viết &amp; Kỹ thuật (Blog)
+                <Link href="/case-studies" className="hover:text-foreground transition-colors">
+                  Case Studies
                 </Link>
               </li>
               <li>
-                <a href={`${DOCS_URL}/docs/workers-hub`} className="hover:text-[#18181B] dark:hover:text-white transition-colors">
-                  Hướng dẫn cài đặt SDK
-                </a>
+                <Link href="/changelog" className="hover:text-foreground transition-colors">
+                  Changelog
+                </Link>
               </li>
               <li>
-                <a
-                  href="https://github.com/hnamhocit"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-[#18181B] dark:hover:text-white transition-colors flex items-center gap-1.5"
-                >
-                  <span>GitHub @hnamhocit</span>
-                  <IconArrowUpRight className="size-3 text-zinc-400" />
-                </a>
+                <Link href="/blog" className="hover:text-foreground transition-colors">
+                  {t("blog")}
+                </Link>
               </li>
               <li>
-                <a
-                  href="https://facebook.com/hnamhocit"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-[#18181B] dark:hover:text-white transition-colors flex items-center gap-1.5"
-                >
-                  <span>Facebook @hnamhocit</span>
-                  <IconArrowUpRight className="size-3 text-zinc-400" />
-                </a>
+                <Link href="/about" className="hover:text-foreground transition-colors">
+                  {t("about")}
+                </Link>
               </li>
             </ul>
           </div>
 
-          {/* Cột 4: Chính sách & Pháp lý */}
-          <div>
-            <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-[#18181B] dark:text-zinc-200">
-              Chính sách
-            </h4>
-            <ul className="mt-4 space-y-3 text-sm">
+          <div className="lg:col-span-2 space-y-3 min-w-0">
+            <div className="text-xs font-semibold text-foreground">
+              {isEn ? "Trust & Legal" : "Tin cậy & Pháp lý"}
+            </div>
+            <ul className="space-y-2.5 text-xs text-muted-foreground">
               <li>
-                <Link href="/terms" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
-                  Điều khoản dịch vụ
+                <Link href="/status" className="hover:text-foreground transition-colors">
+                  {isEn ? "System Status" : "Trạng thái hệ thống"}
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
-                  Chính sách bảo mật thông tin
+                <Link href="/trust" className="hover:text-foreground transition-colors">
+                  Trust Center
                 </Link>
               </li>
               <li>
-                <Link href="/#philosophy" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
-                  Triết lý chủ quyền dữ liệu
+                <Link href="/privacy" className="hover:text-foreground transition-colors">
+                  {t("privacy")}
                 </Link>
               </li>
               <li>
-                <a href="mailto:support@vntez.net" className="hover:text-[#18181B] dark:hover:text-white transition-colors">
-                  Liên hệ: support@vntez.net
-                </a>
+                <Link href="/terms" className="hover:text-foreground transition-colors">
+                  {t("terms")}
+                </Link>
               </li>
+            </ul>
+          </div>
+
+          <div className="lg:col-span-2 space-y-3 min-w-0">
+            <div className="text-xs font-semibold text-foreground">
+              {nav("contact")}
+            </div>
+            <ul className="space-y-2.5 text-xs text-muted-foreground">
+              <li>
+                <Link href="/contact" className="hover:text-foreground transition-colors">
+                  {t("contact")}
+                </Link>
+              </li>
+              {channels.map((ch) => (
+                <li key={ch.id} className="min-w-0">
+                  <a
+                    href={ch.href}
+                    target={ch.external ? "_blank" : undefined}
+                    rel={ch.external ? "noreferrer" : undefined}
+                    className="hover:text-foreground transition-colors break-words block"
+                  >
+                    {ch.description}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
 
-        {/* Bottom copyright row */}
-        <div className="mt-14 pt-6 border-t border-[#E4E4E7] dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between text-xs text-[#71717A] dark:text-zinc-400 gap-3">
-          <div>© 2026 vntez. All rights reserved.</div>
-          <div className="flex items-center gap-4 font-mono text-xs text-zinc-400">
-            <span className="flex items-center gap-1">
-              <IconShieldCheck className="size-3.5 text-emerald-500" />
-              Zero Vendor Lock-in
-            </span>
-            <span>•</span>
-            <span>Chuẩn mở RFC 7636</span>
-          </div>
+        <div className="pt-8 border-t border-border/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted-foreground">
+          <p>© {new Date().getFullYear()} VNTEZ. All rights reserved.</p>
+          <p>vntez.net</p>
         </div>
       </div>
     </footer>

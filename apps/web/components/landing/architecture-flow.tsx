@@ -25,14 +25,14 @@ export function ArchitectureFlow() {
               onClick={() => setActiveStep(step.id)}
               className={`group relative flex items-center justify-center text-center p-3 sm:py-3.5 sm:px-2 rounded-xl transition-all cursor-pointer border ${
                 isActive
-                  ? "bg-white dark:bg-[#202023] border-[#E4E4E7] dark:border-zinc-700 shadow-[0_2px_12px_rgba(24,24,27,0.06)]"
+                  ? "bg-card border-[#E4E4E7] dark:border-zinc-700 shadow-[0_2px_12px_rgba(24,24,27,0.06)]"
                   : "bg-white/60 dark:bg-zinc-900/40 border-zinc-200/60 dark:border-zinc-800/60 hover:bg-white dark:hover:bg-zinc-800/60 hover:border-[#E4E4E7] dark:hover:border-zinc-700 shadow-[0_1px_3px_rgba(24,24,27,0.02)]"
               }`}
             >
               {isActive && (
                 <motion.div
                   layoutId="activeArchitectureTab"
-                  className="absolute bottom-0 inset-x-3 h-[2px] bg-[#E5484D] rounded-full"
+                  className="absolute bottom-0 inset-x-3 h-[2px] bg-primary rounded-full"
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                 />
               )}
@@ -40,8 +40,8 @@ export function ArchitectureFlow() {
                 <span
                   className={
                     isActive
-                      ? "text-[#E5484D] font-bold font-mono"
-                      : "text-[#71717A] dark:text-zinc-500 font-mono group-hover:text-[#E5484D]"
+                      ? "text-primary font-bold font-mono"
+                      : "text-[#71717A] dark:text-zinc-500 font-mono group-hover:text-primary"
                   }
                 >
                   {step.stepNum}
@@ -52,8 +52,8 @@ export function ArchitectureFlow() {
                 <span
                   className={
                     isActive
-                      ? "text-[#18181B] dark:text-white font-bold"
-                      : "text-[#71717A] dark:text-zinc-400 font-medium group-hover:text-[#18181B] dark:group-hover:text-zinc-200"
+                      ? "text-foreground font-bold"
+                      : "text-muted-foreground font-medium group-hover:text-[#18181B] dark:group-hover:text-zinc-200"
                   }
                 >
                   {stepLabel}
@@ -77,15 +77,15 @@ export function ArchitectureFlow() {
               transition={{ duration: 0.2, ease: "easeOut" }}
               className="space-y-4"
             >
-              <div className="text-xs font-mono font-bold uppercase tracking-wider text-[#E5484D]">
+              <div className="text-xs font-mono font-bold uppercase tracking-wider text-primary">
                 BƯỚC {current.stepNum} // {current.role}
               </div>
 
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#18181B] dark:text-white leading-[1.2] text-balance">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground leading-[1.2] text-balance">
                 {current.title}
               </h2>
 
-              <p className="text-sm sm:text-base text-[#71717A] dark:text-zinc-300 leading-relaxed font-sans text-balance">
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed font-sans text-balance">
                 {current.desc}
               </p>
 
@@ -99,7 +99,7 @@ export function ArchitectureFlow() {
                       </span>
                     )}
                     <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-800/60 border border-[#E4E4E7] dark:border-zinc-700 text-[#18181B] dark:text-zinc-200 font-medium shadow-[0_1px_2px_rgba(24,24,27,0.02)]">
-                      <IconCheck className="size-3.5 text-[#E5484D] shrink-0" />
+                      <IconCheck className="size-3.5 text-primary shrink-0" />
                       <span>{item}</span>
                     </div>
                   </React.Fragment>

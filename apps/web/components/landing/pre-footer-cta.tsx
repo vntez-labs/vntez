@@ -1,65 +1,68 @@
 "use client"
 
-import React from "react"
-import Link from "next/link"
-import { IconArrowRight, IconShieldCheck, IconMail } from "@tabler/icons-react"
+import { ChevronRight } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
+import { Link } from "@/i18n/navigation"
 import { buttonVariants } from "@workspace/ui/components/button"
+import { CONTACT_DETAILS, getConfiguredContactChannels } from "@/lib/contact-config"
 
 export function PreFooterCta() {
+  const t = useTranslations("Cta")
+  const locale = useLocale()
+  const isEn = locale === "en"
+  const channels = getConfiguredContactChannels()
+
   return (
-    <section className="mx-auto max-w-5xl px-6 py-24 sm:py-32">
-      <div className="relative overflow-hidden rounded-3xl border border-[#E4E4E7] dark:border-zinc-800 bg-white dark:bg-[#202023] p-8 sm:p-14 shadow-[0_4px_24px_rgba(24,24,27,0.04)] text-center">
-        {/* Subtle Warm Dot-Grid Background Accent */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-40 bg-[radial-gradient(#D6D3D1_1px,transparent_1px)] dark:bg-[radial-gradient(#292524_1px,transparent_1px)] [background-size:18px_18px] [mask-image:radial-gradient(ellipse_at_center,black_50%,transparent_90%)]"
-        />
-
-        <div className="relative z-10 space-y-7 max-w-2xl mx-auto">
-          <div className="text-xs font-mono font-bold tracking-wider text-[#E5484D] uppercase">
-            BẮT ĐẦU NGAY HÔM NAY
-          </div>
-
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#18181B] dark:text-white leading-[1.18] text-balance">
-            Sẵn sàng hiện đại hóa hạ tầng <span className="text-[#E5484D]">vận hành</span> của bạn?
+    <section className="vntez-container vntez-section-py">
+      <div className="rounded-3xl bg-card px-6 py-14 sm:px-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="lg:col-span-7 min-w-0 space-y-4">
+          <h2 className="font-display text-[clamp(1.85rem,3.6vw,2.75rem)] font-semibold tracking-[-0.025em] text-foreground leading-[1.1] text-balance">
+            {t("title")}
           </h2>
 
-          <p className="text-base sm:text-lg text-[#71717A] dark:text-zinc-300 leading-relaxed font-sans text-balance">
-            Hợp nhất định danh &amp; phân quyền IAM, lưu trữ Edge tốc độ cao và giải pháp bán lẻ offline-first trên một nền tảng đồng nhất.
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-xl">
+            {t("subtitle")}
           </p>
 
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+          <div className="pt-2 flex flex-wrap items-center gap-5">
             <Link
-              href="/products#vntez-iam"
+              href="/services"
               className={buttonVariants({
                 variant: "default",
                 size: "lg",
-                className: "w-full sm:w-auto rounded-full px-8 py-3.5 text-base font-bold shadow-sm gap-2",
+                className: "rounded-full px-7 h-11 text-sm font-medium",
               })}
             >
-              <span>Khởi tạo tài khoản vntez-iam</span>
-              <IconArrowRight className="size-4" />
+              {t("primary")}
             </Link>
 
             <a
-              href="mailto:contact@vntez.net"
-              className={buttonVariants({
-                variant: "outline",
-                size: "lg",
-                className: "w-full sm:w-auto rounded-full px-8 py-3.5 text-base font-semibold gap-2 border-[#E4E4E7] text-[#18181B] dark:text-zinc-200 dark:border-zinc-800",
-              })}
+              href={`mailto:${CONTACT_DETAILS.supportEmail}`}
+              className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline underline-offset-4"
             >
-              <IconMail className="size-4" />
-              <span>Liên hệ tư vấn tích hợp</span>
+              <span>{t("support")}: {CONTACT_DETAILS.supportEmail}</span>
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
+        </div>
 
-          {/* Guarantee line */}
-          <div className="pt-2 flex items-center justify-center gap-2 text-xs font-medium text-[#71717A] dark:text-zinc-400">
-            <IconShieldCheck className="size-4 text-emerald-500 shrink-0" />
-            <span>Thiết lập chỉ 5 phút · Miễn phí gói khởi đầu · Nâng cấp linh hoạt theo quy mô</span>
-          </div>
+        <div className="lg:col-span-5 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          {channels.map((ch) => (
+            <a
+              key={ch.id}
+              href={ch.href}
+              target={ch.external ? "_blank" : undefined}
+              rel={ch.external ? "noreferrer" : undefined}
+              className="rounded-2xl bg-background px-4 py-3.5 hover:bg-accent transition-colors min-w-0"
+            >
+              <div className="font-medium text-foreground text-xs">
+                {ch.id === "phone" && !isEn ? "Điện thoại" : ch.label}
+              </div>
+              <div className="text-xs text-muted-foreground truncate mt-0.5">
+                {ch.description}
+              </div>
+            </a>
+          ))}
         </div>
       </div>
     </section>

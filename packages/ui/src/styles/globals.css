@@ -61,87 +61,87 @@
 }
 
 :root {
-    --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-display: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --background: #FAFAFA;
-    --foreground: #18181B;
-    --card: #ffffff;
-    --card-foreground: #18181B;
+    --background: #ffffff;
+    --foreground: #1d1d1f;
+    --card: #f5f5f7;
+    --card-foreground: #1d1d1f;
     --popover: #ffffff;
-    --popover-foreground: #18181B;
-    --primary: #E5484D;
+    --popover-foreground: #1d1d1f;
+    --primary: #0071e3;
     --primary-foreground: #ffffff;
-    --primary-hover: #BE3038;
-    --secondary: #F4F4F5;
-    --secondary-foreground: #18181B;
-    --muted: #F4F4F5;
-    --muted-foreground: #71717A;
-    --accent: #F4F4F5;
-    --accent-foreground: #18181B;
-    --destructive: #ef4444;
+    --primary-hover: #0077ed;
+    --secondary: #f5f5f7;
+    --secondary-foreground: #1d1d1f;
+    --muted: #f5f5f7;
+    --muted-foreground: #6e6e73;
+    --accent: #e8e8ed;
+    --accent-foreground: #1d1d1f;
+    --destructive: #ff3b30;
     --destructive-foreground: #ffffff;
-    --success: #10b981;
+    --success: #34c759;
     --success-foreground: #ffffff;
-    --warning: #f59e0b;
-    --warning-foreground: #18181B;
-    --border: #E4E4E7;
-    --input: #D4D4D8;
-    --ring: rgba(229, 72, 77, 0.4);
-    --chart-1: #E5484D;
-    --chart-2: #06b6d4;
-    --chart-3: #10b981;
-    --chart-4: #f77241;
-    --chart-5: #8b5cf6;
+    --warning: #ff9500;
+    --warning-foreground: #1d1d1f;
+    --border: rgba(0, 0, 0, 0.08);
+    --input: rgba(0, 0, 0, 0.14);
+    --ring: rgba(0, 113, 227, 0.35);
+    --chart-1: #0071e3;
+    --chart-2: #34c759;
+    --chart-3: #5ac8fa;
+    --chart-4: #ff9500;
+    --chart-5: #af52de;
     --radius: 0.75rem;
-    --sidebar: #FAFAFA;
-    --sidebar-foreground: #18181B;
-    --sidebar-primary: #E5484D;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #1d1d1f;
+    --sidebar-primary: #0071e3;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #F4F4F5;
-    --sidebar-accent-foreground: #18181B;
-    --sidebar-border: #E4E4E7;
-    --sidebar-ring: rgba(229, 72, 77, 0.4);
+    --sidebar-accent: #f5f5f7;
+    --sidebar-accent-foreground: #1d1d1f;
+    --sidebar-border: rgba(0, 0, 0, 0.08);
+    --sidebar-ring: rgba(0, 113, 227, 0.35);
 }
 
 .dark {
-    --background: #18181B;
-    --foreground: #FAFAFA;
-    --card: #202023;
-    --card-foreground: #FAFAFA;
-    --popover: #202023;
-    --popover-foreground: #FAFAFA;
-    --primary: #E5484D;
+    --background: #000000;
+    --foreground: #f5f5f7;
+    --card: #161617;
+    --card-foreground: #f5f5f7;
+    --popover: #1d1d1f;
+    --popover-foreground: #f5f5f7;
+    --primary: #2997ff;
     --primary-foreground: #ffffff;
-    --primary-hover: #BE3038;
-    --secondary: #27272A;
-    --secondary-foreground: #FAFAFA;
-    --muted: #27272A;
-    --muted-foreground: #A1A1AA;
-    --accent: #27272A;
-    --accent-foreground: #FAFAFA;
-    --destructive: #f87171;
-    --destructive-foreground: #18181B;
-    --success: #10b981;
-    --success-foreground: #ffffff;
-    --warning: #f59e0b;
-    --warning-foreground: #18181B;
+    --primary-hover: #409cff;
+    --secondary: #1d1d1f;
+    --secondary-foreground: #f5f5f7;
+    --muted: #1d1d1f;
+    --muted-foreground: #86868b;
+    --accent: #2c2c2e;
+    --accent-foreground: #f5f5f7;
+    --destructive: #ff453a;
+    --destructive-foreground: #ffffff;
+    --success: #30d158;
+    --success-foreground: #000000;
+    --warning: #ff9f0a;
+    --warning-foreground: #000000;
     --border: rgba(255, 255, 255, 0.08);
-    --input: rgba(255, 255, 255, 0.12);
-    --ring: rgba(229, 72, 77, 0.5);
-    --chart-1: #E5484D;
-    --chart-2: #06b6d4;
-    --chart-3: #10b981;
-    --chart-4: #f77241;
-    --chart-5: #8b5cf6;
-    --sidebar: #18181B;
-    --sidebar-foreground: #FAFAFA;
-    --sidebar-primary: #E5484D;
+    --input: rgba(255, 255, 255, 0.14);
+    --ring: rgba(41, 151, 255, 0.45);
+    --chart-1: #2997ff;
+    --chart-2: #30d158;
+    --chart-3: #64d2ff;
+    --chart-4: #ff9f0a;
+    --chart-5: #bf5af2;
+    --sidebar: #000000;
+    --sidebar-foreground: #f5f5f7;
+    --sidebar-primary: #2997ff;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #27272A;
-    --sidebar-accent-foreground: #FAFAFA;
+    --sidebar-accent: #1d1d1f;
+    --sidebar-accent-foreground: #f5f5f7;
     --sidebar-border: rgba(255, 255, 255, 0.08);
-    --sidebar-ring: rgba(229, 72, 77, 0.5);
+    --sidebar-ring: rgba(41, 151, 255, 0.45);
 }
 
 @layer base {
@@ -150,7 +150,9 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 }
 
@@ -226,5 +228,58 @@
 
 .animate-shimmer {
   animation: shimmer 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Hide visible document scrollbar globally while preserving scrolling */
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+/* Deterministic Hero & Cloud Surfaces */
+.hero-display-headline {
+  font-size: clamp(2.625rem, 6vw, 6.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+@media (max-width: 767px) {
+  .hero-display-headline {
+    font-size: clamp(2.625rem, 11vw, 4rem);
+    line-height: 1.02;
+  }
+}
+
+.cloud-section-surface {
+  background-color: #070A12;
+  color: #F5F5F7;
+}
+
+.cloud-tile-surface {
+  background-color: #0B101B;
+}
+
+/* Shared Editorial Layout Tokens */
+.vntez-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(24px, 5vw, 96px);
+}
+
+.vntez-container-wide {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 64px);
+}
+
+.vntez-section-py {
+  padding-block: clamp(72px, 8vw, 136px);
 }
 

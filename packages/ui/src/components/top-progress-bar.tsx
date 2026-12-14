@@ -95,7 +95,7 @@ export function TopProgressBar({
       className="pointer-events-none fixed top-0 left-0 right-0 z-[99999] h-[3px] overflow-hidden"
     >
       <div
-        className={`h-full bg-gradient-to-r ${color} transition-all duration-300 ease-out shadow-[0_0_12px_rgba(239,68,68,0.8),0_0_6px_rgba(244,63,94,0.6)]`}
+        className="h-full bg-primary transition-all duration-300 ease-out"
         style={{
           width: `${progress}%`,
           opacity: visible ? 1 : 0,
@@ -103,7 +103,7 @@ export function TopProgressBar({
         }}
       />
       <div
-        className="absolute top-0 bottom-0 h-full w-24 -translate-x-full bg-gradient-to-r from-transparent to-white/70 blur-[2px] transition-all duration-300"
+        className="absolute top-0 bottom-0 h-full w-24 -translate-x-full bg-gradient-to-r from-transparent to-primary-foreground/50 blur-[2px] transition-all duration-300"
         style={{ left: `${progress}%`, opacity: visible ? 1 : 0 }}
       />
     </div>

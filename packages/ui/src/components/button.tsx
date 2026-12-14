@@ -9,13 +9,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "border border-transparent bg-primary text-primary-foreground hover:bg-brand-hover active:bg-brand-hover",
+          "border border-transparent bg-primary text-primary-foreground hover:bg-primary-hover rounded-full font-medium",
         outline:
-          "border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#202023] text-zinc-800 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 hover:border-zinc-400 dark:hover:border-zinc-600 hover:text-zinc-900 dark:hover:text-white",
+          "border border-border bg-secondary text-secondary-foreground hover:bg-accent rounded-full font-medium",
         secondary:
-          "border border-transparent bg-secondary text-secondary-foreground hover:bg-zinc-200 dark:hover:bg-zinc-800",
+          "border border-transparent bg-secondary text-secondary-foreground hover:bg-accent rounded-full font-medium",
         ghost:
-          "border border-transparent hover:bg-zinc-100 hover:text-foreground dark:hover:bg-zinc-800/60",
+          "border border-transparent hover:bg-secondary hover:text-foreground",
         destructive:
           "border border-transparent bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30",
         link: "border-transparent text-primary underline-offset-4 hover:underline",

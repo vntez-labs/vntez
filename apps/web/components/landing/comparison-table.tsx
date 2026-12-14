@@ -101,17 +101,17 @@ export function ComparisonTable() {
     <section id="comparison" className="mx-auto max-w-6xl px-6 py-28 sm:py-36">
       {/* Header */}
       <div className="text-center max-w-3xl mx-auto mb-16">
-        <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#18181B] dark:text-white leading-tight text-balance">
-          Tại sao chọn <span className="text-[#E5484D]">vntez</span>?
+        <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground leading-tight text-balance">
+          Tại sao chọn <span className="text-primary">vntez</span>?
         </h2>
 
-        <p className="mt-4 text-base sm:text-lg text-[#71717A] dark:text-zinc-300 leading-relaxed font-sans text-balance">
+        <p className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed font-sans text-balance">
           So sánh chi tiết vntez với các giải pháp đám mây ngoại quốc và phần mềm quản lý truyền thống trên thị trường.
         </p>
       </div>
 
       {/* Comparison Table */}
-      <div className="rounded-2xl border border-[#E4E4E7] dark:border-zinc-800 bg-white dark:bg-[#202023] overflow-hidden shadow-[0_2px_12px_rgba(24,24,27,0.04)]">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-[0_2px_12px_rgba(24,24,27,0.04)]">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -119,10 +119,10 @@ export function ComparisonTable() {
                 <th className="py-5 px-6 text-sm font-semibold text-[#18181B] dark:text-zinc-300 w-2/5">
                   Tiêu chí so sánh
                 </th>
-                <th className="py-5 px-6 text-sm font-bold text-[#E5484D] w-1/5 bg-[#E5484D]/5 border-x border-[#E5484D]/20">
+                <th className="py-5 px-6 text-sm font-bold text-primary w-1/5 bg-primary/5 border-x border-primary/20">
                   <div className="flex items-center gap-1.5">
                     <span>vntez Platform</span>
-                    <span className="rounded bg-[#E5484D] text-white text-[10px] px-1.5 py-0.2 font-mono font-normal">
+                    <span className="rounded bg-primary text-white text-[10px] px-1.5 py-0.2 font-mono font-normal">
                       Khuyên dùng
                     </span>
                   </div>
@@ -143,26 +143,26 @@ export function ComparisonTable() {
                 >
                   {/* Criterion details */}
                   <td className="py-5 px-6">
-                    <div className="font-bold text-[#18181B] dark:text-white">
+                    <div className="font-bold text-foreground">
                       {row.criterion}
                     </div>
-                    <div className="text-xs text-[#71717A] dark:text-zinc-400 mt-0.5">
+                    <div className="text-xs text-muted-foreground mt-0.5">
                       {row.detail}
                     </div>
                   </td>
 
                   {/* vntez column */}
-                  <td className="py-5 px-6 font-semibold bg-[#E5484D]/5 border-x border-[#E5484D]/20 text-[#E5484D]">
+                  <td className="py-5 px-6 font-semibold bg-primary/5 border-x border-primary/20 text-primary">
                     <div className="flex items-center gap-2">
-                      <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#E5484D] text-white">
+                      <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-white">
                         <IconCheck className="size-3 stroke-[3]" />
                       </div>
-                      <span className="text-[#18181B] dark:text-white font-bold">{row.vntez.text}</span>
+                      <span className="text-foreground font-bold">{row.vntez.text}</span>
                     </div>
                   </td>
 
                   {/* Foreign cloud column */}
-                  <td className="py-5 px-6 text-[#71717A] dark:text-zinc-400">
+                  <td className="py-5 px-6 text-muted-foreground">
                     <div className="flex items-center gap-2">
                       <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-rose-500/10 text-rose-500">
                         <IconX className="size-3 stroke-[2.5]" />
@@ -172,7 +172,7 @@ export function ComparisonTable() {
                   </td>
 
                   {/* Traditional column */}
-                  <td className="py-5 px-6 text-[#71717A] dark:text-zinc-400">
+                  <td className="py-5 px-6 text-muted-foreground">
                     <div className="flex items-center gap-2">
                       <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-500">
                         <IconMinus className="size-3" />

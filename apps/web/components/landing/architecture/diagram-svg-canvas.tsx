@@ -61,17 +61,17 @@ export function DiagramSvgCanvas({
               <path
                 d={p.d}
                 fill="none"
-                stroke={isActive ? "#E5484D" : "#E4E4E7"}
+                stroke={isActive ? "var(--primary)" : "#E4E4E7"}
                 strokeWidth={isActive ? "2.5" : "1.5"}
                 strokeOpacity={isActive ? 1 : 0.5}
                 className="transition-all duration-300 dark:stroke-zinc-700"
-                style={isActive ? { stroke: "#E5484D" } : undefined}
+                style={isActive ? { stroke: "var(--primary)" } : undefined}
               />
               {isActive && (
                 <path
                   d={p.d}
                   fill="none"
-                  stroke="#E5484D"
+                  stroke="var(--primary)"
                   strokeWidth="2.5"
                   strokeDasharray="6 8"
                   strokeLinecap="round"
@@ -95,7 +95,7 @@ export function DiagramSvgCanvas({
           const isActive = isAll || activeStep === p.stepId
           if (!isActive) return null
           return (
-            <circle key={`particle-${p.stepId}`} r="3.5" fill="#E5484D">
+            <circle key={`particle-${p.stepId}`} r="3.5" fill="var(--primary)">
               <animateMotion dur="1.6s" repeatCount="indefinite" path={p.d} />
             </circle>
           )
@@ -113,11 +113,11 @@ export function DiagramSvgCanvas({
             height="64"
             rx="14"
             className="fill-white dark:fill-[#121927]"
-            stroke={isAll ? "#E5484D" : "#E4E4E7"}
+            stroke={isAll ? "var(--primary)" : "#E4E4E7"}
             strokeWidth={isAll ? "2" : "1.2"}
-            style={isAll ? { stroke: "#E5484D" } : undefined}
+            style={isAll ? { stroke: "var(--primary)" } : undefined}
           />
-          <circle cx="218" cy="130" r="3.5" fill="#E5484D" />
+          <circle cx="218" cy="130" r="3.5" fill="var(--primary)" />
           <text
             x="270"
             y="134"
@@ -153,15 +153,15 @@ export function DiagramSvgCanvas({
                 height={node.h}
                 rx="12"
                 className="fill-white dark:fill-[#121927]"
-                stroke={isActive ? "#E5484D" : "#E4E4E7"}
+                stroke={isActive ? "var(--primary)" : "#E4E4E7"}
                 strokeWidth={isActive ? "2" : "1"}
-                style={isActive ? { stroke: "#E5484D" } : undefined}
+                style={isActive ? { stroke: "var(--primary)" } : undefined}
               />
               <circle
                 cx={node.x + 14}
                 cy={node.y + 19}
                 r="2.5"
-                fill={isActive ? "#E5484D" : "#D4D4D8"}
+                fill={isActive ? "var(--primary)" : "#D4D4D8"}
               />
               <text
                 x={cx + 4}
@@ -169,7 +169,7 @@ export function DiagramSvgCanvas({
                 textAnchor="middle"
                 className={`text-[11px] font-bold font-mono transition-colors ${
                   isActive
-                    ? "fill-[#E5484D]"
+                    ? "fill-primary"
                     : "fill-[#18181B] dark:fill-zinc-200"
                 }`}
               >

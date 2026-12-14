@@ -19,7 +19,7 @@ export function ArchitectureInteractiveMap({
   const isAll = activeStep === "ecosystem"
 
   return (
-    <div className="relative w-full rounded-2xl border border-[#E4E4E7] dark:border-zinc-800 bg-white dark:bg-[#202023] shadow-[0_2px_12px_rgba(24,24,27,0.04)] overflow-hidden flex flex-col">
+    <div className="relative w-full rounded-2xl border border-border bg-card shadow-[0_2px_12px_rgba(24,24,27,0.04)] overflow-hidden flex flex-col">
       {/* Subtle Warm Dot-Grid Background */}
       <div
         aria-hidden="true"
@@ -31,13 +31,13 @@ export function ArchitectureInteractiveMap({
         <div className="flex items-center gap-1.5 text-zinc-400">
           <span className="size-2 rounded-full bg-zinc-300 dark:bg-zinc-700" />
           <span className="size-2 rounded-full bg-zinc-300 dark:bg-zinc-700" />
-          <span className="size-2 rounded-full bg-[#E5484D]/60" />
+          <span className="size-2 rounded-full bg-primary/60" />
           <span className="ml-1.5 font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
             VNTEZ DISTRIBUTED TOPOLOGY
           </span>
         </div>
-        <div className="flex items-center gap-1.5 text-[#E5484D] font-semibold">
-          <span className="size-1.5 rounded-full bg-[#E5484D] animate-pulse" />
+        <div className="flex items-center gap-1.5 text-primary font-semibold">
+          <span className="size-1.5 rounded-full bg-primary animate-pulse" />
           <span>
             {isAll
               ? "MESH SYNCHRONIZED"
@@ -63,7 +63,7 @@ export function ArchitectureInteractiveMap({
             transition={{ duration: 0.18 }}
             className="inline-flex items-center gap-2 max-w-full px-3.5 py-1.5 rounded-full bg-[#FAFAFA] dark:bg-zinc-900/90 border border-[#E4E4E7] dark:border-zinc-700/80 shadow-[0_1px_4px_rgba(24,24,27,0.04)] text-xs font-mono"
           >
-            <span className="size-2 rounded-full bg-[#E5484D] animate-pulse shrink-0" />
+            <span className="size-2 rounded-full bg-primary animate-pulse shrink-0" />
             <span className="text-[#18181B] dark:text-zinc-200 font-semibold truncate">
               {currentStep.payloadPill}
             </span>
@@ -72,7 +72,7 @@ export function ArchitectureInteractiveMap({
       </div>
 
       {/* Live Protocol / Telemetry Status Footer */}
-      <div className="relative z-10 flex items-center justify-between px-5 py-3 border-t border-[#E4E4E7] dark:border-zinc-800 bg-[#FAFAFA] dark:bg-[#202023] font-mono text-[11px] text-[#71717A] dark:text-zinc-400">
+      <div className="relative z-10 flex items-center justify-between px-5 py-3 border-t border-border bg-[#FAFAFA] dark:bg-[#202023] font-mono text-[11px] text-muted-foreground">
         <div className="flex items-center gap-2 truncate">
           <span className="size-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
           <span className="font-semibold text-[#18181B] dark:text-zinc-200 truncate">

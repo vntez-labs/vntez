@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { useAuthStore } from "@workspace/auth/store";
 import { fixVietnameseEncoding } from "@workspace/auth/encoding";
 import { buttonVariants } from "@workspace/ui/components/button";
@@ -12,6 +13,7 @@ import {
 } from "@tabler/icons-react";
 
 export function HeaderUserMenu() {
+  const t = useTranslations("Nav");
   const { user, isAuthenticated, isLoading, logout } = useAuthStore();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -57,7 +59,7 @@ export function HeaderUserMenu() {
           className: "font-semibold shadow-sm px-4 rounded-full cursor-pointer",
         })}
       >
-        Đăng nhập
+        {t("signIn")}
       </button>
     );
   }
@@ -102,7 +104,7 @@ export function HeaderUserMenu() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-60 rounded-2xl bg-white dark:bg-[#202023] border border-zinc-200/80 dark:border-white/[0.08] p-1.5 shadow-xl z-50 animate-in fade-in zoom-in-95 duration-100 text-xs">
+        <div className="absolute right-0 mt-2 w-60 rounded-2xl bg-card border border-zinc-200/80 dark:border-white/[0.08] p-1.5 shadow-xl z-50 animate-in fade-in zoom-in-95 duration-100 text-xs">
           {/* User Info Header */}
           <div className="px-3.5 py-2.5 border-b border-zinc-100 dark:border-white/[0.06]">
             <p className="font-bold text-zinc-900 dark:text-white truncate">

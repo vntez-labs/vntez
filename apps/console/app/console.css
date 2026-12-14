@@ -1,55 +1,54 @@
 /* Application-local tokens also reach portalled menus, dialogs and toasts. */
 :root {
-  --font-sans: var(--font-geist-sans);
-  --font-display: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --background: #f7f7f8;
-  --foreground: #202024;
-  --card: #fff;
-  --card-foreground: #202024;
-  --muted: #f0f0f2;
-  --muted-foreground: #64646e;
-  --border: #e2e2e7;
-  --input: #d4d4dc;
-  --primary: #d9363e;
-  --console-brand-solid: #d9363e;
-  --primary-hover: #c93239;
-  --ring: #df3d43;
-  --console-sidebar: #fcfcfd;
-  --console-shadow:
-    0 1px 2px rgb(24 24 27 / 0.04), 0 3px 10px rgb(24 24 27 / 0.025);
-  --console-shadow-hover:
-    0 3px 6px rgb(24 24 27 / 0.05), 0 8px 20px rgb(24 24 27 / 0.045);
-  --console-success: #19734c;
-  --console-success-bg: #edf8f1;
-  --console-warning: #946000;
-  --console-warning-bg: #fff7e6;
-  --console-info: #3562a8;
-  --console-info-bg: #edf3fc;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --background: #ffffff;
+  --foreground: #1d1d1f;
+  --card: #f5f5f7;
+  --card-foreground: #1d1d1f;
+  --muted: #f5f5f7;
+  --muted-foreground: #6e6e73;
+  --border: rgba(0, 0, 0, 0.08);
+  --input: rgba(0, 0, 0, 0.14);
+  --primary: #0071e3;
+  --console-brand-solid: #0071e3;
+  --primary-hover: #0077ed;
+  --ring: rgba(0, 113, 227, 0.35);
+  --console-sidebar: #ffffff;
+  --console-shadow: none;
+  --console-shadow-hover: none;
+  --console-success: #34c759;
+  --console-success-bg: rgba(52, 199, 89, 0.12);
+  --console-warning: #ff9500;
+  --console-warning-bg: rgba(255, 149, 0, 0.12);
+  --console-info: #0071e3;
+  --console-info-bg: rgba(0, 113, 227, 0.1);
   --console-duration: 200ms;
   --console-ease: cubic-bezier(0.2, 0.65, 0.3, 1);
 }
 .dark {
-  --background: #111114;
-  --foreground: #ededf0;
-  --card: #1b1b20;
-  --card-foreground: #ededf0;
-  --muted: #26262d;
-  --muted-foreground: #a5a5b2;
-  --border: #32323b;
-  --input: #42424d;
-  --primary: #f06469;
-  --console-sidebar: #16161a;
-  --console-shadow:
-    0 1px 2px rgb(0 0 0 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.025);
-  --console-shadow-hover:
-    0 4px 16px rgb(0 0 0 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.04);
-  --console-success: #7bd3a3;
-  --console-success-bg: #1d3027;
-  --console-warning: #ebc476;
-  --console-warning-bg: #332c1e;
-  --console-info: #9abcf2;
-  --console-info-bg: #202d43;
+  --background: #000000;
+  --foreground: #f5f5f7;
+  --card: #161617;
+  --card-foreground: #f5f5f7;
+  --muted: #1d1d1f;
+  --muted-foreground: #86868b;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.14);
+  --primary: #2997ff;
+  --console-brand-solid: #2997ff;
+  --primary-hover: #409cff;
+  --ring: rgba(41, 151, 255, 0.45);
+  --console-sidebar: #000000;
+  --console-shadow: none;
+  --console-shadow-hover: none;
+  --console-success: #30d158;
+  --console-success-bg: rgba(48, 209, 88, 0.14);
+  --console-warning: #ff9f0a;
+  --console-warning-bg: rgba(255, 159, 10, 0.14);
+  --console-info: #2997ff;
+  --console-info-bg: rgba(41, 151, 255, 0.14);
 }
 .console-ui {
   font-family: var(--font-sans), sans-serif;
@@ -57,7 +56,7 @@
   line-height: 1.6;
 }
 .console-ui :is(h1, h2, h3) {
-  font-family: var(--font-sans), sans-serif;
+  font-family: var(--font-display), sans-serif;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }

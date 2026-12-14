@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { fetchLiveBlogPosts } from "@workspace/ui/lib/content-service";
-import { APP_FILTERS } from "./docs/docs-data";
+import { APP_FILTERS } from "./(docs)/docs/docs-data";
 
 export const dynamic = "force-dynamic";
 
@@ -8,47 +8,43 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://vntez.net";
   const now = new Date();
 
+  const locales = ["vi", "en"] as const;
+  const localizedPaths = [
+    { path: "", changeFrequency: "daily" as const, priority: 1.0 },
+    { path: "/cloud", changeFrequency: "weekly" as const, priority: 0.9 },
+    { path: "/solutions", changeFrequency: "weekly" as const, priority: 0.9 },
+    { path: "/products", changeFrequency: "weekly" as const, priority: 0.9 },
+    { path: "/services", changeFrequency: "weekly" as const, priority: 0.9 },
+    { path: "/case-studies", changeFrequency: "weekly" as const, priority: 0.8 },
+    { path: "/changelog", changeFrequency: "weekly" as const, priority: 0.7 },
+    { path: "/status", changeFrequency: "daily" as const, priority: 0.7 },
+    { path: "/trust", changeFrequency: "monthly" as const, priority: 0.7 },
+    { path: "/about", changeFrequency: "monthly" as const, priority: 0.7 },
+    { path: "/contact", changeFrequency: "monthly" as const, priority: 0.7 },
+    { path: "/blog", changeFrequency: "daily" as const, priority: 0.8 },
+    { path: "/privacy", changeFrequency: "monthly" as const, priority: 0.4 },
+    { path: "/terms", changeFrequency: "monthly" as const, priority: 0.4 },
+  ];
+
   const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      lastModified: now,
-      changeFrequency: "daily",
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/products`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
+    ...locales.flatMap((loc) =>
+      localizedPaths.map((p) => ({
+        url: `${baseUrl}/${loc}${p.path}`,
+        lastModified: now,
+        changeFrequency: p.changeFrequency,
+        priority: p.priority,
+      }))
+    ),
     {
       url: `${baseUrl}/docs`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.8,
     },
-    {
-      url: `${baseUrl}/blog`,
-      lastModified: now,
-      changeFrequency: "daily",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/privacy`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.4,
-    },
-    {
-      url: `${baseUrl}/terms`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.4,
-    },
   ];
 
   // Dynamic docs routes
-  const docsRoutes: MetadataRoute.Sitemap = APP_FILTERS.map((app) => ({
+  const docsRoutes: MetadataRoute.Sitemap = APP_FILTERS.map((app: { id: string }) => ({
     url: `${baseUrl}/docs/${app.id}`,
     lastModified: now,
     changeFrequency: "weekly",

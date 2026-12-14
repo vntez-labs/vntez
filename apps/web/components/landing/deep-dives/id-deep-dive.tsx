@@ -12,12 +12,12 @@ export function IdDeepDive() {
         <motion.div
           whileHover={{ y: -3 }}
           transition={{ type: "spring", stiffness: 350, damping: 25 }}
-          className="rounded-2xl border border-[#E4E4E7] dark:border-zinc-800 bg-white dark:bg-[#202023] shadow-[0_2px_12px_rgba(24,24,27,0.04)] overflow-hidden"
+          className="rounded-2xl border border-border bg-card shadow-[0_2px_12px_rgba(24,24,27,0.04)] overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E4E7] dark:border-zinc-800 bg-[#FAFAFA] dark:bg-[#202023]">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-[#FAFAFA] dark:bg-[#202023]">
             <div className="flex items-center gap-2">
-              <IconShieldLock className="size-4 text-[#E5484D]" />
+              <IconShieldLock className="size-4 text-primary" />
               <span className="font-mono text-xs font-semibold text-[#18181B] dark:text-zinc-200">
                 iam_matrix.session
               </span>
@@ -36,11 +36,11 @@ export function IdDeepDive() {
                   NA
                 </div>
                 <div>
-                  <div className="text-sm font-bold text-[#18181B] dark:text-white flex items-center gap-1.5">
+                  <div className="text-sm font-bold text-foreground flex items-center gap-1.5">
                     <span>nguyen.van.a@vntez.net</span>
                     <span className="size-1.5 rounded-full bg-emerald-500" />
                   </div>
-                  <div className="text-xs text-[#71717A] dark:text-zinc-400 font-mono">
+                  <div className="text-xs text-muted-foreground font-mono">
                     ID: VNTEZ-ADM-8802 · Admin
                   </div>
                 </div>
@@ -54,7 +54,7 @@ export function IdDeepDive() {
             <div className="space-y-2">
               <div className="text-xs font-semibold text-[#18181B] dark:text-zinc-200 flex items-center justify-between">
                 <span>Ma trận phân quyền (RBAC)</span>
-                <span className="text-[11px] font-mono text-[#71717A] dark:text-zinc-400">Trạng thái</span>
+                <span className="text-[11px] font-mono text-muted-foreground">Trạng thái</span>
               </div>
 
               {/* Row 1: storage:read */}
@@ -86,23 +86,23 @@ export function IdDeepDive() {
             </div>
 
             {/* Divider */}
-            <div className="border-t border-[#E4E4E7] dark:border-zinc-800" />
+            <div className="border-t border-border" />
 
             {/* Telemetry metadata */}
             <div className="space-y-2 text-xs font-mono">
-              <div className="flex items-center justify-between text-[#71717A] dark:text-zinc-400">
+              <div className="flex items-center justify-between text-muted-foreground">
                 <span>Grant Type:</span>
                 <span className="text-[#18181B] dark:text-zinc-200 font-semibold">authorization_code + PKCE</span>
               </div>
-              <div className="flex items-center justify-between text-[#71717A] dark:text-zinc-400">
+              <div className="flex items-center justify-between text-muted-foreground">
                 <span>Token Lifetime:</span>
-                <span className="text-[#E5484D] font-semibold">Short-lived JWT (15 phút)</span>
+                <span className="text-primary font-semibold">Short-lived JWT (15 phút)</span>
               </div>
             </div>
           </div>
 
           {/* Footer */}
-          <div className="px-6 py-3 border-t border-[#E4E4E7] dark:border-zinc-800 bg-[#FAFAFA] dark:bg-[#202023] flex items-center justify-between text-[11px] font-mono text-[#71717A] dark:text-zinc-400">
+          <div className="px-6 py-3 border-t border-border bg-[#FAFAFA] dark:bg-[#202023] flex items-center justify-between text-[11px] font-mono text-muted-foreground">
             <span>Zero-Trust Architecture</span>
             <span className="text-emerald-600 dark:text-emerald-400 font-medium">Mã hóa chuẩn RFC 7636</span>
           </div>
@@ -111,28 +111,28 @@ export function IdDeepDive() {
 
       {/* Right Column: Text & Features (Reversed Split) */}
       <div className="lg:col-span-6 space-y-6">
-        <div className="text-xs font-mono font-bold tracking-wider text-[#E5484D] uppercase">
+        <div className="text-xs font-mono font-bold tracking-wider text-primary uppercase">
           ĐỊNH DANH &amp; PHÂN QUYỀN // VNTEZ-IAM
         </div>
 
-        <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#18181B] dark:text-white leading-[1.15] text-balance">
-          Hệ thống quản lý truy cập và <span className="text-[#E5484D]">phân quyền</span>.
+        <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground leading-[1.15] text-balance">
+          Hệ thống quản lý truy cập và <span className="text-primary">phân quyền</span>.
         </h2>
 
-        <p className="text-base sm:text-lg text-[#71717A] dark:text-zinc-300 leading-relaxed font-sans text-balance">
+        <p className="text-base sm:text-lg text-muted-foreground leading-relaxed font-sans text-balance">
           Quản lý định danh người dùng tập trung, hỗ trợ Single Sign-On (SSO) và kiểm soát truy cập phân tầng (RBAC) với độ bảo mật cao nhất theo chuẩn RFC 7636.
         </p>
 
         <div className="space-y-4 pt-1">
           <div className="flex items-start gap-3.5">
             <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[#18181B] dark:text-zinc-200 border border-[#E4E4E7] dark:border-zinc-700">
-              <IconUsers className="size-4 text-[#E5484D]" />
+              <IconUsers className="size-4 text-primary" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#18181B] dark:text-white">
+              <h4 className="text-sm font-bold text-foreground">
                 Ma trận phân quyền RBAC đa vai trò
               </h4>
-              <p className="text-xs sm:text-sm text-[#71717A] dark:text-zinc-400 mt-0.5">
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                 Kiểm soát chính xác hành vi trên từng dịch vụ cho Admin, Developer và Operator.
               </p>
             </div>
@@ -140,13 +140,13 @@ export function IdDeepDive() {
 
           <div className="flex items-start gap-3.5">
             <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[#18181B] dark:text-zinc-200 border border-[#E4E4E7] dark:border-zinc-700">
-              <IconKey className="size-4 text-[#E5484D]" />
+              <IconKey className="size-4 text-primary" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#18181B] dark:text-white">
+              <h4 className="text-sm font-bold text-foreground">
                 Single Sign-On (SSO) an toàn tuyệt đối
               </h4>
-              <p className="text-xs sm:text-sm text-[#71717A] dark:text-zinc-400 mt-0.5">
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                 Xác thực một lần duy nhất qua chuẩn PKCE với Google, GitHub hoặc tài khoản nội bộ.
               </p>
             </div>
@@ -154,13 +154,13 @@ export function IdDeepDive() {
 
           <div className="flex items-start gap-3.5">
             <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[#18181B] dark:text-zinc-200 border border-[#E4E4E7] dark:border-zinc-700">
-              <IconRefresh className="size-4 text-[#E5484D]" />
+              <IconRefresh className="size-4 text-primary" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#18181B] dark:text-white">
+              <h4 className="text-sm font-bold text-foreground">
                 Thu hồi phiên tức thì &amp; Token ngắn hạn
               </h4>
-              <p className="text-xs sm:text-sm text-[#71717A] dark:text-zinc-400 mt-0.5">
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                 Token ngắn hạn giảm thiểu rủi ro rò rỉ, cơ chế refresh token xoay vòng bảo mật.
               </p>
             </div>
