@@ -1,0 +1,22 @@
+---
+title: Thực hành Bảo mật
+description: Các biện pháp kỹ thuật đang được triển khai cho xác thực, truyền tải và lưu trữ trên VNTEZ.
+documentId: security-practices
+docType: security
+version: "2.0-draft"
+status: draft
+lastUpdated: "2026-12-15"
+applicableProducts:
+  - All VNTEZ Services
+---
+
+VNTEZ áp dụng các biện pháp bảo mật tầng ứng dụng và tầng truyền tải phù hợp với kiến trúc hiện tại:
+
+- **Bảo mật đường truyền:** Toàn bộ endpoint công khai được phục vụ qua HTTPS/TLS thông qua hạ tầng Cloudflare.
+- **OAuth 2.0 PKCE (`S256`):** Quy trình cấp mã ủy quyền bắt buộc kiểm tra `code_challenge_method=S256` và đối khớp chính xác `redirect_uri`.
+- **Cô lập quyền theo ứng dụng:** Vai trò và quyền được phân tách theo từng `client_id` / `app_id`.
+- **Tách biệt API quản trị nội bộ:** Các endpoint quản trị (`/api/clients`, `/api/apps`, `/api/iam/*`) được tách khỏi đặc tả OpenAPI công khai và yêu cầu xác thực quản trị toàn hệ thống.
+
+<Callout type="info" title="Không tuyên bố chứng chỉ chưa kiểm chứng">
+  VNTEZ hiện chưa công bố sở hữu các chứng chỉ ISO/IEC 27001, SOC 2 hay chứng nhận trung tâm dữ liệu Tier 3.
+</Callout>

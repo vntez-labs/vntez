@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://legal.vntez.net/sitemap-index.xml
+Sitemap: https://vntez-trust.vercel.app/sitemap.xml

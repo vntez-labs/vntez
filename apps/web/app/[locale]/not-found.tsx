@@ -9,7 +9,7 @@ export default function NotFound() {
       appName="VNTEZ Web"
       homeHref="/"
       docsHref={DOCS_URL}
-      consoleHref="https://console.vntez.cloud"
+      consoleHref="https://vntez-console.vercel.app"
       idHref="https://iam.vntez.cloud"
     />
   );

@@ -423,8 +423,18 @@ export default async function HomePage({
             </div>
             <ul className="space-y-2 text-fd-secondary-foreground">
               <li>
-                <a href="https://console.vntez.net" target="_blank" rel="noopener noreferrer" className="hover:text-fd-foreground">
+                <a href="https://vntez-console.vercel.app" target="_blank" rel="noopener noreferrer" className="hover:text-fd-foreground">
                   VNTEZ Console
+                </a>
+              </li>
+              <li>
+                <a href="https://vntez-trust.vercel.app" target="_blank" rel="noopener noreferrer" className="hover:text-fd-foreground">
+                  Trust Center
+                </a>
+              </li>
+              <li>
+                <a href="https://vntez.vercel.app" target="_blank" rel="noopener noreferrer" className="hover:text-fd-foreground">
+                  VNTEZ Portal
                 </a>
               </li>
               <li>

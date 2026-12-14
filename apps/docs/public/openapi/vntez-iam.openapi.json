@@ -6,7 +6,7 @@
     "description": "Public OAuth 2.0 (PKCE S256), OpenID Connect discovery, userinfo, session logout, and application remote configuration API for VNTEZ IAM. Administrative endpoints (/api/clients, /api/apps, /api/iam/*) require global administrator credentials and are intentionally excluded from this public specification.",
     "contact": {
       "name": "VNTEZ Engineering",
-      "url": "https://vntez.net",
+      "url": "https://vntez.vercel.app",
       "email": "hnamhocit@gmail.com"
     }
   },

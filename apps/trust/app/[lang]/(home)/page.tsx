@@ -323,6 +323,32 @@ export default async function TrustCenterHome({
                 <span>0335574737 (Zalo / Phone)</span>
               </span>
             </div>
+            <div className="mt-5 flex flex-wrap items-center gap-5 text-xs text-fd-muted-foreground">
+              <a
+                href="https://vntez.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-fd-foreground transition-colors"
+              >
+                VNTEZ Portal
+              </a>
+              <a
+                href="https://vntez-docs.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-fd-foreground transition-colors"
+              >
+                VNTEZ Docs
+              </a>
+              <a
+                href="https://vntez-console.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-fd-foreground transition-colors"
+              >
+                VNTEZ Console
+              </a>
+            </div>
           </div>
         </section>
       </div>

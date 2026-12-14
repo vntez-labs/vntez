@@ -46,7 +46,7 @@ export function baseOptions(locale: string): BaseLayoutProps {
       },
       {
         text: "Console",
-        url: "https://console.vntez.net",
+        url: "https://vntez-console.vercel.app",
         external: true,
       },
     ],

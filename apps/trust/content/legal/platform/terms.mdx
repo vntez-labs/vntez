@@ -1,6 +1,6 @@
 ---
 title: Terms of Service
-description: Baseline terms governing access to and use of VNTEZ platforms, cloud services, and applications.
+description: Baseline terms governing access to and use of VNTEZ websites, cloud services, developer APIs, and digital applications.
 documentId: platform-terms
 docType: terms
 version: "2.0-draft"
@@ -10,31 +10,46 @@ previousVersion:
   version: "1.0-archived"
   href: "/en/docs/platform/terms-v1"
 applicableProducts:
-  - VNTEZ Cloud
-  - VNTEZ Business
-  - VNTEZ Products
+  - VNTEZ Portal (vntez.vercel.app)
+  - VNTEZ Console (vntez-console.vercel.app)
+  - VNTEZ Docs (vntez-docs.vercel.app)
+  - VNTEZ Cloud & Applications
 ---
 
-<Callout type="warn" title="Draft — Pending Formal Legal Review">
-  This document is currently published for transparency and product alignment. Formal effective dates, governing entity registration details, and controlling-language clauses require qualified legal review prior to binding commercial enforcement.
+<Callout type="warn" title="Draft — Pending Owner & Legal Review">
+  This document is prepared for review and operational alignment. Formal effective dates, governing entity registration details, and controlling-language selection require owner approval and qualified legal review before binding enforcement.
 </Callout>
 
-## 1. Scope and Relationship to Product Policies
+## 1. Scope, Operator Identity, and Precedence
 
-These Terms of Service govern your access to VNTEZ websites, cloud services, developer tools, and applications.
+These Terms of Service ("Terms") govern your access to and use of VNTEZ websites (`vntez.vercel.app`, `vntez-docs.vercel.app`, `vntez-trust.vercel.app`, `vntez-console.vercel.app`), cloud APIs, and software applications ("Services").
 
-- **Precedence:** Where a specific VNTEZ product publishes product-specific terms, those product-specific terms control for that product to the extent of any conflict.
-- **Operating Identity:** VNTEZ services are currently operated by **VNTEZ / Hoàng Nam** (`hnamhocit@gmail.com`).
+- **Current Operator:** VNTEZ Services are currently operated by **VNTEZ / Hoàng Nam** (`hnamhocit@gmail.com`).
+- **Precedence:** Where a specific VNTEZ product publishes product-specific terms under [Product Policies](/en/docs/products/vntez-iam), those product-specific terms control for that product to the extent of any conflict.
 
-## 2. Accounts and Access
+## 2. Eligibility, Accounts, and Registered Applications
 
-- You are responsible for maintaining the confidentiality of credentials and tokens issued to your account or registered applications.
-- You must provide accurate contact information when registering applications in VNTEZ Console.
+- **Account Accuracy:** You agree to provide accurate identity and contact information when signing in through VNTEZ IAM or registering applications in [VNTEZ Console](https://vntez-console.vercel.app).
+- **Credential Security:** You are responsible for safeguarding your OAuth `client_secret` (for confidential clients), Bearer access tokens, and authorized `redirect_uri` configurations.
+- **No Shared Secret Abuse:** Do not embed administrative credentials or confidential client secrets into public browser or mobile application bundles.
 
-## 3. Acceptable Use and Service Integrity
+## 3. Acceptable Use
 
-Use of VNTEZ services is subject to the [Acceptable Use Policy](/en/docs/platform/acceptable-use). We may suspend or restrict access to protect system stability, prevent abuse, or comply with applicable law.
+Your use of VNTEZ Services must comply with the [Acceptable Use Policy](/en/docs/platform/acceptable-use). We reserve the right to rate-limit, suspend, or revoke credentials that threaten system stability, attempt unauthorized access, or violate applicable law.
 
-## 4. Disclaimers
+## 4. Intellectual Property and User Content
 
-Unless explicitly stated in a separate written agreement, VNTEZ services are provided on an **"as is" and "as available"** basis without warranties of uninterrupted availability or fitness for a particular purpose.
+- **Your Content:** You retain ownership of files, code, configuration data, and records you upload or store via Edge Storage or VNTEZ applications. You grant VNTEZ only the limited technical right to host, process, and transmit that content as necessary to provide the Services.
+- **VNTEZ Materials:** The VNTEZ brand name, logos, interfaces, and documentation remain the property of VNTEZ and its contributors, unless an open-source license explicitly specifies otherwise.
+
+## 5. Service Availability and Changes
+
+Unless otherwise agreed in writing, VNTEZ Services are currently provided on a best-effort, **"as is" and "as available"** basis without binding uptime SLA credits. We may modify, update, or discontinue experimental or beta features with notice via the [Policy Changelog](/en/changelog).
+
+## 6. Limitation of Liability
+
+To the maximum extent permitted by applicable law, VNTEZ is not liable for indirect, incidental, consequential, or lost-profit damages arising from your use of or inability to use the Services. *[Clause flagged for formal legal review under Vietnamese Civil Code and Commercial Law.]*
+
+## 7. Termination and Contact
+
+You may stop using the Services or request account deletion at any time. Questions regarding these Terms may be directed to **Hoàng Nam** (`hnamhocit@gmail.com` or `0335574737`).

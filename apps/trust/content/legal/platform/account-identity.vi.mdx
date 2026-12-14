@@ -1,0 +1,18 @@
+---
+title: Chính sách Tài khoản & Định danh
+description: Quản lý định danh tập trung qua VNTEZ IAM, cô lập quyền theo ứng dụng và vòng đời tài khoản.
+documentId: platform-account-identity
+docType: identity
+version: "2.0-draft"
+status: draft
+lastUpdated: "2026-12-15"
+applicableProducts:
+  - VNTEZ IAM
+  - VNTEZ Console
+---
+
+VNTEZ sử dụng **VNTEZ IAM** làm hệ thống định danh tập trung cho các ứng dụng kết nối trong hệ sinh thái.
+
+- Mỗi ứng dụng đăng ký được cấp `client_id` riêng cùng danh sách `redirect_uri`, vai trò và quyền tách biệt theo từng ứng dụng.
+- Thao tác đăng xuất qua `/oauth/logout` kết thúc phiên tập trung và kiểm tra URL chuyển hướng sau đăng xuất theo danh sách cho phép (allowlist).
+- Khi bạn yêu cầu xóa tài khoản qua `hnamhocit@gmail.com`, hồ sơ định danh đang hoạt động sẽ được xóa khỏi bảng dữ liệu chính sau khi xác minh chủ sở hữu.

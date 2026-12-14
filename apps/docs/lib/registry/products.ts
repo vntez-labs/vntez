@@ -47,7 +47,7 @@ export const PRODUCT_REGISTRY: readonly ProductRegistryItem[] = [
       apiVersion: "2.0.0",
       baseUrl: "https://iam.hnamhocit.workers.dev",
     },
-    externalUrl: "https://console.vntez.net",
+    externalUrl: "https://vntez-console.vercel.app",
   },
   {
     id: "edge-storage",
@@ -96,7 +96,7 @@ export const PRODUCT_REGISTRY: readonly ProductRegistryItem[] = [
     },
     docsPath: "/docs/products/bman-pos",
     supportedLocales: ["en", "vi"],
-    externalUrl: "https://vntez.net/solutions",
+    externalUrl: "https://vntez.vercel.app/solutions",
   },
   {
     id: "solotype",

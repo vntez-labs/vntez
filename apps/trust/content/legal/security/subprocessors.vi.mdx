@@ -1,0 +1,17 @@
+---
+title: Bên xử lý phụ (Subprocessors)
+description: Các nhà cung cấp hạ tầng và nền tảng đang vận hành dịch vụ VNTEZ.
+documentId: security-subprocessors
+docType: subprocessors
+version: "2.0-draft"
+status: draft
+lastUpdated: "2026-12-15"
+applicableProducts:
+  - All VNTEZ Services
+---
+
+| Nhà cung cấp | Vai trò | Dịch vụ sử dụng |
+| --- | --- | --- |
+| **Cloudflare** | Điện toán biên, định tuyến TLS và lưu trữ đối tượng R2 | VNTEZ IAM Worker, Edge Storage Worker, Workers Hub |
+| **Supabase** | Lưu trữ xác thực và cơ sở dữ liệu PostgreSQL | Hồ sơ người dùng, OAuth clients, ma trận RBAC |
+| **Vercel** | Lưu trữ và phân phối ứng dụng web | VNTEZ Portal, Docs, Trust Center, Console |

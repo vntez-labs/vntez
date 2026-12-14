@@ -1,24 +1,43 @@
 ---
 title: Chính sách Bảo mật
-description: Cách VNTEZ thu thập, xử lý, lưu trữ và bảo vệ dữ liệu cá nhân trong hệ sinh thái.
+description: Cách VNTEZ thu thập, sử dụng, lưu trữ, chuyển giao và xóa dữ liệu cá nhân trong toàn bộ hệ sinh thái.
+documentId: platform-privacy
+docType: privacy
+version: "2.0-draft"
+status: draft
+lastUpdated: "2026-12-15"
+applicableProducts:
+  - VNTEZ Portal (vntez.vercel.app)
+  - VNTEZ Console (vntez-console.vercel.app)
+  - VNTEZ Docs (vntez-docs.vercel.app)
+  - VNTEZ Cloud & Applications
 ---
 
-<Callout type="warn" title="Bản nháp — Chờ rà soát pháp lý">
-  Các nội dung liên quan đến Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân và chuyển dữ liệu ra nước ngoài cần được rà soát pháp lý chuyên môn.
+<Callout type="warn" title="Bản nháp — Chờ rà soát pháp lý (Nghị định 13/2023/NĐ-CP)">
+  Các nội dung phân loại Bên kiểm soát / Bên xử lý dữ liệu và hồ sơ chuyển dữ liệu ra nước ngoài theo Nghị định 13/2023/NĐ-CP cần được rà soát pháp lý chuyên môn trước khi áp dụng chính thức.
 </Callout>
 
-## 1. Dữ liệu chúng tôi xử lý
+## 1. Loại dữ liệu cá nhân được xử lý
 
-Tùy theo dịch vụ VNTEZ bạn sử dụng, chúng tôi xử lý:
+- **Dữ liệu tài khoản & định danh:** Email, tên hiển thị, ảnh đại diện và mã định danh (`sub`) khi đăng nhập qua VNTEZ IAM.
+- **Dữ liệu cấu hình ứng dụng:** `client_id`, `redirect_uri`, ma trận phân quyền và nhật ký thao tác trên [VNTEZ Console](https://vntez-console.vercel.app).
+- **Nhật ký kỹ thuật & bảo mật:** Metadata yêu cầu HTTP và chẩn đoán lỗi phục vụ bảo vệ hệ thống.
+- **Đối tượng tải lên:** Tệp tin và metadata bạn chủ động tải lên Edge Storage.
 
-- **Dữ liệu định danh & tài khoản:** Email, tên hiển thị, ảnh đại diện và mã định danh xác thực qua VNTEZ IAM và Supabase Auth.
-- **Nhật ký kỹ thuật:** Metadata yêu cầu, chẩn đoán lỗi và trạng thái phiên cần thiết để vận hành và bảo vệ hệ thống.
-- **Nội dung tải lên:** Tệp tin hoặc dữ liệu bạn chủ động tải lên Edge Storage hoặc các ứng dụng.
+## 2. Mục đích xử lý dữ liệu
 
-## 2. Hạ tầng và bên xử lý phụ
+1. Xác thực người dùng và kiểm soát phân quyền độc lập theo từng ứng dụng.
+2. Vận hành, duy trì và khắc phục sự cố của các dịch vụ được yêu cầu.
+3. Ngăn chặn truy cập trái phép, tấn công CSRF/chuyển hướng sai hoặc lạm dụng tài nguyên.
 
-VNTEZ sử dụng hạ tầng của **Cloudflare** (Workers, R2) và **Supabase** (xác thực và cơ sở dữ liệu PostgreSQL). Xem chi tiết tại [Bên xử lý phụ](/vi/docs/security/subprocessors).
+## 3. Nhà cung cấp hạ tầng (Bên xử lý phụ)
 
-## 3. Liên hệ về quyền riêng tư
+VNTEZ không bán dữ liệu cá nhân. Hệ thống vận hành trên hạ tầng **Cloudflare** (Workers, R2, định tuyến TLS), **Supabase** (cơ sở dữ liệu PostgreSQL & lưu trữ xác thực) và **Vercel** (lưu trữ giao diện web). Xem chi tiết tại [Bên xử lý phụ](/vi/docs/security/subprocessors).
 
-Mọi yêu cầu truy cập, chỉnh sửa hoặc xóa dữ liệu vui lòng liên hệ **Hoàng Nam** qua email `hnamhocit@gmail.com`.
+## 4. Thời gian lưu trữ và Xóa dữ liệu
+
+Dữ liệu hồ sơ được lưu giữ trong thời gian tài khoản còn hoạt động. Bạn có thể gửi yêu cầu truy cập, chỉnh sửa hoặc xóa dữ liệu theo hướng dẫn tại [Yêu cầu về Dữ liệu Cá nhân](/vi/docs/security/data-subject-requests).
+
+## 5. Liên hệ về quyền riêng tư
+
+Mọi thắc mắc về dữ liệu cá nhân vui lòng liên hệ trực tiếp **Hoàng Nam** (`hnamhocit@gmail.com` hoặc `0335574737`).

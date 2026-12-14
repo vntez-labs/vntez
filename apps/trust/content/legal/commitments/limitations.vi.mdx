@@ -1,0 +1,15 @@
+---
+title: Giới hạn Dịch vụ Hiện tại
+description: Các giới hạn kỹ thuật và phạm vi vận hành thực tế của hệ thống VNTEZ.
+documentId: commitments-limitations
+docType: limitations
+version: "2.0-draft"
+status: draft
+lastUpdated: "2026-12-15"
+applicableProducts:
+  - VNTEZ Cloud
+---
+
+- **OAuth Grant Types:** VNTEZ IAM hiện chỉ hỗ trợ `grant_type=authorization_code` kèm PKCE (`S256`).
+- **Lưu trú dữ liệu:** Hệ thống sử dụng hạ tầng biên toàn cầu (Cloudflare Workers/R2 và Supabase); không cam kết dữ liệu chỉ nằm cố định trong một quốc gia duy nhất.
+- **Băng thông & Hạn mức:** Lưu trữ và lưu lượng sử dụng tuân theo chính sách sử dụng hợp lý và hạn mức của nhà cung cấp hạ tầng.

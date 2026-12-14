@@ -6,7 +6,7 @@
     "description": "S3-compatible object upload and multipart lifecycle API backed by Cloudflare R2 and authenticated with VNTEZ IAM Bearer tokens.",
     "contact": {
       "name": "VNTEZ Engineering",
-      "url": "https://vntez.net"
+      "url": "https://vntez.vercel.app"
     }
   },
   "security": [

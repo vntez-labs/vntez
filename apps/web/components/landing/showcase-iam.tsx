@@ -74,7 +74,7 @@ export function ShowcaseIam() {
                   : "iam.vntez.com/oauth/userinfo"}
             </span>
             <a
-              href="https://vntez-iam.vercel.app/developers"
+              href="https://vntez-docs.vercel.app/en/docs/cloud/vntez-iam"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-0.5 text-xs text-[#2997FF] hover:underline"
