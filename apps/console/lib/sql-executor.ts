@@ -24,7 +24,7 @@ export async function executeSqlQuery(sql: string): Promise<SqlQueryResult> {
   const trimmed = sql.trim().replace(/;+$/, "").trim();
 
   if (!trimmed) {
-    return { success: false, error: "Câu lệnh SQL rỗng" };
+    return { success: false, error: "Empty SQL statement" };
   }
 
   const supabase = getSupabaseAdminClient() as any;
@@ -81,14 +81,14 @@ export async function executeSqlQuery(sql: string): Promise<SqlQueryResult> {
           return {
             success: false,
             error:
-              "Các câu lệnh DDL (CREATE / ALTER / DROP) cần thực thi trực tiếp qua Supabase SQL Editor hoặc cài đặt RPC 'exec_sql'. Vui lòng dùng liên kết Supabase Studio ở góc trên.",
+              "DDL statements (CREATE / ALTER / DROP) must be executed directly via the Supabase SQL Editor or by installing the 'exec_sql' RPC function. Please use the Supabase Studio link in the top corner.",
           };
         }
       } else {
         // Return exact Postgres error message without masking
         return {
           success: false,
-          error: rpcError.message || rpcError.details || "Lỗi thực thi SQL trên Supabase Postgres",
+          error: rpcError.message || rpcError.details || "SQL execution error on Supabase Postgres",
           executionTimeMs: execTime,
         };
       }
@@ -97,14 +97,14 @@ export async function executeSqlQuery(sql: string): Promise<SqlQueryResult> {
         if (rpcData.success === false) {
           return {
             success: false,
-            error: rpcData.error || "Lỗi thực thi SQL",
+            error: rpcData.error || "SQL execution error",
             executionTimeMs: execTime,
           };
         }
         if (rpcData.success === true && !rpcData.data) {
           return {
             success: true,
-            message: rpcData.message || "Thực thi câu lệnh SQL thành công!",
+            message: rpcData.message || "SQL statement executed successfully!",
             executionTimeMs: execTime,
             rowCount: 0,
           };
@@ -141,16 +141,16 @@ export async function executeSqlQuery(sql: string): Promise<SqlQueryResult> {
       return {
         success: false,
         error:
-          "Các câu lệnh DDL (CREATE / ALTER / DROP) cần thực thi trực tiếp qua Supabase SQL Editor (quyền Superuser) hoặc cần cài đặt hàm RPC 'exec_sql' một lần duy nhất. Bạn hãy mở Supabase Studio từ nút ở trên để chạy lệnh này.",
+          "DDL statements (CREATE / ALTER / DROP) must be executed directly via the Supabase SQL Editor (Superuser privileges) or require installing the 'exec_sql' RPC function once. Open Supabase Studio from the button above to run this command.",
       };
     }
 
     return {
       success: false,
-      error: `Cú pháp SQL chưa được hỗ trợ trực tiếp: ${trimmed.slice(0, 40)}...`,
+      error: `SQL syntax not directly supported: ${trimmed.slice(0, 40)}...`,
     };
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "Lỗi thực thi SQL";
+    const msg = err instanceof Error ? err.message : "SQL execution error";
     return {
       success: false,
       error: msg,

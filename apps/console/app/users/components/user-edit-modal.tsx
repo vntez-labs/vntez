@@ -13,10 +13,10 @@ import { CustomSelect } from "@workspace/ui/components/custom-select";
 import { useUsersStore } from "../users-store";
 
 const AVAILABLE_ROLES = [
-  { id: "Admin", label: "Admin", desc: "Toàn quyền quản trị hệ thống" },
-  { id: "Developer", label: "Developer", desc: "Truy cập API, Webhooks, R2" },
-  { id: "Operator", label: "Operator", desc: "Vận hành dịch vụ và duyệt lệnh" },
-  { id: "Viewer", label: "Viewer", desc: "Chỉ xem dữ liệu và báo cáo" },
+  { id: "Admin", label: "Admin", desc: "Full system administration access" },
+  { id: "Developer", label: "Developer", desc: "Access to API, Webhooks, R2" },
+  { id: "Operator", label: "Operator", desc: "Operate services and approve requests" },
+  { id: "Viewer", label: "Viewer", desc: "Read-only access to data and reports" },
 ];
 
 export function UserEditModal() {
@@ -72,7 +72,7 @@ export function UserEditModal() {
             </div>
             <div>
               <h3 className="text-base font-bold text-foreground font-display">
-                Chỉnh sửa vai trò & Người dùng
+                Edit User & Role
               </h3>
               <p className="text-xs font-mono text-muted-foreground truncate max-w-[280px] mt-0.5">
                 {editingUser.email}
@@ -100,8 +100,8 @@ export function UserEditModal() {
           {/* User Full Name */}
           <div className="space-y-2.5">
             <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
-              <span>Tên hiển thị</span>
-              <span className="font-normal text-[10px] text-muted-foreground/60 lowercase tracking-normal">Bắt buộc</span>
+              <span>Display Name</span>
+              <span className="font-normal text-[10px] text-muted-foreground/60 lowercase tracking-normal">Required</span>
             </label>
             <input
               type="text"
@@ -109,14 +109,14 @@ export function UserEditModal() {
               value={editFormData.name}
               onChange={(e) => setEditFormData({ name: e.target.value })}
               className="w-full h-11 px-4 bg-secondary/30 dark:bg-zinc-900/60 border border-border rounded-xl outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground text-sm font-medium transition-all placeholder:text-muted-foreground/40"
-              placeholder="Nhập tên người dùng..."
+              placeholder="Enter user name..."
             />
           </div>
 
           {/* Role Selection (Dropdown with Search) */}
           <div className="space-y-2.5">
             <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              Vai trò hệ thống (Role)
+              System Role
             </label>
             <CustomSelect
               value={editFormData.role}
@@ -128,14 +128,14 @@ export function UserEditModal() {
               }))}
               variant="outline"
               searchable
-              searchPlaceholder="Tìm kiếm vai trò hệ thống..."
+              searchPlaceholder="Search system roles..."
             />
           </div>
 
           {/* Status Selection */}
           <div className="space-y-3">
             <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              Trạng thái tài khoản
+              Account Status
             </label>
             <div className="grid grid-cols-2 gap-3">
               {(["active", "inactive"] as const).map((st) => {
@@ -162,7 +162,7 @@ export function UserEditModal() {
                       }`}
                     />
                     <span className={isChecked ? "text-foreground font-bold" : "text-muted-foreground"}>
-                      {st === "active" ? "Hoạt động (Active)" : "Đình chỉ (Inactive)"}
+                      {st === "active" ? "Active" : "Inactive"}
                     </span>
                   </label>
                 );
@@ -179,7 +179,7 @@ export function UserEditModal() {
               onClick={handleClose}
               className="h-10 px-4 rounded-xl text-xs font-medium cursor-pointer border-border bg-secondary/30 hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
             >
-              Hủy
+              Cancel
             </Button>
             <Button
               type="submit"
@@ -190,12 +190,12 @@ export function UserEditModal() {
               {isSubmitting ? (
                 <>
                   <IconLoader2 className="h-3.5 w-3.5 animate-spin" />
-                  <span>Đang lưu...</span>
+                  <span>Saving...</span>
                 </>
               ) : (
                 <>
                   <IconUserCheck className="h-3.5 w-3.5" />
-                  <span>Lưu thay đổi</span>
+                  <span>Save Changes</span>
                 </>
               )}
             </Button>

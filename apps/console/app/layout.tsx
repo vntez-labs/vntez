@@ -1,90 +1,61 @@
-import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro, Geist, JetBrains_Mono } from "next/font/google";
-import "@workspace/ui/globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
-import { AuthProvider } from "@workspace/auth/provider";
-import { cn } from "@workspace/ui/lib/utils";
-import { TopProgressBar } from "@workspace/ui/components/top-progress-bar";
-import { Toaster } from "@workspace/ui/components/toaster";
-
-const beVietnamPro = Be_Vietnam_Pro({
-  weight: ["300", "400", "500", "600", "700"],
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-sans",
-  display: "swap",
-  fallback: [
-    "system-ui",
-    "-apple-system",
-    "BlinkMacSystemFont",
-    "Segoe UI",
-    "Roboto",
-    "sans-serif",
-  ],
-});
+import type { Metadata, Viewport } from "next"
+import { Geist, Geist_Mono } from "next/font/google"
+import "@workspace/ui/globals.css"
+import "./console.css"
+import { ThemeProvider } from "@/components/theme-provider"
+import { AuthProvider } from "@workspace/auth/provider"
+import { sidebarPreferenceScript } from "@/lib/sidebar-preference"
+import { cn } from "@workspace/ui/lib/utils"
+import { TopProgressBar } from "@workspace/ui/components/top-progress-bar"
+import { Toaster } from "@workspace/ui/components/toaster"
 
 const geist = Geist({
-  weight: ["500", "600", "700", "800"],
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-  fallback: [
-    "system-ui",
-    "-apple-system",
-    "BlinkMacSystemFont",
-    "Segoe UI",
-    "Roboto",
-    "sans-serif",
-  ],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  weight: ["400", "500", "600", "700"],
   subsets: ["latin", "vietnamese"],
-  variable: "--font-mono",
+  variable: "--font-geist-sans",
   display: "swap",
-  fallback: [
-    "ui-monospace",
-    "SFMono-Regular",
-    "Menlo",
-    "Monaco",
-    "Consolas",
-    "monospace",
-  ],
-});
+  style: ["normal", "italic"],
+})
+const geistMono = Geist_Mono({
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-geist-mono",
+  display: "swap",
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://vntez-console.vercel.app"),
   title: {
-    default: "VNTEZ Console - Trung tâm Quản trị Bảo mật",
+    default: "VNTEZ Console - Security & Infrastructure Control Plane",
     template: "%s | VNTEZ Console",
   },
   description:
-    "Hệ thống điều hành và bảng điều khiển quản trị trung tâm được bảo vệ bởi VNTEZ IAM OAuth 2.0 PKCE.",
+    "Centralized operations and administration console protected by VNTEZ IAM OAuth 2.0 PKCE.",
   icons: {
-    icon: [{ url: "/favicon.svg?v=2", type: "image/svg+xml", sizes: "any" }],
-    shortcut: "/favicon.svg?v=2",
-    apple: [{ url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: "/favicon.png?v=3", type: "image/png", sizes: "32x32" }],
+    shortcut: "/favicon.ico?v=3",
+    apple: [
+      { url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" },
+    ],
   },
   openGraph: {
     type: "website",
-    locale: "vi_VN",
+    locale: "en_US",
     url: "https://vntez-console.vercel.app",
     siteName: "VNTEZ Console",
-    title: "VNTEZ Console - Trung tâm Quản trị Bảo mật",
+    title: "VNTEZ Console - Security & Infrastructure Control Plane",
     description:
-      "Bảng điều khiển quản trị trung tâm cụm lưu trữ Edge S3 NVMe, định danh OAuth 2.0 PKCE và theo dõi trạng thái hệ thống.",
+      "Centralized administration console for Edge S3 NVMe storage, OAuth 2.0 PKCE identity, and system telemetry.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "VNTEZ Console - Trung tâm Quản trị Bảo mật",
+    title: "VNTEZ Console - Security & Infrastructure Control Plane",
     description:
-      "Bảng điều khiển quản trị trung tâm cụm lưu trữ Edge S3 NVMe, định danh OAuth 2.0 PKCE và theo dõi trạng thái hệ thống.",
+      "Centralized administration console for Edge S3 NVMe storage, OAuth 2.0 PKCE identity, and system telemetry.",
   },
   robots: {
     index: false,
     follow: false,
   },
-};
+}
 
 export const viewport: Viewport = {
   themeColor: [
@@ -93,36 +64,36 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
-};
+}
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: React.ReactNode
 }) {
   return (
     <html
-      lang="vi"
+      lang="en"
       suppressHydrationWarning
       className={cn(
-        beVietnamPro.variable,
         geist.variable,
-        jetbrainsMono.variable,
+        geistMono.variable,
         "font-sans antialiased"
       )}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: sidebarPreferenceScript }} />
+      </head>
       <body
         spellCheck={false}
-        className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-primary"
+        className="console-ui min-h-screen bg-background font-sans text-foreground antialiased selection:bg-primary/20 selection:text-primary"
       >
         <ThemeProvider>
           <TopProgressBar />
           <Toaster />
-          <AuthProvider>
-            {children}
-          </AuthProvider>
+          <AuthProvider>{children}</AuthProvider>
         </ThemeProvider>
       </body>
     </html>
-  );
+  )
 }

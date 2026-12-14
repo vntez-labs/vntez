@@ -9,7 +9,7 @@ export default function AuditLogsPage() {
     <AuthGuard>
       <ConsoleShell>
         <UnderConstructionView
-          featureName="Nhật ký kiểm toán hệ thống (Audit Logs)"
+          featureName="System Audit Logs"
           phase="Private Beta"
           progressPercent={85}
           backHref="/"

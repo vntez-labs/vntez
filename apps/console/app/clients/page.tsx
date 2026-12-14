@@ -17,7 +17,7 @@ export default function ClientsPage() {
       <ConsoleShell>
         <div className="flex h-72 items-center justify-center rounded-2xl bg-white dark:bg-card shadow-xs">
           <span className="text-xs text-muted-foreground animate-pulse">
-            Đang chuyển hướng sang trang Quản lý Ứng dụng & OAuth...
+            Redirecting to Applications & OAuth Management...
           </span>
         </div>
       </ConsoleShell>

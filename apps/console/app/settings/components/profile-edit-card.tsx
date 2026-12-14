@@ -41,9 +41,9 @@ export function ProfileEditCard() {
 
       const data = await api.upload<{ url: string }>("/api/apps/upload", formData);
       setAvatar(data.url);
-      toast.success("Tải ảnh đại diện thành công!");
+      toast.success("Avatar uploaded successfully!");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Upload ảnh thất bại";
+      const msg = err instanceof Error ? err.message : "Failed to upload avatar";
       setErrorMessage(msg);
       toast.error(msg);
     } finally {
@@ -54,7 +54,7 @@ export function ProfileEditCard() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      setErrorMessage("Tên hiển thị không được để trống.");
+      setErrorMessage("Display name cannot be empty.");
       return;
     }
 
@@ -74,12 +74,12 @@ export function ProfileEditCard() {
           const { name, avatar, phone } = data.user;
           setUser({ ...user, name, avatar, phone });
         }
-        setSuccessMessage("Đã lưu thông tin hồ sơ thành công!");
-        toast.success("Đã lưu thông tin hồ sơ thành công!");
+        setSuccessMessage("Profile updated successfully!");
+        toast.success("Profile updated successfully!");
         setTimeout(() => setSuccessMessage(null), 3000);
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Lỗi khi lưu hồ sơ";
+      const msg = err instanceof Error ? err.message : "Failed to save profile";
       setErrorMessage(msg);
       toast.error(msg);
     } finally {
@@ -93,10 +93,10 @@ export function ProfileEditCard() {
         <div>
           <h3 className="text-base font-bold flex items-center gap-2 text-foreground font-display">
             <User className="h-4 w-4 text-primary" />
-            Hồ sơ Quản trị viên
+            Administrator Profile
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Cập nhật tên hiển thị, ảnh đại diện và số điện thoại liên hệ
+            Update your display name, avatar, and contact phone number
           </p>
         </div>
       </div>
@@ -145,11 +145,11 @@ export function ProfileEditCard() {
 
           <div className="space-y-1.5 flex-1 min-w-0">
             <span className="text-xs font-semibold text-foreground block">
-              {isUploading ? "Đang tải ảnh lên Cloudflare R2..." : "Ảnh đại diện tài khoản"}
+              {isUploading ? "Uploading image to Cloudflare R2..." : "Account Avatar"}
             </span>
             <input
               type="text"
-              placeholder="Hoặc dán trực tiếp đường dẫn URL ảnh..."
+              placeholder="Or paste an image URL directly..."
               value={avatar}
               onChange={(e) => setAvatar(e.target.value)}
               className="w-full h-9 px-3 bg-secondary/30 dark:bg-zinc-900/60 border border-border rounded-xl text-xs text-foreground placeholder:text-muted-foreground/40 outline-none focus:ring-1 focus:ring-primary"
@@ -161,7 +161,7 @@ export function ProfileEditCard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-2">
             <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
-              Tên hiển thị *
+              Display Name *
             </label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -170,7 +170,7 @@ export function ProfileEditCard() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Nhập họ và tên..."
+                placeholder="Enter full name..."
                 className="w-full h-10 pl-9 pr-3 bg-secondary/30 dark:bg-zinc-900/60 border border-border rounded-xl text-xs font-medium text-foreground outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
@@ -178,7 +178,7 @@ export function ProfileEditCard() {
 
           <div className="space-y-2">
             <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
-              Số điện thoại
+              Phone Number
             </label>
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -197,7 +197,7 @@ export function ProfileEditCard() {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
-              Địa chỉ Email định danh
+              Identity Email Address
             </label>
             <span className="text-[10px] font-mono text-primary font-semibold">VNTEZ IAM SSO</span>
           </div>
@@ -223,12 +223,12 @@ export function ProfileEditCard() {
             {isSaving ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>Đang lưu...</span>
+                <span>Saving...</span>
               </>
             ) : (
               <>
                 <Check className="h-3.5 w-3.5" />
-                <span>Lưu thông tin hồ sơ</span>
+                <span>Save Profile</span>
               </>
             )}
           </Button>

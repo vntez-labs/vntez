@@ -1,14 +1,14 @@
-"use client";
+"use client"
 
-import React, { useEffect, useState } from "react";
-import { AuthGuard } from "@workspace/auth/guard";
-import { ConsoleShell } from "@/components/console-shell";
-import { api } from "@workspace/ui/lib/api-client";
-import type { DashboardStats } from "@/components/dashboard/dashboard-types";
-import { DashboardHeader } from "@/components/dashboard/dashboard-header";
-import { DashboardKpis } from "@/components/dashboard/dashboard-kpis";
-import { TrafficTrendChart } from "@/components/dashboard/traffic-trend-chart";
-import { RecentActivityCard } from "@/components/dashboard/recent-activity-card";
+import React, { useEffect, useState } from "react"
+import { AuthGuard } from "@workspace/auth/guard"
+import { ConsoleShell } from "@/components/console-shell"
+import { api } from "@workspace/ui/lib/api-client"
+import type { DashboardStats } from "@/components/dashboard/dashboard-types"
+import { DashboardHeader } from "@/components/dashboard/dashboard-header"
+import { DashboardKpis } from "@/components/dashboard/dashboard-kpis"
+import { TrafficTrendChart } from "@/components/dashboard/traffic-trend-chart"
+import { RecentActivityCard } from "@/components/dashboard/recent-activity-card"
 
 export default function DashboardPage() {
   return (
@@ -17,29 +17,53 @@ export default function DashboardPage() {
         <DashboardContent />
       </ConsoleShell>
     </AuthGuard>
-  );
+  )
 }
 
 function DashboardContent() {
-  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [stats, setStats] = useState<DashboardStats | null>(null)
 
+  const [error, setError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
+    let active = true
+    setError(false)
     api
       .get<DashboardStats & { success: boolean }>("/api/dashboard/stats")
       .then((data) => {
+        if (!active) return
         if (data.success) {
-          setStats(data);
+          setStats(data)
+        } else {
+          setError(true)
         }
       })
-      .catch((err) => console.error("Failed to load dashboard stats:", err));
-  }, []);
+      .catch(() => {
+        if (active) setError(true)
+      })
+    return () => {
+      active = false
+    }
+  }, [attempt])
 
   return (
-    <div className="space-y-6 max-w-7xl min-w-0 w-full max-w-full">
+    <div className="w-full max-w-7xl max-w-full min-w-0 space-y-6">
       <DashboardHeader stats={stats} />
-      <DashboardKpis stats={stats} />
+      {error ? (
+        <div role="alert" className="console-panel p-5">
+          <p>Unable to load overview data.</p>
+          <button
+            className="mt-3 text-primary"
+            onClick={() => setAttempt((v) => v + 1)}
+          >
+            Retry
+          </button>
+        </div>
+      ) : (
+        <DashboardKpis stats={stats} />
+      )}
       <TrafficTrendChart stats={stats} />
       <RecentActivityCard stats={stats} />
     </div>
-  );
+  )
 }

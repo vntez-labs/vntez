@@ -22,7 +22,7 @@ export function CreateAppRoleModal({ isOpen, onClose, onAddRole }: CreateAppRole
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!roleName.trim()) {
-      setError("Tên vai trò không được để trống");
+      setError("Role name is required");
       return;
     }
 
@@ -34,7 +34,7 @@ export function CreateAppRoleModal({ isOpen, onClose, onAddRole }: CreateAppRole
     onAddRole({
       id: cleanId,
       name: roleName.trim(),
-      description: description.trim() || `Vai trò ${roleName.trim()}`,
+      description: description.trim() || `Role ${roleName.trim()}`,
       isSystem: false,
     });
 
@@ -52,7 +52,7 @@ export function CreateAppRoleModal({ isOpen, onClose, onAddRole }: CreateAppRole
           <div className="flex items-center gap-2">
             <IconShieldCheck className="h-5 w-5 text-primary" />
             <h3 className="text-sm font-bold font-display text-foreground">
-              Thêm Vai trò Mới (Per-App Role)
+              Create New Role
             </h3>
           </div>
           <button
@@ -73,11 +73,11 @@ export function CreateAppRoleModal({ isOpen, onClose, onAddRole }: CreateAppRole
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
             <label className="block text-xs font-semibold text-foreground mb-1">
-              Tên Vai trò (Role Name)
+              Role Name
             </label>
             <input
               type="text"
-              placeholder="ví dụ: Quản lý Thanh toán (Billing Admin)"
+              placeholder="e.g. Billing Admin"
               value={roleName}
               onChange={(e) => setRoleName(e.target.value)}
               className="w-full px-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-primary"
@@ -87,7 +87,7 @@ export function CreateAppRoleModal({ isOpen, onClose, onAddRole }: CreateAppRole
 
           <div>
             <label className="block text-xs font-semibold text-foreground mb-1">
-              Mã Định danh (Role ID - Slug)
+              Role ID (Slug)
             </label>
             <input
               type="text"
@@ -100,11 +100,11 @@ export function CreateAppRoleModal({ isOpen, onClose, onAddRole }: CreateAppRole
 
           <div>
             <label className="block text-xs font-semibold text-foreground mb-1">
-              Mô tả Vai trò
+              Description
             </label>
             <input
               type="text"
-              placeholder="Phụ trách đối soát giao dịch và hóa đơn"
+              placeholder="Manages invoices and payment reconciliation"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full px-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-primary"
@@ -119,7 +119,7 @@ export function CreateAppRoleModal({ isOpen, onClose, onAddRole }: CreateAppRole
               onClick={onClose}
               className="h-8 px-3 text-xs rounded-xl cursor-pointer"
             >
-              Hủy
+              Cancel
             </Button>
             <Button
               type="submit"
@@ -127,7 +127,7 @@ export function CreateAppRoleModal({ isOpen, onClose, onAddRole }: CreateAppRole
               className="h-8 px-4 text-xs font-semibold rounded-xl cursor-pointer"
             >
               <IconPlus className="h-3.5 w-3.5 mr-1" />
-              Tạo vai trò
+              Create Role
             </Button>
           </div>
         </form>

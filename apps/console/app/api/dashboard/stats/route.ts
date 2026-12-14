@@ -1,42 +1,51 @@
-import { NextResponse } from "next/server";
-import { getSupabaseAdminClient, SUPABASE_URL } from "@/lib/supabase";
-import { verifyAdminSession } from "@/lib/admin-guard";
-import { summarizeOAuthActivity } from "@/lib/dashboard-oauth-activity";
-import { listRootIamUsers, listRootUserRoles } from "@/lib/root-iam-users";
+import { NextResponse } from "next/server"
+import { getSupabaseAdminClient, SUPABASE_URL } from "@/lib/supabase"
+import { verifyAdminSession } from "@/lib/admin-guard"
+import { summarizeOAuthActivity } from "@/lib/dashboard-oauth-activity"
+import { listRootIamUsers, listRootUserRoles } from "@/lib/root-iam-users"
 
 export async function GET() {
-  const authCheck = await verifyAdminSession();
+  const authCheck = await verifyAdminSession()
   if (!authCheck.authorized) {
     return NextResponse.json(
       { success: false, error: authCheck.error },
       { status: authCheck.status }
-    );
+    )
   }
 
-  const startTime = performance.now();
+  const startTime = performance.now()
 
   try {
-    const supabaseClient = getSupabaseAdminClient();
+    const supabaseClient = getSupabaseAdminClient()
 
     // Fetch real apps, oauth_codes, blog_posts, and auth users directly from Supabase
-    const [appsRes, codesRes, postsRes, authUsers, rootRoles] = await Promise.all([
-      supabaseClient.from("apps").select("id,name,app_type,status,avatar_url,homepage_url,created_at"),
-      supabaseClient.from("oauth_codes").select("*").order("created_at", { ascending: false }),
-      supabaseClient.from("blog_posts").select("slug, views_count, likes_count, comments_count"),
-      listRootIamUsers(supabaseClient),
-      listRootUserRoles(supabaseClient),
-    ]);
+    const [appsRes, codesRes, postsRes, authUsers, rootRoles] =
+      await Promise.all([
+        supabaseClient
+          .from("apps")
+          .select("id,name,app_type,status,avatar_url,homepage_url,created_at"),
+        supabaseClient
+          .from("oauth_codes")
+          .select(
+            "client_id,user_id,redirect_uri,code_challenge_method,used,created_at,expires_at"
+          )
+          .order("created_at", { ascending: false }),
+        supabaseClient
+          .from("blog_posts")
+          .select("slug, views_count, likes_count, comments_count"),
+        listRootIamUsers(supabaseClient),
+        listRootUserRoles(supabaseClient),
+      ])
 
-    if (appsRes.error) throw appsRes.error;
-    if (codesRes.error) throw codesRes.error;
-    if (postsRes.error) throw postsRes.error;
+    if (appsRes.error) throw appsRes.error
+    if (codesRes.error) throw codesRes.error
+    if (postsRes.error) throw postsRes.error
 
-    const latencyMs = Math.max(Math.round(performance.now() - startTime), 8);
+    const latencyMs = Math.max(Math.round(performance.now() - startTime), 8)
 
-    const rawApps = appsRes.data || [];
-    const codes = codesRes.data || [];
-    const posts = postsRes.data || [];
-
+    const rawApps = appsRes.data || []
+    const codes = codesRes.data || []
+    const posts = postsRes.data || []
 
     const appsList = rawApps.map((a: any) => ({
       id: a.id || a.client_id,
@@ -48,34 +57,51 @@ export async function GET() {
       url: a.homepage_url || null,
       platforms: a.platforms || ["Web"],
       createdAt: a.created_at,
-    }));
+    }))
 
-    const now = new Date();
-    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-    const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const now = new Date()
+    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+    const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000)
 
     // Exact Users Metrics
-    const totalUsers = authUsers.length;
-    const adminUsersCount = authUsers.filter(({ id }) => rootRoles.get(id)?.includes("admin")).length;
-    const normalUsersCount = totalUsers - adminUsersCount;
+    const totalUsers = authUsers.length
+    const adminUsersCount = authUsers.filter(({ id }) =>
+      rootRoles.get(id)?.includes("admin")
+    ).length
+    const normalUsersCount = totalUsers - adminUsersCount
 
     const newUsersThisWeek = authUsers.filter(
       (u) => new Date(u.created_at) >= sevenDaysAgo
-    ).length;
+    ).length
     const activeToday = authUsers.filter(
       (u) => u.last_sign_in_at && new Date(u.last_sign_in_at) >= oneDayAgo
-    ).length;
+    ).length
 
     const {
-      totalRequests, successfulCodes, failedCodes, successRate, requestsThisWeek,
-      sevenDayTrend, redirectUriMap, recentEvents,
-    } = summarizeOAuthActivity(codes, now, sevenDaysAgo);
+      totalRequests,
+      successfulCodes,
+      failedCodes,
+      successRate,
+      requestsThisWeek,
+      sevenDayTrend,
+      redirectUriMap,
+      recentEvents,
+    } = summarizeOAuthActivity(codes, now, sevenDaysAgo)
 
     // Exact Blog & Content telemetry
-    const totalPosts = posts.length;
-    const totalViews = posts.reduce((sum: number, p: any) => sum + (p.views_count || 0), 0);
-    const totalLikes = posts.reduce((sum: number, p: any) => sum + (p.likes_count || 0), 0);
-    const totalComments = posts.reduce((sum: number, p: any) => sum + (p.comments_count || 0), 0);
+    const totalPosts = posts.length
+    const totalViews = posts.reduce(
+      (sum: number, p: any) => sum + (p.views_count || 0),
+      0
+    )
+    const totalLikes = posts.reduce(
+      (sum: number, p: any) => sum + (p.likes_count || 0),
+      0
+    )
+    const totalComments = posts.reduce(
+      (sum: number, p: any) => sum + (p.comments_count || 0),
+      0
+    )
 
     // Exact Infrastructure telemetry (real counts from tables)
     const infrastructure = {
@@ -83,7 +109,11 @@ export async function GET() {
       successRate,
       window: "Tất cả thời gian",
       services: {
-        apiGateway: { requests: totalRequests, warnings: 0, errors: failedCodes },
+        apiGateway: {
+          requests: totalRequests,
+          warnings: 0,
+          errors: failedCodes,
+        },
         postgres: {
           requests: appsList.length + codes.length + posts.length,
           warnings: 0,
@@ -100,7 +130,7 @@ export async function GET() {
         ramPct: 28,
         conns: "3/60",
       },
-    };
+    }
 
     const summary = {
       totalRequests,
@@ -120,7 +150,7 @@ export async function GET() {
       totalViews,
       totalLikes,
       totalComments,
-    };
+    }
 
     return NextResponse.json({
       success: true,
@@ -165,15 +195,15 @@ export async function GET() {
         createdAt: cl.createdAt,
       })),
       recentEvents,
-    });
+    })
   } catch (err) {
-    console.error("Dashboard stats error:", err);
+    console.error("Dashboard stats error:", err)
     return NextResponse.json(
       {
         success: false,
         error: err instanceof Error ? err.message : String(err),
       },
       { status: 500 }
-    );
+    )
   }
 }

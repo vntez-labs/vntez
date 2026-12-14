@@ -27,8 +27,8 @@ export function PermissionsTab() {
 
   const fallbackRole: AppRole = {
     id: "admin",
-    name: "Quản trị viên (Admin)",
-    description: "Toàn quyền quản trị tài nguyên app",
+    name: "Admin",
+    description: "Full administrative access to app resources",
     isSystem: true,
   };
   const currentRole = roles.find((r) => r.id === selectedRoleId) || roles[0] || fallbackRole;
@@ -92,6 +92,11 @@ export function PermissionsTab() {
   };
 
   const handleRevokeAllRole = () => {
+    const activeCount = (rolePerms[currentRole.id] || []).length;
+    if (activeCount === 0) return;
+    if (!window.confirm(`Revoke all ${activeCount} permissions for role "${currentRole.name}"?`)) {
+      return;
+    }
     updateApp({ rolePermissions: { ...rolePerms, [currentRole.id]: [] } });
   };
 

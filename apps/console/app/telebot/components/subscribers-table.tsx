@@ -31,7 +31,7 @@ export function SubscribersTable() {
       {/* Search & Actions Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-4 rounded-2xl shadow-xs border border-border">
         <div className="flex items-center gap-2.5">
-          <h4 className="text-sm font-bold text-foreground">Danh Sách Subscribers</h4>
+          <h4 className="text-sm font-bold text-foreground">Subscribers List</h4>
           <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-mono font-semibold text-foreground">
             {filtered.length}
           </span>
@@ -44,7 +44,7 @@ export function SubscribersTable() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm theo email, Chat ID, username..."
+              placeholder="Search by email, Chat ID, username..."
               className="w-full h-9 pl-8 pr-3 rounded-xl bg-card border border-input shadow-2xs text-xs text-foreground outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary placeholder:text-muted-foreground/60 transition-all"
             />
           </div>
@@ -55,7 +55,7 @@ export function SubscribersTable() {
             className="h-9 px-3.5 rounded-xl text-xs font-semibold gap-1.5 shadow-xs cursor-pointer shrink-0"
           >
             <UserPlus className="h-4 w-4" />
-            <span>Thêm Subscriber</span>
+            <span>Add Subscriber</span>
           </Button>
         </div>
       </div>
@@ -64,11 +64,11 @@ export function SubscribersTable() {
       <div className="overflow-x-auto rounded-2xl bg-card shadow-xs border border-border">
         {filtered.length === 0 ? (
           <div className="py-12 text-center text-xs text-muted-foreground space-y-2">
-            <p className="font-semibold text-foreground">Chưa có người dùng đăng ký nhận thông báo.</p>
+            <p className="font-semibold text-foreground">No subscribers registered for notifications yet.</p>
             <p className="text-[11px] text-muted-foreground max-w-md mx-auto">
-              Người dùng có thể nhấp vào link Deep Link phía trên hoặc gửi lệnh{" "}
+              Users can click the Deep Link above or send{" "}
               <code className="px-1.5 py-0.5 rounded bg-muted font-mono text-[10px]">/start bind_&lt;user_id&gt;</code>{" "}
-              tới{" "}
+              to{" "}
               <a
                 href="https://t.me/vntez_bot"
                 target="_blank"
@@ -77,20 +77,20 @@ export function SubscribersTable() {
               >
                 @vntez_bot
               </a>{" "}
-              trên Telegram để tự động kết nối tài khoản.
+              on Telegram to automatically connect their account.
             </p>
           </div>
         ) : (
           <table className="w-full text-left border-collapse text-xs 2xl:text-sm">
             <thead>
               <tr className="bg-muted/60 text-muted-foreground uppercase font-mono tracking-wider border-b border-border text-[11px] 2xl:text-xs">
-                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Email Nhận Tin</th>
+                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Email</th>
                 <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Chat ID</th>
-                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Người Dùng Telegram</th>
-                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Tài Khoản Liên Kết</th>
-                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Ngày Tham Gia</th>
-                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Trạng Thái</th>
-                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold text-right">Thao Tác</th>
+                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Telegram User</th>
+                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Linked Account</th>
+                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Joined</th>
+                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Status</th>
+                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -102,7 +102,7 @@ export function SubscribersTable() {
                     <td className="py-2.5 2xl:py-3.5 px-3 2xl:px-4">
                       <div className="flex items-center gap-1.5 font-semibold text-foreground">
                         <Mail className="h-3.5 w-3.5 2xl:h-4 2xl:w-4 text-primary shrink-0" />
-                        <span className="font-sans text-xs 2xl:text-sm truncate max-w-[160px] 2xl:max-w-[200px]">{s.email || "Chưa có email"}</span>
+                        <span className="font-sans text-xs 2xl:text-sm truncate max-w-[160px] 2xl:max-w-[200px]">{s.email || "No email"}</span>
                       </div>
                     </td>
 
@@ -127,7 +127,7 @@ export function SubscribersTable() {
                           {String(s.user_id).slice(0, 8)}...
                         </span>
                       ) : (
-                        <span className="text-muted-foreground text-xs italic">Chưa gán UID</span>
+                        <span className="text-muted-foreground text-xs italic">No UID</span>
                       )}
                     </td>
 
@@ -146,7 +146,7 @@ export function SubscribersTable() {
                             : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
                         }`}
                       >
-                        {isActive ? "Hoạt động" : "Bị chặn"}
+                        {isActive ? "Active" : "Blocked"}
                       </Badge>
                     </td>
 
@@ -160,14 +160,14 @@ export function SubscribersTable() {
                               ? "text-amber-600 hover:bg-amber-500/10"
                               : "text-emerald-600 hover:bg-emerald-500/10"
                           }`}
-                          title={isActive ? "Chặn subscriber" : "Mở chặn"}
+                          title={isActive ? "Block subscriber" : "Unblock"}
                         >
                           {isActive ? <Ban className="h-4 w-4" /> : <CheckCircle className="h-4 w-4" />}
                         </button>
                         <button
                           onClick={() => deleteSubscriber(s.chat_id)}
                           className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                          title="Xóa subscriber khỏi cơ sở dữ liệu"
+                          title="Delete subscriber from database"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

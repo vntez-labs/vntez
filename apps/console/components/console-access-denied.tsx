@@ -28,38 +28,38 @@ export function ConsoleAccessDenied({ user, onLogout }: ConsoleAccessDeniedProps
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-mono font-semibold">
             <span>403 FORBIDDEN</span>
             <span>•</span>
-            <span>QUYỀN TRUY CẬP BỊ GIỚI HẠN</span>
+            <span>ACCESS RESTRICTED</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-bold font-display tracking-tight text-foreground">
-            Khu vực Quản trị Hệ thống
+            System Administration Area
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            Bảng điều khiển <span className="font-semibold text-foreground">VNTEZ Console</span> chỉ dành riêng cho Quản trị viên (Super Admin). Tài khoản của bạn chưa được cấp quyền quản trị.
+            The <span className="font-semibold text-foreground">VNTEZ Console</span> is restricted to Super Administrators. Your account does not have administrative privileges.
           </p>
         </div>
 
         {/* User Session Info Card */}
         <div className="rounded-2xl bg-muted/60 border border-border p-4 text-xs font-mono space-y-2.5 text-left">
           <div className="flex justify-between items-center">
-            <span className="text-muted-foreground">Tài khoản:</span>
+            <span className="text-muted-foreground">Account:</span>
             <span className="font-semibold text-foreground truncate max-w-[220px]">
-              {user?.email || "Chưa xác định"}
+              {user?.email || "Unknown"}
             </span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-muted-foreground">Vai trò hiện tại:</span>
+            <span className="text-muted-foreground">Current role:</span>
             <span className="font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">
-              {user?.role || "Người xem (Viewer)"}
+              {user?.role || "Viewer"}
             </span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-muted-foreground">Yêu cầu quyền:</span>
+            <span className="text-muted-foreground">Required role:</span>
             <span className="font-semibold text-primary">Super Admin (*:*)</span>
           </div>
         </div>
 
         <p className="text-[11px] text-muted-foreground leading-relaxed">
-          Nếu bạn cần quyền thao tác hệ thống, vui lòng liên hệ Admin phụ trách hệ sinh thái qua email <span className="font-semibold text-foreground font-mono">hnamhocit@gmail.com</span>.
+          If you need system administration access, please contact the ecosystem administrator at <span className="font-semibold text-foreground font-mono">hnamhocit@gmail.com</span>.
         </p>
 
         {/* Action Buttons */}
@@ -69,7 +69,7 @@ export function ConsoleAccessDenied({ user, onLogout }: ConsoleAccessDeniedProps
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-all shadow-xs cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Về Cổng thông tin</span>
+            <span>Back to Portal</span>
             <ExternalLink className="h-3 w-3 opacity-70" />
           </a>
 
@@ -80,7 +80,7 @@ export function ConsoleAccessDenied({ user, onLogout }: ConsoleAccessDeniedProps
             className="w-full sm:w-auto gap-2 text-xs font-semibold rounded-xl cursor-pointer"
           >
             <LogOut className="h-4 w-4 text-destructive" />
-            <span>Đổi tài khoản khác</span>
+            <span>Switch Account</span>
           </Button>
         </div>
       </div>

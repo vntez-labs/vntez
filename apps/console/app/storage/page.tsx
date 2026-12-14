@@ -1,32 +1,30 @@
-"use client";
+"use client"
 
-import React, { useEffect } from "react";
-import { ConsoleShell } from "@/components/console-shell";
-import { StorageMeterCard } from "./components/storage-meter-card";
-import { UploadDropzone } from "./components/upload-dropzone";
-import { FilesTable } from "./components/files-table";
-import { useStorageStore } from "./storage-store";
-import { HardDrive } from "lucide-react";
+import { ConsolePageHeader } from "@/components/console-page-header"
+
+import React, { useEffect } from "react"
+import { ConsoleShell } from "@/components/console-shell"
+import { StorageMeterCard } from "./components/storage-meter-card"
+import { UploadDropzone } from "./components/upload-dropzone"
+import { FilesTable } from "./components/files-table"
+import { useStorageStore } from "./storage-store"
+import { HardDrive } from "lucide-react"
 
 export default function StoragePage() {
-  const { fetchMetrics } = useStorageStore();
+  const { fetchMetrics } = useStorageStore()
 
   useEffect(() => {
-    fetchMetrics();
-  }, [fetchMetrics]);
+    fetchMetrics()
+  }, [fetchMetrics])
 
   return (
     <ConsoleShell>
       <div className="space-y-5">
         {/* Page Title */}
-        <div className="flex items-center gap-3 pb-4 border-b border-border">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-orange-600 dark:bg-orange-500/20 dark:text-orange-400">
-            <HardDrive className="h-5 w-5" />
-          </div>
-          <h1 className="text-xl font-bold font-display text-foreground">
-            R2 Storage & Uploads
-          </h1>
-        </div>
+        <ConsolePageHeader
+          title="R2 Storage"
+          description="Manage files and upload to storage."
+        />
 
         {/* Storage Meter Quota Gauge */}
         <StorageMeterCard />
@@ -38,5 +36,5 @@ export default function StoragePage() {
         <FilesTable />
       </div>
     </ConsoleShell>
-  );
+  )
 }

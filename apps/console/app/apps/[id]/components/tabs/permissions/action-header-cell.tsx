@@ -21,26 +21,22 @@ export function ActionHeaderCell({
   const isPartial = activeCount > 0 && activeCount < totalResources;
 
   return (
-    <th className="py-3 px-2 text-center min-w-[92px] select-none">
+    <th className="py-2 px-1.5 text-center min-w-[76px] select-none">
       <button
         type="button"
         onClick={() => onToggleColumn(action)}
-        className="group inline-flex flex-col items-center gap-1 p-1 rounded-xl hover:bg-muted/60 transition-all cursor-pointer w-full"
-        title={`Bấm để ${isAllActive ? "hủy chọn" : "chọn tất cả"} cho cột [${action}]`}
+        className="group inline-flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-lg hover:bg-muted/60 transition-colors cursor-pointer w-full"
+        title={`Click to ${isAllActive ? "unselect all" : "select all"} for [${action}]`}
+        aria-label={`Toggle all ${action} permissions`}
       >
-        <span
-          className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold tracking-wider border transition-transform group-hover:scale-105 ${theme.badgeClass}`}
-        >
-          {theme.category}
-        </span>
-        <div className="flex items-center gap-1 text-[11px] font-mono text-muted-foreground group-hover:text-foreground">
+        <div className="flex items-center gap-1 text-[11px] font-mono text-foreground font-semibold">
           <span>{theme.subLabel}</span>
           <span
-            className={`text-[9px] px-1 py-0.2 rounded-full font-semibold ${
+            className={`text-[9px] px-1 rounded-full font-semibold ${
               isAllActive
-                ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold"
+                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold"
                 : isPartial
-                ? "bg-amber-500/20 text-amber-600 dark:text-amber-400"
+                ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
                 : "bg-muted text-muted-foreground/70"
             }`}
           >

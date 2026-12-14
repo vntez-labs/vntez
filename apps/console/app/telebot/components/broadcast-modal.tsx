@@ -41,7 +41,7 @@ export function BroadcastModal() {
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <Send className="h-5 w-5 text-primary" />
-            <h3 className="text-sm font-bold text-foreground">Phát Tin Nhắn Broadcast</h3>
+            <h3 className="text-sm font-bold text-foreground">Send Broadcast Message</h3>
           </div>
           <button
             type="button"
@@ -55,18 +55,18 @@ export function BroadcastModal() {
         <div className="space-y-3">
           <div className="flex items-center gap-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/40 text-[11px] text-amber-800 dark:text-amber-300">
             <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>Tin nhắn sẽ được gửi đồng loạt tới <strong>{activeCount}</strong> subscribers đang hoạt động.</span>
+            <span>This message will be sent to <strong>{activeCount}</strong> active subscribers.</span>
           </div>
 
           <div>
             <label className="block text-xs font-medium text-foreground mb-1">
-              Nội dung thông báo (Hỗ trợ HTML / Markdown) *
+              Message Content (Supports HTML / Markdown) *
             </label>
             <textarea
               rows={5}
               value={broadcastText}
               onChange={(e) => setBroadcastText(e.target.value)}
-              placeholder="Nhập nội dung thông báo broadcast tại đây..."
+              placeholder="Enter broadcast message content here..."
               className="w-full rounded-xl border border-input bg-muted/50 p-3 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
             />
           </div>
@@ -81,7 +81,7 @@ export function BroadcastModal() {
 
         <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
           <Button variant="outline" size="sm" onClick={closeBroadcastModal} className="rounded-xl">
-            Đóng
+            Close
           </Button>
           <Button
             size="sm"
@@ -90,7 +90,7 @@ export function BroadcastModal() {
             className="gap-2 rounded-xl"
           >
             <Send className="h-3.5 w-3.5" />
-            {isSendingBroadcast ? "Đang gửi..." : "Gửi Broadcast ngay"}
+            {isSendingBroadcast ? "Sending..." : "Send Broadcast Now"}
           </Button>
         </div>
       </div>

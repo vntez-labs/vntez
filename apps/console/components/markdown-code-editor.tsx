@@ -64,7 +64,7 @@ export function MarkdownCodeEditor({
         <div className="flex items-center gap-2">
           <FileText className="h-4 w-4 text-primary shrink-0" />
           <span className="font-semibold text-foreground text-xs">
-            Trình Soạn Thảo Markdown / MDX
+            Markdown / MDX Editor
           </span>
           <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-muted text-muted-foreground border border-border/60">
             VS Code Engine
@@ -73,9 +73,9 @@ export function MarkdownCodeEditor({
 
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground hidden sm:flex">
-            <span>{lineCount} dòng</span>
+            <span>{lineCount} lines</span>
             <span>•</span>
-            <span>{charCount} ký tự</span>
+            <span>{charCount} chars</span>
           </div>
 
           {/* Font Size Zoom Controller */}
@@ -84,18 +84,18 @@ export function MarkdownCodeEditor({
               type="button"
               onClick={zoomOut}
               className="p-1 rounded hover:bg-card text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
-              title="Giảm cỡ chữ (A-)"
+              title="Decrease font size (A-)"
             >
               <ZoomOut className="h-3 w-3" />
             </button>
-            <span className="px-1 font-semibold text-foreground select-none" title="Cỡ chữ hiện tại">
+            <span className="px-1 font-semibold text-foreground select-none" title="Current font size">
               {fontSize}px
             </span>
             <button
               type="button"
               onClick={zoomIn}
               className="p-1 rounded hover:bg-card text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
-              title="Tăng cỡ chữ (A+)"
+              title="Increase font size (A+)"
             >
               <ZoomIn className="h-3 w-3" />
             </button>
@@ -111,7 +111,7 @@ export function MarkdownCodeEditor({
             ) : (
               <Copy className="h-3 w-3 text-muted-foreground" />
             )}
-            <span>{copied ? "Đã chép" : "Sao chép"}</span>
+            <span>{copied ? "Copied" : "Copy"}</span>
           </button>
         </div>
       </div>

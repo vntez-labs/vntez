@@ -110,7 +110,7 @@ export const useUsersStore = create<UsersState>((set, get) => ({
   handleCopy: (text: string, id: string) => {
     navigator.clipboard.writeText(text);
     set({ copiedId: id });
-    toast.success("Đã sao chép vào bộ nhớ tạm");
+    toast.success("Copied to clipboard");
     setTimeout(() => set({ copiedId: null }), 2000);
   },
 
@@ -137,7 +137,7 @@ export const useUsersStore = create<UsersState>((set, get) => ({
     try {
       await api.post("/api/users", addFormData);
       set({ isAddUserOpen: false, addFormData: initialAddFormData });
-      toast.success("Tạo người dùng mới thành công");
+      toast.success("User created successfully");
       await fetchUsers();
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -187,7 +187,7 @@ export const useUsersStore = create<UsersState>((set, get) => ({
       });
 
       set({ editingUser: null });
-      toast.success("Cập nhật thông tin người dùng thành công");
+      toast.success("User updated successfully");
       await fetchUsers();
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -211,10 +211,10 @@ export const useUsersStore = create<UsersState>((set, get) => ({
         set({ selectedUser: null });
       }
       set({ deletingUser: null });
-      toast.success("Đã xóa người dùng thành công");
+      toast.success("User deleted successfully");
       await fetchUsers();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Đã xảy ra lỗi khi xóa người dùng";
+      const msg = err instanceof Error ? err.message : "Failed to delete user";
       toast.error(msg);
     } finally {
       set({ isSubmitting: false });

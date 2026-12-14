@@ -46,14 +46,14 @@ export function MatrixTable() {
           <div>
             <div className="flex items-center gap-2">
               <h4 className="text-sm font-bold text-foreground capitalize">
-                {currentRole?.name || "Vai trò"}
+                {currentRole?.name || "Role"}
               </h4>
               <Badge variant="outline" className="text-[10px] bg-muted border-0 text-muted-foreground font-mono">
-                {activeCount}/{totalCells} quyền
+                {activeCount}/{totalCells} perms
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
-              {currentRole?.description || "Cấu hình quyền truy cập ma trận tài nguyên"}
+              {currentRole?.description || "Configure resource permission matrix"}
             </p>
           </div>
         </div>
@@ -77,7 +77,7 @@ export function MatrixTable() {
             className="h-8 gap-1 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
           >
             <IconChecks className="h-3.5 w-3.5" />
-            <span>Chọn tất cả</span>
+            <span>Select all</span>
           </Button>
 
           <Button
@@ -87,7 +87,7 @@ export function MatrixTable() {
             className="h-8 gap-1 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
           >
             <IconCircleX className="h-3.5 w-3.5" />
-            <span>Xóa hết</span>
+            <span>Clear all</span>
           </Button>
 
           <Button
@@ -97,7 +97,7 @@ export function MatrixTable() {
             className="gap-1.5 rounded-xl shadow-xs cursor-pointer h-8"
           >
             <IconDeviceFloppy className="h-3.5 w-3.5" />
-            {isSaving ? "Đang lưu..." : "Lưu thay đổi"}
+            {isSaving ? "Saving..." : "Save Changes"}
           </Button>
         </div>
       </div>
@@ -108,7 +108,7 @@ export function MatrixTable() {
           <thead>
             <tr>
               <th className="pb-3 px-3 font-semibold text-foreground min-w-[140px]">
-                Tài nguyên
+                Resource
               </th>
               {actions.map((act) => (
                 <th

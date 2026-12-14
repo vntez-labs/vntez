@@ -45,7 +45,7 @@ export function UsersModals() {
             <div className="flex items-center justify-between pb-2 border-b border-border">
               <h3 className="text-base font-bold font-display text-foreground flex items-center gap-2">
                 <UserPlus className="h-4 w-4 text-emerald-600" />
-                Thêm người dùng mới
+                Add New User
               </h3>
               <button
                 type="button"
@@ -66,7 +66,7 @@ export function UsersModals() {
             <form onSubmit={handleAddUserSubmit} className="space-y-4 text-xs">
               <div className="space-y-1.5">
                 <label className="font-semibold text-foreground">
-                  Email đăng nhập <span className="text-destructive">*</span>
+                  Sign-in Email <span className="text-destructive">*</span>
                 </label>
                 <input
                   type="email"
@@ -81,7 +81,7 @@ export function UsersModals() {
 
               <div className="space-y-1.5">
                 <label className="font-semibold text-foreground">
-                  Mật khẩu khởi tạo <span className="text-destructive">*</span>
+                  Initial Password <span className="text-destructive">*</span>
                 </label>
                 <input
                   type="password"
@@ -89,28 +89,28 @@ export function UsersModals() {
                   minLength={6}
                   value={addFormData.password}
                   onChange={(e) => setAddFormData({ password: e.target.value })}
-                  placeholder="Tối thiểu 6 ký tự"
+                  placeholder="Minimum 6 characters"
                   className="w-full h-9 px-3 bg-muted/50 border border-input rounded-xl outline-none focus:ring-1 focus:ring-ring text-foreground"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label className="font-semibold text-foreground">
-                  Tên hiển thị (Họ và tên)
+                  Display Name (Full Name)
                 </label>
                 <input
                   type="text"
                   spellCheck={false}
                   value={addFormData.full_name}
                   onChange={(e) => setAddFormData({ full_name: e.target.value })}
-                  placeholder="Ví dụ: Nguyễn Văn A"
+                  placeholder="e.g. John Doe"
                   className="w-full h-9 px-3 bg-muted/50 border border-input rounded-xl outline-none focus:ring-1 focus:ring-ring text-foreground"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label className="font-semibold text-foreground">
-                  Số điện thoại (Tùy chọn)
+                  Phone Number (Optional)
                 </label>
                 <input
                   type="tel"
@@ -129,14 +129,14 @@ export function UsersModals() {
                   onClick={closeAddUserModal}
                   className="text-xs h-9 cursor-pointer"
                 >
-                  Hủy bỏ
+                  Cancel
                 </Button>
                 <Button
                   type="submit"
                   disabled={isSubmitting}
                   className="text-xs h-9 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
                 >
-                  {isSubmitting ? "Đang tạo..." : "Xác nhận Tạo người dùng"}
+                  {isSubmitting ? "Creating..." : "Create User"}
                 </Button>
               </div>
             </form>
@@ -160,17 +160,17 @@ export function UsersModals() {
               </div>
               <div>
                 <h3 className="text-base font-bold text-foreground">
-                  Xác nhận xóa Người dùng
+                  Confirm User Deletion
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Tài khoản này sẽ bị xóa hoàn toàn khỏi hệ thống.
+                  This account will be permanently removed from the system.
                 </p>
               </div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-destructive/5 text-xs text-destructive space-y-1">
               <div>
-                Người dùng: <strong>{deletingUser.name}</strong>
+                User: <strong>{deletingUser.name}</strong>
               </div>
               <div>Email: {deletingUser.email}</div>
               <div className="font-mono text-[11px] truncate">
@@ -185,7 +185,7 @@ export function UsersModals() {
                 onClick={() => setDeletingUser(null)}
                 className="text-xs h-9 cursor-pointer"
               >
-                Hủy bỏ
+                Cancel
               </Button>
               <Button
                 type="button"
@@ -194,7 +194,7 @@ export function UsersModals() {
                 onClick={handleDeleteUserSubmit}
                 className="text-xs h-9 font-semibold cursor-pointer"
               >
-                {isSubmitting ? "Đang xóa..." : "Xác nhận Xóa vĩnh viễn"}
+                {isSubmitting ? "Deleting..." : "Confirm Permanent Delete"}
               </Button>
             </div>
           </div>

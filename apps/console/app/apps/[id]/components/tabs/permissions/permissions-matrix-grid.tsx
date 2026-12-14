@@ -5,7 +5,7 @@ import { Search, ShieldAlert, Sparkles, Filter, X } from "lucide-react";
 import { STANDARD_APP_ACTIONS } from "@/lib/apps-repository";
 import { ActionHeaderCell } from "./action-header-cell";
 import { PermissionMatrixRow } from "./permission-matrix-row";
-import { formatResourceName } from "./resource-display-utils";
+import { formatResourceName, getActionTheme } from "./resource-display-utils";
 
 interface PermissionsMatrixGridProps {
   appId: string;
@@ -80,7 +80,7 @@ export function PermissionsMatrixGrid({
           <div className="flex items-center justify-between text-xs">
             <span className="font-bold text-foreground flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>Độ phủ quyền của Vai trò</span>
+              <span>Role Permission Coverage</span>
             </span>
             <span className="font-mono text-muted-foreground font-semibold">
               <strong className="text-foreground">{totalActivePerms}</strong> / {totalPossiblePerms} ({coveragePercent}%)
@@ -103,7 +103,7 @@ export function PermissionsMatrixGrid({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm tài nguyên..."
+              placeholder="Search resources..."
               className="h-8 pl-8 pr-7 text-xs rounded-xl bg-card border border-border/80 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary w-40 sm:w-48 placeholder:text-muted-foreground"
             />
             {searchQuery && (
@@ -128,7 +128,7 @@ export function PermissionsMatrixGrid({
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Tất cả ({resources.length})
+              All ({resources.length})
             </button>
             <button
               type="button"
@@ -139,7 +139,7 @@ export function PermissionsMatrixGrid({
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Đã cấp
+              Granted
             </button>
             <button
               type="button"
@@ -150,23 +150,58 @@ export function PermissionsMatrixGrid({
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Chưa có
+              Unassigned
             </button>
           </div>
         </div>
       </div>
 
       {/* 2. Interactive Permissions Matrix Table */}
-      <div className="overflow-x-auto">
+      <div className="overflow-auto max-h-[65vh]">
         <table className="w-full text-left text-xs border-collapse">
-          <thead className="bg-muted/50 text-muted-foreground font-mono uppercase tracking-wider border-b border-border">
-            <tr>
-              <th className="py-3 px-4 min-w-[200px]">
+          <thead className="sticky top-0 z-20 bg-muted/95 backdrop-blur-xs text-muted-foreground font-mono uppercase tracking-wider border-b border-border">
+            <tr className="border-b border-border/50">
+              <th
+                rowSpan={2}
+                className="sticky left-0 z-30 bg-muted/95 backdrop-blur-xs border-r border-border/40 py-2.5 px-4 min-w-[210px] align-middle"
+              >
                 <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
                   <Filter className="h-3.5 w-3.5 text-primary" />
-                  <span>Tài nguyên (Resource)</span>
+                  <span>Resource</span>
                 </div>
               </th>
+              {Object.entries(
+                STANDARD_APP_ACTIONS.reduce<Record<string, string[]>>((acc, act) => {
+                  const cat = getActionTheme(act).category;
+                  acc[cat] = acc[cat] || [];
+                  acc[cat].push(act);
+                  return acc;
+                }, {})
+              ).map(([category, acts]) => (
+                <th
+                  key={category}
+                  colSpan={acts.length}
+                  className="pt-2 pb-1 px-2 text-center border-b border-border/40"
+                >
+                  <span
+                    className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-mono font-bold tracking-wider border ${
+                      getActionTheme(acts[0] ?? "").badgeClass
+                    }`}
+                  >
+                    {category}
+                  </span>
+                </th>
+              ))}
+              <th
+                rowSpan={2}
+                className="py-2.5 px-3 text-center min-w-[120px] align-middle"
+              >
+                <span className="font-mono text-[10px] font-bold text-muted-foreground">
+                  Quick Actions
+                </span>
+              </th>
+            </tr>
+            <tr>
               {STANDARD_APP_ACTIONS.map((action) => {
                 const activeCountForColumn = resources.filter((res) => {
                   const key = `${appId}:${res}:${action}`;
@@ -183,9 +218,6 @@ export function PermissionsMatrixGrid({
                   />
                 );
               })}
-              <th className="py-3 px-3 text-center min-w-[120px]">
-                <span className="font-mono text-[10px] font-bold text-muted-foreground">Tác vụ</span>
-              </th>
             </tr>
           </thead>
 
@@ -198,7 +230,7 @@ export function PermissionsMatrixGrid({
                 >
                   <div className="flex flex-col items-center justify-center gap-2">
                     <ShieldAlert className="h-8 w-8 text-muted-foreground/60" />
-                    <span>Không tìm thấy tài nguyên nào phù hợp với bộ lọc</span>
+                    <span>No resources match the current filter</span>
                   </div>
                 </td>
               </tr>

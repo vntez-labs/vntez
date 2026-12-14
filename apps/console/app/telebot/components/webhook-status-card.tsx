@@ -23,13 +23,13 @@ export function WebhookStatusCard() {
         <div className="mt-3">
           <div className="text-2xl font-bold font-display text-foreground">{subscribers.length}</div>
           <div className="text-xs text-muted-foreground mt-0.5">
-            <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{activeCount} đang hoạt động</span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{activeCount} active</span>
           </div>
         </div>
         <div className="mt-4 pt-3">
           <Button size="sm" onClick={openBroadcastModal} className="w-full gap-2 rounded-xl text-xs shadow-xs cursor-pointer">
             <Send className="h-3.5 w-3.5" />
-            Soạn tin Broadcast
+            Compose Broadcast
           </Button>
         </div>
       </div>
@@ -39,7 +39,7 @@ export function WebhookStatusCard() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Radio className="h-4 w-4 text-emerald-500 animate-pulse" />
-            <span className="text-xs font-semibold text-foreground">Trạng thái Telegram Webhook</span>
+            <span className="text-xs font-semibold text-foreground">Telegram Webhook Status</span>
           </div>
           <Button variant="ghost" size="sm" onClick={fetchData} disabled={isLoading} className="h-7 px-2 text-xs">
             <RefreshCw className={`h-3 w-3 ${isLoading ? "animate-spin" : ""}`} />
@@ -59,7 +59,7 @@ export function WebhookStatusCard() {
               <span className="font-mono font-bold text-sm text-foreground">{webhook?.pending_update_count ?? 0}</span>
               <span className="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                Đồng bộ Cloudflare Edge
+                Cloudflare Edge Sync
               </span>
             </div>
           </div>

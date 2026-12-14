@@ -25,7 +25,7 @@ interface WorkspaceState {
 
 export const useAppWorkspaceStore = create<WorkspaceState>((set, get) => ({
   app: null,
-  activeTab: "overview",
+  activeTab: "general",
   isLoading: true,
   isSaving: false,
   isRotatingSecret: false,
@@ -63,7 +63,7 @@ export const useAppWorkspaceStore = create<WorkspaceState>((set, get) => ({
   rotateSecret: async () => {
     const { app } = get();
     if (!app) return;
-    if (!confirm("Bạn có chắc chắn muốn cấp mới Client Secret? Các dịch vụ đang dùng Secret cũ có thể bị gián đoạn.")) {
+    if (!confirm("Are you sure you want to rotate the Client Secret? Services using the previous secret may be interrupted.")) {
       return;
     }
 
@@ -74,9 +74,9 @@ export const useAppWorkspaceStore = create<WorkspaceState>((set, get) => ({
       );
       set({
         app: { ...app, clientSecret: data.clientSecret },
-        successMessage: "Đã cấp mới Client Secret thành công",
+        successMessage: "Client secret rotated successfully",
       });
-      toast.success("Đã cấp mới Client Secret thành công");
+      toast.success("Client secret rotated successfully");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       set({ errorMessage: msg });
@@ -98,9 +98,9 @@ export const useAppWorkspaceStore = create<WorkspaceState>((set, get) => ({
       set({
         app: data.app,
         isDirty: false,
-        successMessage: "Đã lưu toàn bộ cấu hình ứng dụng thành công",
+        successMessage: "Application settings saved successfully",
       });
-      toast.success("Đã lưu toàn bộ cấu hình ứng dụng thành công");
+      toast.success("Application settings saved successfully");
       return true;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -114,7 +114,7 @@ export const useAppWorkspaceStore = create<WorkspaceState>((set, get) => ({
   copyToClipboard: (text: string, fieldId: string) => {
     navigator.clipboard.writeText(text);
     set({ copiedField: fieldId });
-    toast.success("Đã sao chép vào bộ nhớ tạm");
+    toast.success("Copied to clipboard");
     setTimeout(() => {
       if (get().copiedField === fieldId) {
         set({ copiedField: null });

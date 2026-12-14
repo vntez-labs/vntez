@@ -72,7 +72,7 @@ export function FilesTable() {
   const handleCopy = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
     setCopiedKey(id);
-    toast.success("Đã sao chép liên kết vào bộ nhớ tạm");
+    toast.success("Copied link to clipboard");
     setTimeout(() => setCopiedKey(null), 2500);
   };
 
@@ -82,7 +82,7 @@ export function FilesTable() {
       <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
           <h3 className="text-sm font-bold text-foreground">
-            Tập Tin Lưu Trữ
+            Stored Files
           </h3>
           <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-mono font-medium text-muted-foreground">
             {filteredFiles.length}
@@ -95,7 +95,7 @@ export function FilesTable() {
             <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Tìm theo file key..."
+              placeholder="Search by file key..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-44 rounded-lg bg-card border border-input shadow-2xs py-1.5 pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
@@ -114,7 +114,7 @@ export function FilesTable() {
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {t === "all" ? "Tất cả" : t}
+                {t === "all" ? "All" : t}
               </button>
             ))}
           </div>
@@ -138,11 +138,11 @@ export function FilesTable() {
             >
               {copiedKey === "signed_banner" ? (
                 <>
-                  <Check className="h-3 w-3 text-emerald-500" /> Đã chép
+                  <Check className="h-3 w-3 text-emerald-500" /> Copied
                 </>
               ) : (
                 <>
-                  <Copy className="h-3 w-3" /> Chép
+                  <Copy className="h-3 w-3" /> Copy
                 </>
               )}
             </button>
@@ -161,11 +161,11 @@ export function FilesTable() {
         <table className="w-full text-left text-xs 2xl:text-sm">
           <thead className="bg-muted/60 text-muted-foreground uppercase font-mono tracking-wider border-b border-border text-[11px] 2xl:text-xs">
             <tr>
-              <th className="px-3.5 2xl:px-5 py-2.5 2xl:py-3.5 font-semibold">Tên file / Key</th>
-              <th className="px-3 2xl:px-4 py-2.5 2xl:py-3.5 font-semibold">Định dạng</th>
-              <th className="px-3 2xl:px-4 py-2.5 2xl:py-3.5 font-semibold">Kích thước</th>
-              <th className="px-3 2xl:px-4 py-2.5 2xl:py-3.5 font-semibold">Thời gian</th>
-              <th className="px-3.5 2xl:px-5 py-2.5 2xl:py-3.5 text-right font-semibold">Thao tác</th>
+              <th className="px-3.5 2xl:px-5 py-2.5 2xl:py-3.5 font-semibold">File Name / Key</th>
+              <th className="px-3 2xl:px-4 py-2.5 2xl:py-3.5 font-semibold">Format</th>
+              <th className="px-3 2xl:px-4 py-2.5 2xl:py-3.5 font-semibold">Size</th>
+              <th className="px-3 2xl:px-4 py-2.5 2xl:py-3.5 font-semibold">Modified</th>
+              <th className="px-3.5 2xl:px-5 py-2.5 2xl:py-3.5 text-right font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100/80 dark:divide-zinc-800/40">
@@ -187,7 +187,7 @@ export function FilesTable() {
             ) : filteredFiles.length === 0 ? (
               <tr>
                 <td colSpan={5} className="py-8 text-center text-muted-foreground">
-                  Không tìm thấy tập tin nào phù hợp.
+                  No matching files found.
                 </td>
               </tr>
             ) : (
@@ -219,7 +219,7 @@ export function FilesTable() {
                   <td className="px-3.5 2xl:px-5 py-2.5 2xl:py-3.5 text-right">
                     <div className="flex items-center justify-end gap-1">
                       <button
-                        title="Tạo Presigned Download URL"
+                        title="Generate Presigned Download URL"
                         onClick={() => getDownloadUrl(f.key)}
                         disabled={generatingKey === f.key}
                         className="inline-flex items-center gap-1 rounded-lg bg-zinc-100/70 hover:bg-zinc-200/70 dark:bg-zinc-800/60 px-2.5 py-1 text-xs font-medium text-foreground transition-colors cursor-pointer"
@@ -229,7 +229,7 @@ export function FilesTable() {
                         ) : (
                           <Download className="h-3.5 w-3.5" />
                         )}
-                        <span>Ký URL</span>
+                        <span>Sign URL</span>
                       </button>
 
                       {f.download_url && (
@@ -237,7 +237,7 @@ export function FilesTable() {
                           href={f.download_url}
                           target="_blank"
                           rel="noreferrer"
-                          title="Mở URL"
+                          title="Open URL"
                           className="rounded-lg p-1.5 text-muted-foreground hover:text-foreground"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -246,7 +246,7 @@ export function FilesTable() {
 
                       <button
                         onClick={() => deleteFile(f.key)}
-                        title="Xóa file"
+                        title="Delete file"
                         className="rounded-lg p-1.5 text-muted-foreground hover:text-rose-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" />

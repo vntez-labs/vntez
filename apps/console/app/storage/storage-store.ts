@@ -112,11 +112,11 @@ export const useStorageStore = create<StorageState>((set, get) => {
           isUploading: false,
           uploadProgress: 0,
         });
-        toast.success(`Đã tải lên "${data.file.key.split("/").pop() || data.file.key}" thành công`);
+        toast.success(`Uploaded "${data.file.key.split("/").pop() || data.file.key}" successfully`);
 
         return true;
       } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : "Upload thất bại";
+        const message = err instanceof Error ? err.message : "Upload failed";
         set({ isUploading: false, uploadProgress: 0, uploadError: message });
         return false;
       }
@@ -128,7 +128,7 @@ export const useStorageStore = create<StorageState>((set, get) => {
 
         const remainingFiles = get().files.filter((f) => f.key !== key);
         set({ files: remainingFiles, metrics: calcMetrics(remainingFiles) });
-        toast.success(`Đã xóa tệp tin "${key.split("/").pop()}" thành công`);
+        toast.success(`Deleted "${key.split("/").pop()}" successfully`);
       } catch {
         // toast.error is already triggered inside api-client
       }

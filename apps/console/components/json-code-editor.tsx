@@ -35,7 +35,7 @@ export function JsonCodeEditor({
     } catch (err) {
       return {
         isValid: false,
-        error: err instanceof Error ? err.message : "Cú pháp JSON không hợp lệ",
+        error: err instanceof Error ? err.message : "Invalid JSON syntax",
       };
     }
   }, [value]);
@@ -85,7 +85,7 @@ export function JsonCodeEditor({
           {validation.isValid ? (
             <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">
               <Check className="h-3 w-3" />
-              <span>Hợp lệ</span>
+              <span>Valid</span>
             </span>
           ) : (
             <span
@@ -105,18 +105,18 @@ export function JsonCodeEditor({
               type="button"
               onClick={zoomOut}
               className="p-1 rounded hover:bg-card text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
-              title="Giảm cỡ chữ (A-)"
+              title="Decrease font size (A-)"
             >
               <ZoomOut className="h-3 w-3" />
             </button>
-            <span className="px-1 font-semibold text-foreground select-none" title="Cỡ chữ hiện tại">
+            <span className="px-1 font-semibold text-foreground select-none" title="Current font size">
               {fontSize}px
             </span>
             <button
               type="button"
               onClick={zoomIn}
               className="p-1 rounded hover:bg-card text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
-              title="Tăng cỡ chữ (A+)"
+              title="Increase font size (A+)"
             >
               <ZoomIn className="h-3 w-3" />
             </button>
@@ -128,7 +128,7 @@ export function JsonCodeEditor({
               onClick={handleFormat}
               disabled={!validation.isValid}
               className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg bg-card border border-border hover:bg-muted text-foreground transition-colors cursor-pointer disabled:opacity-40 shadow-2xs"
-              title="Tự động căn lề và định dạng JSON"
+              title="Auto-indent and format JSON"
             >
               <Sparkles className="h-3.5 w-3.5 text-amber-500" />
               <span>Format</span>
@@ -139,12 +139,12 @@ export function JsonCodeEditor({
             type="button"
             onClick={handleCopy}
             className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg bg-card border border-border hover:bg-muted text-foreground transition-colors cursor-pointer shadow-2xs"
-            title="Sao chép nội dung"
+            title="Copy content"
           >
             {copied ? (
               <>
                 <Check className="h-3.5 w-3.5 text-emerald-500" />
-                <span className="text-emerald-600 dark:text-emerald-400">Đã chép</span>
+                <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
               </>
             ) : (
               <>

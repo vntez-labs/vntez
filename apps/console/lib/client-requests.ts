@@ -88,7 +88,7 @@ export async function declineClientRequest(
   });
 
   if (!updated) {
-    throw new Error(`Không thể từ chối yêu cầu [${id}]`);
+    throw new Error(`Unable to decline request [${id}]`);
   }
 
   return updated;

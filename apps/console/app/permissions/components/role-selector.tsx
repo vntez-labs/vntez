@@ -55,9 +55,9 @@ export function RoleSelector() {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-card p-4 rounded-2xl shadow-xs border border-border">
       <div className="space-y-0.5">
-        <h3 className="text-sm font-bold text-foreground">Vai trò Cấp Root Hệ thống</h3>
+        <h3 className="text-sm font-bold text-foreground">System Root Roles</h3>
         <p className="text-xs text-muted-foreground">
-          Chọn vai trò từ danh sách để xem và tùy chỉnh ma trận quyền hạn Root toàn cục
+          Select a role from the list to view and customize the global Root permission matrix
         </p>
       </div>
 
@@ -74,13 +74,13 @@ export function RoleSelector() {
           >
             <IconShield className="h-4 w-4 text-primary shrink-0" />
             <span className="font-semibold capitalize text-foreground">
-              {currentRole?.name || "Chọn vai trò"}
+              {currentRole?.name || "Select role"}
             </span>
             <Badge
               variant="outline"
               className="text-[10px] px-1.5 py-0 border-0 bg-primary/10 text-primary font-mono"
             >
-              {currentCount} quyền
+              {currentCount} perms
             </Badge>
             <IconChevronDown
               className={`h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 ${
@@ -99,7 +99,7 @@ export function RoleSelector() {
                   autoFocus
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Tìm vai trò theo tên..."
+                  placeholder="Search roles by name..."
                   className="w-full bg-zinc-50 dark:bg-zinc-900/60 rounded-xl pl-7 pr-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/50 outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
@@ -107,7 +107,7 @@ export function RoleSelector() {
               <div className="max-h-56 overflow-y-auto space-y-0.5">
                 {filteredRoles.length === 0 ? (
                   <div className="p-3 text-center text-xs text-muted-foreground">
-                    Không tìm thấy vai trò phù hợp
+                    No matching roles found
                   </div>
                 ) : (
                   filteredRoles.map((r) => {
@@ -142,7 +142,7 @@ export function RoleSelector() {
 
                         <div className="flex items-center gap-1.5 shrink-0">
                           <span className="text-[10px] font-mono text-muted-foreground">
-                            {permCount} q
+                            {permCount} p
                           </span>
                           {isSelected && <IconCheck className="h-3.5 w-3.5 text-primary" />}
                         </div>
@@ -161,10 +161,10 @@ export function RoleSelector() {
           size="sm"
           onClick={openCreateResourceModal}
           className="gap-1.5 text-xs rounded-xl bg-card border-border hover:bg-muted cursor-pointer h-9 px-3"
-          title="Thêm tài nguyên Root mới"
+          title="Add new Root resource"
         >
           <IconLayersIntersect className="h-3.5 w-3.5 text-primary" />
-          <span>Thêm Resource</span>
+          <span>Add Resource</span>
         </Button>
 
         {/* Create Role Button */}
@@ -172,10 +172,10 @@ export function RoleSelector() {
           size="sm"
           onClick={openCreateRoleModal}
           className="gap-1.5 text-xs font-semibold rounded-xl cursor-pointer h-9 px-3.5 shadow-xs"
-          title="Tạo vai trò Root mới"
+          title="Create new Root role"
         >
           <IconPlus className="h-3.5 w-3.5" />
-          <span>Tạo Role</span>
+          <span>Create Role</span>
         </Button>
       </div>
     </div>

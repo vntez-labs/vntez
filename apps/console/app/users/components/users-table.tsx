@@ -78,11 +78,11 @@ export function UsersTable() {
             <table className="w-full text-left text-sm">
               <thead className="bg-muted/60 text-muted-foreground text-xs uppercase tracking-wider font-mono border-b border-border">
                 <tr>
-                  <th className="py-3.5 px-6">Người dùng</th>
+                  <th className="py-3.5 px-6">User</th>
                   <th className="py-3.5 px-5">UID</th>
-                  <th className="py-3.5 px-5">Vai trò (Role)</th>
-                  <th className="py-3.5 px-5">Đăng nhập cuối</th>
-                  <th className="py-3.5 px-6 text-right">Thao tác</th>
+                  <th className="py-3.5 px-5">Role</th>
+                  <th className="py-3.5 px-5">Last Sign-In</th>
+                  <th className="py-3.5 px-6 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-xs">
@@ -109,18 +109,18 @@ export function UsersTable() {
         ) : filteredUsers.length === 0 ? (
           <div className="text-center py-16 text-xs text-muted-foreground space-y-2">
             <Users className="h-8 w-8 text-muted-foreground/30 mx-auto" />
-            <p>Không tìm thấy người dùng nào phù hợp với từ khóa.</p>
+            <p>No users found matching your search.</p>
           </div>
         ) : (
           <div className="w-full max-w-full overflow-x-auto">
             <table className="w-full text-left text-xs 2xl:text-sm">
               <thead className="bg-muted/60 text-muted-foreground text-[11px] 2xl:text-xs uppercase tracking-wider font-mono border-b border-border">
                 <tr>
-                  <th className="py-2.5 2xl:py-3.5 px-3.5 2xl:px-5 font-semibold">Người dùng</th>
+                  <th className="py-2.5 2xl:py-3.5 px-3.5 2xl:px-5 font-semibold">User</th>
                   <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">UID</th>
-                  <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Vai trò (Role)</th>
-                  <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Đăng nhập cuối</th>
-                  <th className="py-2.5 2xl:py-3.5 px-3.5 2xl:px-5 text-right font-semibold">Thao tác</th>
+                  <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Role</th>
+                  <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Last Sign-In</th>
+                  <th className="py-2.5 2xl:py-3.5 px-3.5 2xl:px-5 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -152,7 +152,7 @@ export function UsersTable() {
                             <span className="truncate">{item.name}</span>
                             {item.isCurrentUser && (
                               <span className="text-[9px] 2xl:text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-primary/10 text-primary shrink-0">
-                                Bạn
+                                You
                               </span>
                             )}
                           </div>
@@ -177,7 +177,7 @@ export function UsersTable() {
                             e.stopPropagation();
                             handleCopy(item.id, item.id);
                           }}
-                          title="Sao chép UID"
+                          title="Copy UID"
                           className="p-1 hover:text-foreground text-muted-foreground transition-colors cursor-pointer"
                         >
                           {copiedId === item.id ? (
@@ -207,18 +207,18 @@ export function UsersTable() {
                         <button
                           type="button"
                           onClick={() => openEditUserModal(item)}
-                          title="Chỉnh sửa vai trò & người dùng"
+                          title="Edit user & role"
                           className="inline-flex items-center gap-1 px-2 2xl:px-2.5 py-1 rounded-lg text-xs font-medium text-foreground bg-zinc-100/70 hover:bg-zinc-200/70 dark:bg-zinc-800/60 dark:hover:bg-zinc-700/60 transition-colors cursor-pointer"
                         >
                           <Pencil className="h-3 w-3" />
-                          <span>Sửa</span>
+                          <span>Edit</span>
                         </button>
 
                         {/* View Drawer */}
                         <button
                           type="button"
                           onClick={() => setSelectedUser(item)}
-                          title="Xem chi tiết người dùng"
+                          title="View user details"
                           className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                         >
                           <Eye className="h-3.5 w-3.5" />
@@ -231,8 +231,8 @@ export function UsersTable() {
                           onClick={() => setDeletingUser(item)}
                           title={
                             item.isCurrentUser
-                              ? "Không thể xóa tài khoản của chính bạn"
-                              : "Xóa tài khoản này"
+                              ? "Cannot delete your own account"
+                              : "Delete this account"
                           }
                           className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                             item.isCurrentUser

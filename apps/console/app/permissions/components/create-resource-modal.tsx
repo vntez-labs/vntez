@@ -42,9 +42,9 @@ export function CreateResourceModal() {
               <Layers className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-foreground">Thêm Tài Nguyên Root (Resource)</h3>
+              <h3 className="text-sm font-bold text-foreground">Add Root Resource</h3>
               <p className="text-[11px] text-muted-foreground font-mono">
-                Phạm vi: Hệ sinh thái Toàn cục (app_id: null)
+                Scope: Global Ecosystem (app_id: null)
               </p>
             </div>
           </div>
@@ -61,30 +61,30 @@ export function CreateResourceModal() {
         <div className="space-y-3">
           <div>
             <label className="block text-xs font-semibold text-foreground mb-1">
-              Mã Định Danh Resource *
+              Resource Identifier *
             </label>
             <input
               type="text"
               autoFocus
               value={newResourceName}
               onChange={(e) => setNewResourceName(e.target.value)}
-              placeholder="VD: database, analytics, storage, webhooks..."
+              placeholder="e.g. database, analytics, storage, webhooks..."
               className="w-full h-9 rounded-xl border border-input bg-muted/40 px-3 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
             />
             <span className="text-[10px] text-muted-foreground mt-1 block">
-              Tự động chuẩn hóa dạng chữ thường và snake_case
+              Automatically normalized to lowercase snake_case
             </span>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-foreground mb-1">
-              Mô tả Tài nguyên (Tùy chọn)
+              Resource Description (Optional)
             </label>
             <textarea
               rows={2}
               value={newResourceDescription}
               onChange={(e) => setNewResourceDescription(e.target.value)}
-              placeholder="VD: Quản trị tài nguyên cơ sở dữ liệu Postgres..."
+              placeholder="e.g. Manage Postgres database resources..."
               className="w-full rounded-xl border border-input bg-muted/40 p-3 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary resize-none"
             />
           </div>
@@ -99,7 +99,7 @@ export function CreateResourceModal() {
             onClick={closeCreateResourceModal}
             className="rounded-xl text-xs"
           >
-            Hủy
+            Cancel
           </Button>
           <Button
             type="button"
@@ -109,7 +109,7 @@ export function CreateResourceModal() {
             className="rounded-xl text-xs font-semibold gap-1.5 shadow-xs"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Thêm Resource</span>
+            <span>Add Resource</span>
           </Button>
         </div>
       </div>

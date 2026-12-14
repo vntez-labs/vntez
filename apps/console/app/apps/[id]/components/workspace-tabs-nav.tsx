@@ -1,129 +1,148 @@
-"use client";
+"use client"
 
-import React from "react";
+import React from "react"
+import Link from "next/link"
 import {
-  IconKey,
-  IconShieldCheck,
-  IconFileCode,
-  IconScale,
-  IconAdjustmentsHorizontal,
-  IconDeviceFloppy,
-  IconCheck,
-  IconExternalLink,
-  IconFileText,
-} from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
-import { useAppWorkspaceStore } from "../app-workspace-store";
-import type { WorkspaceTab } from "../types";
+  Settings,
+  KeyRound,
+  ShieldCheck,
+  FileCode2,
+  Scale,
+  SlidersHorizontal,
+  Save,
+  Check,
+  ExternalLink,
+  ArrowLeft,
+  AppWindow,
+} from "lucide-react"
+import { Button } from "@workspace/ui/components/button"
+import { useAppWorkspaceStore } from "../app-workspace-store"
+import type { WorkspaceTab } from "../types"
 
-const TABS: {
-  id: WorkspaceTab;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
+export const WORKSPACE_SECTIONS: {
+  id: WorkspaceTab
+  label: string
+  icon: React.ComponentType<{ className?: string }>
 }[] = [
-  {
-    id: "overview",
-    label: "Tổng quan & OAuth",
-    icon: IconKey,
-  },
-  {
-    id: "permissions",
-    label: "Ma trận Phân quyền",
-    icon: IconShieldCheck,
-  },
-  {
-    id: "docs",
-    label: "Tài liệu MDX",
-    icon: IconFileCode,
-  },
-  {
-    id: "legal",
-    label: "Chính sách Pháp lý",
-    icon: IconScale,
-  },
-  {
-    id: "remote-config",
-    label: "Remote Config",
-    icon: IconAdjustmentsHorizontal,
-  },
-];
+  { id: "general", label: "General", icon: Settings },
+  { id: "oauth", label: "OAuth & Credentials", icon: KeyRound },
+  { id: "permissions", label: "Roles & Permissions", icon: ShieldCheck },
+  { id: "docs", label: "Documentation", icon: FileCode2 },
+  { id: "legal", label: "Legal Documents", icon: Scale },
+  { id: "remote-config", label: "Remote Config", icon: SlidersHorizontal },
+]
 
-export function WorkspaceTabsNav() {
-  const { activeTab, setActiveTab, app, isSaving, isDirty, saveChanges } =
-    useAppWorkspaceStore();
+export function WorkspaceHeader() {
+  const { app, isSaving, isDirty, saveChanges } = useAppWorkspaceStore()
+
+  if (!app) return null
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2">
-      {/* Segmented Button Group: White active background */}
-      <div className="inline-flex p-1 rounded-2xl bg-muted/80 border border-border shadow-2xs gap-1 overflow-x-auto max-w-full no-scrollbar">
-        {TABS.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
+    <div className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0 space-y-1.5">
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Link
+            href="/apps"
+            className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Applications</span>
+          </Link>
+          <span>/</span>
+          <span className="truncate font-medium text-foreground">{app.name}</span>
+        </div>
 
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
-                isActive
-                  ? "bg-white dark:bg-card text-foreground font-semibold shadow-xs"
-                  : "text-muted-foreground hover:text-foreground hover:bg-white/40 dark:hover:bg-card/40"
-              }`}
-            >
-              <Icon
-                className={`h-4 w-4 ${isActive ? "text-primary" : "opacity-70"}`}
-              />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
+        <div className="flex items-center gap-3">
+          {app.avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={app.avatarUrl}
+              alt={app.name}
+              className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-border"
+            />
+          ) : (
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground ring-1 ring-border">
+              <AppWindow className="h-4 w-4" />
+            </div>
+          )}
+          <div className="min-w-0">
+            <h1 className="truncate font-display text-lg font-bold text-foreground">
+              {app.name}
+            </h1>
+            <p className="truncate font-mono text-xs text-muted-foreground">
+              {app.id}
+            </p>
+          </div>
+        </div>
       </div>
 
-      {/* Action Toolbar: Docs/Legal links & Primary Save Button */}
-      {app && (
-        <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-          <a
-            href={`https://vntez-docs.vercel.app/docs/${app.id}`}
-            target="_blank"
-            rel="noreferrer"
-            className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            title="Xem trang Tài liệu"
-          >
-            <IconFileText className="h-3.5 w-3.5 text-primary" />
-            <span>Docs</span>
-            <IconExternalLink className="h-3 w-3 opacity-60" />
-          </a>
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <a
+          href={`https://vntez-docs.vercel.app/docs/${app.id}`}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <span>View Docs</span>
+          <ExternalLink className="h-3 w-3 opacity-60" />
+        </a>
+
+        <div className="flex items-center gap-2">
+          {isDirty ? (
+            <span className="rounded-md bg-amber-500/10 px-2 py-1 text-[11px] font-medium text-amber-700 dark:text-amber-400">
+              Unsaved changes
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-[11px] font-medium text-muted-foreground">
+              <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+              <span>Saved</span>
+            </span>
+          )}
 
           <Button
             size="sm"
-            onClick={saveChanges}
             disabled={!isDirty || isSaving}
-            className={`h-9 px-4 gap-2 text-xs font-semibold rounded-xl shadow-xs cursor-pointer transition-all ${
-              isDirty
-                ? "bg-primary text-white hover:bg-primary-hover shadow-md shadow-primary/20"
-                : "bg-muted text-muted-foreground hover:bg-muted cursor-default opacity-80"
-            }`}
+            onClick={() => saveChanges()}
+            className="h-8 cursor-pointer gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-white shadow-xs hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isSaving ? (
-              <>
-                <IconDeviceFloppy className="h-4 w-4 animate-spin" />
-                <span>Đang lưu...</span>
-              </>
-            ) : isDirty ? (
-              <>
-                <IconDeviceFloppy className="h-4 w-4" />
-                <span>Lưu thay đổi</span>
-              </>
-            ) : (
-              <>
-                <IconCheck className="h-4 w-4 text-emerald-500" />
-                <span>Đã lưu</span>
-              </>
-            )}
+            <Save className="h-3.5 w-3.5" />
+            <span>{isSaving ? "Saving..." : "Save changes"}</span>
           </Button>
         </div>
-      )}
+      </div>
     </div>
-  );
+  )
+}
+
+export function WorkspaceTabsNav() {
+  const { activeTab, setActiveTab } = useAppWorkspaceStore()
+
+  return (
+    <nav
+      aria-label="Application settings navigation"
+      className="flex flex-row gap-1 overflow-x-auto pb-1 lg:w-52 lg:shrink-0 lg:flex-col lg:overflow-visible lg:pb-0"
+    >
+      {WORKSPACE_SECTIONS.map((section) => {
+        const Icon = section.icon
+        const isActive = activeTab === section.id
+
+        return (
+          <button
+            key={section.id}
+            type="button"
+            onClick={() => setActiveTab(section.id)}
+            aria-current={isActive ? "page" : undefined}
+            className={`flex shrink-0 cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium whitespace-nowrap transition-colors duration-200 ${
+              isActive
+                ? "bg-primary/10 font-semibold text-primary"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            }`}
+          >
+            <Icon className="h-4 w-4 shrink-0" />
+            <span>{section.label}</span>
+          </button>
+        )
+      })}
+    </nav>
+  )
 }

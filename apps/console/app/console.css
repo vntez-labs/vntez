@@ -1,0 +1,476 @@
+/* Application-local tokens also reach portalled menus, dialogs and toasts. */
+:root {
+  --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --background: #f7f7f8;
+  --foreground: #202024;
+  --card: #fff;
+  --card-foreground: #202024;
+  --muted: #f0f0f2;
+  --muted-foreground: #64646e;
+  --border: #e2e2e7;
+  --input: #d4d4dc;
+  --primary: #d9363e;
+  --console-brand-solid: #d9363e;
+  --primary-hover: #c93239;
+  --ring: #df3d43;
+  --console-sidebar: #fcfcfd;
+  --console-shadow:
+    0 1px 2px rgb(24 24 27 / 0.04), 0 3px 10px rgb(24 24 27 / 0.025);
+  --console-shadow-hover:
+    0 3px 6px rgb(24 24 27 / 0.05), 0 8px 20px rgb(24 24 27 / 0.045);
+  --console-success: #19734c;
+  --console-success-bg: #edf8f1;
+  --console-warning: #946000;
+  --console-warning-bg: #fff7e6;
+  --console-info: #3562a8;
+  --console-info-bg: #edf3fc;
+  --console-duration: 200ms;
+  --console-ease: cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+.dark {
+  --background: #111114;
+  --foreground: #ededf0;
+  --card: #1b1b20;
+  --card-foreground: #ededf0;
+  --muted: #26262d;
+  --muted-foreground: #a5a5b2;
+  --border: #32323b;
+  --input: #42424d;
+  --primary: #f06469;
+  --console-sidebar: #16161a;
+  --console-shadow:
+    0 1px 2px rgb(0 0 0 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.025);
+  --console-shadow-hover:
+    0 4px 16px rgb(0 0 0 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --console-success: #7bd3a3;
+  --console-success-bg: #1d3027;
+  --console-warning: #ebc476;
+  --console-warning-bg: #332c1e;
+  --console-info: #9abcf2;
+  --console-info-bg: #202d43;
+}
+.console-ui {
+  font-family: var(--font-sans), sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.console-ui :is(h1, h2, h3) {
+  font-family: var(--font-sans), sans-serif;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.console-ui h1 {
+  font-size: clamp(26px, 2.1vw, 30px);
+  font-weight: 650;
+  line-height: 1.25;
+}
+.console-ui :is(h2, h3) {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.console-ui :is(.text-xs, label) {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.console-ui .text-\[11px\] {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.console-ui :is(code, pre, kbd, time, .font-mono) {
+  font-family: var(--font-mono), monospace;
+}
+.console-ui :is(.rounded-2xl, .rounded-3xl) {
+  border-radius: 12px;
+}
+.console-ui .rounded-xl {
+  border-radius: 8px;
+}
+.console-ui :is(.shadow-xs, .shadow-sm, .shadow-2xs) {
+  box-shadow: var(--console-shadow);
+}
+.console-ui :is(button, a, input, select, textarea, [role="tab"], tbody tr) {
+  transition-property:
+    background-color, border-color, color, box-shadow, opacity, transform;
+  transition-duration: var(--console-duration);
+  transition-timing-function: var(--console-ease);
+}
+.console-ui
+  :is(
+    .transition-all,
+    .transition-transform,
+    .transition-opacity,
+    .transition-colors
+  ) {
+  transition-duration: var(--console-duration);
+  transition-timing-function: var(--console-ease);
+}
+.console-ui :is(.shadow-lg, .shadow-xl, .shadow-2xl) {
+  box-shadow: var(--console-shadow-hover);
+}
+.console-ui .bg-primary {
+  background-color: var(--console-brand-solid);
+}
+.console-ui .bg-primary:not(:disabled):hover {
+  background-color: var(--primary-hover);
+}
+.console-ui :is(button, input, textarea, select, a):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.console-ui :is(button, [data-slot="button"]):disabled {
+  cursor: not-allowed;
+}
+.console-ui [data-slot="button"]:not(:disabled):hover {
+  box-shadow: var(--console-shadow);
+}
+.console-ui
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  border-radius: 7px;
+}
+.console-ui :is(input, select, textarea):not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--foreground) 35%, var(--border));
+}
+.console-ui :is(input, select, textarea):focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 12%, transparent);
+}
+.console-ui table {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.console-ui th {
+  background: color-mix(in srgb, var(--muted) 70%, var(--card));
+  color: var(--muted-foreground);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.console-ui :is(th, td) {
+  padding: 12px 18px;
+}
+.console-ui tbody tr:hover {
+  background: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+.console-ui :is([role="dialog"], [aria-modal="true"]) {
+  max-height: 90dvh;
+  overflow-y: auto;
+  box-shadow: var(--console-shadow-hover);
+}
+.console-ui :is([role="dialog"], [aria-modal="true"])[data-state="open"] {
+  animation: console-surface-in var(--console-duration) var(--console-ease);
+}
+.console-panel {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--console-shadow);
+  overflow: hidden;
+}
+.console-panel-heading {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.console-empty {
+  padding: 32px 20px;
+  color: var(--muted-foreground);
+  text-align: center;
+  font-size: 13px;
+}
+.console-interactive-card {
+  transition:
+    transform var(--console-duration) var(--console-ease),
+    box-shadow var(--console-duration) var(--console-ease),
+    border-color var(--console-duration) var(--console-ease);
+}
+.console-interactive-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--console-shadow-hover);
+  border-color: color-mix(in srgb, var(--foreground) 22%, var(--border));
+}
+.console-metric-value {
+  font-size: 34px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.console-metric-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.console-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.console-status::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.console-status[data-tone="success"] {
+  color: var(--console-success);
+  background: var(--console-success-bg);
+}
+.console-status[data-tone="warning"] {
+  color: var(--console-warning);
+  background: var(--console-warning-bg);
+}
+.console-status[data-tone="info"] {
+  color: var(--console-info);
+  background: var(--console-info-bg);
+}
+.console-status[data-tone="neutral"] {
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+.console-sidebar {
+  width: 240px;
+  background: var(--console-sidebar);
+  transition:
+    width var(--console-duration) var(--console-ease),
+    transform var(--console-duration) var(--console-ease);
+}
+.console-sidebar-label {
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 1;
+  max-width: 180px;
+  transition:
+    opacity 180ms ease-out,
+    max-width var(--console-duration) var(--console-ease);
+}
+.console-sidebar-group {
+  height: 26px;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: opacity 180ms ease-out;
+}
+.console-sidebar-footer {
+  white-space: nowrap;
+  overflow: hidden;
+  transition: opacity 180ms ease-out;
+}
+.console-nav-link {
+  min-height: 38px;
+}
+.console-nav-link[aria-current="page"] {
+  box-shadow: inset 2px 0 0 var(--primary);
+}
+.console-content {
+  transition: padding-left var(--console-duration) var(--console-ease);
+}
+.console-collapse-trigger svg {
+  transition: transform var(--console-duration) var(--console-ease);
+}
+.console-tooltip {
+  position: fixed;
+  z-index: 100;
+  transform: translateY(-50%);
+  pointer-events: none;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--foreground);
+  padding: 7px 10px;
+  font:
+    500 13px/1.4 var(--font-sans),
+    sans-serif;
+  box-shadow: var(--console-shadow-hover);
+  animation: console-tooltip-in 120ms ease-out;
+}
+.console-chart-grid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.console-chart-grid span {
+  position: relative;
+  border-top: 1px dashed var(--border);
+  width: 100%;
+}
+.console-chart-grid small {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: -8px;
+  font:
+    11px/1.4 var(--font-mono),
+    monospace;
+  color: var(--muted-foreground);
+}
+.console-chart-columns {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  height: 148px;
+  margin: 24px 0 0 26px;
+}
+.console-chart-day {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+  border-radius: 4px;
+}
+.console-chart-day:hover,
+.console-chart-day:focus-visible {
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+}
+.console-chart-bar {
+  width: 65%;
+  max-width: 38px;
+  background: color-mix(in srgb, var(--primary) 78%, var(--card));
+  border-radius: 4px 4px 0 0;
+  transition: background-color var(--console-duration) ease-out;
+}
+.console-chart-day:is(:hover, :focus-visible) .console-chart-bar {
+  background: var(--primary);
+}
+.console-chart-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(3px);
+  z-index: 2;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--console-shadow);
+  background: var(--card);
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 120ms ease-out,
+    transform 120ms ease-out;
+}
+.console-chart-day:is(:hover, :focus-visible) .console-chart-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.console-chart-day:nth-child(2) .console-chart-tooltip {
+  left: 0;
+  transform: translateY(3px);
+}
+.console-chart-day:last-child .console-chart-tooltip {
+  left: auto;
+  right: 0;
+  transform: translateY(3px);
+}
+.console-chart-day:is(:first-of-type, :nth-child(2), :last-child):is(
+    :hover,
+    :focus-visible
+  )
+  .console-chart-tooltip {
+  transform: translateY(0);
+}
+.console-chart-date {
+  position: absolute;
+  top: calc(100% + 9px);
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.console-app-logo {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  object-fit: cover;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted-foreground);
+}
+.console-ui [data-sonner-toast] {
+  border-radius: 10px !important;
+  box-shadow: var(--console-shadow-hover) !important;
+  font-size: 13px !important;
+}
+@media (min-width: 768px) {
+  .console-sidebar {
+    transform: none;
+  }
+  .console-content {
+    padding-left: 240px;
+  }
+  :root[data-sidebar-collapsed="true"] .console-sidebar {
+    width: 64px;
+  }
+  :root[data-sidebar-collapsed="true"] .console-nav-link {
+    gap: 0;
+  }
+  :root[data-sidebar-collapsed="true"] .console-content {
+    padding-left: 64px;
+  }
+  :root[data-sidebar-collapsed="true"] .console-sidebar-label {
+    opacity: 0;
+    max-width: 0;
+  }
+  :root[data-sidebar-collapsed="true"]
+    :is(.console-sidebar-group, .console-sidebar-footer) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  :root[data-sidebar-collapsed="true"] .console-collapse-trigger svg {
+    transform: rotate(180deg);
+  }
+}
+@keyframes console-surface-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes console-tooltip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .console-ui *,
+  .console-ui *::before,
+  .console-ui *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .console-interactive-card:hover {
+    transform: none;
+  }
+}

@@ -30,7 +30,7 @@ export async function listConsoleUsers(user: VntezUser): Promise<SupabaseAuthUse
       u.user_metadata?.full_name ||
       u.user_metadata?.name ||
       u.email?.split("@")[0] ||
-      "Người dùng";
+      "User";
     const cleanName = fixVietnameseEncoding(rawName);
 
     const avatar =
@@ -56,12 +56,12 @@ export async function listConsoleUsers(user: VntezUser): Promise<SupabaseAuthUse
 
     const displayRole =
       hasAdminRole
-        ? "Quản trị viên (Super Admin)"
+        ? "Administrator (Super Admin)"
         : String(primaryRole).toLowerCase().includes("dev")
-          ? "Lập trình viên (Developer)"
+          ? "Developer"
           : String(primaryRole).toLowerCase().includes("oper")
-            ? "Vận hành (Operator)"
-            : "Người xem (Viewer)";
+            ? "Operator"
+            : "Viewer";
 
     const isBanned = Boolean(u.banned_until && new Date(u.banned_until) > new Date());
     const accountStatus: "active" | "inactive" =

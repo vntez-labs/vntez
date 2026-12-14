@@ -55,7 +55,7 @@ export const useTelebotStore = create<TelebotState>((set, get) => ({
         set({ subscribers: res.subscribers });
       }
     } catch (err) {
-      console.warn("Lỗi tải danh sách subscribers:", err);
+      console.warn("Error loading subscribers:", err);
     }
   },
 
@@ -112,11 +112,11 @@ export const useTelebotStore = create<TelebotState>((set, get) => ({
 
       set({
         isSendingBroadcast: false,
-        broadcastResult: `Đã gửi thành công thông báo qua Telegram!`,
+        broadcastResult: `Notification sent via Telegram successfully!`,
       });
-      toast.success("Đã gửi thành công thông báo qua Telegram!");
+      toast.success("Notification sent via Telegram successfully!");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Lỗi khi gửi thông báo";
+      const msg = err instanceof Error ? err.message : "Failed to send notification";
       set({
         isSendingBroadcast: false,
         broadcastResult: msg,
@@ -128,10 +128,10 @@ export const useTelebotStore = create<TelebotState>((set, get) => ({
   deleteSubscriber: async (chatId) => {
     try {
       await api.delete(`/api/telebot/subscribers?chat_id=${chatId}`);
-      toast.success("Đã xóa subscriber khỏi cơ sở dữ liệu");
+      toast.success("Subscriber removed from database");
       await get().fetchSubscribers();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Không thể xóa subscriber";
+      const msg = err instanceof Error ? err.message : "Failed to remove subscriber";
       toast.error(msg);
     }
   },

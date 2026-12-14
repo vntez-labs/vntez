@@ -45,13 +45,13 @@ export function PermissionsToolbar({
           <div className="flex items-center gap-2">
             <IconShieldCheck className="h-4 w-4 text-primary" />
             <h3 className="text-sm font-bold font-display text-foreground uppercase tracking-wider">
-              Chọn Vai Trò (Role) Để Cấu Hình
+              Role & Permission Configuration
             </h3>
           </div>
           <p className="text-xs text-muted-foreground pt-0.5">
-            Phân quyền tài nguyên theo chuẩn Enterprise:{" "}
+            Enterprise resource permissions:{" "}
             <code className="text-primary font-mono text-[11px]">
-              {appId}:&lt;tài_nguyên&gt;:&lt;hành_động&gt;
+              {appId}:&lt;resource&gt;:&lt;action&gt;
             </code>
           </p>
         </div>
@@ -66,7 +66,7 @@ export function PermissionsToolbar({
               className="h-8 px-3 text-xs font-semibold rounded-xl cursor-pointer"
             >
               <IconPlus className="h-3.5 w-3.5 mr-1 text-primary" />
-              Thêm resource
+              Add Resource
             </Button>
           )}
 
@@ -77,7 +77,7 @@ export function PermissionsToolbar({
             className="h-8 px-3 text-xs font-semibold rounded-xl cursor-pointer"
           >
             <IconPlus className="h-3.5 w-3.5 mr-1" />
-            Tạo vai trò mới
+            New Role
           </Button>
         </div>
       </div>
@@ -114,7 +114,7 @@ export function PermissionsToolbar({
       {/* Batch buttons for current role */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
         <div className="text-muted-foreground text-xs">
-          Đang cấu hình: <strong className="text-foreground">{currentRole.name}</strong> ({activeCount} quyền kích hoạt)
+          Configuring: <strong className="text-foreground">{currentRole.name}</strong> ({activeCount} active {activeCount === 1 ? "permission" : "permissions"})
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -124,7 +124,7 @@ export function PermissionsToolbar({
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[11px] font-medium text-foreground hover:bg-zinc-200 cursor-pointer"
           >
             <IconChecks className="h-3 w-3 text-primary" />
-            <span>Cấp tất cả</span>
+            <span>Grant All</span>
           </button>
           <button
             type="button"
@@ -132,7 +132,7 @@ export function PermissionsToolbar({
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[11px] font-medium text-foreground hover:bg-zinc-200 cursor-pointer"
           >
             <IconEye className="h-3 w-3 text-cyan-500" />
-            <span>Chỉ đọc</span>
+            <span>Read Only</span>
           </button>
           <button
             type="button"
@@ -140,7 +140,7 @@ export function PermissionsToolbar({
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[11px] font-medium text-rose-500 hover:bg-rose-500/10 cursor-pointer"
           >
             <IconCircleX className="h-3 w-3" />
-            <span>Xóa toàn quyền</span>
+            <span>Revoke All</span>
           </button>
         </div>
       </div>

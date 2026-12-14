@@ -18,7 +18,7 @@ export function UploadDropzone() {
     setSuccessMsg(null);
     const ok = await uploadFile(file, folder);
     if (ok) {
-      setSuccessMsg(`Đã tải lên "${file.name}" thành công!`);
+      setSuccessMsg(`Uploaded "${file.name}" successfully!`);
       if (fileInputRef.current) fileInputRef.current.value = "";
       setTimeout(() => setSuccessMsg(null), 4000);
     }
@@ -34,12 +34,12 @@ export function UploadDropzone() {
     <div className="rounded-2xl bg-white dark:bg-card p-6 shadow-xs">
       <div className="flex items-center justify-between gap-4">
         <h3 className="text-sm font-bold text-foreground">
-          Tải Tập Tin Lên R2
+          Upload Files to R2
         </h3>
 
         <div className="flex items-center gap-2">
           <Folder className="h-4 w-4 text-muted-foreground" />
-          <span className="text-xs text-muted-foreground">Thư mục:</span>
+          <span className="text-xs text-muted-foreground">Folder:</span>
           <input
             type="text"
             value={folder}
@@ -81,7 +81,7 @@ export function UploadDropzone() {
         </div>
 
         <p className="mt-2.5 text-xs font-semibold text-foreground">
-          {isUploading ? "Đang đẩy file lên Cloudflare R2..." : "Kéo & thả file vào đây, hoặc click để chọn"}
+          {isUploading ? "Uploading file to Cloudflare R2..." : "Drag & drop a file here, or click to select"}
         </p>
 
         {isUploading && (

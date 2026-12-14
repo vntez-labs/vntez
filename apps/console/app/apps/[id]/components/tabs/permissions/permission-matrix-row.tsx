@@ -50,7 +50,7 @@ export function PermissionMatrixRow({
   return (
     <tr className="group/row hover:bg-muted/30 transition-colors">
       {/* 1. Resource Identity Column */}
-      <td className="py-3 px-4 min-w-[200px]">
+      <td className="sticky left-0 z-10 bg-card group-hover/row:bg-muted/30 border-r border-border/40 py-2.5 px-4 min-w-[210px] transition-colors">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted/60 border border-border/80 shrink-0 group-hover/row:border-primary/40 group-hover/row:bg-primary/5 transition-all">
             {getResourceIcon(resource)}
@@ -78,7 +78,7 @@ export function PermissionMatrixRow({
                 type="button"
                 onClick={copyUrn}
                 className="opacity-0 group-hover/row:opacity-100 hover:text-foreground transition-opacity cursor-pointer p-0.5"
-                title="Sao chép chuỗi định danh URN"
+                title="Copy URN"
               >
                 {copiedUrn ? (
                   <Check className="h-3 w-3 text-emerald-500" />
@@ -98,22 +98,24 @@ export function PermissionMatrixRow({
         const permKey = `${appId}:${resource}:${act}`;
 
         return (
-          <td key={act} className="py-2.5 px-2 text-center">
+          <td key={act} className="py-2 px-1.5 text-center">
             <button
               type="button"
+              role="checkbox"
+              aria-checked={checked}
               onClick={() => onTogglePerm(resource, act)}
-              className={`group/btn relative inline-flex size-8 items-center justify-center rounded-xl transition-all cursor-pointer select-none ${
+              className={`group/btn relative inline-flex size-6 items-center justify-center rounded-md transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
                 checked
                   ? theme.activeClass
-                  : "bg-muted/40 hover:bg-muted text-transparent hover:text-muted-foreground border border-border/60 hover:border-primary/40 hover:scale-105"
+                  : "bg-muted/40 hover:bg-muted text-transparent hover:text-muted-foreground border border-border/70 hover:border-primary/40"
               }`}
-              title={`${checked ? "Thu hồi" : "Cấp quyền"}: ${permKey}`}
+              title={`${checked ? "Revoke" : "Grant"}: ${permKey}`}
               aria-label={`Toggle permission ${permKey}`}
             >
               {checked ? (
-                <Check className="h-4 w-4 stroke-[2.5] text-white" />
+                <Check className="h-3.5 w-3.5 stroke-[2.5] text-white" />
               ) : (
-                <Plus className="h-3.5 w-3.5 stroke-[2] opacity-0 group-hover/btn:opacity-100 transition-opacity" />
+                <Plus className="h-3 w-3 stroke-[2] opacity-0 group-hover/btn:opacity-100 transition-opacity" />
               )}
             </button>
           </td>
@@ -128,10 +130,10 @@ export function PermissionMatrixRow({
               type="button"
               onClick={() => onRevokeAllForResource(resource)}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-rose-500 hover:bg-rose-500/10 border border-rose-500/20 transition-all cursor-pointer shadow-2xs"
-              title="Hủy toàn bộ quyền của tài nguyên này"
+              title="Revoke all permissions for this resource"
             >
               <X className="h-3 w-3" />
-              <span>Bỏ chọn</span>
+              <span>Clear</span>
             </button>
           ) : (
             <>
@@ -139,16 +141,16 @@ export function PermissionMatrixRow({
                 type="button"
                 onClick={() => onGrantAllForResource(resource)}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-muted/80 hover:bg-primary/10 hover:text-primary text-foreground border border-border/60 hover:border-primary/30 transition-all cursor-pointer shadow-2xs"
-                title="Cấp toàn bộ 7 quyền cho tài nguyên này"
+                title="Grant all permissions for this resource"
               >
                 <CheckCheck className="h-3 w-3 text-primary" />
-                <span>Chọn hết</span>
+                <span>Select All</span>
               </button>
               <button
                 type="button"
                 onClick={() => onGrantReadOnlyForResource(resource)}
                 className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-                title="Chỉ cấp quyền đọc (Read Self & Read All)"
+                title="Grant read-only permissions (Read Self & Read All)"
               >
                 <Eye className="h-3 w-3" />
               </button>

@@ -95,8 +95,8 @@ export const metadata: Metadata = {
   creator: "hnamhocit",
   publisher: "VNTEZ LABS",
   icons: {
-    icon: [{ url: "/favicon.svg?v=2", type: "image/svg+xml", sizes: "any" }],
-    shortcut: "/favicon.svg?v=2",
+    icon: [{ url: "/favicon.png?v=3", type: "image/png", sizes: "32x32" }],
+    shortcut: "/favicon.ico?v=3",
     apple: [{ url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" }],
   },
   manifest: "/manifest.webmanifest",

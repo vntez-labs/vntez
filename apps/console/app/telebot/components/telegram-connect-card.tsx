@@ -29,20 +29,20 @@ export function TelegramConnectCard() {
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
               <h3 className="font-display font-bold text-sm text-foreground">
-                Liên Kết Telegram Cá Nhân (Deep Link)
+                Personal Telegram Link (Deep Link)
               </h3>
               {linkedSub ? (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                  <CheckCircle2 className="h-3 w-3" /> Đã liên kết
+                  <CheckCircle2 className="h-3 w-3" /> Linked
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                  Chưa liên kết
+                  Not linked
                 </span>
               )}
             </div>
             <p className="text-xs text-muted-foreground">
-              Tự động ghép nối tài khoản <strong className="text-foreground">{userEmail}</strong> với Telegram Chat ID để nhận cảnh báo
+              Automatically pair <strong className="text-foreground">{userEmail}</strong> with a Telegram Chat ID to receive alerts
             </p>
           </div>
         </div>
@@ -54,7 +54,7 @@ export function TelegramConnectCard() {
             rel="noreferrer"
             className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-xs cursor-pointer transition-colors"
           >
-            <span>Mở Telegram (@vntez_bot)</span>
+            <span>Open Telegram (@vntez_bot)</span>
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </div>
@@ -67,7 +67,7 @@ export function TelegramConnectCard() {
           <span className="truncate">{deepLink}</span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <CopyButton text={deepLink} label="Chép Link" className="h-7 px-2.5 text-xs" />
+          <CopyButton text={deepLink} label="Copy Link" className="h-7 px-2.5 text-xs" />
         </div>
       </div>
 
@@ -84,19 +84,19 @@ export function TelegramConnectCard() {
             </span>
           )}
           <span>
-            Email định danh: <strong className="text-foreground">{linkedSub.email}</strong>
+            Identifier Email: <strong className="text-foreground">{linkedSub.email}</strong>
           </span>
         </div>
       ) : (
         <div className="text-[11px] text-muted-foreground leading-relaxed flex items-start gap-2 pt-1 border-t border-border/60">
           <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
           <span>
-            <strong>Cơ chế hoạt động:</strong> Khi bạn nhấp link trên, Telegram sẽ tự động gửi lệnh{" "}
+            <strong>How it works:</strong> When you click the link above, Telegram automatically sends{" "}
             <code className="px-1.5 py-0.2 rounded bg-muted text-foreground font-mono text-[10px]">
               /start bind_{userId}
             </code>{" "}
-            đến bot. Webhook tại Cloudflare Edge sẽ đón bắt `userId`, đối soát email{" "}
-            <strong>{userEmail}</strong> và lưu bản ghi vào bảng{" "}
+            to the bot. The Cloudflare Edge webhook captures `userId`, matches{" "}
+            <strong>{userEmail}</strong>, and saves the record to{" "}
             <code className="px-1.5 py-0.2 rounded bg-muted text-foreground font-mono text-[10px]">
               telebot_subscribers
             </code>.

@@ -24,7 +24,7 @@ export function UsersTableHeader() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold font-display text-foreground">
-                Quản trị Người dùng
+                User Management
               </h1>
               <span className="bg-primary/10 text-primary text-xs font-mono font-semibold px-2 py-0.5 rounded-full">
                 {users.length}
@@ -41,7 +41,7 @@ export function UsersTableHeader() {
               spellCheck={false}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm theo tên, email, UID, role..."
+              placeholder="Search by name, email, UID, role..."
               className="w-full h-9 pl-8 pr-3 text-xs bg-card text-foreground border border-input shadow-2xs rounded-xl outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary placeholder:text-muted-foreground/60 transition-all"
             />
           </div>
@@ -52,7 +52,7 @@ export function UsersTableHeader() {
             className="gap-1.5 text-xs shadow-xs cursor-pointer font-semibold bg-emerald-600 hover:bg-emerald-700 text-white h-9"
           >
             <UserPlus className="h-4 w-4" />
-            <span>Thêm</span>
+            <span>Add</span>
           </Button>
         </div>
       </div>

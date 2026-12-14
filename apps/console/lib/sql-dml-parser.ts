@@ -7,7 +7,7 @@ export async function executeSelectQuery(
 ): Promise<SqlQueryResult> {
   const match = sql.match(/select\s+([\s\S]+?)\s+from\s+([a-zA-Z0-9_."]+)([\s\S]*)/i);
   if (!match || !match[1] || !match[2]) {
-    return { success: false, error: "Không thể phân tích cú pháp câu lệnh SELECT" };
+    return { success: false, error: "Unable to parse SELECT statement syntax" };
   }
 
   const rawCols = match[1];
@@ -78,7 +78,7 @@ export async function executeInsertQuery(
 ): Promise<SqlQueryResult> {
   const match = sql.match(/insert\s+into\s+([a-zA-Z0-9_."]+)\s*\(([\s\S]+?)\)\s*values\s*\(([\s\S]+?)\)/i);
   if (!match || !match[1] || !match[2] || !match[3]) {
-    return { success: false, error: "Cú pháp INSERT INTO cần có: (col1, col2) VALUES ('val1', 'val2')" };
+    return { success: false, error: "INSERT INTO syntax requires: (col1, col2) VALUES ('val1', 'val2')" };
   }
 
   const rawTable = match[1];
@@ -109,7 +109,7 @@ export async function executeInsertQuery(
     data: data || [record],
     columns: Object.keys(record),
     rowCount: (data || [record]).length,
-    message: "Đã chèn bản ghi thành công!",
+    message: "Record inserted successfully!",
     executionTimeMs: Math.round(performance.now() - startTime),
   };
 }
@@ -121,7 +121,7 @@ export async function executeUpdateQuery(
 ): Promise<SqlQueryResult> {
   const match = sql.match(/update\s+([a-zA-Z0-9_."]+)\s+set\s+([\s\S]+?)\s+where\s+([\s\S]+)/i);
   if (!match || !match[1] || !match[2] || !match[3]) {
-    return { success: false, error: "Cú pháp UPDATE cần mệnh đề WHERE để tránh cập nhật toàn bộ bảng" };
+    return { success: false, error: "UPDATE syntax requires a WHERE clause to avoid updating the entire table" };
   }
 
   const rawTable = match[1];
@@ -157,7 +157,7 @@ export async function executeUpdateQuery(
     data: data || [],
     columns: Object.keys(updates),
     rowCount: (data || []).length,
-    message: `Đã cập nhật ${(data || []).length} bản ghi!`,
+    message: `Updated ${(data || []).length} record(s)!`,
     executionTimeMs: Math.round(performance.now() - startTime),
   };
 }
@@ -169,7 +169,7 @@ export async function executeDeleteQuery(
 ): Promise<SqlQueryResult> {
   const match = sql.match(/delete\s+from\s+([a-zA-Z0-9_."]+)\s+where\s+([\s\S]+)/i);
   if (!match || !match[1] || !match[2]) {
-    return { success: false, error: "Cú pháp DELETE FROM bắt buộc phải có điều kiện WHERE để đảm bảo an toàn" };
+    return { success: false, error: "DELETE FROM syntax requires a WHERE condition for safety" };
   }
 
   const rawTable = match[1];
@@ -194,7 +194,7 @@ export async function executeDeleteQuery(
     success: true,
     data: data || [],
     rowCount: (data || []).length,
-    message: `Đã xóa ${(data || []).length} bản ghi thành công!`,
+    message: `Deleted ${(data || []).length} record(s) successfully!`,
     executionTimeMs: Math.round(performance.now() - startTime),
   };
 }

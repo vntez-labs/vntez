@@ -28,8 +28,8 @@ interface ActionItem {
 const QUICK_ACTIONS: ActionItem[] = [
   {
     id: "blog",
-    label: "Viết bài Blog mới",
-    description: "Soạn thảo bài viết Markdown & tin tức kỹ thuật",
+    label: "New Blog Post",
+    description: "Write Markdown articles & technical updates",
     icon: IconArticle,
     iconBg: "bg-rose-500/10 dark:bg-rose-500/20",
     iconColor: "text-rose-600 dark:text-rose-400",
@@ -37,8 +37,8 @@ const QUICK_ACTIONS: ActionItem[] = [
   },
   {
     id: "app",
-    label: "Tạo Ứng dụng mới",
-    description: "Đăng ký App & cấu hình OAuth 2.0 PKCE",
+    label: "New Application",
+    description: "Register an app & configure OAuth 2.0 PKCE",
     icon: IconApps,
     iconBg: "bg-blue-500/10 dark:bg-blue-500/20",
     iconColor: "text-blue-600 dark:text-blue-400",
@@ -46,8 +46,8 @@ const QUICK_ACTIONS: ActionItem[] = [
   },
   {
     id: "storage",
-    label: "Tải tệp lên R2 Storage",
-    description: "Quản lý bucket & tải lên tệp tin tĩnh",
+    label: "Upload to R2 Storage",
+    description: "Manage buckets & upload static assets",
     icon: IconCloudUpload,
     iconBg: "bg-amber-500/10 dark:bg-amber-500/20",
     iconColor: "text-amber-600 dark:text-amber-400",
@@ -55,8 +55,8 @@ const QUICK_ACTIONS: ActionItem[] = [
   },
   {
     id: "database",
-    label: "Thực thi SQL Console",
-    description: "Mở trình soạn thảo & chạy truy vấn dữ liệu",
+    label: "Open SQL Console",
+    description: "Launch editor & run database queries",
     icon: IconDatabase,
     iconBg: "bg-emerald-500/10 dark:bg-emerald-500/20",
     iconColor: "text-emerald-600 dark:text-emerald-400",
@@ -64,8 +64,8 @@ const QUICK_ACTIONS: ActionItem[] = [
   },
   {
     id: "telebot",
-    label: "Soạn tin TeleBot",
-    description: "Phát thông báo tức thì tới các subscriber",
+    label: "Compose TeleBot",
+    description: "Broadcast instant notifications to subscribers",
     icon: IconSend,
     iconBg: "bg-cyan-500/10 dark:bg-cyan-500/20",
     iconColor: "text-cyan-600 dark:text-cyan-400",
@@ -127,7 +127,7 @@ export function FloatingQuickActions() {
         <div className="flex items-center justify-between border-b border-border/70 px-3 py-2 pb-2.5">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
             <IconSparkles className="h-3.5 w-3.5 text-primary" />
-            <span>Thao tác Tạo Nhanh</span>
+            <span>Quick Actions</span>
           </div>
           <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-mono font-medium text-primary">
             vntez
@@ -172,8 +172,8 @@ export function FloatingQuickActions() {
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         className="group relative flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-white shadow-xl shadow-primary/25 hover:bg-primary-hover hover:shadow-2xl hover:shadow-primary/35 active:scale-95 transition-all duration-200 cursor-pointer"
-        aria-label={isOpen ? "Đóng menu thao tác" : "Mở menu tạo nhanh"}
-        title={isOpen ? "Đóng (Esc)" : "Tạo nhanh (Bút lông +)"}
+        aria-label={isOpen ? "Close quick actions" : "Open quick actions"}
+        title={isOpen ? "Close (Esc)" : "Quick actions"}
       >
         {isOpen ? (
           <IconX className="h-6 w-6 transition-transform duration-200 rotate-0" />

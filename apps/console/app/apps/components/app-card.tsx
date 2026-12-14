@@ -1,141 +1,272 @@
-"use client";
+"use client"
 
-import React from "react";
-import Link from "next/link";
+import React, { useState, useRef, useEffect } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
-  IconTrash,
-  IconExternalLink,
-  IconWorld,
-  IconApps,
-  IconShieldLock,
-  IconArrowRight,
-} from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
-import { Badge } from "@workspace/ui/components/badge";
-import type { AppItem } from "@workspace/ui/lib/content-types";
+  MoreHorizontal,
+  ExternalLink,
+  Trash2,
+  Settings,
+  AppWindow,
+} from "lucide-react"
+import type { AppItem } from "@workspace/ui/lib/content-types"
 
 interface AppCardProps {
-  app: AppItem;
-  onEdit: (app: AppItem) => void;
-  onDelete: (id: string) => void;
+  app: AppItem
+  viewMode: "grid" | "list"
+  onRequestDelete: (app: AppItem) => void
 }
 
-export function AppCard({ app, onEdit: _onEdit, onDelete }: AppCardProps) {
-  const liveUrl = app.url || (app.ctaLink && app.ctaLink.startsWith("http") ? app.ctaLink : null);
-  const clientId = app.clientId || `vntez_${app.id.replace(/-/g, "_")}`;
+function getOAuthBadge(app: AppItem): { label: string; tone: string } {
+  const clientType =
+    (app as AppItem & { clientType?: string; client_type?: string })
+      .clientType ??
+    (app as AppItem & { client_type?: string }).client_type
+  if (!app.clientId) {
+    return {
+      label: "Not configured",
+      tone: "bg-muted text-muted-foreground",
+    }
+  }
+  if (clientType === "confidential") {
+    return {
+      label: "Confidential",
+      tone: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
+    }
+  }
+  if (clientType === "public") {
+    return {
+      label: "Public",
+      tone: "bg-sky-500/10 text-sky-700 dark:text-sky-400",
+    }
+  }
+  return {
+    label: "Not configured",
+    tone: "bg-muted text-muted-foreground",
+  }
+}
+
+function getRegistryBadge(status: string): { label: string; tone: string } {
+  if (status === "active") {
+    return {
+      label: "Active",
+      tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+    }
+  }
+  return {
+    label: status ? status.charAt(0).toUpperCase() + status.slice(1) : "Inactive",
+    tone: "bg-muted text-muted-foreground",
+  }
+}
+
+export function AppCard({ app, viewMode, onRequestDelete }: AppCardProps) {
+  const router = useRouter()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  const href = `/apps/${encodeURIComponent(app.id)}`
+  const homepageUrl = app.url || null
+  const oauth = getOAuthBadge(app)
+  const registry = getRegistryBadge(app.status)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onPointerDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", onPointerDown)
+    return () => document.removeEventListener("mousedown", onPointerDown)
+  }, [menuOpen])
+
+  const overflowMenu = (
+    <div
+      ref={menuRef}
+      className="relative"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <button
+        type="button"
+        aria-label={`Actions for ${app.name}`}
+        onClick={() => setMenuOpen((prev) => !prev)}
+        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground"
+      >
+        <MoreHorizontal className="h-4 w-4" />
+      </button>
+      {menuOpen && (
+        <div className="absolute right-0 z-30 mt-1 w-44 rounded-xl border border-border bg-card p-1 shadow-lg">
+          <Link
+            href={href}
+            onClick={() => setMenuOpen(false)}
+            className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground transition-colors hover:bg-muted"
+          >
+            <Settings className="h-3.5 w-3.5 text-muted-foreground" />
+            <span>Open workspace</span>
+          </Link>
+          {homepageUrl && (
+            <a
+              href={homepageUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground transition-colors hover:bg-muted"
+            >
+              <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
+              <span>Visit homepage</span>
+            </a>
+          )}
+          <div className="my-1 border-t border-border" />
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false)
+              onRequestDelete(app)
+            }}
+            className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-rose-600 transition-colors hover:bg-rose-500/10 dark:text-rose-400"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>Delete application</span>
+          </button>
+        </div>
+      )}
+    </div>
+  )
+
+  if (viewMode === "list") {
+    return (
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => router.push(href)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault()
+            router.push(href)
+          }
+        }}
+        className="group flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-3 transition-all duration-200 hover:border-muted-foreground/40"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          {app.avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={app.avatarUrl}
+              alt={app.name}
+              className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-border"
+            />
+          ) : (
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground ring-1 ring-border">
+              <AppWindow className="h-4 w-4" />
+            </div>
+          )}
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                {app.name}
+              </span>
+              <span className="hidden truncate font-mono text-[11px] text-muted-foreground sm:inline">
+                {app.id}
+              </span>
+            </div>
+            <div className="truncate font-mono text-xs text-muted-foreground">
+              {homepageUrl ? homepageUrl.replace(/^https?:\/\//, "") : "No homepage URL"}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <span
+            className={`hidden rounded-md px-2 py-0.5 text-[11px] font-medium sm:inline-flex ${registry.tone}`}
+          >
+            {registry.label}
+          </span>
+          <span
+            className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${oauth.tone}`}
+          >
+            OAuth: {oauth.label}
+          </span>
+          {overflowMenu}
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <div className="flex flex-col justify-between rounded-2xl bg-card p-5 shadow-xs hover:shadow-md transition-all duration-200 border border-border">
-      <div className="space-y-3.5">
-        {/* Header: Avatar, Name & Status */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={() => router.push(href)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          router.push(href)
+        }
+      }}
+      className="group flex cursor-pointer flex-col justify-between rounded-xl border border-border bg-card p-4 transition-all duration-200 hover:border-muted-foreground/40"
+    >
+      <div className="space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-3">
             {app.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={app.avatarUrl}
                 alt={app.name}
-                className="h-12 w-12 rounded-xl object-cover ring-2 ring-primary/10 shrink-0"
+                className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-border"
               />
             ) : (
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary font-bold shrink-0 shadow-2xs">
-                <IconApps className="h-6 w-6" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground ring-1 ring-border">
+                <AppWindow className="h-4 w-4" />
               </div>
             )}
             <div className="min-w-0">
-              <Link
-                href={`/apps/${app.id}`}
-                className="font-bold text-foreground text-sm truncate font-display hover:text-primary transition-colors block"
-              >
+              <h2 className="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
                 {app.name}
-              </Link>
-              {liveUrl ? (
-                <a
-                  href={liveUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-xs text-muted-foreground hover:text-primary truncate block font-mono hover:underline"
-                >
-                  {liveUrl.replace(/^https?:\/\//, "")}
-                </a>
-              ) : (
-                <span className="text-xs text-muted-foreground/60 block font-mono">Chưa cấu hình URL</span>
-              )}
+              </h2>
+              <p className="truncate font-mono text-[11px] text-muted-foreground">
+                {app.id}
+              </p>
             </div>
           </div>
-
-          <Badge
-            variant="outline"
-            className={`text-[10px] shrink-0 border-0 ${
-              app.status === "active"
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                : "bg-muted text-muted-foreground"
-            }`}
-          >
-            {app.status === "active" ? "Hoạt động" : "Bản nháp"}
-          </Badge>
+          {overflowMenu}
         </div>
 
-        {/* OAuth Client ID Badge */}
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/60 border border-border/80 text-[11px] font-mono text-muted-foreground w-fit">
-          <IconShieldLock className="h-3 w-3 text-primary opacity-80" />
-          <span className="text-muted-foreground">OAuth:</span>
-          <span className="font-semibold text-foreground">{clientId}</span>
-        </div>
-
-        {/* Description */}
-        <p className="text-xs text-muted-foreground line-clamp-3 leading-relaxed">
-          {app.description}
+        <p className="line-clamp-2 min-h-[2.25rem] text-xs leading-relaxed text-muted-foreground">
+          {app.description || "No description provided."}
         </p>
 
-        {/* Platforms pills */}
-        <div className="flex flex-wrap gap-1 pt-1">
-          {app.platforms?.map((plat) => (
-            <span
-              key={plat}
-              className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[10px] font-mono text-muted-foreground"
-            >
-              <IconWorld className="h-2.5 w-2.5 opacity-60" />
-              {plat}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Footer: Workspace Link & Actions */}
-      <div className="mt-4 pt-3 flex items-center justify-between border-t border-border text-xs">
-        <Link
-          href={`/apps/${app.id}`}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-        >
-          <span>Workspace</span>
-          <IconArrowRight className="h-3.5 w-3.5" />
-        </Link>
-
-        <div className="flex items-center gap-1">
-          {liveUrl && (
+        <div className="truncate font-mono text-[11px] text-muted-foreground">
+          {homepageUrl ? (
             <a
-              href={liveUrl}
+              href={homepageUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex h-7 px-2 items-center gap-1 rounded-lg text-xs text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
-              title={`Mở website trực tiếp: ${liveUrl}`}
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1 hover:text-foreground hover:underline"
             >
-              <IconExternalLink className="h-3.5 w-3.5" />
-              <span className="text-[11px] font-mono">Live Site</span>
+              <span className="truncate">{homepageUrl.replace(/^https?:\/\//, "")}</span>
+              <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
             </a>
+          ) : (
+            <span className="italic opacity-60">No homepage URL</span>
           )}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onDelete(app.id)}
-            className="h-7 w-7 p-0 rounded-lg text-rose-500 hover:bg-rose-500/10 hover:text-rose-600 cursor-pointer"
-            title="Xóa ứng dụng"
-          >
-            <IconTrash className="h-3.5 w-3.5" />
-          </Button>
         </div>
       </div>
+
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3">
+        <span
+          className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${registry.tone}`}
+        >
+          {registry.label}
+        </span>
+        <span
+          className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${oauth.tone}`}
+        >
+          OAuth: {oauth.label}
+        </span>
+      </div>
     </div>
-  );
+  )
 }

@@ -26,7 +26,7 @@ export function AddSubscriberModal({ isOpen, onClose, onSuccess }: AddSubscriber
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !chatId.trim()) {
-      toast.error("Vui lòng nhập Email và Telegram Chat ID");
+      toast.error("Please enter Email and Telegram Chat ID");
       return;
     }
 
@@ -42,14 +42,14 @@ export function AddSubscriberModal({ isOpen, onClose, onSuccess }: AddSubscriber
       });
 
       if (res.success) {
-        toast.success(`Đã liên kết subscriber ${email} thành công!`);
+        toast.success(`Linked subscriber ${email} successfully!`);
         onSuccess();
         onClose();
       } else {
-        toast.error(res.error || "Không thể lưu subscriber");
+        toast.error(res.error || "Failed to save subscriber");
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Lỗi khi lưu subscriber";
+      const msg = err instanceof Error ? err.message : "Error saving subscriber";
       toast.error(msg);
     } finally {
       setIsSubmitting(false);
@@ -72,10 +72,10 @@ export function AddSubscriberModal({ isOpen, onClose, onSuccess }: AddSubscriber
             </div>
             <div>
               <h3 className="font-display font-bold text-sm text-foreground">
-                Thêm / Liên kết Subscriber
+                Add / Link Subscriber
               </h3>
               <p className="text-[11px] text-muted-foreground">
-                Đăng ký email nhận thông báo Telegram vào database
+                Register an email to receive Telegram notifications in the database
               </p>
             </div>
           </div>
@@ -92,7 +92,7 @@ export function AddSubscriberModal({ isOpen, onClose, onSuccess }: AddSubscriber
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground">
-              Email định danh <span className="text-rose-500">*</span>
+              Identifier Email <span className="text-rose-500">*</span>
             </label>
             <input
               type="email"
@@ -117,7 +117,7 @@ export function AddSubscriberModal({ isOpen, onClose, onSuccess }: AddSubscriber
               className="w-full h-9 px-3 rounded-xl bg-card text-foreground border border-input shadow-2xs text-xs font-mono focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
             />
             <p className="text-[11px] text-muted-foreground">
-              Chat ID có thể lấy qua bot @userinfobot hoặc @vntez_bot trên Telegram
+              Chat ID can be obtained via @userinfobot or @vntez_bot on Telegram
             </p>
           </div>
 
@@ -134,12 +134,12 @@ export function AddSubscriberModal({ isOpen, onClose, onSuccess }: AddSubscriber
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-foreground">Tên hiển thị</label>
+              <label className="text-xs font-medium text-foreground">Display Name</label>
               <input
                 type="text"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                placeholder="e.g. Nam Nguyễn"
+                placeholder="e.g. John Doe"
                 className="w-full h-9 px-3 rounded-xl bg-card text-foreground border border-input text-xs focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
               />
             </div>
@@ -148,7 +148,7 @@ export function AddSubscriberModal({ isOpen, onClose, onSuccess }: AddSubscriber
           {/* Buttons */}
           <div className="pt-2 flex items-center justify-end gap-2 border-t border-border">
             <Button type="button" variant="outline" size="sm" onClick={onClose} className="rounded-xl text-xs">
-              Hủy
+              Cancel
             </Button>
             <Button
               type="submit"
@@ -157,7 +157,7 @@ export function AddSubscriberModal({ isOpen, onClose, onSuccess }: AddSubscriber
               className="rounded-xl text-xs font-semibold gap-1.5 shadow-xs cursor-pointer"
             >
               <Send className="h-3.5 w-3.5" />
-              <span>{isSubmitting ? "Đang lưu..." : "Lưu Subscriber"}</span>
+              <span>{isSubmitting ? "Saving..." : "Save Subscriber"}</span>
             </Button>
           </div>
         </form>

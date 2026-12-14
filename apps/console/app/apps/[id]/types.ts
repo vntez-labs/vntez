@@ -1,6 +1,7 @@
 export type WorkspaceTab =
-  | "overview"
+  | "general"
+  | "oauth"
   | "permissions"
   | "docs"
   | "legal"
-  | "remote-config";
+  | "remote-config"

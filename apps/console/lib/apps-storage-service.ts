@@ -68,7 +68,7 @@ export async function getFullAppWorkspace(id: string): Promise<AppItem | null> {
       docsPages = docsData.map((d) => ({
         slug: d.slug,
         title: d.title,
-        category: "Tài liệu",
+        category: "Documents",
         order: d.order_index,
         content: d.content,
         updatedAt: d.updated_at,

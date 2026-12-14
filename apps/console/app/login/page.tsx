@@ -5,8 +5,8 @@ import { IsometricConsoleArt } from "@/components/isometric-console-art";
 import { LoginButton } from "./login-button";
 
 export const metadata: Metadata = {
-  title: "Đăng nhập | VNTEZ Console",
-  description: "Xác thực danh tính qua VNTEZ IAM Single Sign-On",
+  title: "Sign In | VNTEZ Console",
+  description: "Authenticate via VNTEZ IAM Single Sign-On",
 };
 
 interface LoginPageProps {
@@ -86,10 +86,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <div className="my-auto py-10 max-w-sm w-full mx-auto space-y-7">
           <div className="space-y-2">
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900">
-              Đăng nhập
+              Sign in
             </h1>
             <p className="text-sm text-zinc-500 font-sans">
-              Chào mừng bạn đến với bảng điều khiển quản trị BaaS VNTEZ.
+              Welcome to the VNTEZ BaaS administration console.
             </p>
           </div>
 
@@ -99,7 +99,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="size-4 shrink-0 mt-0.5 text-red-600" />
                 <div>
-                  <span className="font-semibold text-red-800">Đăng nhập không thành công</span>
+                  <span className="font-semibold text-red-800">Sign-in failed</span>
                   <p className="mt-0.5 text-red-600">{error}</p>
                 </div>
               </div>

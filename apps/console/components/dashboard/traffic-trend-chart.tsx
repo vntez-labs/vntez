@@ -1,209 +1,119 @@
-"use client";
+import Link from "next/link"
+import { ArrowUpRight } from "lucide-react"
+import { ConsoleStatus } from "@/components/console-status"
+import { AppRegistryLogo } from "./app-registry-logo"
+import type { DashboardStats } from "./dashboard-types"
 
-import React, { useState } from "react";
-import { TrendingUp, Globe, Database, Shield, BookOpen, BarChart3 } from "lucide-react";
-import type { DashboardStats, DayTrend } from "./dashboard-types";
-import { Skeleton } from "@workspace/ui/components/skeleton";
-
-interface TrafficTrendChartProps {
-  stats: DashboardStats | null;
-}
-
-const VI_WEEKDAYS = ["CN", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
-
-function getWeekdayDisplay(day: DayTrend) {
-  if (day.label) {
-    const firstPart = day.label.split(",")[0]?.trim();
-    if (firstPart && VI_WEEKDAYS.includes(firstPart)) return firstPart;
-  }
-  const parts = day.date.split("-").map(Number);
-  if (parts.length >= 3 && parts[0] && parts[1] && parts[2]) {
-    const d = new Date(parts[0], parts[1] - 1, parts[2]);
-    return VI_WEEKDAYS[d.getDay()] || "CN";
-  }
-  return "CN";
-}
-
-export function TrafficTrendChart({ stats }: TrafficTrendChartProps) {
-  const [hoveredDay, setHoveredDay] = useState<DayTrend | null>(null);
-
-  if (!stats) {
-    return (
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 p-6 rounded-2xl border border-border bg-card space-y-4">
-          <Skeleton className="h-5 w-40" />
-          <Skeleton className="h-44 w-full" />
-        </div>
-        <div className="p-6 rounded-2xl border border-border bg-card space-y-4">
-          <Skeleton className="h-5 w-36" />
-          <Skeleton className="h-44 w-full" />
-        </div>
-      </div>
-    );
-  }
-
-  const { sevenDayTrend, summary, database } = stats;
-  const maxReq = Math.max(...sevenDayTrend.map((d) => d.total), 1);
-  const totalWeekReq = sevenDayTrend.reduce((acc, cur) => acc + cur.total, 0);
-
+export function TrafficTrendChart({ stats }: { stats: DashboardStats | null }) {
+  if (!stats) return null
+  const max = Math.max(1, ...stats.sevenDayTrend.map((d) => d.total))
+  const ceiling = Math.max(4, Math.ceil(max / 4) * 4)
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 2xl:gap-6">
-      {/* Left: 7-Day Request Volume Bar Chart */}
-      <div className="lg:col-span-2 p-4 sm:p-5 2xl:p-6 rounded-2xl border border-border bg-card shadow-2xs space-y-4 2xl:space-y-5 overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-border/70">
-          <div>
-            <h3 className="font-display font-bold text-sm text-foreground flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-primary" />
-              <span>Lưu Lượng Yêu Cầu 7 Ngày Qua</span>
-            </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Phân bố số lượng yêu cầu xác thực theo từng ngày từ cơ sở dữ liệu Supabase
-            </p>
-          </div>
-          <div className="flex items-center gap-2 text-xs font-mono">
-            <span className="text-muted-foreground">Tổng tuần:</span>
-            <span className="font-bold text-foreground bg-muted px-2 py-0.5 rounded-lg">
-              {totalWeekReq.toLocaleString()} req
-            </span>
-          </div>
-        </div>
-
-        {/* Bar Visualization */}
-        <div className="pt-2">
-          <div className="flex items-end justify-between h-44 px-2 w-full">
-            {sevenDayTrend.map((day) => {
-              const heightPct =
-                day.total === 0 ? 8 : Math.max(Math.round((day.total / maxReq) * 100), 18);
-              const isHovered = hoveredDay?.date === day.date;
-
-              return (
-                <div
-                  key={day.date}
-                  onMouseEnter={() => setHoveredDay(day)}
-                  onMouseLeave={() => setHoveredDay(null)}
-                  className="shirnk-0 flex flex-col items-center gap-2 w-16 h-full justify-end group cursor-pointer"
+    <div className="grid items-start gap-5 xl:grid-cols-2">
+      <section className="console-panel" aria-labelledby="oauth-chart-title">
+        <h2 id="oauth-chart-title" className="console-panel-heading">
+          Authorization codes created{" "}
+          <span className="mt-1 block text-xs font-normal tracking-normal text-muted-foreground">
+            Last 7 days · UTC
+          </span>
+        </h2>
+        <div className="px-5 pt-2 pb-10">
+          <div
+            className="console-chart-columns"
+            role="group"
+            aria-label="OAuth codes created per day (UTC)"
+          >
+            <div className="console-chart-grid" aria-hidden="true">
+              {[4, 3, 2, 1, 0].map((tick) => (
+                <span key={tick}>
+                  <small>
+                    {((ceiling * tick) / 4).toLocaleString("en-US")}
+                  </small>
+                </span>
+              ))}
+            </div>
+            {stats.sevenDayTrend.map((day, index) => (
+              <div
+                key={day.date}
+                className="console-chart-day"
+                tabIndex={0}
+                aria-label={`${day.date} UTC: ${day.total} codes`}
+                aria-describedby={`oauth-day-${index}`}
+              >
+                <span
+                  id={`oauth-day-${index}`}
+                  role="tooltip"
+                  className="console-chart-tooltip"
                 >
-                  {/* Visual Bar */}
-                  <div className="w-full max-w-[42px] bg-muted/60 rounded-t-lg overflow-hidden flex flex-col justify-end h-32 relative">
-                    <div
-                      style={{ height: `${heightPct}%` }}
-                      className={`w-full rounded-t-lg transition-all duration-300 ${day.total === 0
-                        ? "bg-muted-foreground/20"
-                        : isHovered
-                          ? "bg-primary shadow-xs"
-                          : "bg-primary/85 group-hover:bg-primary"
-                        }`}
-                    />
-                  </div>
-
-                  {/* Day Label */}
+                  <span className="font-mono">{day.date}</span>:{" "}
+                  <strong>{day.total.toLocaleString("en-US")}</strong> codes
+                </span>
+                <div
+                  className="console-chart-bar"
+                  aria-hidden="true"
+                  style={{ height: `${(day.total / ceiling) * 100}%` }}
+                />
+                {day.total === 0 && (
                   <span
-                    className={`text-[11px] font-medium transition-colors ${isHovered ? "text-primary font-bold" : "text-muted-foreground"
-                      }`}
+                    aria-hidden="true"
+                    className="absolute bottom-1 font-mono text-[11px] text-muted-foreground"
                   >
-                    {getWeekdayDisplay(day)}
+                    0
                   </span>
-                </div>
-              );
-            })}
+                )}
+                <time className="console-chart-date" dateTime={day.date}>
+                  {day.date.slice(8)}/{day.date.slice(5, 7)}
+                </time>
+              </div>
+            ))}
           </div>
         </div>
-
-        {/* Chart Footer Indicator */}
-        <div className="flex flex-wrap items-center justify-between text-xs text-muted-foreground pt-3 border-t border-border/70">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-primary" />
-              <span>Thành công ({summary.successRate})</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <span>0 lỗi phát sinh</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-            <TrendingUp className="h-3.5 w-3.5" />
-            <span>Dữ liệu thực từ oauth_codes</span>
-          </div>
+        <p className="border-t border-border px-5 py-3 text-xs text-muted-foreground italic">
+          Stored code count; does not represent login counts or API requests.
+        </p>
+      </section>
+      <section className="console-panel">
+        <div className="console-panel-heading flex items-center justify-between gap-3">
+          <h2>App catalog</h2>
+          <Link
+            href="/apps"
+            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          >
+            View all
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
         </div>
-      </div>
-
-      {/* Right: Real Services & Telemetry Distribution */}
-      <div className="p-4 sm:p-5 2xl:p-6 rounded-2xl border border-border bg-card shadow-2xs space-y-4 flex flex-col justify-between">
-        <div>
-          <h3 className="font-display font-bold text-sm text-foreground flex items-center gap-2">
-            <Globe className="h-4 w-4 text-cyan-600" />
-            <span>Phân Bổ Dữ Liệu & Dịch Vụ</span>
-          </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Khối lượng dữ liệu thực tế đang lưu trữ trong cơ sở dữ liệu
+        {stats.appsList.length ? (
+          <div className="divide-y divide-border">
+            {stats.appsList.map((app) => (
+              <Link
+                key={app.id}
+                href={`/apps/${app.id}`}
+                className="group flex items-center gap-3 px-5 py-3.5 hover:bg-muted/60"
+              >
+                <AppRegistryLogo name={app.name} url={app.avatarUrl} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium group-hover:text-primary">
+                    {app.name}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {app.category}
+                  </span>
+                </span>
+                <ConsoleStatus
+                  tone={app.status === "active" ? "success" : "neutral"}
+                >
+                  {app.status === "active" ? "Enabled" : app.status}
+                </ConsoleStatus>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <p className="console-empty">
+            No apps yet. Register an app to get started.
           </p>
-        </div>
-
-        <div className="space-y-3 2xl:space-y-3.5">
-          {/* API Gateway / Auth codes */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between items-center text-xs">
-              <span className="flex items-center gap-1.5 font-medium text-foreground">
-                <Shield className="h-3.5 w-3.5 text-primary" /> OAuth 2.0 PKCE
-              </span>
-              <span className="font-mono text-foreground font-semibold">
-                {summary.totalRequests} phiên xác thực
-              </span>
-            </div>
-            <div className="text-[11px] text-muted-foreground">
-              100% hoàn tất trao đổi mã thành công
-            </div>
-          </div>
-
-          {/* Postgres DB */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between items-center text-xs">
-              <span className="flex items-center gap-1.5 font-medium text-foreground">
-                <Database className="h-3.5 w-3.5 text-violet-500" /> Postgres NVMe
-              </span>
-              <span className="font-mono text-foreground font-semibold">
-                {database.totalRecords} bản ghi
-              </span>
-            </div>
-            <div className="text-[11px] text-muted-foreground">
-              {summary.totalApps} ứng dụng • {summary.totalRequests} mã • {summary.totalPosts || 1} bài viết
-            </div>
-          </div>
-
-          {/* Admin & RBAC Roles */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between items-center text-xs">
-              <span className="flex items-center gap-1.5 font-medium text-foreground">
-                <Globe className="h-3.5 w-3.5 text-cyan-500" /> Quản Trị Viên (Admin)
-              </span>
-              <span className="font-mono text-foreground font-semibold">
-                {summary.adminUsersCount} / {summary.totalUsers} tài khoản
-              </span>
-            </div>
-          </div>
-
-          {/* Blog & Community */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between items-center text-xs">
-              <span className="flex items-center gap-1.5 font-medium text-foreground">
-                <BookOpen className="h-3.5 w-3.5 text-amber-500" /> Blog Kỹ Thuật
-              </span>
-              <span className="font-mono text-foreground font-semibold">
-                {summary.totalPosts || 1} bài viết
-              </span>
-            </div>
-            <div className="text-[11px] text-muted-foreground">
-              {summary.totalViews || 4} xem • {summary.totalLikes || 3} tim • {summary.totalComments || 2} bình luận
-            </div>
-          </div>
-        </div>
-
-        <div className="p-3 rounded-xl bg-muted/60 border border-border/60 text-[11px] text-muted-foreground flex items-center justify-between">
-          <span>Khu vực máy chủ:</span>
-          <span className="font-semibold text-foreground font-mono">Singapore (ap-southeast-1)</span>
-        </div>
-      </div>
+        )}
+      </section>
     </div>
-  );
+  )
 }

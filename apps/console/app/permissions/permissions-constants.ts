@@ -14,32 +14,32 @@ export const STANDARD_RESOURCES = [
 
 export const RESOURCE_DETAILS: Record<string, { label: string; description: string }> = {
   apps: {
-    label: "Ứng dụng & OAuth",
-    description: "Quản lý ứng dụng nội bộ/bên thứ 3, cấp Client ID & Secret, Redirect URIs",
+    label: "Apps & OAuth",
+    description: "Manage internal/third-party apps, issue Client ID & Secret, and configure Redirect URIs",
   },
   users: {
-    label: "Người dùng & Định danh",
-    description: "Quản lý hồ sơ, tài khoản người dùng, gán vai trò RBAC và kiểm soát truy cập",
+    label: "Users & Identity",
+    description: "Manage user profiles, accounts, RBAC role assignments, and access control",
   },
   database: {
-    label: "Cơ sở dữ liệu Postgres",
-    description: "Quản trị bảng dữ liệu, lược đồ schema, thực thi truy vấn SQL và phân quyền bảng",
+    label: "Postgres Database",
+    description: "Manage data tables, schemas, execute SQL queries, and configure table permissions",
   },
   blog: {
-    label: "Blog & Bình luận",
-    description: "Quản trị bài viết kỹ thuật, xuất bản bài viết và kiểm duyệt bình luận",
+    label: "Blog & Comments",
+    description: "Manage technical articles, publish posts, and moderate comments",
   },
   storage: {
-    label: "Lưu trữ đám mây R2",
-    description: "Lưu trữ tệp tin Cloudflare R2, tải lên, xem danh sách và cấp URL tải an toàn",
+    label: "R2 Cloud Storage",
+    description: "Manage Cloudflare R2 files, uploads, file listings, and secure download URLs",
   },
   telebot: {
     label: "TeleBot Telegram",
-    description: "Cấu hình Webhook, gửi broadcast thông báo hệ thống và quản lý người đăng ký bot",
+    description: "Configure webhooks, broadcast system notifications, and manage bot subscribers",
   },
   settings: {
-    label: "Cài đặt Hệ thống",
-    description: "Cấu hình biến môi trường toàn cục, thiết lập bảo mật và quản trị Console",
+    label: "System Settings",
+    description: "Configure global environment variables, security settings, and console administration",
   },
 };
 
@@ -60,32 +60,32 @@ export const ALL_PERMISSIONS = STANDARD_RESOURCES.flatMap((res) =>
 export const ROOT_DEFAULT_ROLES: RoleDefinition[] = [
   {
     id: "admin",
-    name: "Quản trị viên (Super Admin)",
-    description: "Toàn quyền kiểm soát mọi tài nguyên trên toàn hệ sinh thái VNTEZ",
+    name: "Administrator (Super Admin)",
+    description: "Full control over all resources across the VNTEZ ecosystem",
     app_id: null,
     is_system: true,
     permissions: ["*:*"],
   },
   {
     id: "developer",
-    name: "Lập trình viên (Developer)",
-    description: "Toàn quyền với Storage R2, TeleBot, Database và Apps; chỉ sửa hồ sơ cá nhân",
+    name: "Developer",
+    description: "Full access to Storage R2, TeleBot, Database, and Apps; can only edit own profile",
     app_id: null,
     is_system: true,
     permissions: [],
   },
   {
     id: "operator",
-    name: "Điều hành viên (Operator)",
-    description: "Vận hành nội dung Blog, TeleBot broadcast và xem thông tin tài khoản người dùng",
+    name: "Operator",
+    description: "Manage Blog content, TeleBot broadcasts, and view user account details",
     app_id: null,
     is_system: true,
     permissions: [],
   },
   {
     id: "viewer",
-    name: "Người xem (Viewer)",
-    description: "Chỉ được xem thông tin công khai (Read-only) trên các phân hệ cơ bản",
+    name: "Viewer",
+    description: "Read-only access to public information across core modules",
     app_id: null,
     is_system: true,
     permissions: [],
@@ -127,9 +127,9 @@ export const INITIAL_ROLE_PERMISSIONS: Record<string, string[]> = {
 };
 
 export const DEFAULT_APP_ROLES: RoleDefinition[] = [
-  { id: "admin", name: "Quản trị viên App", description: "Toàn quyền quản trị app này", app_id: null, is_system: true, permissions: [] },
-  { id: "member", name: "Thành viên App", description: "Người dùng tiêu chuẩn", app_id: null, is_system: true, permissions: [] },
-  { id: "viewer", name: "Người xem App", description: "Chỉ đọc tài nguyên app", app_id: null, is_system: true, permissions: [] },
+  { id: "admin", name: "App Admin", description: "Full administrative access to this app", app_id: null, is_system: true, permissions: [] },
+  { id: "member", name: "App Member", description: "Standard user", app_id: null, is_system: true, permissions: [] },
+  { id: "viewer", name: "App Viewer", description: "Read-only access to app resources", app_id: null, is_system: true, permissions: [] },
 ];
 
 export function parseAppScopeConfig(app: any, appId: string) {
@@ -141,7 +141,7 @@ export function parseAppScopeConfig(app: any, appId: string) {
     ? app.roles.map((r: any) => ({
         id: r.id,
         name: r.name,
-        description: r.description || `Vai trò của app ${appId}`,
+        description: r.description || `Role for app ${appId}`,
         app_id: appId,
         is_system: Boolean(r.isSystem),
         permissions: [],

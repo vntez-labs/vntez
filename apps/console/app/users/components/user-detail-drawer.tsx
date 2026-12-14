@@ -115,7 +115,7 @@ export function UserDetailDrawer() {
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Overview (Tổng quan)
+              Overview
             </button>
             <button
               type="button"
@@ -145,12 +145,12 @@ export function UserDetailDrawer() {
               {copiedId === "raw-json" ? (
                 <>
                   <IconCheck className="h-3.5 w-3.5 text-emerald-500" />
-                  <span>Đã sao chép</span>
+                  <span>Copied</span>
                 </>
               ) : (
                 <>
                   <IconCopy className="h-3.5 w-3.5" />
-                  <span>Sao chép JSON</span>
+                  <span>Copy JSON</span>
                 </>
               )}
             </Button>
@@ -200,7 +200,7 @@ export function UserDetailDrawer() {
                 <span className="text-foreground">{formatDate(selectedUser.lastSignInAt, true)}</span>
               </div>
               <div className="flex justify-between py-2 border-b border-border/40">
-                <span className="text-muted-foreground font-sans">Số điện thoại:</span>
+                <span className="text-muted-foreground font-sans">Phone number:</span>
                 <span className="text-foreground">{selectedUser.phone || "-"}</span>
               </div>
             </div>
@@ -212,7 +212,7 @@ export function UserDetailDrawer() {
                   Provider Information
                 </h4>
                 <p className="text-[11px] text-muted-foreground mt-0.5">
-                  Các nhà cung cấp định danh xác thực tài khoản này
+                  Identity providers authenticating this account
                 </p>
               </div>
 
@@ -245,7 +245,7 @@ export function UserDetailDrawer() {
                   className="w-full gap-2 text-xs font-semibold h-10 rounded-xl cursor-pointer"
                 >
                   <IconTrash className="h-4 w-4" />
-                  Xóa người dùng này khỏi hệ thống
+                  Delete this user from system
                 </Button>
               </div>
             )}

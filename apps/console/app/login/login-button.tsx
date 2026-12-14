@@ -29,7 +29,7 @@ export function LoginButton() {
         ) : (
           <KeyRound className="size-4.5 shrink-0" />
         )}
-        <span>{isLoading ? "Đang chuyển hướng tới VNTEZ IAM..." : "Đăng nhập bằng VNTEZ IAM"}</span>
+        <span>{isLoading ? "Redirecting to VNTEZ IAM..." : "Sign in with VNTEZ IAM"}</span>
       </div>
       <ArrowRight className="size-4.5 shrink-0 transition-transform group-hover:translate-x-1" />
     </button>

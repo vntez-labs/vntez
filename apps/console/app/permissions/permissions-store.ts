@@ -119,14 +119,14 @@ export const usePermissionsStore = create<PermissionsState>((set, get) => ({
 
     set({
       rolePermissions: { ...get().rolePermissions, [roleId]: new Set(allPerms) },
-      saveMessage: `Đã cấp tất cả (${allPerms.length} quyền) cho vai trò.`,
+      saveMessage: `Granted all (${allPerms.length} permissions) to role.`,
     });
   },
 
   revokeAllRolePermissions: (roleId) => {
     set({
       rolePermissions: { ...get().rolePermissions, [roleId]: new Set<string>() },
-      saveMessage: "Đã thu hồi toàn bộ quyền của vai trò.",
+      saveMessage: "Revoked all permissions from role.",
     });
   },
 
@@ -142,14 +142,14 @@ export const usePermissionsStore = create<PermissionsState>((set, get) => ({
       });
 
       if (res.ok) {
-        toast.success(`Đã lưu ${currentPerms.length} quyền cho Root Role [${roleId}] vào R2!`);
-        set({ isSaving: false, saveMessage: `Đã lưu thành công (${currentPerms.length} quyền)!` });
+        toast.success(`Saved ${currentPerms.length} permissions for Root Role [${roleId}] to R2!`);
+        set({ isSaving: false, saveMessage: `Saved successfully (${currentPerms.length} permissions)!` });
       } else {
-        throw new Error("Lưu thất bại");
+        throw new Error("Save failed");
       }
     } catch (err: any) {
-      toast.error(`Lỗi khi lưu quyền: ${err.message || "Không xác định"}`);
-      set({ isSaving: false, saveError: "Lỗi khi lưu ma trận phân quyền." });
+      toast.error(`Failed to save permissions: ${err.message || "Unknown error"}`);
+      set({ isSaving: false, saveError: "Failed to save permissions matrix." });
     }
   },
 
@@ -166,7 +166,7 @@ export const usePermissionsStore = create<PermissionsState>((set, get) => ({
     const newRole: RoleDefinition = {
       id,
       name: newRoleName.trim(),
-      description: newRoleDescription.trim() || "Vai trò tùy biến cấp Root",
+      description: newRoleDescription.trim() || "Custom Root-level role",
       app_id: null,
       is_system: false,
       permissions: [],
@@ -183,9 +183,9 @@ export const usePermissionsStore = create<PermissionsState>((set, get) => ({
 
     try {
       await api.post("/api/permissions", { role: newRole });
-      toast.success(`Đã tạo Root Role "${newRole.name}" thành công!`);
+      toast.success(`Created Root Role "${newRole.name}" successfully!`);
     } catch {
-      toast.info(`Đã tạo Root Role "${newRole.name}" cục bộ.`);
+      toast.info(`Created Root Role "${newRole.name}" locally.`);
     }
   },
 
@@ -200,7 +200,7 @@ export const usePermissionsStore = create<PermissionsState>((set, get) => ({
 
     const key = newResourceName.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
     if (resources.includes(key)) {
-      toast.error(`Resource "${key}" đã tồn tại!`);
+      toast.error(`Resource "${key}" already exists!`);
       return;
     }
 
@@ -213,9 +213,9 @@ export const usePermissionsStore = create<PermissionsState>((set, get) => ({
 
     try {
       await api.post("/api/permissions", { resource: key });
-      toast.success(`Đã thêm Resource "${key}" cho Root IAM!`);
+      toast.success(`Added Resource "${key}" for Root IAM!`);
     } catch {
-      toast.info(`Đã thêm Resource "${key}" cục bộ.`);
+      toast.info(`Added Resource "${key}" locally.`);
     }
   },
 }));
