@@ -11,6 +11,7 @@ import {
   Store,
   Terminal,
 } from "lucide-react";
+import { HomeSearchButton } from "@/components/HomeSearchButton";
 import { withLocale } from "@/lib/i18n";
 import {
   getApiProducts,
@@ -91,47 +92,74 @@ export default async function HomePage({
   ];
 
   return (
-    <main className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 pb-24">
-      <div className="mx-auto max-w-6xl">
-        {/* Editorial Hero */}
-        <section className="py-16 sm:py-20 border-b border-fd-border">
-          <p className="font-mono text-xs font-medium text-fd-primary mb-4">
-            {isVi ? "VNTEZ Documentation" : "VNTEZ Documentation"}
-          </p>
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-fd-foreground max-w-3xl leading-[1.1]">
-            {isVi
-              ? "Tài liệu nền tảng và sản phẩm hệ sinh thái VNTEZ."
-              : "Documentation for the VNTEZ ecosystem."}
-          </h1>
-          <p className="mt-5 text-base sm:text-lg text-fd-muted-foreground max-w-2xl leading-relaxed">
-            {isVi
-              ? "Hướng dẫn tích hợp hạ tầng Cloud, tài liệu sử dụng sản phẩm số và đặc tả OpenAPI tương tác."
-              : "Guides for VNTEZ Cloud infrastructure, user manuals for independent digital products, and OpenAPI-driven API references."}
-          </p>
+    <main className="w-full pb-24">
+      <section className="w-full bg-gradient-to-b from-[#0078D4]/[0.05] via-transparent to-transparent dark:from-[#60A5FA]/[0.07] border-b border-fd-border">
+        <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12 py-16 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-7">
+            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-fd-foreground max-w-2xl leading-[1.08]">
+              {isVi
+                ? "Tài liệu nền tảng và sản phẩm hệ sinh thái VNTEZ."
+                : "Everything you need to build with VNTEZ."}
+            </h1>
+            <p className="mt-4 text-base sm:text-lg text-fd-secondary-foreground max-w-xl leading-relaxed">
+              {isVi
+                ? "Hướng dẫn tích hợp hạ tầng Cloud, tài liệu sử dụng sản phẩm số và đặc tả OpenAPI tương tác."
+                : "Guides for VNTEZ Cloud infrastructure, user manuals for independent digital products, and OpenAPI-driven API references."}
+            </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              href={withLocale("/docs/guides", locale)}
-              className="inline-flex items-center gap-2 rounded-lg bg-fd-primary px-5 py-2.5 text-sm font-medium text-fd-primary-foreground hover:opacity-90 transition-opacity"
-            >
-              <span>{isVi ? "Bắt đầu ngay" : "Start building"}</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href={withLocale("/cloud", locale)}
-              className="inline-flex items-center gap-2 rounded-lg bg-fd-secondary px-5 py-2.5 text-sm font-medium text-fd-foreground hover:bg-fd-secondary/80 transition-colors"
-            >
-              {isVi ? "Khám phá Cloud" : "Explore Cloud"}
-            </Link>
-            <Link
-              href={withLocale("/api-reference", locale)}
-              className="inline-flex items-center gap-2 px-3 py-2.5 text-sm font-medium text-fd-muted-foreground hover:text-fd-foreground transition-colors"
-            >
-              <Terminal className="h-4 w-4" />
-              <span>{isVi ? "Tài liệu API" : "API Reference"}</span>
-            </Link>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <HomeSearchButton
+                label={
+                  isVi
+                    ? "Tìm kiếm tài liệu, endpoint..."
+                    : "Search docs, endpoints, guides..."
+                }
+              />
+              <Link
+                href={withLocale("/docs/guides", locale)}
+                className="inline-flex items-center gap-2 rounded-xl bg-fd-primary px-5 py-2.5 text-sm font-medium text-fd-primary-foreground hover:opacity-90 transition-opacity"
+              >
+                <span>{isVi ? "Bắt đầu ngay" : "Start building"}</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href={withLocale("/api-reference", locale)}
+                className="inline-flex items-center gap-2 rounded-xl bg-fd-secondary px-4 py-2.5 text-sm font-medium text-fd-foreground hover:bg-fd-secondary/80 transition-colors"
+              >
+                <Terminal className="h-4 w-4" />
+                <span>{isVi ? "Tài liệu API" : "API Reference"}</span>
+              </Link>
+            </div>
           </div>
-        </section>
+
+          <div className="lg:col-span-5">
+            <div className="rounded-xl border border-fd-border bg-fd-secondary/70 overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-2.5 border-b border-fd-border text-xs text-fd-muted-foreground font-mono">
+                <span>POST /oauth/token</span>
+                <span>OAuth 2.0 PKCE</span>
+              </div>
+              <pre className="p-4 text-xs sm:text-[13px] font-mono leading-relaxed overflow-x-auto text-fd-foreground">
+                <code>{`const res = await fetch(
+  "https://iam.hnamhocit.workers.dev/oauth/token",
+  {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "authorization_code",
+      code: authCode,
+      client_id: "your-app-id",
+      redirect_uri: "https://yourapp.example/callback",
+      code_verifier: pkceVerifier,
+    }),
+  }
+);`}</code>
+              </pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12">
 
         {/* Start Building */}
         <section className="py-14 border-b border-fd-border">

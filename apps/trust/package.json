@@ -1,5 +1,5 @@
 {
-  "name": "legal",
+  "name": "trust",
   "version": "1.0.0",
   "type": "module",
   "private": true,
@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@workspace/design-system": "workspace:*",
     "fumadocs-core": "16.20.5",
     "fumadocs-mdx": "16.1.2",
     "fumadocs-ui": "16.20.5",

@@ -1,0 +1,112 @@
+/* ==========================================================================
+   VNTEZ Fumadocs UI Theme Adapter
+   Maps Fumadocs --color-fd-* variables directly to VNTEZ semantic tokens.
+   Import AFTER fumadocs-ui/css/neutral.css and fumadocs-ui/css/preset.css.
+   ========================================================================== */
+
+:root,
+.dark {
+  --color-fd-background: var(--vntez-background);
+  --color-fd-card: var(--vntez-background);
+  --color-fd-popover: var(--vntez-background);
+  --color-fd-secondary: var(--vntez-secondary);
+  --color-fd-muted: var(--vntez-muted);
+  --color-fd-accent: var(--vntez-surface);
+  --color-fd-foreground: var(--vntez-foreground);
+  --color-fd-card-foreground: var(--vntez-foreground);
+  --color-fd-popover-foreground: var(--vntez-foreground);
+  --color-fd-secondary-foreground: var(--vntez-secondary-foreground);
+  --color-fd-muted-foreground: var(--vntez-muted-foreground);
+  --color-fd-accent-foreground: var(--vntez-foreground);
+  --color-fd-primary: var(--vntez-primary);
+  --color-fd-primary-foreground: var(--vntez-primary-foreground);
+  --color-fd-ring: var(--vntez-ring);
+  --color-fd-border: var(--vntez-border);
+}
+
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+#nd-sidebar {
+  background-color: var(--vntez-sidebar);
+  color: var(--vntez-sidebar-foreground);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+#nd-page h1 {
+  font-size: clamp(2rem, 3vw, 2.5rem);
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+#nd-page .prose {
+  font-size: 16.5px;
+  line-height: 1.75;
+  max-width: 800px;
+  color: var(--vntez-foreground);
+}
+
+#nd-page .prose h2 {
+  font-size: clamp(1.5rem, 2.2vw, 1.75rem);
+  margin-top: 2.75rem;
+  margin-bottom: 0.9rem;
+  font-weight: 600;
+}
+
+#nd-page .prose h3 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  margin-bottom: 0.65rem;
+  font-weight: 600;
+}
+
+#nd-page .prose p,
+#nd-page .prose ul,
+#nd-page .prose ol {
+  margin-top: 1.1rem;
+  margin-bottom: 1.1rem;
+}
+
+#nd-page .prose li {
+  margin-top: 0.45rem;
+  margin-bottom: 0.45rem;
+}
+
+#nd-page .prose :not(pre) > code {
+  border: none !important;
+  background-color: var(--vntez-secondary);
+  padding: 0.15rem 0.4rem;
+  border-radius: var(--vntez-radius-sm);
+  font-size: 0.88em;
+}
+
+@media print {
+  header,
+  nav,
+  aside,
+  #nd-sidebar,
+  #nd-toc {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  #nd-page .prose {
+    max-width: 100% !important;
+  }
+}
