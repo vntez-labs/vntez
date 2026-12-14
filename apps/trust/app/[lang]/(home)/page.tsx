@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Mail, Phone } from "lucide-react";
 import { HomeSearchButton } from "@/components/HomeSearchButton";
+import { TrustHeroVisual } from "@/components/TrustHeroVisual";
 import { withLocale } from "@/lib/i18n";
 import { TRUST_PRODUCT_REGISTRY } from "@/lib/registry/legal-products";
 
@@ -115,22 +116,21 @@ export default async function TrustCenterHome({
 
   return (
     <main className="w-full pb-24">
-      {/* Editorial Hero with subtle blue-tinted surface + lightweight SVG shield */}
-      <section className="w-full bg-gradient-to-b from-[#0078D4]/[0.05] via-transparent to-transparent dark:from-[#60A5FA]/[0.07] border-b border-fd-border">
-        <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12 py-16 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-8">
-            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-fd-foreground leading-[1.08] max-w-2xl">
-              {isVi
-                ? "Niềm tin bắt đầu từ sự minh bạch."
-                : "Trust starts with transparency."}
+      {/* Intentional deep-navy editorial Trust Center hero */}
+      <section className="w-full bg-[#0D1117] text-[#F4F4F5] border-b border-white/10">
+        <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12 py-14 sm:py-16 lg:min-h-[460px] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-6 space-y-5">
+            <h1 className="text-[clamp(2.5rem,4.5vw,4rem)] font-bold tracking-tight text-white leading-[1.06]">
+              {isVi ? "Niềm tin được xây dựng từ gốc." : "Trust is built in."}
             </h1>
-            <p className="mt-4 text-base sm:text-lg text-fd-secondary-foreground max-w-2xl leading-relaxed">
+            <p className="text-base sm:text-lg text-zinc-300 max-w-xl leading-relaxed">
               {isVi
-                ? "Trung tâm tài liệu pháp lý, quyền riêng tư, bảo mật và cam kết vận hành cho toàn bộ hệ sinh thái VNTEZ."
-                : "Centralized policies, product disclosures, security practices, and operational commitments across the VNTEZ ecosystem."}
+                ? "Minh bạch trong cách chúng tôi vận hành. Rõ ràng trong cách chúng tôi xử lý dữ liệu của bạn."
+                : "Transparency in how we operate. Clarity in how we handle your data."}
             </p>
-            <div className="mt-8">
+            <div className="pt-2">
               <HomeSearchButton
+                variant="dark-hero"
                 label={
                   isVi
                     ? "Tìm kiếm chính sách, điều khoản, bảo mật..."
@@ -140,46 +140,8 @@ export default async function TrustCenterHome({
             </div>
           </div>
 
-          <div className="hidden lg:flex lg:col-span-4 justify-end">
-            <svg
-              viewBox="0 0 200 200"
-              className="w-44 h-44 text-fd-primary"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle
-                cx="100"
-                cy="100"
-                r="88"
-                stroke="currentColor"
-                strokeOpacity="0.12"
-                strokeWidth="1.5"
-              />
-              <circle
-                cx="100"
-                cy="100"
-                r="66"
-                stroke="currentColor"
-                strokeOpacity="0.18"
-                strokeWidth="1.5"
-                strokeDasharray="4 4"
-              />
-              <path
-                d="M100 34L150 56V98C150 132 128.5 161 100 170C71.5 161 50 132 50 98V56L100 34Z"
-                fill="currentColor"
-                fillOpacity="0.08"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M82 102L94 114L120 88"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+          <div className="lg:col-span-6 min-w-0">
+            <TrustHeroVisual locale={locale} />
           </div>
         </div>
       </section>

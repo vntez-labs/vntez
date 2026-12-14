@@ -3,3 +3,30 @@
 @import "fumadocs-ui/css/preset.css";
 @import "@workspace/design-system/tailwind.css";
 @import "@workspace/design-system/fumadocs.css";
+
+@keyframes trust-signal {
+  0% {
+    stroke-dashoffset: 48;
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.25;
+  }
+}
+
+.trust-signal-flow path {
+  stroke-dasharray: 10 38;
+  animation: trust-signal 4.5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trust-signal-flow path {
+    animation: none;
+    stroke-dasharray: none;
+    opacity: 0.35;
+  }
+}
