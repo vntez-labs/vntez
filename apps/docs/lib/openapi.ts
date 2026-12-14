@@ -1,13 +1,13 @@
 import { createOpenAPI } from "fumadocs-openapi/server";
 import { loader } from "fumadocs-core/source";
-import { getApiProducts } from "./registry/products";
-
-const openApiInputs = Object.fromEntries(
-  getApiProducts().map((p) => [p.openApi!.serviceId, p.openApi!.specPath])
-);
+import vntezIamSpec from "@/public/openapi/vntez-iam.openapi.json";
+import edgeStorageSpec from "@/public/openapi/edge-storage.openapi.json";
 
 export const openapi = createOpenAPI({
-  input: openApiInputs,
+  input: {
+    "vntez-iam": vntezIamSpec as unknown as Record<string, unknown>,
+    "edge-storage": edgeStorageSpec as unknown as Record<string, unknown>,
+  },
   includeDocument: true,
   proxyUrl: "/api/proxy",
 });
