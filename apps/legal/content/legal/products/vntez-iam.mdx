@@ -1,0 +1,10 @@
+---
+title: VNTEZ IAM — Product Policy
+description: Product-specific terms and privacy disclosures for VNTEZ IAM.
+---
+
+This policy supplements the platform-wide [Terms of Service](/en/docs/platform/terms) and [Privacy Policy](/en/docs/platform/privacy). In the event of conflict, this product policy controls for **VNTEZ IAM**.
+
+- **Authentication Data:** Processes user `sub`, `email`, `name`, `avatar`, and application-scoped `roles`/`permissions`.
+- **Token Lifecycle:** Issues short-lived Bearer JWT access tokens with `Cache-Control: no-store`.
+- **Redirect Validation:** Enforces exact `redirect_uri` matching and allowlisted post-logout return URLs.

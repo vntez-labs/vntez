@@ -1,0 +1,10 @@
+---
+title: Account & Identity Policy
+description: Centralized identity management, application-scoped permissions, and account lifecycle.
+---
+
+VNTEZ uses **VNTEZ IAM** as a centralized identity provider across connected applications.
+
+- Each registered application receives an isolated `client_id` and application-scoped roles/permissions.
+- Signing out via `/oauth/logout` terminates the centralized session and validates any post-logout redirect target against an explicit allowlist.
+- Account deletion requests remove user profile records from active identity tables subject to operational backup retention windows.

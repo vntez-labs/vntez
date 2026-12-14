@@ -1,0 +1,15 @@
+---
+title: Security Practices
+description: Technical security controls implemented across VNTEZ authentication, transport, and storage.
+---
+
+VNTEZ implements practical application-layer and transport security controls aligned with its current architecture:
+
+- **Transport Security:** Public endpoints are served over HTTPS/TLS via Cloudflare edge termination.
+- **OAuth 2.0 PKCE (`S256`):** Authorization code flows require `S256` code challenge verification and exact `redirect_uri` matching.
+- **Application Isolation:** Roles and permissions are scoped per `client_id` / `app_id`.
+- **Internal Admin Separation:** Administrative endpoints (`/api/clients`, `/api/apps`, `/api/iam/*`) are separated from public OAuth endpoints and require global administrator authentication.
+
+<Callout type="info" title="No Unverified Certifications Claimed">
+  VNTEZ does not currently claim ISO/IEC 27001, SOC 2, or Tier 3 data center certifications.
+</Callout>

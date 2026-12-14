@@ -1,0 +1,8 @@
+---
+title: Service Limitations
+description: Current technical and operational boundaries of VNTEZ services.
+---
+
+- **OAuth Grant Types:** VNTEZ IAM currently supports `authorization_code` with PKCE (`S256`) only.
+- **Data Residency:** Services run on global edge infrastructure (Cloudflare Workers/R2 and Supabase); strict single-country data residency is not guaranteed.
+- **Egress & Quotas:** Storage and bandwidth usage are subject to fair-use and infrastructure provider limits.
