@@ -1,36 +1,35 @@
 {
   "name": "docs",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "astro dev --port 3004",
-    "start": "astro dev --port 3004",
-    "build": "astro build",
-    "preview": "astro preview",
-    "typecheck": "astro check"
+    "dev": "next dev --port 3004",
+    "build": "next build",
+    "start": "next start --port 3004",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.4",
-    "@astrojs/mdx": "^4.1.0",
-    "@astrojs/react": "^4.2.1",
-    "@astrojs/sitemap": "^3.2.1",
-    "@tailwindcss/typography": "^0.5.16",
-    "@tailwindcss/vite": "^4.0.9",
-    "@types/prismjs": "^1.26.6",
-    "@workspace/ui": "workspace:*",
-    "astro": "^5.4.2",
-    "lucide-react": "^1.16.0",
-    "prismjs": "^1.30.0",
+    "fumadocs-core": "latest",
+    "fumadocs-mdx": "latest",
+    "fumadocs-openapi": "latest",
+    "fumadocs-ui": "latest",
+    "js-yaml": "^4.1.0",
+    "lucide-react": "^1.63.0",
+    "mermaid": "^11.12.0",
+    "next": "16.4.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tailwindcss": "^4.0.9",
-    "typescript": "^5.8.0",
-    "zod": "^3.24.2"
+    "shiki": "^4.6.1"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@workspace/typescript-config": "workspace:*"
+    "@workspace/typescript-config": "workspace:*",
+    "tailwindcss": "^4",
+    "typescript": "^5.8.0"
   }
 }

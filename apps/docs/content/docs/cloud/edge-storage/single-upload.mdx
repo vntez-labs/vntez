@@ -1,0 +1,32 @@
+---
+title: Single Upload
+description: Upload files directly using multipart/form-data or application/octet-stream.
+---
+
+`POST /upload/single` supports two content types:
+
+1. `multipart/form-data` with a required `file` field.
+2. `application/octet-stream` raw binary body accompanied by an `X-Filename` header.
+
+<Tabs items={["cURL (multipart)", "TypeScript"]}>
+<Tab value="cURL (multipart)">
+```bash
+curl -X POST https://upload.hnamhocit.workers.dev/upload/single \
+  -H "Authorization: Bearer YOUR_IAM_TOKEN" \
+  -F "file=@./document.pdf"
+```
+</Tab>
+<Tab value="TypeScript">
+```typescript
+const form = new FormData();
+form.append("file", fileBlob, "document.pdf");
+
+const res = await fetch("https://upload.hnamhocit.workers.dev/upload/single", {
+  method: "POST",
+  headers: { Authorization: `Bearer ${iamToken}` },
+  body: form,
+});
+const result = await res.json();
+```
+</Tab>
+</Tabs>

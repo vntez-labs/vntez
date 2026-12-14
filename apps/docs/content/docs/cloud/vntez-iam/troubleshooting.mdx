@@ -1,0 +1,13 @@
+---
+title: Troubleshooting
+description: Diagnose common OAuth 2.0 PKCE, redirect URI, and token verification errors.
+---
+
+## Common error responses
+
+| Error code | HTTP | Likely cause & fix |
+| --- | --- | --- |
+| `invalid_client` | `401` | Application `client_id` does not exist, is inactive, or confidential `client_secret` failed verification. |
+| `invalid_grant` | `400` | Authorization `code` expired, was already consumed (single-use), `code_verifier` did not match `code_challenge`, or `redirect_uri` mismatched. |
+| `invalid_token` | `401` | Bearer token expired, signature verification failed, or `X-App-Id` header conflicted with `?app_id=` query parameter. |
+| `temporarily_unavailable` | `503` | Upstream identity store is temporarily unreachable; retry with exponential backoff. |

@@ -1,0 +1,577 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "VNTEZ IAM Public API",
+    "version": "2.0.0",
+    "description": "Public OAuth 2.0 (PKCE S256), OpenID Connect discovery, userinfo, session logout, and application remote configuration API for VNTEZ IAM. Administrative endpoints (/api/clients, /api/apps, /api/iam/*) require global administrator credentials and are intentionally excluded from this public specification.",
+    "contact": {
+      "name": "VNTEZ Engineering",
+      "url": "https://vntez.net",
+      "email": "hnamhocit@gmail.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://iam.hnamhocit.workers.dev",
+      "description": "Production VNTEZ IAM Worker"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Discovery",
+      "description": "Service metadata, health checks, and OpenID Connect discovery"
+    },
+    {
+      "name": "OAuth",
+      "description": "Authorization Code + PKCE (S256) flow, userinfo verification, and RP-initiated logout"
+    },
+    {
+      "name": "Remote Config",
+      "description": "Public per-application remote configuration flags"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "getServiceDiscovery",
+        "tags": ["Discovery"],
+        "summary": "Service Discovery Metadata",
+        "description": "Returns public service identity, issuer URL, and endpoint directory.",
+        "responses": {
+          "200": {
+            "description": "Service discovery JSON payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceDiscovery"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "getIamHealth",
+        "tags": ["Discovery"],
+        "summary": "Health Check",
+        "description": "Returns service health status and runtime environment metadata.",
+        "responses": {
+          "200": {
+            "description": "Healthy service response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/openid-configuration": {
+      "get": {
+        "operationId": "getOpenIdConfiguration",
+        "tags": ["Discovery"],
+        "summary": "OpenID Connect Discovery Document",
+        "description": "Returns RFC 8414 / OIDC Core discovery metadata describing supported grant types (`authorization_code`), PKCE methods (`S256`), signing algorithms, and endpoints.",
+        "responses": {
+          "200": {
+            "description": "OIDC discovery document",
+            "headers": {
+              "Cache-Control": {
+                "description": "Public cache directive (`public, max-age=3600`)",
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenIdConfiguration"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/authorize": {
+      "get": {
+        "operationId": "oauthAuthorize",
+        "tags": ["OAuth"],
+        "summary": "Initiate OAuth 2.0 Authorization (PKCE)",
+        "description": "Redirects the user agent (HTTP 302) to the VNTEZ IAM authentication and consent UI with the provided OAuth 2.0 PKCE query parameters.",
+        "parameters": [
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": true,
+            "description": "Registered application identifier (alias: `app_id`).",
+            "schema": { "type": "string", "example": "solotype" }
+          },
+          {
+            "name": "redirect_uri",
+            "in": "query",
+            "required": true,
+            "description": "Exact callback URI registered for the application.",
+            "schema": { "type": "string", "format": "uri", "example": "https://solotype.vntez.net/auth/callback" }
+          },
+          {
+            "name": "response_type",
+            "in": "query",
+            "required": true,
+            "description": "Must be `code`.",
+            "schema": { "type": "string", "enum": ["code"], "default": "code" }
+          },
+          {
+            "name": "code_challenge",
+            "in": "query",
+            "required": true,
+            "description": "BASE64URL(SHA256(code_verifier)) PKCE challenge.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "code_challenge_method",
+            "in": "query",
+            "required": true,
+            "description": "PKCE transform method. Only `S256` is supported.",
+            "schema": { "type": "string", "enum": ["S256"], "default": "S256" }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Opaque CSRF protection token echoed back on redirect.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "description": "Space-delimited OAuth scopes.",
+            "schema": { "type": "string", "default": "openid profile email" }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to VNTEZ IAM interactive login & consent UI",
+            "headers": {
+              "Location": {
+                "description": "Target authorization UI URL",
+                "schema": { "type": "string", "format": "uri" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/token": {
+      "post": {
+        "operationId": "exchangeAuthorizationCode",
+        "tags": ["OAuth"],
+        "summary": "Exchange Authorization Code for Access Token",
+        "description": "Exchanges a single-use authorization code for a signed Bearer access token. Supports `application/x-www-form-urlencoded` (RFC 6749) and `application/json`. Currently supports only `grant_type=authorization_code` with PKCE `S256` (and `client_secret` for confidential clients via body or HTTP Basic auth).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": { "$ref": "#/components/schemas/TokenRequest" }
+            },
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TokenRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Access token issued",
+            "headers": {
+              "Cache-Control": {
+                "description": "Always `no-store`",
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TokenResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or invalid authorization grant",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OAuthError" }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid client credentials",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OAuthError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/userinfo": {
+      "get": {
+        "operationId": "getUserInfo",
+        "tags": ["OAuth"],
+        "summary": "Get Authenticated User Profile (GET)",
+        "description": "Verifies the Bearer access token and returns the user's profile. Optionally pass `X-App-Id` header or `app_id` query parameter to resolve application-scoped RBAC roles and permissions.",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "X-App-Id",
+            "in": "header",
+            "required": false,
+            "description": "Application identifier for resolving app-scoped roles and permissions. Must match `app_id` query parameter if both are provided.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "app_id",
+            "in": "query",
+            "required": false,
+            "description": "Application identifier query parameter for resolving app-scoped roles and permissions.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified user profile and optional app-scoped RBAC claims",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserInfoResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid Bearer token",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OAuthError" }
+              }
+            }
+          },
+          "503": {
+            "description": "Identity store temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OAuthError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postUserInfo",
+        "tags": ["OAuth"],
+        "summary": "Get Authenticated User Profile (POST)",
+        "description": "POST variant of `/oauth/userinfo` per OpenID Connect Core 1.0 Section 5.3.1.",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "X-App-Id",
+            "in": "header",
+            "required": false,
+            "description": "Application identifier for resolving app-scoped roles and permissions.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "app_id",
+            "in": "query",
+            "required": false,
+            "description": "Application identifier query parameter.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified user profile and optional app-scoped RBAC claims",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserInfoResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid Bearer token",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OAuthError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/logout": {
+      "get": {
+        "operationId": "getLogout",
+        "tags": ["OAuth"],
+        "summary": "RP-Initiated Logout (Redirect)",
+        "description": "Redirects the browser to the centralized VNTEZ IAM logout page and validates any optional return URL against the allowed redirect list.",
+        "parameters": [
+          {
+            "name": "post_logout_redirect_uri",
+            "in": "query",
+            "required": false,
+            "description": "Allowed URL to redirect to after logout completes.",
+            "schema": { "type": "string", "format": "uri" }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to IAM logout endpoint",
+            "headers": {
+              "Location": {
+                "description": "Logout URL",
+                "schema": { "type": "string", "format": "uri" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postLogout",
+        "tags": ["OAuth"],
+        "summary": "Programmatic Logout",
+        "description": "Returns a JSON confirmation and a validated post-logout redirect target if provided.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "post_logout_redirect_uri": { "type": "string", "format": "uri" },
+                  "redirect_url": { "type": "string", "format": "uri" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logout confirmation",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LogoutResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/remote-config/{app_id}": {
+      "get": {
+        "operationId": "getAppRemoteConfig",
+        "tags": ["Remote Config"],
+        "summary": "Get Public Remote Config for an App",
+        "description": "Returns remote configuration flags for an active application. Cached publicly (`max-age=60, s-maxage=300`).",
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "Active application identifier.",
+            "schema": { "type": "string", "example": "solotype" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Application remote configuration payload",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RemoteConfigResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "App not found or inactive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": { "type": "string", "example": "App not found or inactive" }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Short-lived JWT access token returned by POST /oauth/token."
+      }
+    },
+    "schemas": {
+      "ServiceDiscovery": {
+        "type": "object",
+        "properties": {
+          "ok": { "type": "boolean" },
+          "service": { "type": "string", "example": "iam" },
+          "name": { "type": "string", "example": "HNam IAM Service" },
+          "version": { "type": "string", "example": "2.0.0" },
+          "status": { "type": "string", "example": "online" },
+          "environment": { "type": "string", "example": "production" },
+          "issuer": { "type": "string", "format": "uri" },
+          "webUrl": { "type": "string", "format": "uri" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        },
+        "required": ["ok", "service", "version", "status", "issuer"]
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "ok": { "type": "boolean", "example": true },
+          "service": { "type": "string", "example": "iam" },
+          "status": { "type": "string", "example": "healthy" },
+          "domain": { "type": "string", "example": "iam.hnamhocit.workers.dev" },
+          "environment": { "type": "string", "example": "production" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        },
+        "required": ["ok", "service", "status", "timestamp"]
+      },
+      "OpenIdConfiguration": {
+        "type": "object",
+        "properties": {
+          "issuer": { "type": "string", "format": "uri" },
+          "authorization_endpoint": { "type": "string", "format": "uri" },
+          "token_endpoint": { "type": "string", "format": "uri" },
+          "userinfo_endpoint": { "type": "string", "format": "uri" },
+          "end_session_endpoint": { "type": "string", "format": "uri" },
+          "jwks_uri": { "type": "string", "format": "uri" },
+          "response_types_supported": { "type": "array", "items": { "type": "string" } },
+          "subject_types_supported": { "type": "array", "items": { "type": "string" } },
+          "id_token_signing_alg_values_supported": { "type": "array", "items": { "type": "string" } },
+          "token_endpoint_auth_methods_supported": { "type": "array", "items": { "type": "string" } },
+          "claims_supported": { "type": "array", "items": { "type": "string" } },
+          "code_challenge_methods_supported": { "type": "array", "items": { "type": "string" } },
+          "grant_types_supported": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["issuer", "authorization_endpoint", "token_endpoint", "userinfo_endpoint", "grant_types_supported"]
+      },
+      "TokenRequest": {
+        "type": "object",
+        "properties": {
+          "grant_type": {
+            "type": "string",
+            "enum": ["authorization_code"],
+            "default": "authorization_code",
+            "description": "OAuth 2.0 grant type. Only `authorization_code` is currently supported."
+          },
+          "code": {
+            "type": "string",
+            "description": "Single-use authorization code returned to the redirect_uri."
+          },
+          "client_id": {
+            "type": "string",
+            "description": "Registered application identifier."
+          },
+          "redirect_uri": {
+            "type": "string",
+            "format": "uri",
+            "description": "Must match the redirect_uri used in /oauth/authorize."
+          },
+          "code_verifier": {
+            "type": "string",
+            "description": "Original high-entropy PKCE verifier string."
+          },
+          "client_secret": {
+            "type": "string",
+            "writeOnly": true,
+            "description": "Required only for confidential clients (can also be sent via HTTP Basic auth)."
+          }
+        },
+        "required": ["grant_type", "code", "client_id", "redirect_uri"]
+      },
+      "TokenResponse": {
+        "type": "object",
+        "properties": {
+          "access_token": { "type": "string", "readOnly": true },
+          "token_type": { "type": "string", "enum": ["Bearer"] },
+          "expires_in": { "type": "integer", "example": 3600 },
+          "scope": { "type": "string", "example": "openid profile email" }
+        },
+        "required": ["access_token", "token_type", "expires_in", "scope"]
+      },
+      "UserInfoResponse": {
+        "type": "object",
+        "properties": {
+          "sub": { "type": "string", "format": "uuid", "readOnly": true },
+          "email": { "type": "string", "format": "email" },
+          "email_verified": { "type": "boolean" },
+          "name": { "type": "string" },
+          "avatar": { "type": ["string", "null"], "format": "uri" },
+          "picture": { "type": ["string", "null"], "format": "uri" },
+          "app_id": { "type": "string", "description": "Present when requested for a specific application." },
+          "roles": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Application-scoped roles assigned to the user."
+          },
+          "permissions": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Resolved permission strings for the user within the application."
+          }
+        },
+        "required": ["sub", "email_verified", "name", "avatar", "picture"]
+      },
+      "LogoutResponse": {
+        "type": "object",
+        "properties": {
+          "ok": { "type": "boolean" },
+          "message": { "type": "string" },
+          "redirect_url": { "type": ["string", "null"], "format": "uri" }
+        },
+        "required": ["ok", "message"]
+      },
+      "RemoteConfigResponse": {
+        "type": "object",
+        "properties": {
+          "enabled": { "type": "boolean" },
+          "config": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": ["enabled", "config"]
+      },
+      "OAuthError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "invalid_request",
+              "invalid_client",
+              "invalid_grant",
+              "unauthorized",
+              "invalid_token",
+              "temporarily_unavailable",
+              "server_error"
+            ]
+          },
+          "error_description": { "type": "string" }
+        },
+        "required": ["error"]
+      }
+    }
+  }
+}

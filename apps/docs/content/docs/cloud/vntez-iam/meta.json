@@ -1,0 +1,15 @@
+{
+  "title": "VNTEZ IAM",
+  "pages": [
+    "---Getting Started---",
+    "index",
+    "quickstart",
+    "---Core Concepts---",
+    "sessions-tokens",
+    "roles-permissions",
+    "---Security & Operations---",
+    "troubleshooting",
+    "---API Reference---",
+    "[Interactive OpenAPI Reference](/api-reference/vntez-iam)"
+  ]
+}

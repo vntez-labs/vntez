@@ -1,0 +1,27 @@
+---
+title: Ecosystem Architecture
+description: Verified service boundaries across VNTEZ applications, centralized IAM, and S3-compatible Edge Storage.
+---
+
+VNTEZ separates identity, object storage, and application workloads into independent services connected by versioned OpenAPI specifications.
+
+<Mermaid
+  caption="VNTEZ Ecosystem Service Boundaries"
+  chart={`flowchart LR
+  Apps["Client Applications<br/>SoloType · Bonsai · GitVN · BMAN POS"]
+  IAM["VNTEZ IAM<br/>OAuth 2.0 PKCE · App-scoped RBAC"]
+  Storage["Edge Storage<br/>Cloudflare R2 Single & Multipart"]
+  Workers["Workers Hub<br/>Dispatch · Cache · Telemetry"]
+
+  Apps -->|OAuth 2.0 PKCE| IAM
+  Apps -->|Bearer iamToken| Storage
+  IAM -.->|Token Verification| Storage
+  Workers -.->|Operations| IAM
+  Workers -.->|Operations| Storage
+`}
+/>
+
+## Public vs. internal boundaries
+
+- **Public APIs** (`VNTEZ IAM` public OAuth endpoints and `Edge Storage` upload endpoints) are published in downloadable OpenAPI specifications and interactive API References.
+- **Internal administration endpoints** (`/api/clients`, `/api/apps`, `/api/iam/*`, and internal notification workers) require administrator credentials and are excluded from public specifications.

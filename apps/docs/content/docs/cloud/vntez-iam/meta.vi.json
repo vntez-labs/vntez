@@ -1,0 +1,15 @@
+{
+  "title": "VNTEZ IAM",
+  "pages": [
+    "---Bắt đầu---",
+    "index",
+    "quickstart",
+    "---Khái niệm cốt lõi---",
+    "sessions-tokens",
+    "roles-permissions",
+    "---Bảo mật & Vận hành---",
+    "troubleshooting",
+    "---Tài liệu API---",
+    "[Tài liệu OpenAPI tương tác](/vi/api-reference/vntez-iam)"
+  ]
+}

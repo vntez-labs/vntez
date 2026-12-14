@@ -1,0 +1,103 @@
+---
+title: Quickstart
+description: Register an application, configure redirect URIs, and exchange an OAuth 2.0 PKCE authorization code.
+---
+
+<Steps>
+
+<Step>
+### Create an application in VNTEZ Console
+
+Open [VNTEZ Console](https://console.vntez.net) and register a new application to obtain your `client_id`. Choose `public` for browser/mobile apps or `confidential` for backend services.
+</Step>
+
+<Step>
+### Configure exact redirect URIs
+
+Add every callback URL your application uses (for example `https://yourapp.example/auth/callback`). VNTEZ IAM enforces exact redirect URI matching during token exchange.
+</Step>
+
+<Step>
+### Generate a PKCE pair and redirect the user
+
+Use the Web Crypto API to generate a random `code_verifier` and `S256` `code_challenge`:
+
+```typescript
+export async function createPkcePair() {
+  const bytes = crypto.getRandomValues(new Uint8Array(48));
+  const codeVerifier = btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(codeVerifier)
+  );
+  const codeChallenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+
+  return { codeVerifier, codeChallenge };
+}
+```
+</Step>
+
+<Step>
+### Exchange the authorization code for an access token
+
+`POST /oauth/token` accepts both `application/x-www-form-urlencoded` and `application/json`.
+
+<Tabs items={["cURL", "TypeScript", "Python"]}>
+<Tab value="cURL">
+```bash
+curl -X POST https://iam.hnamhocit.workers.dev/oauth/token \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "grant_type=authorization_code" \
+  -d "code=YOUR_AUTH_CODE" \
+  -d "client_id=your-app-id" \
+  -d "redirect_uri=https://yourapp.example/auth/callback" \
+  -d "code_verifier=YOUR_PKCE_VERIFIER"
+```
+</Tab>
+<Tab value="TypeScript">
+```typescript
+const res = await fetch("https://iam.hnamhocit.workers.dev/oauth/token", {
+  method: "POST",
+  headers: { "Content-Type": "application/x-www-form-urlencoded" },
+  body: new URLSearchParams({
+    grant_type: "authorization_code",
+    code: authCode,
+    client_id: "your-app-id",
+    redirect_uri: "https://yourapp.example/auth/callback",
+    code_verifier: pkceVerifier,
+  }),
+});
+const token = await res.json();
+```
+</Tab>
+<Tab value="Python">
+```python
+import requests
+
+res = requests.post(
+    "https://iam.hnamhocit.workers.dev/oauth/token",
+    data={
+        "grant_type": "authorization_code",
+        "code": auth_code,
+        "client_id": "your-app-id",
+        "redirect_uri": "https://yourapp.example/auth/callback",
+        "code_verifier": pkce_verifier,
+    },
+    timeout=10,
+)
+token = res.json()
+```
+</Tab>
+</Tabs>
+</Step>
+
+</Steps>
+
+For full parameter schemas and interactive testing, open the [VNTEZ IAM API Reference](/api-reference/vntez-iam).

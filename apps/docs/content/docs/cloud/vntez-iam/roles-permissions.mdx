@@ -1,0 +1,32 @@
+---
+title: Roles & Permissions
+description: Resolve application-scoped RBAC roles and permissions through /oauth/userinfo.
+---
+
+VNTEZ IAM isolates roles and permissions per registered application. A single user identity can hold distinct roles in different applications without cross-application privilege leakage.
+
+## Querying app-scoped RBAC claims
+
+Send the user's Bearer token to `GET /oauth/userinfo` (or `POST /oauth/userinfo`) with either an `X-App-Id` header or an `app_id` query parameter:
+
+```bash
+curl -X GET https://iam.hnamhocit.workers.dev/oauth/userinfo \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "X-App-Id: your-app-id"
+```
+
+If both `X-App-Id` and `?app_id=` are supplied, they must match; otherwise the server responds with `401 invalid_token`.
+
+```json
+{
+  "sub": "9f1c2a70-4b3e-4e92-a81c-7e2d5a0b31f4",
+  "email": "developer@vntez.net",
+  "email_verified": true,
+  "name": "VNTEZ Developer",
+  "avatar": null,
+  "picture": null,
+  "app_id": "your-app-id",
+  "roles": ["member"],
+  "permissions": ["storage.upload"]
+}
+```

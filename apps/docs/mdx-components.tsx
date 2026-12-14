@@ -1,0 +1,20 @@
+import defaultMdxComponents from "fumadocs-ui/mdx";
+import { Callout } from "fumadocs-ui/components/callout";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { Mermaid } from "@/components/diagrams/Mermaid";
+
+export function getMDXComponents(
+  components?: Record<string, unknown>
+) {
+  return {
+    ...defaultMdxComponents,
+    Callout,
+    Step,
+    Steps,
+    Tab,
+    Tabs,
+    Mermaid,
+    ...components,
+  };
+}

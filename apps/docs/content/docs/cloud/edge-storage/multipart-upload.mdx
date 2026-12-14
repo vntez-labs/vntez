@@ -1,0 +1,25 @@
+---
+title: Multipart Upload
+description: Chunked 4-step multipart upload workflow for large objects.
+---
+
+For large files, coordinate uploads across four endpoints documented in the [Edge Storage API Reference](/api-reference/edge-storage):
+
+<Steps>
+
+<Step>
+### Create multipart session
+Call `POST /upload/multipart/create` to obtain an `uploadId` and target object `key`.
+</Step>
+
+<Step>
+### Upload individual parts
+Stream each chunk via `PUT /upload/multipart/upload-part` and record the returned `etag` and `partNumber`.
+</Step>
+
+<Step>
+### Complete or abort
+Finalize the object with `POST /upload/multipart/complete` using the ordered parts list, or release unfinished storage with `POST /upload/multipart/abort`.
+</Step>
+
+</Steps>

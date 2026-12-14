@@ -1,0 +1,28 @@
+---
+title: Web Application Authentication
+description: End-to-end guide for integrating VNTEZ IAM OAuth 2.0 PKCE into a web application.
+---
+
+This guide walks through a complete browser sign-in flow using standard Web Crypto and `fetch` APIs.
+
+<Steps>
+
+<Step>
+### Start the authorization redirect
+
+Store the generated `code_verifier` and random `state` in short-lived `sessionStorage` or an `HttpOnly` cookie, then redirect the browser to `https://iam.hnamhocit.workers.dev/oauth/authorize` with `response_type=code`, `client_id`, `redirect_uri`, `code_challenge`, `code_challenge_method=S256`, and `state`.
+</Step>
+
+<Step>
+### Validate state and exchange code
+
+On your callback route, verify that the returned `state` matches the stored value, then exchange `code` + `code_verifier` at `POST /oauth/token`.
+</Step>
+
+<Step>
+### Fetch profile and app-scoped roles
+
+Call `GET /oauth/userinfo` with `Authorization: Bearer <access_token>` and `X-App-Id: <your-app-id>` to resolve the user's profile and application-specific permissions.
+</Step>
+
+</Steps>

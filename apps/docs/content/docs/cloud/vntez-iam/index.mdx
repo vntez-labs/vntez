@@ -1,0 +1,39 @@
+---
+title: Introduction to VNTEZ IAM
+description: Centralized OAuth 2.0 PKCE (S256) authentication, OpenID Connect discovery, and application-scoped RBAC.
+---
+
+VNTEZ IAM provides centralized authentication and per-application authorization across the VNTEZ ecosystem. Applications integrate using standard OAuth 2.0 Authorization Code with **PKCE (`S256`)** — no proprietary client SDK is required.
+
+## Authentication lifecycle
+
+Binding each authorization code to a client-generated `code_verifier` mitigates authorization-code interception attacks for browser and mobile clients.
+
+<Mermaid
+  caption="OAuth 2.0 Authorization Code + PKCE (S256) Sequence"
+  chart={`sequenceDiagram
+  autonumber
+  participant App as Client App / Browser
+  participant IAM as VNTEZ IAM Worker
+  participant UI as VNTEZ Auth UI
+
+  Note over App: Generate code_verifier &<br/>code_challenge = BASE64URL(SHA256)
+  App->>IAM: GET /oauth/authorize?client_id&code_challenge&code_challenge_method=S256
+  IAM-->>UI: 302 Redirect to login & consent
+  UI-->>App: Redirect to redirect_uri?code=AUTH_CODE&state=...
+  App->>IAM: POST /oauth/token (grant_type=authorization_code, code, code_verifier)
+  IAM-->>App: 200 OK { access_token, token_type: "Bearer", expires_in, scope }
+  App->>IAM: GET /oauth/userinfo (Authorization: Bearer + X-App-Id)
+  IAM-->>App: 200 OK { sub, email, name, roles, permissions }
+`}
+/>
+
+<Callout type="info" title="Verified backend capabilities">
+  VNTEZ IAM currently supports `grant_type=authorization_code` with `code_challenge_method=S256`. Confidential server-side clients may additionally authenticate with `client_secret` via form body or HTTP Basic auth.
+</Callout>
+
+## Where to go next
+
+- Follow the [Quickstart](/docs/cloud/vntez-iam/quickstart) to register an application and exchange your first authorization code.
+- Understand [Sessions & Tokens](/docs/cloud/vntez-iam/sessions-tokens) and [Roles & Permissions](/docs/cloud/vntez-iam/roles-permissions).
+- Explore schemas and test requests in the [VNTEZ IAM API Reference](/api-reference/vntez-iam).

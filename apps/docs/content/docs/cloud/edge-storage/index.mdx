@@ -1,0 +1,22 @@
+---
+title: Edge Storage Overview
+description: S3-compatible object upload and 4-step multipart lifecycle API backed by Cloudflare R2 and authenticated with VNTEZ IAM.
+---
+
+VNTEZ Edge Storage exposes a Cloudflare R2-backed HTTP upload service authenticated with VNTEZ IAM Bearer tokens (`iamToken`).
+
+## Upload lifecycle
+
+<Mermaid
+  caption="Edge Storage Multipart Upload Lifecycle"
+  chart={`flowchart LR
+  A[1. POST /upload/multipart/create] --> B[2. PUT /upload/multipart/upload-part]
+  B --> C{All parts uploaded?}
+  C -->|Yes| D[3. POST /upload/multipart/complete]
+  C -->|Abort| E[POST /upload/multipart/abort]
+`}
+/>
+
+- Use [Single Upload](/docs/cloud/edge-storage/single-upload) for direct binary or `multipart/form-data` uploads.
+- Use [Multipart Upload](/docs/cloud/edge-storage/multipart-upload) for large files requiring chunked transfer.
+- Inspect all schemas and test requests in the [Edge Storage API Reference](/api-reference/edge-storage).
