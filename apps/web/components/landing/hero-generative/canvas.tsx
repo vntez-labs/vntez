@@ -13,19 +13,7 @@ import {
   HERO_VERTEX_SHADER,
 } from "@/components/landing/hero-generative/shaders"
 import { HeroStaticFallback } from "@/components/landing/hero-generative/static-fallback"
-
-function supportsWebGL(): boolean {
-  if (typeof window === "undefined") return false
-  try {
-    const canvas = document.createElement("canvas")
-    return Boolean(
-      window.WebGLRenderingContext &&
-        (canvas.getContext("webgl2") || canvas.getContext("webgl"))
-    )
-  } catch {
-    return false
-  }
-}
+import { supportsWebGL } from "@/components/landing/hero-generative/webgl-support"
 
 export default function HeroGenerativeCanvas() {
   const containerRef = useRef<HTMLDivElement>(null)

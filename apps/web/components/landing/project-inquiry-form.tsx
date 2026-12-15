@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useLocale } from "next-intl"
 import { Link } from "@/i18n/navigation"
 import { CONTACT_DETAILS } from "@/lib/contact-config"
+import { InquiryInput, InquirySelect } from "@/components/landing/project-inquiry-fields"
 
 export function ProjectInquiryForm() {
   const locale = useLocale()
@@ -135,122 +136,19 @@ export function ProjectInquiryForm() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground" htmlFor="inq-name">
-            {isEn ? "Full name *" : "Họ và tên *"}
-          </label>
-          <input
-            id="inq-name"
-            type="text"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={isEn ? "Nguyen Van A" : "Nguyễn Văn A"}
-            className={inputClass}
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground" htmlFor="inq-company">
-            {isEn ? "Company (optional)" : "Đơn vị / Công ty (tuỳ chọn)"}
-          </label>
-          <input
-            id="inq-company"
-            type="text"
-            value={company}
-            onChange={(e) => setCompany(e.target.value)}
-            className={inputClass}
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground" htmlFor="inq-email">
-            Email *
-          </label>
-          <input
-            id="inq-email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@company.com"
-            className={inputClass}
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground" htmlFor="inq-phone">
-            {isEn ? "Phone / Zalo (optional)" : "Số điện thoại / Zalo (tuỳ chọn)"}
-          </label>
-          <input
-            id="inq-phone"
-            type="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            className={inputClass}
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground" htmlFor="inq-category">
-            {isEn ? "Project category *" : "Nhóm dịch vụ *"}
-          </label>
-          <select
-            id="inq-category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className={inputClass}
-          >
-            {categories.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground" htmlFor="inq-preferred">
-            {isEn ? "Preferred contact method" : "Kênh phản hồi ưu tiên"}
-          </label>
-          <select
-            id="inq-preferred"
-            value={preferredContact}
-            onChange={(e) => setPreferredContact(e.target.value)}
-            className={inputClass}
-          >
-            <option value="zalo">Zalo (0335574737)</option>
-            <option value="email">Email</option>
-            <option value="phone">{isEn ? "Phone" : "Điện thoại"}</option>
-            <option value="facebook">Facebook</option>
-          </select>
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground" htmlFor="inq-budget">
-            {isEn ? "Estimated budget (optional)" : "Ngân sách dự kiến (tuỳ chọn)"}
-          </label>
-          <input
-            id="inq-budget"
-            type="text"
-            value={budget}
-            onChange={(e) => setBudget(e.target.value)}
-            className={inputClass}
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground" htmlFor="inq-timeline">
-            {isEn ? "Expected timeline (optional)" : "Thời gian dự kiến (tuỳ chọn)"}
-          </label>
-          <input
-            id="inq-timeline"
-            type="text"
-            value={timeline}
-            onChange={(e) => setTimeline(e.target.value)}
-            className={inputClass}
-          />
-        </div>
+        <InquiryInput id="inq-name" label={isEn ? "Full name *" : "Họ và tên *"} value={name} onChange={setName} inputClass={inputClass} required placeholder={isEn ? "Nguyen Van A" : "Nguyễn Văn A"} />
+        <InquiryInput id="inq-company" label={isEn ? "Company (optional)" : "Đơn vị / Công ty (tuỳ chọn)"} value={company} onChange={setCompany} inputClass={inputClass} />
+        <InquiryInput id="inq-email" label="Email *" value={email} onChange={setEmail} inputClass={inputClass} type="email" required placeholder="name@company.com" />
+        <InquiryInput id="inq-phone" label={isEn ? "Phone / Zalo (optional)" : "Số điện thoại / Zalo (tuỳ chọn)"} value={phone} onChange={setPhone} inputClass={inputClass} type="tel" />
+        <InquirySelect id="inq-category" label={isEn ? "Project category *" : "Nhóm dịch vụ *"} value={category} onChange={setCategory} inputClass={inputClass} options={categories} />
+        <InquirySelect id="inq-preferred" label={isEn ? "Preferred contact method" : "Kênh phản hồi ưu tiên"} value={preferredContact} onChange={setPreferredContact} inputClass={inputClass} options={[
+          { value: "zalo", label: "Zalo (0335574737)" },
+          { value: "email", label: "Email" },
+          { value: "phone", label: isEn ? "Phone" : "Điện thoại" },
+          { value: "facebook", label: "Facebook" },
+        ]} />
+        <InquiryInput id="inq-budget" label={isEn ? "Estimated budget (optional)" : "Ngân sách dự kiến (tuỳ chọn)"} value={budget} onChange={setBudget} inputClass={inputClass} />
+        <InquiryInput id="inq-timeline" label={isEn ? "Expected timeline (optional)" : "Thời gian dự kiến (tuỳ chọn)"} value={timeline} onChange={setTimeline} inputClass={inputClass} />
       </div>
 
       <div className="space-y-1.5">

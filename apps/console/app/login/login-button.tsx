@@ -1,37 +1,41 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { KeyRound, ArrowRight, Loader2 } from "lucide-react";
+import { useState } from "react"
+import { ArrowRight, KeyRound, Loader2 } from "lucide-react"
 
 export function LoginButton() {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false)
 
-  const handleSignIn = async () => {
+  const handleSignIn = () => {
     try {
-      setIsLoading(true);
-      window.location.assign(`/api/auth/login${window.location.search}`);
+      setIsLoading(true)
+      window.location.assign(`/api/auth/login${window.location.search}`)
     } catch (err) {
-      console.error("VNTEZ IAM sign in failed:", err);
-      setIsLoading(false);
+      console.error("VNTEZ IAM sign in failed:", err)
+      setIsLoading(false)
     }
-  };
+  }
 
   return (
     <button
       type="button"
       onClick={handleSignIn}
       disabled={isLoading}
-      className="w-full h-12 rounded-xl bg-[#E5484D] hover:bg-[#BE3038] disabled:opacity-75 text-white font-semibold text-sm flex items-center justify-between px-6 transition-colors cursor-pointer shadow-xs group"
+      className="group flex h-11 w-full cursor-pointer items-center justify-between rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-70"
     >
-      <div className="flex items-center gap-3">
+      <span className="flex items-center gap-2.5">
         {isLoading ? (
-          <Loader2 className="size-4.5 shrink-0 animate-spin" />
+          <Loader2 className="size-4 shrink-0 animate-spin" />
         ) : (
-          <KeyRound className="size-4.5 shrink-0" />
+          <KeyRound className="size-4 shrink-0" />
         )}
-        <span>{isLoading ? "Redirecting to VNTEZ IAM..." : "Sign in with VNTEZ IAM"}</span>
-      </div>
-      <ArrowRight className="size-4.5 shrink-0 transition-transform group-hover:translate-x-1" />
+        <span>
+          {isLoading
+            ? "Redirecting to VNTEZ IAM..."
+            : "Continue with VNTEZ IAM"}
+        </span>
+      </span>
+      <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
     </button>
-  );
+  )
 }

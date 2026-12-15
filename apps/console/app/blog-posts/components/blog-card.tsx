@@ -39,10 +39,10 @@ export function BlogCard({ post, onEdit, onDelete }: BlogCardProps) {
             </>
           ) : (
             <div
-              className="relative flex h-full w-full items-center justify-center text-white/90 shadow-2xs"
+              className="relative flex h-full w-full items-center justify-center text-white shadow-2xs"
               style={{ backgroundColor: post.color || "#E5484D" }}
             >
-              <Newspaper className="h-10 w-10 opacity-70" />
+              <Newspaper className="h-10 w-10" />
               <div className="pointer-events-none absolute inset-0 bg-black/20" />
             </div>
           )}
@@ -50,7 +50,7 @@ export function BlogCard({ post, onEdit, onDelete }: BlogCardProps) {
           {/* Badges embedded directly inside thumbnail */}
           <div className="pointer-events-none absolute top-2.5 right-2.5 left-2.5 z-10 flex items-center justify-between gap-2">
             {post.category ? (
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-white shadow-xs backdrop-blur-md">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-white/30 bg-black/75 px-2.5 py-1 text-xs font-semibold text-white shadow-xs backdrop-blur-md">
                 <span
                   className="size-1.5 rounded-full"
                   style={{ backgroundColor: post.color || "#E5484D" }}
@@ -62,7 +62,7 @@ export function BlogCard({ post, onEdit, onDelete }: BlogCardProps) {
             )}
 
             <span
-              className={`inline-flex items-center rounded-lg px-2 py-0.5 text-[10px] font-semibold shadow-xs backdrop-blur-md ${
+              className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold shadow-xs backdrop-blur-md ${
                 post.status === "published"
                   ? "border border-emerald-400/30 bg-emerald-600/90 text-white"
                   : "border border-white/20 bg-black/60 text-zinc-300"
@@ -78,13 +78,13 @@ export function BlogCard({ post, onEdit, onDelete }: BlogCardProps) {
           <h3 className="line-clamp-2 font-display text-sm font-bold text-foreground">
             {post.title}
           </h3>
-          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-secondary-foreground">
             {post.excerpt}
           </p>
         </div>
 
         {/* Author & Date */}
-        <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-2 text-[13px] text-secondary-foreground">
           <span>{post.author}</span>
           <span>•</span>
           <span>{post.date}</span>
@@ -94,7 +94,7 @@ export function BlogCard({ post, onEdit, onDelete }: BlogCardProps) {
       {/* Footer: Live Stats & Actions */}
       <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs">
         {/* Real counts: Views, Likes, Comments */}
-        <div className="flex items-center gap-3 font-mono text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-3 font-mono text-[13px] text-secondary-foreground tabular-nums">
           <span className="flex items-center gap-1" title="Lượt xem">
             <Eye className="h-3 w-3 text-cyan-600 dark:text-cyan-400" />
             <span>{post.viewsCount || 0}</span>
@@ -115,7 +115,8 @@ export function BlogCard({ post, onEdit, onDelete }: BlogCardProps) {
             href={getPublicBlogPostUrl(post.slug)}
             target="_blank"
             rel="noreferrer"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+            aria-label={`Xem bài viết ${post.title} trên cổng thông tin`}
+            className="flex size-9 items-center justify-center rounded-md text-secondary-foreground hover:bg-muted hover:text-foreground"
             title="Xem bài viết trên Web Portal"
           >
             <ExternalLink className="h-3.5 w-3.5" />
@@ -124,7 +125,7 @@ export function BlogCard({ post, onEdit, onDelete }: BlogCardProps) {
             variant="ghost"
             size="sm"
             onClick={() => onEdit(post)}
-            className="h-7 w-7 rounded-lg p-0 text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="size-9 rounded-md p-0 text-secondary-foreground hover:bg-muted hover:text-foreground"
             title="Sửa bài viết"
           >
             <Edit2 className="h-3.5 w-3.5" />
@@ -133,7 +134,7 @@ export function BlogCard({ post, onEdit, onDelete }: BlogCardProps) {
             variant="ghost"
             size="sm"
             onClick={() => onDelete(post.slug)}
-            className="h-7 w-7 rounded-lg p-0 text-rose-500 hover:bg-rose-500/10 hover:text-rose-600"
+            className="size-9 rounded-md p-0 text-destructive hover:bg-destructive/10"
             title="Xóa bài viết"
           >
             <Trash2 className="h-3.5 w-3.5" />

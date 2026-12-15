@@ -13,6 +13,18 @@
   --vntez-palette-gray-500: #71717a;
   --vntez-palette-gray-600: #52525b;
   --vntez-palette-gray-900: #171717;
+  /* Achromatic neutral ramp for operational surfaces. */
+  --vntez-palette-neutral-50: #fafafa;
+  --vntez-palette-neutral-100: #f4f4f5;
+  --vntez-palette-neutral-200: #e4e4e7;
+  --vntez-palette-neutral-300: #d4d4d8;
+  --vntez-palette-neutral-400: #a1a1aa;
+  --vntez-palette-neutral-500: #71717a;
+  --vntez-palette-neutral-600: #52525b;
+  --vntez-palette-neutral-700: #3f3f46;
+  --vntez-palette-neutral-800: #27272a;
+  --vntez-palette-neutral-900: #18181b;
+  --vntez-palette-neutral-950: #09090b;
   --vntez-palette-blue-600: #0078d4;
   --vntez-palette-blue-400: #60a5fa;
   --vntez-palette-dark-bg: #0d1117;

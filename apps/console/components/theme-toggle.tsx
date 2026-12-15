@@ -1,36 +1,32 @@
-"use client";
+"use client"
 
-import React, { useEffect, useState } from "react";
-import { useTheme } from "next-themes";
-import { Sun, Moon } from "lucide-react";
+import React, { useEffect, useState } from "react"
+import { useTheme } from "next-themes"
+import { Moon, Sun } from "lucide-react"
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    setMounted(true)
+  }, [])
 
   if (!mounted) {
-    return <div className="h-9 w-9 rounded-xl" />;
+    return <div className="size-8 rounded-lg" />
   }
 
-  const isDark = theme === "dark";
+  const isDark = resolvedTheme === "dark"
 
   return (
     <button
       type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      title={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      aria-label="Toggle light/dark theme"
-      className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-100/80 dark:bg-zinc-800/80 text-foreground transition-all hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80 cursor-pointer shadow-xs"
+      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
     >
-      {isDark ? (
-        <Sun className="h-4 w-4 text-amber-400 transition-transform duration-200 rotate-0 hover:rotate-45" />
-      ) : (
-        <Moon className="h-4 w-4 text-zinc-700 transition-transform duration-200 rotate-0 hover:-rotate-12" />
-      )}
+      {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
     </button>
-  );
+  )
 }

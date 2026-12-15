@@ -27,9 +27,13 @@ function DashboardContent() {
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let active = true
+    const controller = new AbortController()
     setError(false)
     api
-      .get<DashboardStats & { success: boolean }>("/api/dashboard/stats")
+      .get<DashboardStats & { success: boolean }>("/api/dashboard/stats", {
+        signal: controller.signal,
+        silent: true,
+      })
       .then((data) => {
         if (!active) return
         if (data.success) {
@@ -43,12 +47,13 @@ function DashboardContent() {
       })
     return () => {
       active = false
+      controller.abort()
     }
   }, [attempt])
 
   return (
-    <div className="w-full max-w-7xl max-w-full min-w-0 space-y-6">
-      <DashboardHeader stats={stats} />
+    <div className="w-full min-w-0 space-y-6">
+      <DashboardHeader />
       {error ? (
         <div role="alert" className="console-panel p-5">
           <p>Unable to load overview data.</p>

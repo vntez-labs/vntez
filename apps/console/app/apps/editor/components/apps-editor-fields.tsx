@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React from "react";
 import { CustomSelect } from "@workspace/ui/components/custom-select";
 import type { AppItem } from "@workspace/ui/lib/content-types";
@@ -58,7 +60,7 @@ export function AppsEditorFields({
           <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
             Mã định danh (ID / Slug)
           </label>
-          <input
+          <Input
             type="text"
             placeholder="slug-ung-dung"
             value={id}
@@ -72,7 +74,7 @@ export function AppsEditorFields({
           <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
             Phân loại danh mục
           </label>
-          <input
+          <Input
             type="text"
             placeholder="VD: Lưu trữ đối tượng, POS..."
             value={category}
@@ -86,13 +88,13 @@ export function AppsEditorFields({
             Màu sắc nhận diện
           </label>
           <div className="flex items-center gap-2.5 pt-1">
-            <input
+            <Input
               type="color"
               value={color}
               onChange={(e) => setColor(e.target.value)}
               className="h-8 w-10 rounded-lg cursor-pointer border-0 bg-transparent"
             />
-            <input
+            <Input
               type="text"
               value={color}
               onChange={(e) => setColor(e.target.value)}
@@ -108,7 +110,7 @@ export function AppsEditorFields({
           <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
             Website Trực tiếp (Live Website URL)
           </label>
-          <input
+          <Input
             type="text"
             value={ctaLink}
             placeholder="https://solotype.vntez.com (hoặc để trống)"

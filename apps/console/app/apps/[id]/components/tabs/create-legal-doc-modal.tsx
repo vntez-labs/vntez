@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useState } from "react";
 import { IconPlus, IconX, IconScale } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
@@ -78,7 +80,7 @@ export function CreateLegalDocModal({ isOpen, onClose, onAddDoc }: CreateLegalDo
             <label className="block text-xs font-semibold text-foreground mb-1">
               Tiêu đề Văn bản
             </label>
-            <input
+            <Input
               type="text"
               placeholder="ví dụ: Cam kết Chất lượng Dịch vụ (SLA)"
               value={title}
@@ -93,7 +95,7 @@ export function CreateLegalDocModal({ isOpen, onClose, onAddDoc }: CreateLegalDo
               <label className="block text-xs font-semibold text-foreground mb-1">
                 Slug (Đường dẫn)
               </label>
-              <input
+              <Input
                 type="text"
                 placeholder="sla / dpa / cookies"
                 value={slug}
@@ -106,7 +108,7 @@ export function CreateLegalDocModal({ isOpen, onClose, onAddDoc }: CreateLegalDo
               <label className="block text-xs font-semibold text-foreground mb-1">
                 Phiên bản
               </label>
-              <input
+              <Input
                 type="text"
                 value={version}
                 onChange={(e) => setVersion(e.target.value)}
@@ -119,7 +121,7 @@ export function CreateLegalDocModal({ isOpen, onClose, onAddDoc }: CreateLegalDo
             <label className="block text-xs font-semibold text-foreground mb-1">
               Ngày Hiệu lực
             </label>
-            <input
+            <Input
               type="text"
               value={effectiveDate}
               onChange={(e) => setEffectiveDate(e.target.value)}

@@ -1,10 +1,36 @@
-"use client";
+"use client"
 
-import React from "react";
-import { Search, Ban, CheckCircle, UserPlus, Trash2, Mail, Link as LinkIcon } from "lucide-react";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
-import { useTelebotStore } from "../telebot-store";
+
+import { Input } from "@workspace/ui/components/input"
+import { useMemo } from "react"
+import { createColumnHelper, createSortedRowModel, rowSortingFeature, tableFeatures, useTable } from "@tanstack/react-table"
+import { Ban, CheckCircle, Mail, Search, Trash2, UserPlus } from "lucide-react"
+import { Badge } from "@workspace/ui/components/badge"
+import { Button } from "@workspace/ui/components/button"
+import { ConsoleStatus, type ConsoleStatusTone } from "@/components/console-status"
+import { useTelebotStore } from "../telebot-store"
+import { DataTable, DataTableSortHeader } from "@workspace/ui/components/data-table"
+import type { TelegramSubscriber } from "../telebot-types"
+
+const subscriberTableFeatures = tableFeatures({ rowSortingFeature, sortedRowModel: createSortedRowModel() })
+const subscriberColumn = createColumnHelper<typeof subscriberTableFeatures, TelegramSubscriber>()
+
+function formatJoinedAt(value: string) {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? "Unknown"
+    : date.toLocaleDateString("en-US", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+}
+
+const statusLabels = {
+  active: { label: "Active", tone: "success" },
+  blocked: { label: "Blocked", tone: "danger" },
+  pending: { label: "Pending", tone: "warning" },
+} satisfies Record<string, { label: string; tone: ConsoleStatusTone }>
 
 export function SubscribersTable() {
   const {
@@ -14,172 +40,122 @@ export function SubscribersTable() {
     toggleBlockSubscriber,
     openAddModal,
     deleteSubscriber,
-  } = useTelebotStore();
-
-  const filtered = subscribers.filter((s) => {
-    const q = searchQuery.toLowerCase();
-    return (
-      s.chat_id.toString().includes(q) ||
-      (s.email && s.email.toLowerCase().includes(q)) ||
-      (s.username && s.username.toLowerCase().includes(q)) ||
-      (s.first_name && s.first_name.toLowerCase().includes(q))
-    );
-  });
+    isLoading,
+  } = useTelebotStore()
+  const query = searchQuery.trim().toLowerCase()
+  const filtered = useMemo(() => subscribers.filter((subscriber) =>
+    [
+      String(subscriber.chat_id),
+      subscriber.email,
+      subscriber.username,
+      subscriber.first_name,
+      subscriber.user_id,
+    ].some((value) => value?.toLowerCase().includes(query)),
+  ), [query, subscribers])
+  const columns = useMemo(() => subscriberColumn.columns([
+    subscriberColumn.accessor("email", {
+      header: ({ column }) => <DataTableSortHeader column={column} label="Account" />,
+      cell: ({ row }) => (
+        <div className="flex min-w-0 items-start gap-2.5">
+          <Mail className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="max-w-64 truncate text-sm font-medium text-foreground">{row.original.email || "No email"}</p>
+            <p className="max-w-64 truncate text-[13px] text-secondary-foreground">{row.original.first_name || "Telegram account"}</p>
+            <p className="mt-0.5 font-mono text-[13px] text-secondary-foreground md:hidden">Chat ID: {row.original.chat_id}</p>
+          </div>
+        </div>
+      ),
+    }),
+    subscriberColumn.accessor("chat_id", {
+      header: ({ column }) => <DataTableSortHeader column={column} label="Chat ID" />,
+      cell: ({ getValue }) => <span className="font-mono text-[13px] text-foreground tabular-nums">{getValue()}</span>,
+    }),
+    subscriberColumn.accessor((subscriber) => subscriber.username || subscriber.first_name || "", {
+      id: "telegramUser",
+      header: ({ column }) => <DataTableSortHeader column={column} label="Telegram user" />,
+      cell: ({ row }) => <div><p className="text-sm font-medium text-foreground">{row.original.first_name || "Unknown"}</p><p className="text-[13px] text-secondary-foreground">{row.original.username ? `@${row.original.username}` : "No username"}</p></div>,
+    }),
+    subscriberColumn.accessor((subscriber) => subscriber.user_id || "", {
+      id: "iamAccount",
+      header: ({ column }) => <DataTableSortHeader column={column} label="IAM account" />,
+      cell: ({ getValue }) => <span className="max-w-48 break-all font-mono text-[13px] text-foreground">{getValue() || "Not linked"}</span>,
+    }),
+    subscriberColumn.accessor("joined_at", {
+      header: ({ column }) => <DataTableSortHeader column={column} label="Joined" />,
+      cell: ({ getValue }) => <span className="whitespace-nowrap text-[13px] text-secondary-foreground tabular-nums">{formatJoinedAt(getValue())}</span>,
+    }),
+    subscriberColumn.accessor("status", {
+      header: ({ column }) => <DataTableSortHeader column={column} label="Status" />,
+      cell: ({ getValue }) => { const status = statusLabels[getValue()]; return <ConsoleStatus tone={status.tone}>{status.label}</ConsoleStatus> },
+    }),
+    subscriberColumn.display({
+      id: "actions",
+      header: "Actions",
+      enableSorting: false,
+      cell: ({ row }) => {
+        const subscriber = row.original
+        const isActive = subscriber.status === "active"
+        return (
+          <div className="flex min-w-24 items-center justify-end gap-1">
+            <Button type="button" variant="ghost" size="icon" aria-label={isActive ? "Block subscriber" : "Unblock subscriber"} title={isActive ? "Block subscriber" : "Unblock subscriber"} onClick={() => toggleBlockSubscriber(subscriber.chat_id)} className="size-9 text-secondary-foreground">
+              {isActive ? <Ban className="size-4" aria-hidden="true" /> : <CheckCircle className="size-4" aria-hidden="true" />}
+            </Button>
+            <Button type="button" variant="ghost" size="icon" aria-label="Delete subscriber" title="Delete subscriber" onClick={() => deleteSubscriber(subscriber.chat_id)} className="size-9 text-destructive"><Trash2 className="size-4" aria-hidden="true" /></Button>
+          </div>
+        )
+      },
+    }),
+  ]), [deleteSubscriber, toggleBlockSubscriber])
+  const table = useTable({ features: subscriberTableFeatures, columns, data: filtered, getRowId: (subscriber) => String(subscriber.chat_id) })
 
   return (
-    <div className="space-y-3">
-      {/* Search & Actions Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-4 rounded-2xl shadow-xs border border-border">
+    <section className="console-panel" aria-labelledby="subscribers-heading">
+      <div className="flex flex-col justify-between gap-3 border-b border-border p-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-2.5">
-          <h4 className="text-sm font-bold text-foreground">Subscribers List</h4>
-          <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-mono font-semibold text-foreground">
-            {filtered.length}
-          </span>
+          <h2 id="subscribers-heading">Subscriber directory</h2>
+          <Badge variant="outline" className="font-mono text-[13px] tabular-nums">
+            {filtered.length.toLocaleString("en-US")}
+          </Badge>
         </div>
 
-        <div className="flex items-center gap-2.5 w-full sm:w-auto">
-          <div className="relative flex-1 sm:w-64">
-            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-            <input
-              type="text"
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <div className="relative min-w-0 flex-1 sm:w-72 sm:flex-none">
+            <label className="sr-only" htmlFor="subscriber-search">
+              Search subscribers
+            </label>
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              id="subscriber-search"
+              type="search"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by email, Chat ID, username..."
-              className="w-full h-9 pl-8 pr-3 rounded-xl bg-card border border-input shadow-2xs text-xs text-foreground outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary placeholder:text-muted-foreground/60 transition-all"
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Email, account ID, or Chat ID"
+              className="h-9 w-full rounded-md border border-input bg-background pr-3 pl-9 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
             />
           </div>
-
-          <Button
-            size="sm"
-            onClick={openAddModal}
-            className="h-9 px-3.5 rounded-xl text-xs font-semibold gap-1.5 shadow-xs cursor-pointer shrink-0"
-          >
-            <UserPlus className="h-4 w-4" />
-            <span>Add Subscriber</span>
+          <Button size="sm" onClick={openAddModal} className="h-9 shrink-0 gap-1.5">
+            <UserPlus className="size-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Add subscriber</span>
+            <span className="sm:hidden">Add</span>
           </Button>
         </div>
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto rounded-2xl bg-card shadow-xs border border-border">
-        {filtered.length === 0 ? (
-          <div className="py-12 text-center text-xs text-muted-foreground space-y-2">
-            <p className="font-semibold text-foreground">No subscribers registered for notifications yet.</p>
-            <p className="text-[11px] text-muted-foreground max-w-md mx-auto">
-              Users can click the Deep Link above or send{" "}
-              <code className="px-1.5 py-0.5 rounded bg-muted font-mono text-[10px]">/start bind_&lt;user_id&gt;</code>{" "}
-              to{" "}
-              <a
-                href="https://t.me/vntez_bot"
-                target="_blank"
-                rel="noreferrer"
-                className="text-primary hover:underline font-semibold"
-              >
-                @vntez_bot
-              </a>{" "}
-              on Telegram to automatically connect their account.
-            </p>
+      <DataTable
+        table={table}
+        label="Subscriber directory"
+        isLoading={isLoading}
+        emptyState={(
+          <div className="space-y-1 px-5 py-10 text-center">
+            <p className="text-sm font-medium text-foreground">{subscribers.length ? "No matching subscribers" : "No subscribers yet"}</p>
+            <p className="text-[13px] text-secondary-foreground">{subscribers.length ? "Change the search terms to find a Telegram account." : "Add a subscriber or connect an account using the Telegram link above."}</p>
           </div>
-        ) : (
-          <table className="w-full text-left border-collapse text-xs 2xl:text-sm">
-            <thead>
-              <tr className="bg-muted/60 text-muted-foreground uppercase font-mono tracking-wider border-b border-border text-[11px] 2xl:text-xs">
-                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Email</th>
-                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Chat ID</th>
-                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Telegram User</th>
-                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Linked Account</th>
-                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Joined</th>
-                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold">Status</th>
-                <th className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {filtered.map((s) => {
-                const isActive = s.status === "active";
-                return (
-                  <tr key={s.chat_id} className="hover:bg-muted/40 transition-colors">
-                    {/* 1. Email */}
-                    <td className="py-2.5 2xl:py-3.5 px-3 2xl:px-4">
-                      <div className="flex items-center gap-1.5 font-semibold text-foreground">
-                        <Mail className="h-3.5 w-3.5 2xl:h-4 2xl:w-4 text-primary shrink-0" />
-                        <span className="font-sans text-xs 2xl:text-sm truncate max-w-[160px] 2xl:max-w-[200px]">{s.email || "No email"}</span>
-                      </div>
-                    </td>
-
-                    {/* 2. Chat ID */}
-                    <td className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 font-mono font-semibold text-foreground text-xs 2xl:text-sm">
-                      {s.chat_id}
-                    </td>
-
-                    {/* 3. Telegram User */}
-                    <td className="py-2.5 2xl:py-3.5 px-3 2xl:px-4 text-foreground">
-                      <div className="font-semibold text-xs 2xl:text-sm">{s.first_name || "Unknown"}</div>
-                      {s.username && (
-                        <div className="text-[11px] 2xl:text-xs font-mono text-muted-foreground">@{s.username}</div>
-                      )}
-                    </td>
-
-                    {/* 4. Linked User ID */}
-                    <td className="py-2.5 2xl:py-3.5 px-3 2xl:px-4">
-                      {s.user_id ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] 2xl:text-xs bg-sky-500/10 text-sky-600 dark:text-sky-400 font-medium">
-                          <LinkIcon className="h-3 w-3" />
-                          {String(s.user_id).slice(0, 8)}...
-                        </span>
-                      ) : (
-                        <span className="text-muted-foreground text-xs italic">No UID</span>
-                      )}
-                    </td>
-
-                    {/* 5. Joined Date */}
-                    <td className="py-3.5 px-4 text-muted-foreground font-mono text-xs">
-                      {new Date(s.joined_at).toLocaleDateString("vi-VN")}
-                    </td>
-
-                    {/* 6. Status */}
-                    <td className="py-3.5 px-4">
-                      <Badge
-                        variant="outline"
-                        className={`text-xs border-0 font-medium px-2 py-0.5 ${
-                          isActive
-                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                            : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
-                        }`}
-                      >
-                        {isActive ? "Active" : "Blocked"}
-                      </Badge>
-                    </td>
-
-                    {/* 7. Actions */}
-                    <td className="py-3.5 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          onClick={() => toggleBlockSubscriber(s.chat_id)}
-                          className={`p-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                            isActive
-                              ? "text-amber-600 hover:bg-amber-500/10"
-                              : "text-emerald-600 hover:bg-emerald-500/10"
-                          }`}
-                          title={isActive ? "Block subscriber" : "Unblock"}
-                        >
-                          {isActive ? <Ban className="h-4 w-4" /> : <CheckCircle className="h-4 w-4" />}
-                        </button>
-                        <button
-                          onClick={() => deleteSubscriber(s.chat_id)}
-                          className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                          title="Delete subscriber from database"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
         )}
-      </div>
-    </div>
-  );
+        tableClassName="min-w-[980px]"
+      />
+    </section>
+  )
 }

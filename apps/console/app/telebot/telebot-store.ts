@@ -1,14 +1,14 @@
 import { create } from "zustand";
 import { api } from "@workspace/ui/lib/api-client";
 import { toast } from "@workspace/ui/components/toaster";
-import type { TelegramSubscriber, WebhookStatus } from "./telebot-types";
+import type { TelegramSubscriber, WorkerHealth } from "./telebot-types";
 
 const TELEBOT_API_URL = process.env.NEXT_PUBLIC_TELEBOT_API_URL || "https://telebot.hnamhocit.workers.dev";
+const TELEBOT_HEALTH_ENDPOINT = `${TELEBOT_API_URL.replace(/\/+$/, "")}/health`;
 
 interface TelebotState {
   subscribers: TelegramSubscriber[];
-  webhook: WebhookStatus | null;
-  botInfo: { id?: number; username?: string; first_name?: string } | null;
+  workerHealth: WorkerHealth;
   isLoading: boolean;
   searchQuery: string;
 
@@ -35,8 +35,11 @@ interface TelebotState {
 
 export const useTelebotStore = create<TelebotState>((set, get) => ({
   subscribers: [],
-  webhook: null,
-  botInfo: null,
+  workerHealth: {
+    status: "loading",
+    checkedAt: null,
+    endpoint: TELEBOT_HEALTH_ENDPOINT,
+  },
   isLoading: true,
   searchQuery: "",
 
@@ -60,24 +63,37 @@ export const useTelebotStore = create<TelebotState>((set, get) => ({
   },
 
   fetchData: async () => {
-    set({ isLoading: true });
+    const previousHealth = get().workerHealth;
+    set({
+      isLoading: true,
+      workerHealth: { ...previousHealth, status: "loading", message: undefined },
+    });
     try {
       await Promise.all([
-        // 1. Fetch webhook status from Cloudflare worker
+        // Check the worker through this Console's server to avoid browser CORS failures.
         api
-          .get<{
-            webhook_info?: WebhookStatus;
-            bot?: { id?: number; username?: string; first_name?: string };
-          }>(`${TELEBOT_API_URL}/api/webhook`)
-          .then((data) => {
-            if (data.webhook_info) {
-              set({
-                webhook: data.webhook_info,
-                botInfo: data.bot || null,
-              });
-            }
+          .get<WorkerHealth>("/api/telebot/health", { silent: true })
+          .then((health) => {
+            set({ workerHealth: health });
           })
-          .catch((err) => console.warn("Telebot worker connection error:", err)),
+          .catch((err: unknown) => {
+            const hasConfirmedHealth =
+              Boolean(previousHealth.checkedAt) &&
+              ["healthy", "stale"].includes(previousHealth.status);
+            const message =
+              err instanceof Error ? err.message : "Health check failed";
+            set({
+              workerHealth: {
+                ...previousHealth,
+                status: hasConfirmedHealth ? "stale" : "failed",
+                message,
+                httpStatus:
+                  typeof err === "object" && err !== null && "status" in err
+                    ? Number(err.status)
+                    : undefined,
+              },
+            });
+          }),
 
         // 2. Fetch subscribers from database API
         get().fetchSubscribers(),
@@ -104,9 +120,16 @@ export const useTelebotStore = create<TelebotState>((set, get) => ({
       .filter((s) => s.status === "active")
       .map((s) => s.chat_id);
 
+    if (activeChatIds.length === 0) {
+      const message = "No active subscribers are available for this broadcast.";
+      set({ isSendingBroadcast: false, broadcastResult: message });
+      toast.error(message);
+      return;
+    }
+
     try {
       await api.post(`${TELEBOT_API_URL}/api/broadcast`, {
-        chat_ids: activeChatIds.length > 0 ? activeChatIds : [9114027704],
+        chat_ids: activeChatIds,
         text: broadcastText,
       });
 

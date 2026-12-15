@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useState } from "react";
 import { X, UserPlus, Send } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
@@ -94,7 +96,7 @@ export function AddSubscriberModal({ isOpen, onClose, onSuccess }: AddSubscriber
             <label className="text-xs font-semibold text-foreground">
               Identifier Email <span className="text-rose-500">*</span>
             </label>
-            <input
+            <Input
               type="email"
               required
               value={email}
@@ -108,7 +110,7 @@ export function AddSubscriberModal({ isOpen, onClose, onSuccess }: AddSubscriber
             <label className="text-xs font-semibold text-foreground">
               Telegram Chat ID <span className="text-rose-500">*</span>
             </label>
-            <input
+            <Input
               type="text"
               required
               value={chatId}
@@ -124,7 +126,7 @@ export function AddSubscriberModal({ isOpen, onClose, onSuccess }: AddSubscriber
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-foreground">Username Telegram</label>
-              <input
+              <Input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -135,7 +137,7 @@ export function AddSubscriberModal({ isOpen, onClose, onSuccess }: AddSubscriber
 
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-foreground">Display Name</label>
-              <input
+              <Input
                 type="text"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}

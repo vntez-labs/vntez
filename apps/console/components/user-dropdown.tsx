@@ -1,28 +1,44 @@
 "use client"
 
-import React, { useState, useRef, useEffect } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useAuthStore } from "@workspace/auth/store"
 import { fixVietnameseEncoding } from "@workspace/auth/encoding"
 import {
+  ChevronDown,
+  ExternalLink,
   LogOut,
   Settings,
-  Users,
-  ChevronDown,
   ShieldCheck,
-  KeyRound,
-  HardDrive,
-  Send,
-  Database,
 } from "lucide-react"
+import { getPortalBaseUrl } from "@/lib/portal-url"
+
+function getInitials(name?: string | null, email?: string | null): string {
+  const source = (name || email || "AD").trim()
+  const parts = source.split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) {
+    return `${parts[0]?.[0] ?? ""}${parts[parts.length - 1]?.[0] ?? ""}`.toUpperCase()
+  }
+  return source.slice(0, 2).toUpperCase()
+}
 
 export function UserDropdown() {
   const { user, logout } = useAuthStore()
   const [isOpen, setIsOpen] = useState(false)
+  const [avatarFailed, setAvatarFailed] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
+  const displayName = fixVietnameseEncoding(user?.name) || "Administrator"
+  const initials = getInitials(displayName, user?.email)
+  const showAvatar = Boolean(user?.avatar && !avatarFailed)
+
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
+    setAvatarFailed(false)
+  }, [user?.avatar])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleClickOutside = (event: MouseEvent) => {
       if (
         dropdownRef.current &&
         !dropdownRef.current.contains(event.target as Node)
@@ -30,18 +46,11 @@ export function UserDropdown() {
         setIsOpen(false)
       }
     }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setIsOpen(false)
-      }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false)
     }
-
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside)
-      document.addEventListener("keydown", handleKeyDown)
-    }
-
+    document.addEventListener("mousedown", handleClickOutside)
+    document.addEventListener("keydown", handleKeyDown)
     return () => {
       document.removeEventListener("mousedown", handleClickOutside)
       document.removeEventListener("keydown", handleKeyDown)
@@ -50,133 +59,99 @@ export function UserDropdown() {
 
   return (
     <div className="relative" ref={dropdownRef}>
-      {/* Avatar Button Trigger */}
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex cursor-pointer items-center gap-2 rounded-full border-0 p-1 pr-2.5 pl-1.5 transition-colors hover:bg-muted"
+        onClick={() => setIsOpen((prev) => !prev)}
+        className="flex h-8 cursor-pointer items-center gap-2 rounded-lg px-1.5 text-left hover:bg-accent"
         aria-expanded={isOpen}
-        aria-haspopup="true"
+        aria-haspopup="menu"
       >
-        {user?.avatar ? (
+        {showAvatar ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={user.avatar}
-            alt={user.name || "User Avatar"}
-            className="h-8 w-8 rounded-full object-cover"
+            src={user?.avatar}
+            alt={displayName}
+            onError={() => setAvatarFailed(true)}
+            className="size-6 rounded-full object-cover ring-1 ring-border"
           />
         ) : (
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20 text-xs font-semibold text-primary">
-            {user?.name ? user.name.slice(0, 2).toUpperCase() : "AD"}
-          </div>
+          <span className="flex size-6 items-center justify-center rounded-full bg-primary/12 text-[11px] font-semibold text-primary">
+            {initials}
+          </span>
         )}
-        <span className="hidden max-w-[120px] truncate text-xs font-semibold text-foreground sm:inline-block">
-          {fixVietnameseEncoding(user?.name) || "Administrator"}
+        <span className="hidden max-w-[120px] truncate text-xs font-medium text-foreground sm:inline">
+          {displayName}
         </span>
         <ChevronDown
-          className={`h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 ${
+          className={`size-3.5 text-muted-foreground transition-transform ${
             isOpen ? "rotate-180" : ""
           }`}
         />
       </button>
 
-      {/* Dropdown Menu with bidirectional IN & OUT animation */}
       <div
-        className={`absolute right-0 z-50 mt-2 w-64 origin-top-right rounded-2xl border border-border bg-card p-1.5 shadow-xl transition-all duration-150 ease-out ${
+        role="menu"
+        className={`absolute right-0 z-50 mt-1.5 w-60 origin-top-right rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg transition-all ${
           isOpen
             ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
             : "pointer-events-none -translate-y-1 scale-95 opacity-0"
         }`}
         inert={!isOpen}
       >
-        {/* User Profile Header */}
-        <div className="border-b border-border px-3.5 py-2.5">
-          <p className="truncate text-xs font-bold text-foreground">
-            {fixVietnameseEncoding(user?.name) || "Administrator"}
+        <div className="border-b border-border px-2.5 py-2">
+          <p className="truncate text-xs font-semibold text-foreground">
+            {displayName}
           </p>
           <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
-            {user?.email || "admin@vntez.com"}
+            {user?.email || "—"}
           </p>
         </div>
 
-        {/* Menu Items */}
         <div className="space-y-0.5 py-1">
           <Link
-            href="/database"
+            href="/settings"
+            role="menuitem"
             onClick={() => setIsOpen(false)}
-            className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
           >
-            <Database className="h-4 w-4 text-primary" />
-            <span>Supabase Database</span>
+            <Settings className="size-3.5" />
+            <span>Account & Session</span>
           </Link>
-
           <Link
             href="/permissions"
+            role="menuitem"
             onClick={() => setIsOpen(false)}
-            className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
           >
-            <KeyRound className="h-4 w-4" />
-            <span>Permissions Matrix</span>
+            <ShieldCheck className="size-3.5" />
+            <span>IAM Permissions</span>
           </Link>
-
-          <Link
-            href="/storage"
+          <a
+            href={getPortalBaseUrl()}
+            target="_blank"
+            rel="noreferrer"
+            role="menuitem"
             onClick={() => setIsOpen(false)}
-            className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
           >
-            <HardDrive className="h-4 w-4" />
-            <span>R2 Storage & Uploads</span>
-          </Link>
-
-          <Link
-            href="/telebot"
-            onClick={() => setIsOpen(false)}
-            className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <Send className="h-4 w-4" />
-            <span>TeleBot Subscribers</span>
-          </Link>
-
-          <Link
-            href="/clients"
-            onClick={() => setIsOpen(false)}
-            className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <ShieldCheck className="h-4 w-4" />
-            <span>OAuth Clients</span>
-          </Link>
-
-          <Link
-            href="/users"
-            onClick={() => setIsOpen(false)}
-            className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <Users className="h-4 w-4" />
-            <span>User Management</span>
-          </Link>
-
-          <Link
-            href="/settings"
-            onClick={() => setIsOpen(false)}
-            className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <Settings className="h-4 w-4" />
-            <span>System Settings</span>
-          </Link>
+            <span className="flex items-center gap-2">
+              <ExternalLink className="size-3.5" />
+              <span>VNTEZ Portal</span>
+            </span>
+          </a>
         </div>
 
-        {/* Logout Section */}
         <div className="border-t border-border pt-1">
           <button
             type="button"
+            role="menuitem"
             onClick={async () => {
               setIsOpen(false)
               await logout()
-              await useAuthStore.getState().logout()
             }}
-            className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10"
+            className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/10"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="size-3.5" />
             <span>Sign out</span>
           </button>
         </div>

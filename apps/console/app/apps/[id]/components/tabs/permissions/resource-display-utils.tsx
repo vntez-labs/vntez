@@ -36,96 +36,55 @@ export function formatResourceName(resource: string): string {
 }
 
 export function getResourceIcon(resource: string): React.ReactNode {
+  const className = "size-4 text-secondary-foreground";
   switch (resource.toLowerCase()) {
     case "oauth_clients":
-      return <KeyRound className="h-4 w-4 text-indigo-500" />;
+      return <KeyRound className={className} />;
     case "tokens":
-      return <Ticket className="h-4 w-4 text-cyan-500" />;
+      return <Ticket className={className} />;
     case "identities":
-      return <Users className="h-4 w-4 text-emerald-500" />;
+      return <Users className={className} />;
     case "audit_logs":
-      return <FileText className="h-4 w-4 text-amber-500" />;
+      return <FileText className={className} />;
     case "security_policies":
-      return <ShieldCheck className="h-4 w-4 text-rose-500" />;
+      return <ShieldCheck className={className} />;
     case "users":
-      return <User className="h-4 w-4 text-blue-500" />;
+      return <User className={className} />;
     case "database":
-      return <Database className="h-4 w-4 text-purple-500" />;
+      return <Database className={className} />;
     case "files":
-      return <FolderArchive className="h-4 w-4 text-sky-500" />;
+      return <FolderArchive className={className} />;
     case "api":
-      return <Network className="h-4 w-4 text-orange-500" />;
+      return <Network className={className} />;
     case "settings":
-      return <Sliders className="h-4 w-4 text-zinc-500" />;
+      return <Sliders className={className} />;
     default:
-      return <Box className="h-4 w-4 text-primary" />;
+      return <Box className={className} />;
   }
 }
 
 export interface ActionTheme {
   category: "CREATE" | "READ" | "UPDATE" | "DELETE";
   subLabel: string;
-  badgeClass: string;
-  activeClass: string;
 }
 
 export function getActionTheme(action: string): ActionTheme {
   switch (action) {
     case "create":
-      return {
-        category: "CREATE",
-        subLabel: "Create",
-        badgeClass: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20",
-        activeClass: "bg-sky-600/90 hover:bg-sky-600 text-white border border-sky-600",
-      };
+      return { category: "CREATE", subLabel: "Create" };
     case "read:self":
-      return {
-        category: "READ",
-        subLabel: "Self",
-        badgeClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
-        activeClass: "bg-emerald-600/90 hover:bg-emerald-600 text-white border border-emerald-600",
-      };
+      return { category: "READ", subLabel: "Self" };
     case "read:all":
-      return {
-        category: "READ",
-        subLabel: "All",
-        badgeClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
-        activeClass: "bg-emerald-700/90 hover:bg-emerald-700 text-white border border-emerald-700",
-      };
+      return { category: "READ", subLabel: "All" };
     case "update:self":
-      return {
-        category: "UPDATE",
-        subLabel: "Self",
-        badgeClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20",
-        activeClass: "bg-amber-600/90 hover:bg-amber-600 text-white border border-amber-600",
-      };
+      return { category: "UPDATE", subLabel: "Self" };
     case "update:all":
-      return {
-        category: "UPDATE",
-        subLabel: "All",
-        badgeClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20",
-        activeClass: "bg-amber-700/90 hover:bg-amber-700 text-white border border-amber-700",
-      };
+      return { category: "UPDATE", subLabel: "All" };
     case "delete:self":
-      return {
-        category: "DELETE",
-        subLabel: "Self",
-        badgeClass: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20",
-        activeClass: "bg-rose-600/90 hover:bg-rose-600 text-white border border-rose-600",
-      };
+      return { category: "DELETE", subLabel: "Self" };
     case "delete:all":
-      return {
-        category: "DELETE",
-        subLabel: "All",
-        badgeClass: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20",
-        activeClass: "bg-rose-700/90 hover:bg-rose-700 text-white border border-rose-700",
-      };
+      return { category: "DELETE", subLabel: "All" };
     default:
-      return {
-        category: "READ",
-        subLabel: action,
-        badgeClass: "bg-primary/10 text-primary border-primary/20",
-        activeClass: "bg-primary/90 hover:bg-primary text-white border border-primary",
-      };
+      return { category: "READ", subLabel: action };
   }
 }

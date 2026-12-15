@@ -1,122 +1,176 @@
-import { VntezLogo } from "@workspace/ui/components/vntez-logo";
-import type { Metadata } from "next";
-import { AlertTriangle } from "lucide-react";
-import { IsometricConsoleArt } from "@/components/isometric-console-art";
-import { LoginButton } from "./login-button";
+import type { Metadata } from "next"
+import {
+  AlertTriangle,
+  AppWindow,
+  BookOpen,
+  Database,
+  ExternalLink,
+  HardDrive,
+  ShieldCheck,
+} from "lucide-react"
+import { VntezLogo } from "@workspace/ui/components/vntez-logo"
+import { ThemeToggle } from "@/components/theme-toggle"
+import { getDocsBaseUrl, getPortalBaseUrl } from "@/lib/portal-url"
+import { LoginButton } from "./login-button"
 
 export const metadata: Metadata = {
-  title: "Sign In | VNTEZ Console",
+  title: "Sign In",
   description: "Authenticate via VNTEZ IAM Single Sign-On",
-};
+}
 
 interface LoginPageProps {
   searchParams: Promise<{
-    error?: string;
-    redirect?: string;
-  }>;
+    error?: string
+    redirect?: string
+  }>
 }
 
+const CONTROL_PLANE_MODULES = [
+  { icon: AppWindow, label: "Applications & OAuth 2.0", code: "/apps" },
+  { icon: ShieldCheck, label: "Root IAM & Permissions", code: "/permissions" },
+  { icon: Database, label: "Postgres & SQL Workbench", code: "/database" },
+  { icon: HardDrive, label: "Cloudflare R2 Storage", code: "/storage" },
+] as const
+
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const { error } = await searchParams;
+  const { error } = await searchParams
+  const docsUrl = getDocsBaseUrl()
+  const portalUrl = getPortalBaseUrl()
 
   return (
-    <div className="min-h-screen w-full flex flex-col lg:flex-row bg-white text-zinc-900 selection:bg-[#E5484D]/15 selection:text-[#E5484D]">
-      {/* Immediate script to enforce light mode on this screen */}
-      <script
-        dangerouslySetInnerHTML={{
-          __html: "document.documentElement.classList.remove('dark');",
-        }}
-      />
-
-      {/* ========================================================================= */}
-      {/* 1. LEFT PANEL: BaaS Server & Pipeline Visual (Narrower, Vector, Sharp)    */}
-      {/* ========================================================================= */}
-      <div className="hidden lg:flex lg:w-[38%] xl:w-[35%] relative min-h-screen bg-[#202023] flex-col justify-between p-8 xl:p-12 text-white border-r border-zinc-900 overflow-hidden">
-        {/* Subtle Ambient Glow behind Graphic */}
+    <div className="grid min-h-screen w-full grid-cols-1 bg-background text-foreground lg:grid-cols-2">
+      {/* Left: Restrained Control Plane Architectural Surface */}
+      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-sidebar p-10 lg:flex xl:p-14">
         <div
-          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-[#E5484D]/10 blur-3xl"
           aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-60"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+            maskImage:
+              "radial-gradient(ellipse 70% 60% at 50% 45%, black 30%, transparent 100%)",
+          }}
         />
 
-        {/* Top Brand Pill */}
-        <div className="relative z-10 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <VntezLogo size={36} />
-            <span className="font-display text-sm font-bold tracking-tight text-white">
-              VNTEZ <span className="text-[#E5484D]">CONSOLE</span>
-            </span>
-          </div>
-
-          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md">
-            BaaS Engine
+        <div className="relative z-10 flex items-center gap-2.5">
+          <VntezLogo size={28} />
+          <span className="font-display text-sm font-semibold tracking-tight text-foreground">
+            VNTEZ{" "}
+            <span className="font-normal text-muted-foreground">Console</span>
           </span>
         </div>
 
-        {/* Center: Vector Isometric BaaS Architecture & Pipeline Graphic */}
-        <div className="relative z-10 my-auto flex items-center justify-center py-6">
-          <IsometricConsoleArt className="w-full max-w-[360px] xl:max-w-[400px] drop-shadow-2xl" />
-        </div>
-
-        {/* Bottom Status Indicator */}
-        <div className="relative z-10 flex items-center justify-between text-xs text-zinc-500 font-mono">
-          <div className="flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-zinc-400">Pipelines Active</span>
-          </div>
-          <span>cluster: HAN-01 / SGN-02</span>
-        </div>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* 2. RIGHT PANEL: Spacious Clean Login Form (Light Mode, Flat, No Border)   */}
-      {/* ========================================================================= */}
-      <div className="w-full lg:w-[62%] xl:w-[65%] flex flex-col justify-between p-8 sm:p-14 lg:p-16 xl:p-24 min-h-screen bg-white">
-        {/* Top Mobile Brand (visible only when left panel is hidden) */}
-        <div className="lg:hidden flex items-center gap-2.5">
-          <VntezLogo size={36} />
-          <span className="font-display text-lg font-bold tracking-tight text-zinc-900">
-            VNTEZ <span className="text-[#E5484D]">CONSOLE</span>
-          </span>
-        </div>
-
-        {/* Desktop spacer when top brand is hidden */}
-        <div className="hidden lg:block" />
-
-        {/* Center: Login Form */}
-        <div className="my-auto py-10 max-w-sm w-full mx-auto space-y-7">
-          <div className="space-y-2">
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900">
-              Sign in
-            </h1>
-            <p className="text-sm text-zinc-500 font-sans">
-              Welcome to the VNTEZ BaaS administration console.
+        <div className="relative z-10 my-auto max-w-md space-y-6 py-10">
+          <div className="space-y-2.5">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-primary">
+              Infrastructure Control Plane
+            </p>
+            <h2 className="font-display text-2xl leading-tight font-semibold tracking-tight text-foreground">
+              Centralized operations for the VNTEZ ecosystem.
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Manage registered applications, OAuth 2.0 PKCE credentials, IAM
+              role matrices, Postgres tables, and R2 object storage from one
+              authenticated workspace.
             </p>
           </div>
 
-          {/* Error Notification */}
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-background/90 backdrop-blur-xs">
+            {CONTROL_PLANE_MODULES.map(({ icon: Icon, label, code }) => (
+              <div
+                key={code}
+                className="flex items-center justify-between gap-3 px-4 py-3"
+              >
+                <span className="flex items-center gap-2.5 text-xs font-medium text-foreground">
+                  <Icon className="size-4 text-muted-foreground" />
+                  <span>{label}</span>
+                </span>
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  {code}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative z-10 flex items-center justify-between text-xs text-muted-foreground">
+          <span>VNTEZ Developer Platform</span>
+          <span className="font-mono">OAuth 2.0 · PKCE</span>
+        </div>
+      </aside>
+
+      {/* Right: Focused Administrator Authentication */}
+      <div className="flex min-h-screen flex-col justify-between bg-background px-6 py-5 sm:px-10 lg:px-14">
+        <header className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 lg:invisible">
+            <VntezLogo size={26} />
+            <span className="font-display text-sm font-semibold tracking-tight text-foreground">
+              VNTEZ{" "}
+              <span className="font-normal text-muted-foreground">Console</span>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <a
+              href={docsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              <BookOpen className="size-3.5 text-primary" />
+              <span>Docs</span>
+            </a>
+            <ThemeToggle />
+          </div>
+        </header>
+
+        <main className="mx-auto my-auto w-full max-w-[360px] space-y-6 py-10">
+          <div className="space-y-2">
+            <span className="console-status" data-tone="info">
+              Administrator SSO
+            </span>
+            <h1 className="pt-1">Sign in to Console</h1>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Access is restricted to root VNTEZ IAM administrators. Continue
+              with your organization identity to open the control plane.
+            </p>
+          </div>
+
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700">
+            <div
+              role="alert"
+              className="rounded-lg border border-destructive/25 bg-destructive/10 p-3.5 text-xs text-destructive"
+            >
               <div className="flex items-start gap-2.5">
-                <AlertTriangle className="size-4 shrink-0 mt-0.5 text-red-600" />
-                <div>
-                  <span className="font-semibold text-red-800">Sign-in failed</span>
-                  <p className="mt-0.5 text-red-600">{error}</p>
+                <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                <div className="min-w-0 space-y-0.5">
+                  <p className="font-semibold">Sign-in failed</p>
+                  <p className="break-words opacity-90">{error}</p>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Primary SSO Action Button with proper padding-x */}
-          <div>
-            <LoginButton />
-          </div>
-        </div>
+          <LoginButton />
 
-        {/* Footer */}
-        <div className="text-xs text-zinc-400 font-mono text-center lg:text-left">
-          VNTEZ Ecosystem &copy; 2026
-        </div>
+          <div className="flex items-center justify-between border-t border-border pt-5 text-xs text-muted-foreground">
+            <span>Looking for public resources?</span>
+            <a
+              href={portalUrl}
+              className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+            >
+              <span>VNTEZ Portal</span>
+              <ExternalLink className="size-3" />
+            </a>
+          </div>
+        </main>
+
+        <footer className="flex items-center justify-between text-xs text-muted-foreground">
+          <span className="font-mono">VNTEZ Ecosystem &copy; 2026</span>
+          <span className="hidden sm:inline">Protected by VNTEZ IAM</span>
+        </footer>
       </div>
     </div>
-  );
+  )
 }

@@ -1,264 +1,86 @@
-"use client";
+"use client"
 
-import React, { useState } from "react";
-import {
-  FileText,
-  Image as ImageIcon,
-  FileArchive,
-  Film,
-  File,
-  Search,
-  Download,
-  Trash2,
-  ExternalLink,
-  Copy,
-  Check,
-  Link as LinkIcon,
-  Loader2,
-} from "lucide-react";
-import { useStorageStore } from "../storage-store";
-import { Skeleton } from "@workspace/ui/components/skeleton";
-import { formatBytes } from "@workspace/ui/lib/formatters";
-import { toast } from "@workspace/ui/components/toaster";
-import type { R2FileItem } from "../storage-types";
+
+import { Input } from "@workspace/ui/components/input"
+import { useCallback, useMemo, useState } from "react"
+import { createColumnHelper, createSortedRowModel, rowSortingFeature, tableFeatures, useTable } from "@tanstack/react-table"
+import { Check, Copy, Download, ExternalLink, File, FileArchive, FileText, Film, Image as ImageIcon, Link as LinkIcon, Loader2, Search, Trash2 } from "lucide-react"
+import { DataTable, DataTableSortHeader } from "@workspace/ui/components/data-table"
+import { toast } from "@workspace/ui/components/toaster"
+import { formatBytes } from "@workspace/ui/lib/formatters"
+import type { R2FileItem } from "../storage-types"
+import { useStorageStore } from "../storage-store"
+
+const filesTableFeatures = tableFeatures({ rowSortingFeature, sortedRowModel: createSortedRowModel() })
+const fileColumn = createColumnHelper<typeof filesTableFeatures, R2FileItem>()
 
 function getFileIcon(type: string) {
-  if (type.startsWith("image/")) return <ImageIcon className="h-4 w-4 text-emerald-500" />;
-  if (type.includes("pdf") || type.includes("text") || type.includes("json"))
-    return <FileText className="h-4 w-4 text-sky-500" />;
-  if (type.includes("zip") || type.includes("tar") || type.includes("gzip"))
-    return <FileArchive className="h-4 w-4 text-amber-500" />;
-  if (type.startsWith("video/")) return <Film className="h-4 w-4 text-purple-500" />;
-  return <File className="h-4 w-4 text-zinc-400" />;
+  if (type.startsWith("image/")) return <ImageIcon className="size-4 text-emerald-700 dark:text-emerald-400" />
+  if (type.includes("pdf") || type.includes("text") || type.includes("json")) return <FileText className="size-4 text-sky-700 dark:text-sky-400" />
+  if (type.includes("zip") || type.includes("tar") || type.includes("gzip")) return <FileArchive className="size-4 text-amber-700 dark:text-amber-400" />
+  if (type.startsWith("video/")) return <Film className="size-4 text-purple-700 dark:text-purple-400" />
+  return <File className="size-4 text-secondary-foreground" />
 }
 
 export function FilesTable() {
   const {
-    files,
-    isLoading,
-    searchQuery,
-    setSearchQuery,
-    filterType,
-    setFilterType,
-    deleteFile,
-    getDownloadUrl,
-    generatedSignedUrl,
-    generatingKey,
-    clearGeneratedUrl,
-  } = useStorageStore();
-
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
-
-  const filteredFiles = files.filter((f) => {
-    const matchesSearch = f.key.toLowerCase().includes(searchQuery.toLowerCase());
-    if (!matchesSearch) return false;
-
-    if (filterType === "image") return f.content_type.startsWith("image/");
-    if (filterType === "document")
-      return (
-        f.content_type.includes("json") ||
-        f.content_type.includes("pdf") ||
-        f.content_type.includes("text")
-      );
-    if (filterType === "archive")
-      return (
-        f.content_type.includes("zip") ||
-        f.content_type.includes("tar") ||
-        f.content_type.includes("gzip")
-      );
-    return true;
-  });
-
-  const handleCopy = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedKey(id);
-    toast.success("Copied link to clipboard");
-    setTimeout(() => setCopiedKey(null), 2500);
-  };
+    files, isLoading, searchQuery, setSearchQuery, filterType, setFilterType,
+    deleteFile, getDownloadUrl, generatedSignedUrl, generatingKey, clearGeneratedUrl,
+  } = useStorageStore()
+  const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const filteredFiles = useMemo(() => files.filter((file) => {
+    if (!file.key.toLowerCase().includes(searchQuery.toLowerCase())) return false
+    if (filterType === "image") return file.content_type.startsWith("image/")
+    if (filterType === "document") return ["json", "pdf", "text"].some((type) => file.content_type.includes(type))
+    if (filterType === "archive") return ["zip", "tar", "gzip"].some((type) => file.content_type.includes(type))
+    return true
+  }), [files, filterType, searchQuery])
+  const handleCopy = useCallback((text: string, id: string) => {
+    navigator.clipboard.writeText(text)
+    setCopiedKey(id)
+    toast.success("Copied link to clipboard")
+    setTimeout(() => setCopiedKey(null), 2500)
+  }, [])
+  const columns = useMemo(() => fileColumn.columns([
+    fileColumn.accessor("key", {
+      header: ({ column }) => <DataTableSortHeader column={column} label="File name / key" />,
+      cell: ({ row }) => <div className="flex min-w-0 items-center gap-2.5"><span className="shrink-0">{getFileIcon(row.original.content_type)}</span><span title={row.original.key} className="max-w-[460px] truncate font-mono text-[13px] text-foreground">{row.original.key}</span></div>,
+    }),
+    fileColumn.accessor("content_type", {
+      header: ({ column }) => <DataTableSortHeader column={column} label="Format" />,
+      cell: ({ getValue }) => <span className="font-mono text-[13px] text-secondary-foreground">{getValue()}</span>,
+    }),
+    fileColumn.accessor("size", {
+      header: ({ column }) => <DataTableSortHeader column={column} label="Size" />,
+      cell: ({ getValue }) => <span className="font-mono text-[13px] text-secondary-foreground tabular-nums">{formatBytes(getValue())}</span>,
+    }),
+    fileColumn.accessor("uploaded_at", {
+      header: ({ column }) => <DataTableSortHeader column={column} label="Modified" />,
+      cell: ({ getValue }) => <span className="whitespace-nowrap text-[13px] text-secondary-foreground tabular-nums">{new Date(getValue()).toLocaleDateString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span>,
+    }),
+    fileColumn.display({
+      id: "actions",
+      header: "Actions",
+      enableSorting: false,
+      cell: ({ row }) => {
+        const file = row.original
+        return <div className="flex min-w-44 items-center justify-end gap-1"><button type="button" title="Generate presigned download URL" onClick={() => getDownloadUrl(file.key)} disabled={generatingKey === file.key} className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium text-foreground hover:bg-secondary disabled:cursor-wait disabled:text-muted-foreground focus-visible:outline-2 focus-visible:outline-primary">{generatingKey === file.key ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}Sign URL</button>{file.download_url && <a href={file.download_url} target="_blank" rel="noreferrer" aria-label={`Open ${file.key}`} title="Open URL" className="inline-flex size-9 items-center justify-center rounded-md text-secondary-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"><ExternalLink className="size-4" /></a>}<button type="button" onClick={() => deleteFile(file.key)} title="Delete file" aria-label={`Delete ${file.key}`} className="inline-flex size-9 items-center justify-center rounded-md text-destructive hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-primary"><Trash2 className="size-4" /></button></div>
+      },
+    }),
+  ]), [deleteFile, generatingKey, getDownloadUrl])
+  const table = useTable({ features: filesTableFeatures, columns, data: filteredFiles, getRowId: (file) => file.key })
 
   return (
-    <div className="rounded-2xl bg-card shadow-xs overflow-hidden border border-border">
-      {/* Header & Controls */}
-      <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <h3 className="text-sm font-bold text-foreground">
-            Stored Files
-          </h3>
-          <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-mono font-medium text-muted-foreground">
-            {filteredFiles.length}
-          </span>
-        </div>
-
+    <section className="min-w-0" aria-label="Stored files">
+      <div className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2"><h2 className="text-base font-semibold text-foreground">Stored files</h2><span className="font-mono text-[13px] text-secondary-foreground tabular-nums">{filteredFiles.length.toLocaleString()}</span></div>
         <div className="flex flex-wrap items-center gap-2">
-          {/* Search bar */}
-          <div className="relative">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Search by file key..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-44 rounded-lg bg-card border border-input shadow-2xs py-1.5 pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-            />
-          </div>
-
-          {/* Filter Pills */}
-          <div className="flex rounded-lg bg-muted/60 border border-border/60 p-0.5 text-xs">
-            {(["all", "image", "document", "archive"] as const).map((t) => (
-              <button
-                key={t}
-                onClick={() => setFilterType(t)}
-                className={`rounded-md px-2.5 py-1 capitalize transition-colors ${
-                  filterType === t
-                    ? "bg-card font-semibold text-foreground shadow-xs border border-border/80"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {t === "all" ? "All" : t}
-              </button>
-            ))}
-          </div>
+          <label className="relative block"><span className="sr-only">Search by file key</span><Search aria-hidden="true" className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-secondary-foreground" /><Input type="search" placeholder="Search by file key..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="h-9 w-56 rounded-md border border-input bg-background pr-3 pl-9 text-[13px] text-foreground placeholder:text-muted-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring" /></label>
+          <div className="flex items-center gap-1" role="group" aria-label="Filter files by type">{(["all", "image", "document", "archive"] as const).map((type) => <button key={type} type="button" aria-pressed={filterType === type} onClick={() => setFilterType(type)} className="h-9 rounded-md px-2.5 text-[13px] font-medium capitalize text-secondary-foreground hover:bg-secondary hover:text-foreground aria-pressed:bg-accent aria-pressed:text-foreground focus-visible:outline-2 focus-visible:outline-primary">{type}</button>)}</div>
         </div>
       </div>
-
-      {/* Generated Signed URL alert banner */}
-      {generatedSignedUrl && (
-        <div className="flex items-center justify-between gap-3 bg-orange-50/80 p-3 text-xs text-orange-950 dark:bg-orange-950/30 dark:text-orange-200">
-          <div className="flex items-center gap-2 truncate">
-            <LinkIcon className="h-4 w-4 shrink-0 text-orange-600 dark:text-orange-400" />
-            <span className="font-semibold shrink-0">Presigned GET:</span>
-            <span className="truncate font-mono text-[11px] text-zinc-600 dark:text-zinc-300">
-              {generatedSignedUrl}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={() => handleCopy(generatedSignedUrl, "signed_banner")}
-              className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-xs font-medium text-orange-700 shadow-xs hover:bg-orange-100 dark:bg-zinc-800 dark:text-orange-300"
-            >
-              {copiedKey === "signed_banner" ? (
-                <>
-                  <Check className="h-3 w-3 text-emerald-500" /> Copied
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3 w-3" /> Copy
-                </>
-              )}
-            </button>
-            <button
-              onClick={clearGeneratedUrl}
-              className="text-xs text-muted-foreground hover:text-foreground"
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs 2xl:text-sm">
-          <thead className="bg-muted/60 text-muted-foreground uppercase font-mono tracking-wider border-b border-border text-[11px] 2xl:text-xs">
-            <tr>
-              <th className="px-3.5 2xl:px-5 py-2.5 2xl:py-3.5 font-semibold">File Name / Key</th>
-              <th className="px-3 2xl:px-4 py-2.5 2xl:py-3.5 font-semibold">Format</th>
-              <th className="px-3 2xl:px-4 py-2.5 2xl:py-3.5 font-semibold">Size</th>
-              <th className="px-3 2xl:px-4 py-2.5 2xl:py-3.5 font-semibold">Modified</th>
-              <th className="px-3.5 2xl:px-5 py-2.5 2xl:py-3.5 text-right font-semibold">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-100/80 dark:divide-zinc-800/40">
-            {isLoading ? (
-              Array.from({ length: 5 }).map((_, idx) => (
-                <tr key={idx}>
-                  <td className="px-3.5 2xl:px-5 py-2.5 2xl:py-3.5">
-                    <div className="flex items-center gap-2.5">
-                      <Skeleton className="h-6 w-6 rounded-md shrink-0" />
-                      <Skeleton className="h-4 w-40 rounded" />
-                    </div>
-                  </td>
-                  <td className="px-3 2xl:px-4 py-2.5 2xl:py-3.5"><Skeleton className="h-4 w-20 rounded" /></td>
-                  <td className="px-3 2xl:px-4 py-2.5 2xl:py-3.5"><Skeleton className="h-4 w-16 rounded" /></td>
-                  <td className="px-3 2xl:px-4 py-2.5 2xl:py-3.5"><Skeleton className="h-4 w-28 rounded" /></td>
-                  <td className="px-3.5 2xl:px-5 py-2.5 2xl:py-3.5 text-right"><Skeleton className="h-7 w-20 rounded-lg ml-auto" /></td>
-                </tr>
-              ))
-            ) : filteredFiles.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="py-8 text-center text-muted-foreground">
-                  No matching files found.
-                </td>
-              </tr>
-            ) : (
-              filteredFiles.map((f: R2FileItem) => (
-                <tr
-                  key={f.key}
-                  className="group transition-colors hover:bg-zinc-50/60 dark:hover:bg-zinc-800/30"
-                >
-                  <td className="px-3.5 2xl:px-5 py-2.5 2xl:py-3.5 font-medium text-foreground">
-                    <div className="flex items-center gap-2">
-                      <div className="shrink-0">{getFileIcon(f.content_type)}</div>
-                      <span className="font-mono text-xs 2xl:text-sm truncate max-w-[180px] sm:max-w-[240px] xl:max-w-[320px]">{f.key}</span>
-                    </div>
-                  </td>
-                  <td className="px-3 2xl:px-4 py-2.5 2xl:py-3.5 text-muted-foreground">
-                    <span className="rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] 2xl:text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                      {f.content_type}
-                    </span>
-                  </td>
-                  <td className="px-3 2xl:px-4 py-2.5 2xl:py-3.5 font-mono text-xs 2xl:text-sm text-muted-foreground">
-                    {formatBytes(f.size)}
-                  </td>
-                  <td className="px-3 2xl:px-4 py-2.5 2xl:py-3.5 text-muted-foreground font-mono text-[11px] 2xl:text-xs">
-                    {new Date(f.uploaded_at).toLocaleDateString("vi-VN", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </td>
-                  <td className="px-3.5 2xl:px-5 py-2.5 2xl:py-3.5 text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      <button
-                        title="Generate Presigned Download URL"
-                        onClick={() => getDownloadUrl(f.key)}
-                        disabled={generatingKey === f.key}
-                        className="inline-flex items-center gap-1 rounded-lg bg-zinc-100/70 hover:bg-zinc-200/70 dark:bg-zinc-800/60 px-2.5 py-1 text-xs font-medium text-foreground transition-colors cursor-pointer"
-                      >
-                        {generatingKey === f.key ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin text-orange-500" />
-                        ) : (
-                          <Download className="h-3.5 w-3.5" />
-                        )}
-                        <span>Sign URL</span>
-                      </button>
-
-                      {f.download_url && (
-                        <a
-                          href={f.download_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          title="Open URL"
-                          className="rounded-lg p-1.5 text-muted-foreground hover:text-foreground"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                        </a>
-                      )}
-
-                      <button
-                        onClick={() => deleteFile(f.key)}
-                        title="Delete file"
-                        className="rounded-lg p-1.5 text-muted-foreground hover:text-rose-600"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
+      {generatedSignedUrl && <div className="mb-3 flex min-w-0 items-center justify-between gap-3 border-l-2 border-warning bg-warning/10 p-3 text-[13px] text-foreground"><div className="flex min-w-0 items-center gap-2"><LinkIcon className="size-4 shrink-0 text-warning" /><span className="shrink-0 font-semibold">Presigned GET:</span><span className="truncate font-mono text-[13px]">{generatedSignedUrl}</span></div><div className="flex shrink-0 items-center gap-1"><button type="button" onClick={() => handleCopy(generatedSignedUrl, "signed_banner")} className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 font-medium text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary">{copiedKey === "signed_banner" ? <Check className="size-4 text-success" /> : <Copy className="size-4" />}{copiedKey === "signed_banner" ? "Copied" : "Copy"}</button><button type="button" onClick={clearGeneratedUrl} aria-label="Dismiss signed URL" className="inline-flex size-9 items-center justify-center rounded-md text-secondary-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">×</button></div></div>}
+      <DataTable table={table} label="Stored files" isLoading={isLoading} emptyState={<p className="px-4 py-10 text-center text-sm text-secondary-foreground">No matching files found.</p>} tableClassName="min-w-[780px]" />
+    </section>
+  )
 }

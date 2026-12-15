@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useState } from "react";
 import { Check, Plus } from "lucide-react";
 
@@ -74,7 +76,7 @@ export function PaperPlatformsSelector({
       </div>
 
       <div className="flex items-center gap-3 pt-1">
-        <input
+        <Input
           type="text"
           placeholder="Thêm nền tảng tùy biến khác..."
           value={customPlatform}

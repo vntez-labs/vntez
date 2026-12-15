@@ -27,8 +27,36 @@ export async function GET(req: NextRequest) {
 
     let query = supabase.from(table).select("*", { count: "exact" });
 
+    let schemaColumns: { column_name: string; data_type?: string }[] = [];
+    if (sortBy || search) {
+      const { data: schema, error: schemaError } = await supabase.rpc("get_table_metadata_with_counts");
+      if (schemaError) throw schemaError;
+      schemaColumns = (schema?.columns || []).filter(
+        (column: { table_name?: string }) => column.table_name === table,
+      );
+    }
+
     if (sortBy) {
+      const isKnownColumn = schemaColumns.some((column) => column.column_name === sortBy);
+      if (!isKnownColumn) {
+        return NextResponse.json({ error: "Unknown sort column" }, { status: 400 });
+      }
       query = query.order(sortBy, { ascending: sortOrder });
+    }
+
+    if (search) {
+      const term = search.slice(0, 100).replace(/[%,_*()\\"']/g, " ").trim();
+      const textColumns = schemaColumns
+        .filter((column) => {
+          const type = (column.data_type || "").toLowerCase();
+          return /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(column.column_name) &&
+            (type === "text" || type.includes("character") || type.includes("varchar"));
+        })
+        .slice(0, 40);
+      if (!term || textColumns.length === 0) {
+        return NextResponse.json({ error: "Text search is not available for this table" }, { status: 400 });
+      }
+      query = query.or(textColumns.map((column) => `${column.column_name}.ilike.%${term}%`).join(","));
     }
 
     query = query.range(fromIndex, toIndex);
@@ -36,16 +64,7 @@ export async function GET(req: NextRequest) {
     const { data, count, error } = await query;
     if (error) throw error;
 
-    let rows = data || [];
-    // If client-side search query is provided
-    if (search) {
-      const q = search.toLowerCase();
-      rows = rows.filter((row: any) =>
-        Object.values(row).some((val) =>
-          val !== null && val !== undefined && String(val).toLowerCase().includes(q)
-        )
-      );
-    }
+    const rows = data || [];
 
     return NextResponse.json({
       success: true,

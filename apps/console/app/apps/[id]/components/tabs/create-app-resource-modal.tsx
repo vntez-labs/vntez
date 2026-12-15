@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useState } from "react";
 import { IconLayersIntersect, IconX, IconPlus } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
@@ -64,7 +66,7 @@ export function CreateAppResourceModal({
             <label className="block text-xs font-semibold text-foreground mb-1">
               Resource Identifier *
             </label>
-            <input
+            <Input
               type="text"
               placeholder="e.g. documents, lessons, snippets, billing..."
               value={resourceName}

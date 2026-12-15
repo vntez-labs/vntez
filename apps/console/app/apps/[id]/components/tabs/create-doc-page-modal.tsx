@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useState } from "react";
 import { IconPlus, IconX, IconFileCode } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
@@ -76,7 +78,7 @@ export function CreateDocPageModal({ isOpen, onClose, onAddPage }: CreateDocPage
             <label className="block text-xs font-semibold text-foreground mb-1">
               Tiêu đề Trang
             </label>
-            <input
+            <Input
               type="text"
               placeholder="ví dụ: Hướng dẫn Xác thực OAuth"
               value={title}
@@ -90,7 +92,7 @@ export function CreateDocPageModal({ isOpen, onClose, onAddPage }: CreateDocPage
             <label className="block text-xs font-semibold text-foreground mb-1">
               Đường dẫn Slug (Tùy chọn)
             </label>
-            <input
+            <Input
               type="text"
               placeholder="auth-guide"
               value={slug}
@@ -103,7 +105,7 @@ export function CreateDocPageModal({ isOpen, onClose, onAddPage }: CreateDocPage
             <label className="block text-xs font-semibold text-foreground mb-1">
               Danh mục Phân nhóm
             </label>
-            <input
+            <Input
               type="text"
               placeholder="Cơ bản / Nâng cao / API"
               value={category}

@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useState } from "react";
 import {
   IconCopy,
@@ -79,7 +81,7 @@ export function AppOAuthAccordion({
                 Client ID (Định danh OAuth)
               </label>
               <div className="flex items-center gap-2">
-                <input
+                <Input
                   type="text"
                   readOnly
                   value={app.clientId || `vntez_${app.id.replace(/-/g, "_")}`}
@@ -126,7 +128,7 @@ export function AppOAuthAccordion({
               </div>
 
               <div className="flex items-center gap-2">
-                <input
+                <Input
                   type={showSecret ? "text" : "password"}
                   readOnly
                   value={app.clientSecret || "••••••••••••••••••••••••••••••••"}

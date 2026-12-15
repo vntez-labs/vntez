@@ -10,14 +10,19 @@ export interface TelegramSubscriber {
   tags?: string[];
 }
 
-export interface WebhookStatus {
-  url: string;
-  has_custom_certificate: boolean;
-  pending_update_count: number;
-  last_error_date?: number;
-  last_error_message?: string;
-  max_connections: number;
-  ip_address?: string;
+export type WorkerHealthStatus =
+  | "loading"
+  | "healthy"
+  | "stale"
+  | "unknown"
+  | "failed";
+
+export interface WorkerHealth {
+  status: WorkerHealthStatus;
+  checkedAt: string | null;
+  endpoint: string;
+  message?: string;
+  httpStatus?: number;
 }
 
 export interface BroadcastPayload {

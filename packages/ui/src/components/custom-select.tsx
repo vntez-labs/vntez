@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useState, useRef, useEffect } from "react";
 import { ChevronDown, Check, Search } from "lucide-react";
 
@@ -17,9 +19,13 @@ export interface CustomSelectProps {
   placeholder?: string;
   className?: string;
   variant?: "underline" | "outline";
+  size?: "xs" | "sm" | "default";
+  width?: "full" | "auto";
+  autoFocus?: boolean;
   searchable?: boolean;
   searchPlaceholder?: string;
   disabled?: boolean;
+  ariaLabel?: string;
 }
 
 export function CustomSelect({
@@ -29,15 +35,24 @@ export function CustomSelect({
   placeholder = "Chọn một tùy chọn...",
   className = "",
   variant = "underline",
+  size = "default",
+  width = "full",
+  autoFocus = false,
   searchable = false,
   searchPlaceholder = "Tìm kiếm...",
   disabled = false,
+  ariaLabel,
 }: CustomSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [openUpward, setOpenUpward] = useState(false);
   const [query, setQuery] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (autoFocus) triggerRef.current?.focus();
+  }, [autoFocus]);
 
   useEffect(() => {
     if (isOpen && containerRef.current) {
@@ -82,6 +97,11 @@ export function CustomSelect({
   }, [isOpen, searchable]);
 
   const selectedOption = options.find((opt) => opt.value === value);
+  const outlineSize = size === "xs"
+    ? "h-8 rounded-md px-2.5 text-[13px]"
+    : size === "sm"
+      ? "h-9 rounded-md px-2.5 text-[13px]"
+      : "h-11 rounded-lg px-4 text-[13px]";
 
   const filteredOptions = searchable && query.trim()
     ? options.filter(
@@ -93,12 +113,14 @@ export function CustomSelect({
 
   return (
     <div
-      className={`relative w-full ${isOpen ? "z-50" : "z-10"} ${className}`}
+      className={`relative ${width === "full" ? "w-full" : "w-auto"} ${isOpen ? "z-50" : "z-10"} ${className}`}
       ref={containerRef}
     >
       {/* Trigger Button */}
       <button
+        ref={triggerRef}
         type="button"
+        aria-label={ariaLabel}
         disabled={disabled}
         onClick={() => {
           if (!disabled) {
@@ -108,10 +130,10 @@ export function CustomSelect({
         }}
         className={
           variant === "outline"
-            ? `w-full h-11 px-4 bg-secondary/30 dark:bg-zinc-900/60 border border-border rounded-xl focus:border-primary text-xs font-medium text-foreground flex items-center justify-between gap-2 transition-all cursor-pointer text-left ${
+            ? `w-full ${outlineSize} bg-background border border-input focus:border-primary font-medium text-foreground flex items-center justify-between gap-2 transition-all cursor-pointer text-left ${
                 disabled
                   ? "opacity-50 cursor-not-allowed"
-                  : "hover:border-border/80 focus:ring-2 focus:ring-primary/20"
+                  : "hover:border-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
               }`
             : `w-full flex items-center justify-between gap-2 bg-transparent border-0 border-b border-zinc-200/80 dark:border-zinc-800 focus:border-primary py-2 text-xs text-foreground outline-none transition-colors cursor-pointer text-left ${
                 disabled
@@ -143,15 +165,15 @@ export function CustomSelect({
           } w-full min-w-[200px] max-h-64 overflow-hidden rounded-2xl bg-white dark:bg-[#202023] border border-border p-1.5 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-100 flex flex-col`}
         >
           {searchable && (
-            <div className="relative p-1 border-b border-zinc-100 dark:border-zinc-800 mb-1">
+            <div className="relative p-1 border-b border-border mb-1">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-              <input
+              <Input
                 ref={searchInputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full bg-zinc-50 dark:bg-zinc-900/60 rounded-xl pl-7 pr-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/50 outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded-md bg-background pl-7 pr-2.5 py-1.5 text-[13px] text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
           )}

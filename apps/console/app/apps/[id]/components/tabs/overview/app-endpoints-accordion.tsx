@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React from "react";
 import { IconServer, IconChevronDown } from "@tabler/icons-react";
 import type { AppItem } from "@workspace/ui/lib/content-types";
@@ -65,7 +67,7 @@ export function AppEndpointsAccordion({
               <label className="block text-xs font-semibold text-foreground mb-1">
                 Website Trực tiếp (Live Website URL)
               </label>
-              <input
+              <Input
                 type="text"
                 placeholder="https://solotype.vntez.com (để trống nếu chưa có)"
                 value={app.url || app.ctaLink || ""}
@@ -83,7 +85,7 @@ export function AppEndpointsAccordion({
               <label className="block text-xs font-semibold text-foreground mb-1">
                 Nền tảng Hỗ trợ (Cách nhau bằng dấu phẩy)
               </label>
-              <input
+              <Input
                 type="text"
                 value={(app.platforms || []).join(", ")}
                 onChange={(e) =>

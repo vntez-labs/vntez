@@ -1,116 +1,167 @@
+"use client"
+
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts"
 import { ConsoleStatus } from "@/components/console-status"
 import { AppRegistryLogo } from "./app-registry-logo"
 import type { DashboardStats } from "./dashboard-types"
 
+const VISIBLE_CATALOG_LIMIT = 6
+
 export function TrafficTrendChart({ stats }: { stats: DashboardStats | null }) {
   if (!stats) return null
-  const max = Math.max(1, ...stats.sevenDayTrend.map((d) => d.total))
-  const ceiling = Math.max(4, Math.ceil(max / 4) * 4)
+
+  const chartData = stats.sevenDayTrend.map((day) => ({
+    date: day.date,
+    label: `${day.date.slice(8)}/${day.date.slice(5, 7)}`,
+    total: day.total,
+  }))
+
+  const hasActivity = chartData.some((d) => d.total > 0)
+  const visibleApps = stats.appsList.slice(0, VISIBLE_CATALOG_LIMIT)
+
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-2">
-      <section className="console-panel" aria-labelledby="oauth-chart-title">
-        <h2 id="oauth-chart-title" className="console-panel-heading">
-          Authorization codes created{" "}
-          <span className="mt-1 block text-xs font-normal tracking-normal text-muted-foreground">
-            Last 7 days · UTC
-          </span>
-        </h2>
-        <div className="px-5 pt-2 pb-10">
-          <div
-            className="console-chart-columns"
-            role="group"
-            aria-label="OAuth codes created per day (UTC)"
-          >
-            <div className="console-chart-grid" aria-hidden="true">
-              {[4, 3, 2, 1, 0].map((tick) => (
-                <span key={tick}>
-                  <small>
-                    {((ceiling * tick) / 4).toLocaleString("en-US")}
-                  </small>
-                </span>
-              ))}
-            </div>
-            {stats.sevenDayTrend.map((day, index) => (
-              <div
-                key={day.date}
-                className="console-chart-day"
-                tabIndex={0}
-                aria-label={`${day.date} UTC: ${day.total} codes`}
-                aria-describedby={`oauth-day-${index}`}
-              >
-                <span
-                  id={`oauth-day-${index}`}
-                  role="tooltip"
-                  className="console-chart-tooltip"
-                >
-                  <span className="font-mono">{day.date}</span>:{" "}
-                  <strong>{day.total.toLocaleString("en-US")}</strong> codes
-                </span>
-                <div
-                  className="console-chart-bar"
-                  aria-hidden="true"
-                  style={{ height: `${(day.total / ceiling) * 100}%` }}
-                />
-                {day.total === 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-1 font-mono text-[11px] text-muted-foreground"
-                  >
-                    0
-                  </span>
-                )}
-                <time className="console-chart-date" dateTime={day.date}>
-                  {day.date.slice(8)}/{day.date.slice(5, 7)}
-                </time>
-              </div>
-            ))}
+    <div className="grid items-stretch gap-6 lg:grid-cols-12">
+      <section
+        className="console-panel flex flex-col lg:col-span-7"
+        aria-labelledby="oauth-chart-title"
+      >
+        <div className="console-panel-heading flex items-baseline justify-between gap-3">
+          <div>
+            <h2 id="oauth-chart-title">Authorization codes created</h2>
+            <p className="mt-0.5 text-[13px] text-secondary-foreground">
+              Last 7 days · UTC
+            </p>
           </div>
+          <span className="font-mono text-[13px] font-medium text-secondary-foreground tabular-nums">
+            {stats.summary.requestsThisWeek ?? 0} total
+          </span>
         </div>
-        <p className="border-t border-border px-5 py-3 text-xs text-muted-foreground italic">
-          Stored code count; does not represent login counts or API requests.
-        </p>
+
+        <div className="flex flex-1 flex-col justify-center px-5 py-3">
+          {hasActivity ? (
+            <div className="h-[172px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={chartData}
+                  margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
+                >
+                  <CartesianGrid
+                    vertical={false}
+                    stroke="var(--input)"
+                    strokeDasharray="3 3"
+                  />
+                  <XAxis
+                    dataKey="label"
+                    tickLine={false}
+                    axisLine={{ stroke: "var(--border)" }}
+                    tick={{ fill: "var(--secondary-foreground)", fontSize: 13 }}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    tickLine={false}
+                    axisLine={false}
+                    tick={{ fill: "var(--secondary-foreground)", fontSize: 13 }}
+                  />
+                  <Tooltip
+                    cursor={{ fill: "var(--console-table-header)" }}
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null
+                      const item = payload[0]?.payload as
+                        | { date: string; total: number }
+                        | undefined
+                      if (!item) return null
+                      return (
+                        <div className="rounded-lg border border-input bg-popover px-3 py-2 text-[13px] text-popover-foreground shadow-md">
+                          <p className="font-mono text-xs text-secondary-foreground">
+                            {item.date} UTC
+                          </p>
+                          <p className="mt-0.5 font-semibold text-foreground tabular-nums">
+                            {item.total.toLocaleString("en-US")} authorization
+                            code{item.total === 1 ? "" : "s"}
+                          </p>
+                        </div>
+                      )
+                    }}
+                  />
+                  <Bar
+                    dataKey="total"
+                    fill="var(--primary)"
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={40}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <div className="flex h-[172px] items-center justify-center text-center">
+              <p className="text-[13px] text-secondary-foreground">
+                No authorization codes recorded in the last 7 days.
+              </p>
+            </div>
+          )}
+        </div>
+
       </section>
-      <section className="console-panel">
+
+      <section className="console-panel flex flex-col lg:col-span-5">
         <div className="console-panel-heading flex items-center justify-between gap-3">
-          <h2>App catalog</h2>
+          <div>
+            <h2>Applications</h2>
+          </div>
           <Link
             href="/apps"
             className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
           >
             View all
-            <ArrowUpRight size={14} aria-hidden="true" />
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
-        {stats.appsList.length ? (
-          <div className="divide-y divide-border">
-            {stats.appsList.map((app) => (
-              <Link
-                key={app.id}
-                href={`/apps/${app.id}`}
-                className="group flex items-center gap-3 px-5 py-3.5 hover:bg-muted/60"
-              >
-                <AppRegistryLogo name={app.name} url={app.avatarUrl} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium group-hover:text-primary">
-                    {app.name}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {app.category}
-                  </span>
-                </span>
-                <ConsoleStatus
-                  tone={app.status === "active" ? "success" : "neutral"}
+
+        {visibleApps.length ? (
+          <>
+            <div className="flex-1 divide-y divide-border">
+              {visibleApps.map((app) => (
+                <Link
+                  key={app.id}
+                  href={`/apps/${encodeURIComponent(app.id)}`}
+                  className="group flex items-center gap-3 px-5 py-3 hover:bg-secondary/60"
                 >
-                  {app.status === "active" ? "Enabled" : app.status}
-                </ConsoleStatus>
-              </Link>
-            ))}
-          </div>
+                  <AppRegistryLogo
+                    name={app.name}
+                    url={app.avatarUrl}
+                    size="sm"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                      {app.name}
+                    </span>
+            <span className="block truncate font-mono text-[13px] text-secondary-foreground">
+                      {app.id}
+                    </span>
+                  </span>
+                  <ConsoleStatus
+                    tone={app.status === "active" ? "success" : "neutral"}
+                  >
+                    {app.status === "active" ? "Enabled" : app.status}
+                  </ConsoleStatus>
+                </Link>
+              ))}
+            </div>
+          </>
         ) : (
           <p className="console-empty">
-            No apps yet. Register an app to get started.
+            No applications registered yet. Register an application to get
+            started.
           </p>
         )}
       </section>

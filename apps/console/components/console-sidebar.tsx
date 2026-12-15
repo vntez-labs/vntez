@@ -1,68 +1,134 @@
 "use client"
 
-import { useEffect, useRef } from "react"
-import { ConsoleTooltip } from "./console-tooltip"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { VntezLogo } from "@workspace/ui/components/vntez-logo"
+import { usePathname, useRouter } from "next/navigation"
+import { useQuery } from "@tanstack/react-query"
 import {
-  LayoutDashboard,
-  AppWindow,
-  Users,
-  KeyRound,
-  Database,
-  HardDrive,
-  Send,
-  FileText,
-  Settings,
-  X,
-} from "lucide-react"
+  IconApps,
+  IconAppsFilled,
+  IconChevronDown,
+  IconCloud,
+  IconCloudFilled,
+  IconDatabase,
+  IconDatabaseFilled,
+  IconFileText,
+  IconFileTextFilled,
+  IconKey,
+  IconKeyFilled,
+  IconLayoutDashboard,
+  IconLayoutDashboardFilled,
+  IconSend,
+  IconSendFilled,
+  IconSettings,
+  IconSettingsFilled,
+  IconShieldCheck,
+  IconShieldCheckFilled,
+  IconUser,
+  IconUserFilled,
+  IconX,
+  type TablerIcon,
+} from "@tabler/icons-react"
+import { VntezLogo } from "@workspace/ui/components/vntez-logo"
+import { api } from "@workspace/ui/lib/api-client"
+import type { AppItem } from "@workspace/ui/lib/content-types"
+import { AppRegistryLogo } from "@/components/dashboard/app-registry-logo"
+import { useAppWorkspaceStore } from "@/app/apps/[id]/app-workspace-store"
+import { APP_NAV_GROUPS } from "@/app/apps/[id]/app-navigation"
+import { getApplicationIdFromPathname } from "@/lib/navigation-context"
+import { queryKeys } from "@/lib/query-keys"
+import { ConsoleTooltip } from "./console-tooltip"
+
 export const NAV_ITEMS = [
-  {
-    href: "/",
-    label: "Overview",
-    icon: LayoutDashboard,
-    group: "Workspace",
-  },
-  {
-    href: "/apps",
-    label: "Applications",
-    icon: AppWindow,
-    group: "Workspace",
-  },
-  {
-    href: "/users",
-    label: "Users",
-    icon: Users,
-    group: "Identity & Access",
-  },
-  {
-    href: "/permissions",
-    label: "Permissions",
-    icon: KeyRound,
-    group: "Identity & Access",
-  },
-  {
-    href: "/database",
-    label: "Database",
-    icon: Database,
-    group: "Infrastructure",
-  },
-  { href: "/storage", label: "R2 Storage", icon: HardDrive, group: "Infrastructure" },
-  {
-    href: "/telebot",
-    label: "TeleBot Subscribers",
-    icon: Send,
-    group: "Management",
-  },
-  { href: "/blog-posts", label: "Blog Posts", icon: FileText, group: "Management" },
-  {
-    href: "/settings",
-    label: "Settings",
-    icon: Settings,
-    group: "Management",
-  },
+  { href: "/", label: "Overview", icon: IconLayoutDashboard, activeIcon: IconLayoutDashboardFilled, group: "Workspace" },
+  { href: "/apps", label: "Applications", icon: IconApps, activeIcon: IconAppsFilled, group: "Workspace" },
+  { href: "/users", label: "Users", icon: IconUser, activeIcon: IconUserFilled, group: "Identity & Access" },
+  { href: "/permissions", label: "Permissions", icon: IconKey, activeIcon: IconKeyFilled, group: "Identity & Access" },
+  { href: "/database", label: "Database", icon: IconDatabase, activeIcon: IconDatabaseFilled, group: "Infrastructure" },
+  { href: "/storage", label: "R2 Storage", icon: IconCloud, activeIcon: IconCloudFilled, group: "Infrastructure" },
+  { href: "/telebot", label: "Telegram Subscribers", icon: IconSend, activeIcon: IconSendFilled, group: "Management" },
+  { href: "/blog-posts", label: "Blog Posts", icon: IconFileText, activeIcon: IconFileTextFilled, group: "Management" },
+  { href: "/settings", label: "Settings", icon: IconSettings, activeIcon: IconSettingsFilled, group: "Management" },
 ]
+
+function AppSwitcher({
+  appId,
+  app,
+  collapsed,
+  onClose,
+}: {
+  appId: string
+  app?: AppItem
+  collapsed: boolean
+  onClose: () => void
+}) {
+  const router = useRouter()
+  const [open, setOpen] = useState(false)
+  const { activeTab } = useAppWorkspaceStore()
+  const appsQuery = useQuery({
+    queryKey: queryKeys.apps.list,
+    queryFn: ({ signal }) =>
+      api.get<{ success: boolean; apps: AppItem[] }>("/api/apps", {
+        signal,
+        silent: true,
+      }),
+    enabled: Boolean(appId),
+  })
+  const applications = appsQuery.data?.apps ?? []
+  const currentApp = app?.id === appId ? app : applications.find((item) => item.id === appId)
+  const name = currentApp?.name ?? appId
+
+  return (
+    <div className="relative px-2.5 py-3">
+      <button
+        type="button"
+        aria-label={`Switch application. Current application: ${name}`}
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className={`flex w-full items-center gap-2.5 rounded-lg px-1.5 py-2 text-left hover:bg-accent/70 focus-visible:outline-2 focus-visible:outline-primary ${collapsed ? "justify-center" : ""}`}
+      >
+        <AppRegistryLogo name={name} url={currentApp?.avatarUrl} size="sm" />
+        {!collapsed && (
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold text-foreground">{name}</span>
+            <span className="block text-xs text-secondary-foreground">Switch application</span>
+          </span>
+        )}
+        {!collapsed && <IconChevronDown className={`size-4 text-secondary-foreground transition-transform ${open ? "rotate-180" : ""}`} />}
+      </button>
+
+      {open && (
+        <div className={`absolute top-2 z-50 w-64 rounded-lg border border-input bg-popover p-1.5 shadow-lg ${collapsed ? "left-[calc(100%+8px)]" : "left-2.5 right-2.5 w-auto"}`}>
+          <p className="px-2.5 py-1.5 text-xs font-semibold text-secondary-foreground">Applications</p>
+          {appsQuery.isLoading ? (
+            <p className="px-2.5 py-2 text-[13px] text-secondary-foreground" role="status">Loading applications…</p>
+          ) : appsQuery.isError ? (
+            <button type="button" onClick={() => appsQuery.refetch()} className="w-full rounded-md px-2.5 py-2 text-left text-[13px] text-destructive hover:bg-accent">Could not load applications · Retry</button>
+          ) : applications.length ? (
+            <div className="max-h-64 overflow-y-auto">
+              {applications.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/apps/${encodeURIComponent(item.id)}?tab=${activeTab}`}
+                  onClick={() => { setOpen(false); onClose() }}
+                  aria-current={item.id === appId ? "page" : undefined}
+                  className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] hover:bg-accent ${item.id === appId ? "bg-accent font-semibold text-foreground" : "text-secondary-foreground"}`}
+                >
+                  <AppRegistryLogo name={item.name} url={item.avatarUrl} size="sm" />
+                  <span className="min-w-0 flex-1 truncate">{item.name}</span>
+                  {item.id === appId && <span className="text-xs text-primary">Current</span>}
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="px-2.5 py-2 text-[13px] text-secondary-foreground">No applications available.</p>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function ConsoleSidebar({
   collapsed = false,
   mobileOpen = false,
@@ -74,23 +140,34 @@ export function ConsoleSidebar({
 }) {
   const pathname = usePathname()
   const sidebarRef = useRef<HTMLElement>(null)
+  const appId = getApplicationIdFromPathname(pathname)
+  const { app, activeTab, setActiveTab } = useAppWorkspaceStore()
+  const compact = collapsed && !mobileOpen
+
+  useEffect(() => {
+    if (!appId) return
+    const syncTab = () => {
+      const requested = new URLSearchParams(window.location.search).get("tab")
+      const validTab = APP_NAV_GROUPS.flatMap((group) => group.items).find((item) => item.id === requested)
+      setActiveTab(validTab?.id ?? "general")
+    }
+    syncTab()
+    window.addEventListener("popstate", syncTab)
+    return () => window.removeEventListener("popstate", syncTab)
+  }, [appId, setActiveTab])
+
   useEffect(() => {
     if (!mobileOpen) return
     const previous = document.activeElement as HTMLElement | null
     const sidebar = sidebarRef.current
-    const focusable = () =>
-      Array.from(
-        sidebar?.querySelectorAll<HTMLElement>("a[href], button") ?? []
-      )
+    const focusable = () => Array.from(sidebar?.querySelectorAll<HTMLElement>("a[href], button, select") ?? [])
     focusable()[0]?.focus()
     const keydown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose()
       if (event.key !== "Tab") return
       const items = focusable()
       const target = event.shiftKey ? items.at(-1) : items[0]
-      if (
-        document.activeElement === (event.shiftKey ? items[0] : items.at(-1))
-      ) {
+      if (document.activeElement === (event.shiftKey ? items[0] : items.at(-1))) {
         event.preventDefault()
         target?.focus()
       }
@@ -101,79 +178,88 @@ export function ConsoleSidebar({
       previous?.focus()
     }
   }, [mobileOpen, onClose])
+
+  const isActivePath = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
+
   return (
     <>
-      {mobileOpen && (
-        <button
-          aria-label="Close navigation"
-          onClick={onClose}
-          className="fixed inset-0 z-30 bg-black/40 md:hidden"
-        />
-      )}
+      {mobileOpen && <button aria-label="Close navigation" onClick={onClose} className="fixed inset-0 z-30 bg-black/40 md:hidden" />}
       <aside
         ref={sidebarRef}
         id="console-navigation"
-        aria-label="Console navigation"
+        aria-label={appId ? "Application navigation" : "Console navigation"}
         className={`console-sidebar fixed inset-y-0 left-0 z-40 flex flex-col border-r border-border ${mobileOpen ? "translate-x-0" : "invisible -translate-x-full md:visible md:translate-x-0"}`}
       >
-        <Link
-          href="/"
-          onClick={onClose}
-          className="console-brand flex h-14 shrink-0 items-center gap-3 border-b border-border px-4"
-        >
-          <span className="shrink-0">
-            <VntezLogo size={28} />
-          </span>
-          <span className="console-sidebar-label">
-            VNTEZ <span className="text-muted-foreground">Console</span>
-          </span>
+        <Link href="/" onClick={onClose} className="flex h-14 shrink-0 items-center gap-2.5 border-b border-border px-4">
+          <span className="shrink-0"><VntezLogo size={26} /></span>
+          <span className="console-sidebar-label font-display text-sm font-semibold tracking-tight text-foreground">VNTEZ <span className="font-normal text-muted-foreground">Console</span></span>
         </Link>
-        <button
-          onClick={onClose}
-          aria-label="Close navigation"
-          className="absolute top-4 right-3 md:hidden"
-        >
-          <X size={18} />
-        </button>
-        <nav className="console-navigation flex-1 space-y-5 overflow-y-auto p-2 py-5">
-          {[...new Set(NAV_ITEMS.map((i) => i.group))].map((group) => (
-            <div key={group}>
-              <p className="console-sidebar-group px-3 pb-2 text-xs font-medium text-muted-foreground">
-                {group}
-              </p>
-              {NAV_ITEMS.filter((i) => i.group === group).map((item) => {
-                const active =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname === item.href ||
-                      pathname.startsWith(item.href + "/")
-                return (
-                  <ConsoleTooltip
-                    key={item.href}
-                    label={item.label}
-                    enabled={collapsed}
-                  >
-                    <Link
-                      href={item.href}
-                      onClick={onClose}
-                      aria-label={item.label}
-                      aria-current={active ? "page" : undefined}
-                      className={`console-nav-link relative mb-0.5 flex items-center gap-3 rounded-md px-3 py-2 text-[13px] ${active ? "bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
-                    >
-                      <item.icon size={16} className="shrink-0" />
-                      <span className="console-sidebar-label">
-                        {item.label}
-                      </span>
-                    </Link>
-                  </ConsoleTooltip>
-                )
-              })}
-            </div>
-          ))}
-        </nav>
-        <div className="console-sidebar-footer border-t border-border px-5 py-4 text-xs text-muted-foreground">
-          VNTEZ Developer Platform
-        </div>
+        <button onClick={onClose} aria-label="Close navigation" className="absolute top-3.5 right-3 rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground md:hidden"><IconX size={18} /></button>
+
+        {appId ? (
+          <>
+            <Link href="/apps" onClick={onClose} className={`mx-2.5 mt-3 inline-flex min-h-9 items-center gap-2 rounded-md px-2.5 text-[13px] font-medium text-secondary-foreground hover:bg-accent hover:text-foreground ${compact ? "justify-center px-0" : ""}`}>
+              <span aria-hidden="true">←</span>
+              <span className={compact ? "sr-only" : ""}>Back to Applications</span>
+            </Link>
+            <AppSwitcher appId={appId} app={app ?? undefined} collapsed={compact} onClose={onClose} />
+            <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 pb-4">
+              {APP_NAV_GROUPS.map((group) => (
+                <div key={group.label}>
+                  <p className="console-sidebar-group px-2.5 pb-1.5 text-xs font-semibold tracking-wide text-muted-foreground">{group.label}</p>
+                  <div className="space-y-0.5">
+                    {group.items.map((item) => {
+                      const active = activeTab === item.id
+                      const Icon = (active ? item.activeIcon : item.icon) ?? IconSettings
+                      return (
+                        <ConsoleTooltip key={item.id} label={item.label} enabled={compact}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveTab(item.id)
+                              window.history.pushState(null, "", `/apps/${encodeURIComponent(appId)}?tab=${item.id}`)
+                              onClose()
+                            }}
+                            aria-current={active ? "page" : undefined}
+                            className={`console-nav-link relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-medium ${active ? "" : "text-secondary-foreground hover:bg-accent/70 hover:text-foreground"}`}
+                          >
+                            <Icon size={18} stroke={active ? 2 : 1.75} className="shrink-0" />
+                            <span className="console-sidebar-label">{item.label}</span>
+                          </button>
+                        </ConsoleTooltip>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+            </nav>
+          </>
+        ) : (
+          <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-4">
+            {[...new Set(NAV_ITEMS.map((item) => item.group))].map((group) => (
+              <div key={group}>
+                <p className="console-sidebar-group px-2.5 pb-1.5 text-xs font-semibold tracking-wide text-muted-foreground">{group}</p>
+                <div className="space-y-0.5">
+                  {NAV_ITEMS.filter((item) => item.group === group).map((item) => {
+                    const active = isActivePath(item.href)
+                    const Icon: TablerIcon = (active ? item.activeIcon : item.icon) ?? IconLayoutDashboard
+                    return (
+                      <ConsoleTooltip key={item.href} label={item.label} enabled={compact}>
+                        <Link href={item.href} onClick={onClose} aria-label={item.label} aria-current={active ? "page" : undefined} className={`console-nav-link relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium ${active ? "" : "text-secondary-foreground hover:bg-accent/70 hover:text-foreground"}`}>
+                          <Icon size={18} stroke={active ? 2 : 1.75} className="shrink-0" />
+                          <span className="console-sidebar-label">{item.label}</span>
+                        </Link>
+                      </ConsoleTooltip>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+          </nav>
+        )}
+
+        <div className="console-sidebar-footer border-t border-border px-4 py-3 text-xs font-medium text-muted-foreground">VNTEZ Control Plane</div>
       </aside>
     </>
   )

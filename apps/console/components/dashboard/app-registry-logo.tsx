@@ -1,35 +1,50 @@
 "use client"
 
 import { useState } from "react"
-import { AppWindow } from "lucide-react"
+
+function getAppInitials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  if (words.length >= 2) {
+    return `${words[0]?.[0] ?? ""}${words[1]?.[0] ?? ""}`.toUpperCase()
+  }
+  return name.trim().slice(0, 2).toUpperCase() || "AP"
+}
 
 export function AppRegistryLogo({
   name,
   url,
+  size = "md",
 }: {
   name: string
   url?: string | null
+  size?: "sm" | "md"
 }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
-  if (!url || failedUrl === url)
+  const dim = size === "sm" ? "size-7 text-[13px]" : "size-8 text-sm"
+
+  if (!url || failedUrl === url) {
     return (
-      <span className="console-app-logo" aria-hidden="true">
-        <AppWindow size={17} />
+      <span
+        aria-hidden="true"
+        className={`flex shrink-0 items-center justify-center font-display font-bold tracking-tight text-secondary-foreground ${dim}`}
+      >
+        {getAppInitials(name)}
       </span>
     )
-  // Existing registry images can be remote; keep their source and handle failures locally.
+  }
+
   // eslint-disable-next-line @next/next/no-img-element
   return (
     <img
-      className="console-app-logo"
       src={url}
       alt=""
       aria-hidden="true"
-      width={34}
-      height={34}
+      width={size === "sm" ? 28 : 32}
+      height={size === "sm" ? 28 : 32}
       loading="lazy"
       onError={() => setFailedUrl(url)}
       title={name}
+      className={`shrink-0 object-cover ${dim}`}
     />
   )
 }

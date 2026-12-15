@@ -1,5 +1,7 @@
 "use client"
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useMemo } from "react"
 import {
   Copy,
@@ -132,7 +134,7 @@ export function OAuthTab() {
             </label>
             {isConfigured ? (
               <div className="flex items-center gap-2">
-                <input
+                <Input
                   type="text"
                   readOnly
                   value={app.clientId}
@@ -184,7 +186,7 @@ export function OAuthTab() {
               {hasNewlyRotatedSecret ? (
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <input
+                    <Input
                       type="text"
                       readOnly
                       value={app.clientSecret}

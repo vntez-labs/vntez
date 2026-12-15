@@ -445,6 +445,21 @@
   - `bun run build`: 4/4 apps thành công (`console`, `web`, `docs`, `legal`).
   - Đã push lên nhánh `main` (`origin/main`) để kích hoạt Vercel auto-deploy.
 
+### 1.16. Console Workspace UI Refactor — Tiếp tục ngày 17/12/2026
+- **Đã hoàn thành trong phiên 16/12/2026**:
+  - Chuyển Console sang một contextual sidebar dùng chung cho điều hướng Workspace và Application; icon Tabler outline ở trạng thái thường, icon filled ở trạng thái active.
+  - Tinh gọn heading/mô tả trùng với sidebar và bỏ các dòng thông tin lặp trên Overview, Applications, bảng ứng dụng và permission matrix.
+  - Chuẩn hóa nền neutral trắng scoped riêng cho Console, shared TanStack DataTable, searchable database table selector, TanStack Virtual cho database grid, shared `CustomSelect`, `Input`, `Checkbox` và `PermissionCheckbox`.
+  - Sửa trạng thái active sidebar sang nền xanh brand dịu, chữ/icon xanh tương phản cao; giữ màu tương ứng ở dark theme.
+  - Lỗi toast “Yêu cầu mạng bị quá thời gian chờ (15s)” đến từ timeout của API client. Dashboard trước đó không hủy request cũ khi unmount/reload, khiến request bỏ đi vẫn có thể hiện toast. API client hiện kết hợp timeout với `AbortSignal` của caller và bỏ toast cho request bị hủy; Dashboard hủy request khi cleanup và dùng trạng thái lỗi inline.
+- **Cần tiếp tục ngày mai**:
+  1. Đăng nhập vào Console để kiểm tra các route thực tế; nếu Dashboard vẫn timeout thì ghi nhận endpoint và xử lý độ trễ backend cụ thể.
+  2. Chụp lại global/app workspace ở desktop và mobile, light/dark; rà contrast, active/hover/focus và permission matrix.
+  3. Chạy lại accessibility audit khi có thể truy cập route có đăng nhập; không kết luận đạt WCAG khi chưa kiểm tra đủ.
+  4. Rà SQL editor: API hiện có admin guard nhưng editor vẫn nhận câu SQL trực tiếp; xác định và thêm xác nhận cho câu lệnh phá hủy mà không làm lỏng authorization.
+  5. Xem lại các test đang lỗi fixture (`admin-session`, `database-contract`, `apikey`, `client-requests`, thiếu module registry của docs) và cấu hình lint `@workspace/auth` đang thiếu executable `eslint`.
+- **Kiểm tra gần nhất**: `bun run typecheck` và `bun run build` thành công; Console lint thành công; `git diff --check` và giới hạn file TS/TSX dưới 300 dòng đạt. Chưa chụp được route có đăng nhập vì phiên trình duyệt kiểm tra bị redirect về `/login`.
+
 ---
 
 ## 2. KẾ HOẠCH CHO PHIÊN LÀM VIỆC TIẾP THEO (NEXT PRIORITIES)

@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React from "react";
 import { IconX, IconShieldPlus } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
@@ -54,7 +56,7 @@ export function CreateRoleModal() {
             <label className="block text-xs font-medium text-foreground mb-1">
               Role Name *
             </label>
-            <input
+            <Input
               type="text"
               value={newRoleName}
               onChange={(e) => setNewRoleName(e.target.value)}

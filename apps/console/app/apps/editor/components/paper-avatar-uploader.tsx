@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React from "react";
 import { Upload, Image as ImageIcon, X } from "lucide-react";
 
@@ -68,7 +70,7 @@ export function PaperAvatarUploader({
           <label className="cursor-pointer inline-flex items-center gap-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 px-4 py-2 text-xs font-medium text-foreground transition-colors">
             <Upload className="h-3.5 w-3.5 text-primary" />
             <span>{isUploading ? "Đang tải ảnh lên..." : "Tải ảnh từ thiết bị"}</span>
-            <input
+            <Input
               type="file"
               accept="image/*"
               onChange={onFileUpload}
@@ -78,7 +80,7 @@ export function PaperAvatarUploader({
           </label>
 
           <div className="space-y-1">
-            <input
+            <Input
               type="text"
               placeholder="Hoặc dán trực tiếp liên kết URL hình ảnh..."
               value={avatarUrl}

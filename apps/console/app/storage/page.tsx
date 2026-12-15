@@ -1,16 +1,25 @@
 "use client"
 
-import { ConsolePageHeader } from "@/components/console-page-header"
-
 import React, { useEffect } from "react"
+import { AuthGuard } from "@workspace/auth/guard"
 import { ConsoleShell } from "@/components/console-shell"
+import { ConsolePageHeader } from "@/components/console-page-header"
 import { StorageMeterCard } from "./components/storage-meter-card"
 import { UploadDropzone } from "./components/upload-dropzone"
 import { FilesTable } from "./components/files-table"
 import { useStorageStore } from "./storage-store"
-import { HardDrive } from "lucide-react"
 
 export default function StoragePage() {
+  return (
+    <AuthGuard>
+      <ConsoleShell>
+        <StorageContent />
+      </ConsoleShell>
+    </AuthGuard>
+  )
+}
+
+function StorageContent() {
   const { fetchMetrics } = useStorageStore()
 
   useEffect(() => {
@@ -18,23 +27,13 @@ export default function StoragePage() {
   }, [fetchMetrics])
 
   return (
-    <ConsoleShell>
-      <div className="space-y-5">
-        {/* Page Title */}
-        <ConsolePageHeader
-          title="R2 Storage"
-          description="Manage files and upload to storage."
-        />
-
-        {/* Storage Meter Quota Gauge */}
-        <StorageMeterCard />
-
-        {/* Upload Dropzone */}
-        <UploadDropzone />
-
-        {/* Files Table */}
-        <FilesTable />
-      </div>
-    </ConsoleShell>
+    <div className="w-full min-w-0 space-y-5">
+      <ConsolePageHeader
+        title="R2 Storage"
+      />
+      <StorageMeterCard />
+      <UploadDropzone />
+      <FilesTable />
+    </div>
   )
 }

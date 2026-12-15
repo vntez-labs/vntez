@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useState } from "react";
 import { Table, Key, ChevronRight, ChevronDown, Play, Search, Database } from "lucide-react";
 import type { TableMeta } from "../types";
@@ -46,7 +48,7 @@ export function SqlSchemaSidebar({
       <div className="p-2 border-b border-border/60">
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-          <input
+          <Input
             type="text"
             placeholder="Lọc bảng..."
             value={filterQuery}

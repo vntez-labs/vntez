@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useState, useRef } from "react";
 import { UploadCloud, Folder, Check, AlertCircle, Loader2 } from "lucide-react";
 import { useStorageStore } from "../storage-store";
@@ -40,7 +42,7 @@ export function UploadDropzone() {
         <div className="flex items-center gap-2">
           <Folder className="h-4 w-4 text-muted-foreground" />
           <span className="text-xs text-muted-foreground">Folder:</span>
-          <input
+          <Input
             type="text"
             value={folder}
             onChange={(e) => setFolder(e.target.value)}
@@ -65,7 +67,7 @@ export function UploadDropzone() {
             : "bg-zinc-50/70 hover:bg-zinc-100/70 dark:bg-zinc-900/40 dark:hover:bg-zinc-800/40"
         } ${isUploading ? "pointer-events-none opacity-60" : ""}`}
       >
-        <input
+        <Input
           ref={fileInputRef}
           type="file"
           className="hidden"

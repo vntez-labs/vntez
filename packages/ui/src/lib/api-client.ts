@@ -35,7 +35,18 @@ async function request<T = unknown>(
   } = options;
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  const externalSignal = rest.signal;
+  let timedOut = false;
+  const abortFromCaller = () => controller.abort(externalSignal?.reason);
+  if (externalSignal?.aborted) {
+    abortFromCaller();
+  } else {
+    externalSignal?.addEventListener("abort", abortFromCaller, { once: true });
+  }
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
 
   const isFormData = typeof FormData !== "undefined" && rest.body instanceof FormData;
 
@@ -48,7 +59,7 @@ async function request<T = unknown>(
     const res = await fetch(url, {
       ...rest,
       headers,
-      signal: rest.signal || controller.signal,
+      signal: controller.signal,
     });
 
     clearTimeout(timeoutId);
@@ -98,8 +109,12 @@ async function request<T = unknown>(
     }
 
     const isAbort = (err as { name?: string })?.name === "AbortError";
+    const cancelledByCaller = isAbort && externalSignal?.aborted && !timedOut;
+    if (cancelledByCaller) {
+      throw new ApiError("Yêu cầu đã bị hủy", 0, null);
+    }
     const msg = isAbort
-      ? "Yêu cầu mạng bị quá thời gian chờ (15s)"
+      ? `Yêu cầu mạng bị quá thời gian chờ (${Math.ceil(timeoutMs / 1000)}s)`
       : err instanceof Error
         ? err.message
         : "Lỗi kết nối mạng";
@@ -109,6 +124,9 @@ async function request<T = unknown>(
     }
 
     throw new ApiError(msg, isAbort ? 408 : 0, null);
+  } finally {
+    clearTimeout(timeoutId);
+    externalSignal?.removeEventListener("abort", abortFromCaller);
   }
 }
 

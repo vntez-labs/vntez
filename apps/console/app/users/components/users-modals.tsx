@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useEffect } from "react";
 import { UserPlus, X, Trash2, AlertTriangle } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
@@ -68,7 +70,7 @@ export function UsersModals() {
                 <label className="font-semibold text-foreground">
                   Sign-in Email <span className="text-destructive">*</span>
                 </label>
-                <input
+                <Input
                   type="email"
                   required
                   spellCheck={false}
@@ -83,7 +85,7 @@ export function UsersModals() {
                 <label className="font-semibold text-foreground">
                   Initial Password <span className="text-destructive">*</span>
                 </label>
-                <input
+                <Input
                   type="password"
                   required
                   minLength={6}
@@ -98,7 +100,7 @@ export function UsersModals() {
                 <label className="font-semibold text-foreground">
                   Display Name (Full Name)
                 </label>
-                <input
+                <Input
                   type="text"
                   spellCheck={false}
                   value={addFormData.full_name}
@@ -112,7 +114,7 @@ export function UsersModals() {
                 <label className="font-semibold text-foreground">
                   Phone Number (Optional)
                 </label>
-                <input
+                <Input
                   type="tel"
                   spellCheck={false}
                   value={addFormData.phone}

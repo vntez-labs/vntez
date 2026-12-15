@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React from "react";
 import { Upload, X, Clock } from "lucide-react";
 import { AutoResizeTextarea } from "@workspace/ui/components/auto-resize-textarea";
@@ -75,7 +77,7 @@ export function PaperBlogMeta({
         <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
           Tiêu đề Bài viết
         </label>
-        <input
+        <Input
           type="text"
           placeholder="Nhập tiêu đề bài viết phân tích hoặc kỹ thuật..."
           value={title}
@@ -105,7 +107,7 @@ export function PaperBlogMeta({
           <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
             Đường dẫn Slug
           </label>
-          <input
+          <Input
             type="text"
             placeholder="duong-dan-bai-viet"
             value={slug}
@@ -122,7 +124,7 @@ export function PaperBlogMeta({
           <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
             Chủ đề / Danh mục
           </label>
-          <input
+          <Input
             type="text"
             placeholder="Kiến trúc hệ thống, Bảo mật..."
             value={category}
@@ -186,7 +188,7 @@ export function PaperBlogMeta({
             <label className="cursor-pointer inline-flex items-center gap-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors shrink-0">
               <Upload className="h-3.5 w-3.5 text-primary" />
               <span>{isUploading ? "Đang tải ảnh..." : "Chọn ảnh từ máy"}</span>
-              <input
+              <Input
                 type="file"
                 accept="image/*"
                 onChange={onFileUpload}
@@ -195,7 +197,7 @@ export function PaperBlogMeta({
               />
             </label>
             <div className="relative flex-1">
-              <input
+              <Input
                 type="text"
                 placeholder="Hoặc dán URL ảnh bìa trực tiếp..."
                 value={thumbnailUrl}

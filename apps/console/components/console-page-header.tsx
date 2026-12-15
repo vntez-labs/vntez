@@ -1,24 +1,21 @@
 import type { ReactNode } from "react"
+
 export function ConsolePageHeader({
   title,
-  description,
+  badge,
   actions,
 }: {
   title: string
-  description?: string
+  badge?: ReactNode
   actions?: ReactNode
 }) {
+  const hasToolbar = Boolean(badge || actions)
+
   return (
-    <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0">
-        <h1>{title}</h1>
-        {description && (
-          <p className="mt-1 text-xs text-muted-foreground">{description}</p>
-        )}
-      </div>
-      {actions && (
-        <div className="flex flex-wrap items-center gap-2">{actions}</div>
-      )}
-    </div>
+    <header className={hasToolbar ? "flex min-h-9 flex-wrap items-center gap-2" : "sr-only"}>
+      <h1 className="sr-only">{title}</h1>
+      {badge && <div className="mr-auto text-[13px] text-secondary-foreground tabular-nums">{badge}</div>}
+      {actions && <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>}
+    </header>
   )
 }

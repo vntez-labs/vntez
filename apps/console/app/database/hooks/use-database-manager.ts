@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import type { SortingState } from "@tanstack/react-table";
 import { api } from "@workspace/ui/lib/api-client";
 import { toast } from "@workspace/ui/components/toaster";
 import { useDatabaseRowMutations } from "./use-database-row-mutations";
@@ -14,10 +15,13 @@ export function useDatabaseManager() {
 
   // Table rows & pagination
   const [page, setPage] = useState(1);
-  const [limit] = useState(25);
+  const [limit] = useState(50);
   const [searchQuery, setSearchQuery] = useState("");
-  const { requestKey, rows, totalCount, isLoadingRows, canEditRows, refreshRows } =
-    useDatabaseRows(selectedTableName, page, limit, searchQuery);
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const sortBy = sorting[0]?.id;
+  const sortOrder = sorting[0]?.desc ? "desc" : "asc";
+  const { requestKey, rows, totalCount, isLoadingRows, error: rowsError, canEditRows, refreshRows } =
+    useDatabaseRows(selectedTableName, page, limit, searchQuery, sortBy, sortOrder);
 
   const [selection, setSelection] = useState({ key: "", pks: new Set<string>() });
   if (selection.key !== requestKey) setSelection({ key: requestKey, pks: new Set() });
@@ -134,9 +138,12 @@ export function useDatabaseManager() {
     page,
     setPage,
     limit,
+    sorting,
+    setSorting,
     searchQuery,
     setSearchQuery,
     isLoadingRows,
+    rowsError,
     canEditRows,
     refreshRows,
     selectedPks,

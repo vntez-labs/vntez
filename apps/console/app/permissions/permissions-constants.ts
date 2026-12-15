@@ -69,7 +69,7 @@ export const ROOT_DEFAULT_ROLES: RoleDefinition[] = [
   {
     id: "developer",
     name: "Developer",
-    description: "Full access to Storage R2, TeleBot, Database, and Apps; can only edit own profile",
+    description: "Create apps and storage objects; read and update apps, database, and storage; create and read TeleBot records; edit own profile",
     app_id: null,
     is_system: true,
     permissions: [],
@@ -77,7 +77,7 @@ export const ROOT_DEFAULT_ROLES: RoleDefinition[] = [
   {
     id: "operator",
     name: "Operator",
-    description: "Manage Blog content, TeleBot broadcasts, and view user account details",
+    description: "Manage Blog content, create and read TeleBot records, and view user accounts",
     app_id: null,
     is_system: true,
     permissions: [],
@@ -85,7 +85,7 @@ export const ROOT_DEFAULT_ROLES: RoleDefinition[] = [
   {
     id: "viewer",
     name: "Viewer",
-    description: "Read-only access to public information across core modules",
+    description: "Read apps and blog content, and view own user profile",
     app_id: null,
     is_system: true,
     permissions: [],

@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React from "react";
 import { Users, UserPlus, Search } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
@@ -36,7 +38,7 @@ export function UsersTableHeader() {
         <div className="flex items-center gap-2.5 shrink-0">
           <div className="relative w-full sm:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-            <input
+            <Input
               type="text"
               spellCheck={false}
               value={searchQuery}

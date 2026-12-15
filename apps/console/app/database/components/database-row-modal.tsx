@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useState, useEffect } from "react";
 import { X, Save, Key, Loader2, Plus } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
@@ -163,7 +165,7 @@ export function DatabaseRowModal({
                       </label>
                     </div>
                   ) : (
-                    <input
+                    <Input
                       type={col.type === "number" || col.type === "integer" ? "number" : "text"}
                       disabled={isEditing && isPk}
                       value={val !== null && val !== undefined ? String(val) : ""}

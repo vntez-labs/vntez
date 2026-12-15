@@ -1,10 +1,17 @@
 import type { ReactNode } from "react"
 
+export type ConsoleStatusTone =
+  | "success"
+  | "warning"
+  | "info"
+  | "danger"
+  | "neutral"
+
 export function ConsoleStatus({
   tone = "neutral",
   children,
 }: {
-  tone?: "success" | "warning" | "info" | "neutral"
+  tone?: ConsoleStatusTone
   children: ReactNode
 }) {
   return (

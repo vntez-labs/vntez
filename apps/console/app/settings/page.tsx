@@ -1,19 +1,12 @@
 "use client"
 
-import { ConsolePageHeader } from "@/components/console-page-header"
-
 import React from "react"
 import { AuthGuard } from "@workspace/auth/guard"
 import { useAuthStore } from "@workspace/auth/store"
 import { ConsoleShell } from "@/components/console-shell"
+import { ConsolePageHeader } from "@/components/console-page-header"
 import { Button } from "@workspace/ui/components/button"
-import {
-  Settings,
-  LogOut,
-  ShieldAlert,
-  Database,
-  RefreshCw,
-} from "lucide-react"
+import { LogOut, RefreshCw } from "lucide-react"
 import { ProfileEditCard } from "./components/profile-edit-card"
 
 export default function SettingsPage() {
@@ -30,88 +23,82 @@ function SettingsContent() {
   const { logout, user } = useAuthStore()
 
   return (
-    <div className="w-full max-w-4xl min-w-0 space-y-8">
+    <div className="w-full min-w-0 space-y-6">
       <ConsolePageHeader
-        title="System Settings"
-        description="Manage your profile and active session."
+        title="Settings"
       />
 
-      {/* Profile Update Card */}
       <ProfileEditCard />
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {/* Session Card */}
-        <div className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-xs">
-          <div className="space-y-1">
-            <h3 className="flex items-center gap-2 text-base font-bold text-foreground">
-              <Database className="h-4 w-4 text-cyan-500" />
-              Current Session
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              Administrative session details issued by VNTEZ IAM
-            </p>
-          </div>
+        <section className="console-panel flex flex-col justify-between p-5">
+          <div className="space-y-4">
+            <div>
+              <h2>Current Session</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Administrative session issued by VNTEZ IAM
+              </p>
+            </div>
 
-          <div className="space-y-3 font-mono text-xs">
-            <div className="flex items-center justify-between rounded-xl bg-muted/50 px-3 py-2">
-              <span className="text-muted-foreground">Account:</span>
-              <span className="font-semibold text-foreground">
-                {user?.email || "—"}
-              </span>
-            </div>
-            <div className="flex items-center justify-between rounded-xl bg-muted/50 px-3 py-2">
-              <span className="text-muted-foreground">Session type:</span>
-              <span className="font-semibold text-foreground">
-                VNTEZ IAM SSO (PKCE)
-              </span>
-            </div>
-            <div className="flex items-center justify-between rounded-xl bg-muted/50 px-3 py-2">
-              <span className="text-muted-foreground">Validity:</span>
-              <span className="font-semibold text-foreground">
-                Per IAM session policy
-              </span>
-            </div>
+            <dl className="divide-y divide-border rounded-lg border border-border text-xs">
+              <div className="flex items-center justify-between gap-3 px-3 py-2.5">
+                <dt className="text-muted-foreground">Account</dt>
+                <dd className="truncate font-mono font-medium text-foreground">
+                  {user?.email || "—"}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-3 px-3 py-2.5">
+                <dt className="text-muted-foreground">Protocol</dt>
+                <dd className="font-mono font-medium text-foreground">
+                  OAuth 2.0 PKCE
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-3 px-3 py-2.5">
+                <dt className="text-muted-foreground">Validity</dt>
+                <dd className="font-mono font-medium text-foreground">
+                  Per IAM session policy
+                </dd>
+              </div>
+            </dl>
           </div>
 
           <Button
             variant="outline"
             size="sm"
             onClick={() => window.location.reload()}
-            className="h-9 w-full cursor-pointer gap-1.5 rounded-xl text-xs text-foreground shadow-xs"
+            className="mt-5 h-9 w-full cursor-pointer gap-1.5 text-xs"
           >
-            <RefreshCw className="h-3.5 w-3.5 text-primary" />
-            Sync session data
+            <RefreshCw className="size-3.5 text-primary" />
+            <span>Sync session data</span>
           </Button>
-        </div>
+        </section>
 
-        {/* Danger Zone Card */}
-        <div className="space-y-5 rounded-2xl border border-destructive/20 bg-white p-6 shadow-xs dark:bg-card">
-          <div className="space-y-1">
-            <h3 className="flex items-center gap-2 text-base font-bold text-destructive">
-              <ShieldAlert className="h-4 w-4" />
-              Danger Zone
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              Actions that terminate your session and revoke access
+        <section className="flex flex-col justify-between rounded-xl border border-destructive/25 bg-card p-5">
+          <div className="space-y-3">
+            <div>
+              <h2 className="text-destructive">Sign Out</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Terminate your current console session
+              </p>
+            </div>
+
+            <p className="rounded-lg bg-destructive/8 p-3 text-xs leading-relaxed text-destructive">
+              Signing out clears all HTTP-only session cookies from your
+              browser. You will need to authenticate again via VNTEZ IAM to
+              regain access.
             </p>
-          </div>
-
-          <div className="rounded-xl bg-destructive/5 p-3.5 text-xs leading-relaxed text-destructive/90">
-            When you sign out, all HTTP-only cookies containing tokens and
-            authentication sessions will be cleared from your browser. You will
-            need to sign in again via VNTEZ IAM to continue accessing the console.
           </div>
 
           <Button
             variant="destructive"
             size="sm"
             onClick={() => logout()}
-            className="h-9 w-full cursor-pointer gap-2 rounded-xl border-0 text-xs font-semibold shadow-xs"
+            className="mt-5 h-9 w-full cursor-pointer gap-2 text-xs font-medium"
           >
-            <LogOut className="h-3.5 w-3.5" />
-            Sign out of VNTEZ Console
+            <LogOut className="size-3.5" />
+            <span>Sign out of VNTEZ Console</span>
           </Button>
-        </div>
+        </section>
       </div>
     </div>
   )

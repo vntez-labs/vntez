@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React from "react";
 import { X, Layers, Plus } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
@@ -63,7 +65,7 @@ export function CreateResourceModal() {
             <label className="block text-xs font-semibold text-foreground mb-1">
               Resource Identifier *
             </label>
-            <input
+            <Input
               type="text"
               autoFocus
               value={newResourceName}

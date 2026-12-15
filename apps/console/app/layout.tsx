@@ -8,30 +8,31 @@ import { sidebarPreferenceScript } from "@/lib/sidebar-preference"
 import { cn } from "@workspace/ui/lib/utils"
 import { TopProgressBar } from "@workspace/ui/components/top-progress-bar"
 import { Toaster } from "@workspace/ui/components/toaster"
+import { QueryProvider } from "@/components/query-provider"
 
 const inter = Inter({
   subsets: ["latin", "vietnamese"],
-  variable: "--font-sans",
+  variable: "--font-inter",
   display: "swap",
 })
 const manrope = Manrope({
   weight: ["500", "600", "700", "800"],
   subsets: ["latin", "vietnamese"],
-  variable: "--font-display",
+  variable: "--font-manrope",
   display: "swap",
 })
 const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500", "600", "700"],
   subsets: ["latin", "vietnamese"],
-  variable: "--font-mono",
+  variable: "--font-jetbrains-mono",
   display: "swap",
 })
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://vntez-console.vercel.app"),
   title: {
-    default: "VNTEZ Console - Security & Infrastructure Control Plane",
-    template: "%s | VNTEZ Console",
+    default: "VNTEZ Console — Infrastructure Control Plane",
+    template: "%s — VNTEZ Console",
   },
   description:
     "Centralized operations and administration console protected by VNTEZ IAM OAuth 2.0 PKCE.",
@@ -47,13 +48,13 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://vntez-console.vercel.app",
     siteName: "VNTEZ Console",
-    title: "VNTEZ Console - Security & Infrastructure Control Plane",
+    title: "VNTEZ Console — Infrastructure Control Plane",
     description:
       "Centralized administration console for Edge S3 NVMe storage, OAuth 2.0 PKCE identity, and system telemetry.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "VNTEZ Console - Security & Infrastructure Control Plane",
+    title: "VNTEZ Console — Infrastructure Control Plane",
     description:
       "Centralized administration console for Edge S3 NVMe storage, OAuth 2.0 PKCE identity, and system telemetry.",
   },
@@ -66,7 +67,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D1117" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -93,12 +94,14 @@ export default function RootLayout({
       </head>
       <body
         spellCheck={false}
-        className="console-ui min-h-screen bg-background font-sans text-foreground antialiased selection:bg-primary/20 selection:text-primary"
+        className="console-ui min-h-screen bg-background font-sans text-foreground antialiased selection:bg-primary/15 selection:text-primary"
       >
         <ThemeProvider>
-          <TopProgressBar />
-          <Toaster />
-          <AuthProvider>{children}</AuthProvider>
+          <QueryProvider>
+            <TopProgressBar />
+            <Toaster />
+            <AuthProvider>{children}</AuthProvider>
+          </QueryProvider>
         </ThemeProvider>
       </body>
     </html>

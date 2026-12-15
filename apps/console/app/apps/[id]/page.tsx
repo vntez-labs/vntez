@@ -6,7 +6,7 @@ import { AuthGuard } from "@workspace/auth/guard"
 import { ConsoleShell } from "@/components/console-shell"
 import { Check, AlertCircle } from "lucide-react"
 import { useAppWorkspaceStore } from "./app-workspace-store"
-import { WorkspaceHeader, WorkspaceTabsNav } from "./components/workspace-tabs-nav"
+import { WorkspaceHeader } from "./components/workspace-tabs-nav"
 import { GeneralTab } from "./components/tabs/general-tab"
 import { OAuthTab } from "./components/tabs/oauth-tab"
 import { PermissionsTab } from "./components/tabs/permissions-tab"
@@ -77,7 +77,7 @@ function AppWorkspaceContent({ id }: { id: string }) {
   }
 
   return (
-    <div className="w-full max-w-full min-w-0 space-y-6">
+    <div className="w-full max-w-full min-w-0 space-y-4">
       <WorkspaceHeader />
 
       {successMessage && (
@@ -87,17 +87,13 @@ function AppWorkspaceContent({ id }: { id: string }) {
         </div>
       )}
 
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <WorkspaceTabsNav />
-
-        <div className="min-w-0 flex-1">
-          {activeTab === "general" && <GeneralTab />}
-          {activeTab === "oauth" && <OAuthTab />}
-          {activeTab === "permissions" && <PermissionsTab />}
-          {activeTab === "docs" && <DocsTab />}
-          {activeTab === "legal" && <LegalTab />}
-          {activeTab === "remote-config" && <RemoteConfigTab />}
-        </div>
+      <div className="min-w-0">
+        {activeTab === "general" && <GeneralTab />}
+        {activeTab === "oauth" && <OAuthTab />}
+        {activeTab === "permissions" && <PermissionsTab />}
+        {activeTab === "docs" && <DocsTab />}
+        {activeTab === "legal" && <LegalTab />}
+        {activeTab === "remote-config" && <RemoteConfigTab />}
       </div>
     </div>
   )

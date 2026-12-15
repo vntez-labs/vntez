@@ -1,11 +1,9 @@
 "use client"
 
-import { ConsolePageHeader } from "@/components/console-page-header"
-
 import React, { useEffect } from "react"
-import { ShieldCheck } from "lucide-react"
 import { AuthGuard } from "@workspace/auth/guard"
 import { ConsoleShell } from "@/components/console-shell"
+import { ConsolePageHeader } from "@/components/console-page-header"
 import { usePermissionsStore } from "./permissions-store"
 import { TableSkeleton } from "@workspace/ui/components/skeleton"
 import { RoleSelector } from "./components/role-selector"
@@ -31,15 +29,15 @@ function PermissionsContent() {
   }, [fetchMatrix])
 
   return (
-    <div className="w-full max-w-7xl min-w-0 space-y-5">
-      {/* Header */}
+    <div className="w-full min-w-0 space-y-5">
       <ConsolePageHeader
         title="Permissions"
-        description="Manage roles and system access permissions."
       />
 
       {isLoading ? (
-        <TableSkeleton rows={6} columns={6} />
+        <div className="console-panel p-4">
+          <TableSkeleton rows={6} columns={6} />
+        </div>
       ) : (
         <>
           <RoleSelector />

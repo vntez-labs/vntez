@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useState, useEffect } from "react";
 import { useAuthStore } from "@workspace/auth/store";
 import { fixVietnameseEncoding } from "@workspace/auth/encoding";
@@ -133,7 +135,7 @@ export function ProfileEditCard() {
 
             <label className="absolute -bottom-1.5 -right-1.5 p-1.5 rounded-xl bg-primary text-white shadow-xs hover:bg-primary/90 cursor-pointer transition-transform hover:scale-105">
               <Camera className="h-3.5 w-3.5" />
-              <input
+              <Input
                 type="file"
                 accept="image/*"
                 onChange={handleAvatarUpload}
@@ -147,7 +149,7 @@ export function ProfileEditCard() {
             <span className="text-xs font-semibold text-foreground block">
               {isUploading ? "Uploading image to Cloudflare R2..." : "Account Avatar"}
             </span>
-            <input
+            <Input
               type="text"
               placeholder="Or paste an image URL directly..."
               value={avatar}
@@ -165,7 +167,7 @@ export function ProfileEditCard() {
             </label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <input
+              <Input
                 type="text"
                 required
                 value={name}
@@ -182,7 +184,7 @@ export function ProfileEditCard() {
             </label>
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <input
+              <Input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -203,7 +205,7 @@ export function ProfileEditCard() {
           </div>
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input
+            <Input
               type="email"
               disabled
               value={user?.email || "admin@vntez.com"}

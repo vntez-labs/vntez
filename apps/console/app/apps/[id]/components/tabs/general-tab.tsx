@@ -1,5 +1,7 @@
 "use client"
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Trash2, AlertTriangle } from "lucide-react"
@@ -66,7 +68,7 @@ export function GeneralTab() {
             <label className="block text-xs font-medium text-foreground">
               Display Name
             </label>
-            <input
+            <Input
               type="text"
               value={app.name}
               onChange={(e) => updateAppField({ name: e.target.value })}
@@ -78,7 +80,7 @@ export function GeneralTab() {
             <label className="block text-xs font-medium text-foreground">
               Application ID (Slug)
             </label>
-            <input
+            <Input
               type="text"
               disabled
               value={app.id}
@@ -90,7 +92,7 @@ export function GeneralTab() {
             <label className="block text-xs font-medium text-foreground">
               Category
             </label>
-            <input
+            <Input
               type="text"
               value={app.category || ""}
               onChange={(e) => updateAppField({ category: e.target.value })}
@@ -132,7 +134,7 @@ export function GeneralTab() {
             <label className="block text-xs font-medium text-foreground">
               Homepage URL
             </label>
-            <input
+            <Input
               type="url"
               value={app.url || ""}
               onChange={(e) => updateAppField({ url: e.target.value })}
@@ -161,13 +163,13 @@ export function GeneralTab() {
               Brand Accent Color
             </label>
             <div className="flex items-center gap-2">
-              <input
+              <Input
                 type="color"
                 value={app.color || "#E5484D"}
                 onChange={(e) => updateAppField({ color: e.target.value })}
                 className="h-9 w-11 cursor-pointer rounded-lg border border-input bg-background p-1"
               />
-              <input
+              <Input
                 type="text"
                 value={app.color || "#E5484D"}
                 onChange={(e) => updateAppField({ color: e.target.value })}
@@ -180,7 +182,7 @@ export function GeneralTab() {
             <label className="block text-xs font-medium text-foreground">
               Logo URL
             </label>
-            <input
+            <Input
               type="url"
               value={app.avatarUrl || ""}
               onChange={(e) => updateAppField({ avatarUrl: e.target.value })}

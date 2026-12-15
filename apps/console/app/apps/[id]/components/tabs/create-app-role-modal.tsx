@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useState } from "react";
 import { IconPlus, IconX, IconShieldCheck } from "@tabler/icons-react";
 import { Button } from "@workspace/ui/components/button";
@@ -75,7 +77,7 @@ export function CreateAppRoleModal({ isOpen, onClose, onAddRole }: CreateAppRole
             <label className="block text-xs font-semibold text-foreground mb-1">
               Role Name
             </label>
-            <input
+            <Input
               type="text"
               placeholder="e.g. Billing Admin"
               value={roleName}
@@ -89,7 +91,7 @@ export function CreateAppRoleModal({ isOpen, onClose, onAddRole }: CreateAppRole
             <label className="block text-xs font-semibold text-foreground mb-1">
               Role ID (Slug)
             </label>
-            <input
+            <Input
               type="text"
               placeholder="billing_admin"
               value={roleId}
@@ -102,7 +104,7 @@ export function CreateAppRoleModal({ isOpen, onClose, onAddRole }: CreateAppRole
             <label className="block text-xs font-semibold text-foreground mb-1">
               Description
             </label>
-            <input
+            <Input
               type="text"
               placeholder="Manages invoices and payment reconciliation"
               value={description}

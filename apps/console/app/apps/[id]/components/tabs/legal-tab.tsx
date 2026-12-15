@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useState } from "react";
 import {
   IconExternalLink,
@@ -105,7 +107,7 @@ export function LegalTab() {
         {/* Top Workbench Header Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3 border-b border-border bg-card">
           <div className="flex items-center gap-2.5 flex-1 min-w-0">
-            <input
+            <Input
               type="text"
               value={currentDoc.title}
               onChange={(e) => handleUpdateCurrentDoc({ title: e.target.value })}

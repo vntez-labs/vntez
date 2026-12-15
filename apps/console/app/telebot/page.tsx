@@ -1,11 +1,9 @@
 "use client"
 
-import { ConsolePageHeader } from "@/components/console-page-header"
-
 import React, { useEffect } from "react"
-import { Send } from "lucide-react"
 import { AuthGuard } from "@workspace/auth/guard"
 import { ConsoleShell } from "@/components/console-shell"
+import { ConsolePageHeader } from "@/components/console-page-header"
 import { useTelebotStore } from "./telebot-store"
 import { WebhookStatusCard } from "./components/webhook-status-card"
 import { TelegramConnectCard } from "./components/telegram-connect-card"
@@ -32,11 +30,9 @@ function TelebotContent() {
   }, [fetchData])
 
   return (
-    <div className="w-full max-w-7xl min-w-0 space-y-5">
-      {/* Header */}
+    <div className="w-full min-w-0 space-y-5">
       <ConsolePageHeader
-        title="TeleBot Subscribers"
-        description="Manage Telegram subscribers and notifications."
+        title="Telegram Subscribers"
       />
 
       <WebhookStatusCard />

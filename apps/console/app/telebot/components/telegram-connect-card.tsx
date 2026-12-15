@@ -1,108 +1,99 @@
-"use client";
+"use client"
 
-import React from "react";
-import { Send, CheckCircle2, ExternalLink, Link2, ShieldCheck, UserCheck } from "lucide-react";
-import { CopyButton } from "@workspace/ui/components/copy-button";
-import { useAuthStore } from "@workspace/auth/store";
-import { useTelebotStore } from "../telebot-store";
+import { CheckCircle2, ExternalLink, Link2, ShieldAlert, UserCheck } from "lucide-react"
+import { Button } from "@workspace/ui/components/button"
+import { useAuthStore } from "@workspace/auth/store"
+import { useTelebotStore } from "../telebot-store"
 
 export function TelegramConnectCard() {
-  const { user } = useAuthStore();
-  const { subscribers } = useTelebotStore();
-
-  const userEmail = user?.email || "hnamhocit@gmail.com";
-  const userId = user?.sub || "admin";
+  const { user } = useAuthStore()
+  const { subscribers } = useTelebotStore()
+  const userId = user?.sub
+  const userEmail = user?.email
+  const deepLink = userId
+    ? `https://t.me/vntez_bot?start=bind_${encodeURIComponent(userId)}`
+    : null
 
   const linkedSub = subscribers.find(
-    (s) => (s.email && s.email.toLowerCase() === userEmail.toLowerCase()) || s.user_id === userId
-  );
-
-  const deepLink = `https://t.me/vntez_bot?start=bind_${userId}`;
+    (subscriber) =>
+      (Boolean(userEmail) &&
+        subscriber.email?.toLowerCase() === userEmail?.toLowerCase()) ||
+      (Boolean(userId) && subscriber.user_id === userId),
+  )
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className="h-10 w-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-            <Send className="h-5 w-5" />
-          </div>
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              <h3 className="font-display font-bold text-sm text-foreground">
-                Personal Telegram Link (Deep Link)
-              </h3>
+    <section className="console-panel space-y-3 p-4" aria-labelledby="telegram-link-title">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+            <Link2 className="size-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 id="telegram-link-title">Link a Telegram account</h2>
               {linkedSub ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                  <CheckCircle2 className="h-3 w-3" /> Linked
+                <span className="inline-flex items-center gap-1 rounded-md bg-success/10 px-2 py-0.5 text-[13px] font-medium text-success">
+                  <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                  Linked
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                <span className="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-[13px] font-medium text-secondary-foreground">
                   Not linked
                 </span>
               )}
             </div>
-            <p className="text-xs text-muted-foreground">
-              Automatically pair <strong className="text-foreground">{userEmail}</strong> with a Telegram Chat ID to receive alerts
+            <p className="mt-1 text-[13px] text-secondary-foreground">
+              {userEmail
+                ? `Connect ${userEmail} to receive Telegram notifications.`
+                : "Connect the signed-in IAM account to receive Telegram notifications."}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        {deepLink ? (
           <a
             href={deepLink}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-xs cursor-pointer transition-colors"
+            className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-3.5 text-[13px] font-semibold text-primary-foreground hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <span>Open Telegram (@vntez_bot)</span>
-            <ExternalLink className="h-3.5 w-3.5" />
+            Open Telegram
+            <ExternalLink className="size-3.5" aria-hidden="true" />
           </a>
-        </div>
+        ) : (
+          <Button size="sm" disabled className="shrink-0 gap-2">
+            Open Telegram
+            <ExternalLink className="size-3.5" aria-hidden="true" />
+          </Button>
+        )}
       </div>
 
-      {/* Deep Link URL Container */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-muted/60 border border-border/70 text-xs">
-        <div className="flex items-center gap-2 min-w-0 font-mono text-[11px] text-muted-foreground">
-          <Link2 className="h-3.5 w-3.5 shrink-0 text-sky-500" />
-          <span className="truncate">{deepLink}</span>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <CopyButton text={deepLink} label="Copy Link" className="h-7 px-2.5 text-xs" />
-        </div>
-      </div>
-
-      {/* Linked Status or Mechanism Explainer */}
       {linkedSub ? (
-        <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <UserCheck className="h-3.5 w-3.5 text-emerald-500" />
-            Chat ID: <strong className="text-foreground font-mono">{linkedSub.chat_id}</strong>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-3 text-[13px]">
+          <span className="inline-flex items-center gap-1.5 text-secondary-foreground">
+            <UserCheck className="size-4 text-success" aria-hidden="true" />
+            Chat ID <strong className="font-mono text-foreground">{linkedSub.chat_id}</strong>
           </span>
           {linkedSub.username && (
-            <span>
-              Telegram: <strong className="text-foreground font-mono">@{linkedSub.username}</strong>
+            <span className="text-secondary-foreground">
+              Telegram <strong className="font-mono text-foreground">@{linkedSub.username}</strong>
             </span>
           )}
-          <span>
-            Identifier Email: <strong className="text-foreground">{linkedSub.email}</strong>
-          </span>
+          {linkedSub.email && (
+            <span className="text-secondary-foreground">
+              Account <strong className="text-foreground">{linkedSub.email}</strong>
+            </span>
+          )}
         </div>
       ) : (
-        <div className="text-[11px] text-muted-foreground leading-relaxed flex items-start gap-2 pt-1 border-t border-border/60">
-          <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
-          <span>
-            <strong>How it works:</strong> When you click the link above, Telegram automatically sends{" "}
-            <code className="px-1.5 py-0.2 rounded bg-muted text-foreground font-mono text-[10px]">
-              /start bind_{userId}
-            </code>{" "}
-            to the bot. The Cloudflare Edge webhook captures `userId`, matches{" "}
-            <strong>{userEmail}</strong>, and saves the record to{" "}
-            <code className="px-1.5 py-0.2 rounded bg-muted text-foreground font-mono text-[10px]">
-              telebot_subscribers
-            </code>.
-          </span>
-        </div>
+        <p className="flex items-start gap-2 border-t border-border pt-3 text-[13px] leading-5 text-secondary-foreground">
+          <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+          The current bot link includes a persistent IAM account identifier. The
+          Worker source is not part of this repository, so Console cannot verify
+          that the identifier is short-lived, single-use, or securely validated.
+          Avoid sharing the link.
+        </p>
       )}
-    </div>
-  );
+    </section>
+  )
 }

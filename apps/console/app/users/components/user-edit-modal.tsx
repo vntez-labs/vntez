@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { useState, useEffect } from "react";
 import {
   IconUserCheck,
@@ -103,7 +105,7 @@ export function UserEditModal() {
               <span>Display Name</span>
               <span className="font-normal text-[10px] text-muted-foreground/60 lowercase tracking-normal">Required</span>
             </label>
-            <input
+            <Input
               type="text"
               required
               value={editFormData.name}

@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React from "react";
 import { IconInfoCircle } from "@tabler/icons-react";
 import { AutoResizeTextarea } from "@workspace/ui/components/auto-resize-textarea";
@@ -59,7 +61,7 @@ export function AppInfoAccordion({
               <label className="block text-xs font-semibold text-foreground mb-1.5">
                 Tên Ứng dụng
               </label>
-              <input
+              <Input
                 type="text"
                 value={app.name}
                 onChange={(e) => onUpdate({ name: e.target.value })}
@@ -71,7 +73,7 @@ export function AppInfoAccordion({
               <label className="block text-xs font-semibold text-foreground mb-1.5">
                 ID Định danh (Slug)
               </label>
-              <input
+              <Input
                 type="text"
                 disabled
                 value={app.id}
@@ -83,7 +85,7 @@ export function AppInfoAccordion({
               <label className="block text-xs font-semibold text-foreground mb-1.5">
                 Danh mục Phân hệ
               </label>
-              <input
+              <Input
                 type="text"
                 value={app.category || ""}
                 onChange={(e) => onUpdate({ category: e.target.value })}
@@ -131,13 +133,13 @@ export function AppInfoAccordion({
               Mã màu Thương hiệu
             </label>
             <div className="flex items-center gap-2">
-              <input
+              <Input
                 type="color"
                 value={app.color || "#E5484D"}
                 onChange={(e) => onUpdate({ color: e.target.value })}
                 className="h-10 w-12 rounded-xl cursor-pointer border border-input bg-card p-1 shadow-2xs"
               />
-              <input
+              <Input
                 type="text"
                 value={app.color || "#E5484D"}
                 onChange={(e) => onUpdate({ color: e.target.value })}

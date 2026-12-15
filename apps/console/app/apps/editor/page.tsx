@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Input } from "@workspace/ui/components/input"
 import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthGuard } from "@workspace/auth/guard";
@@ -191,7 +193,7 @@ function AppsEditorContent() {
               <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
                 Tên Sản phẩm / Ứng dụng
               </label>
-              <input
+              <Input
                 type="text"
                 placeholder="Nhập tên ứng dụng hoặc dịch vụ..."
                 value={name}

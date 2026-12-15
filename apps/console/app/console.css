@@ -1,432 +1,615 @@
-/* Application-local tokens also reach portalled menus, dialogs and toasts. */
+@import "@workspace/design-system/tokens.css";
+
+/* Console-specific surface hierarchy mapped onto @workspace/design-system */
 :root {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --background: #ffffff;
-  --foreground: #1d1d1f;
-  --card: #f5f5f7;
-  --card-foreground: #1d1d1f;
-  --muted: #f5f5f7;
-  --muted-foreground: #6e6e73;
-  --border: rgba(0, 0, 0, 0.08);
-  --input: rgba(0, 0, 0, 0.14);
-  --primary: #0071e3;
-  --console-brand-solid: #0071e3;
-  --primary-hover: #0077ed;
-  --ring: rgba(0, 113, 227, 0.35);
-  --console-sidebar: #ffffff;
-  --console-shadow: none;
-  --console-shadow-hover: none;
-  --console-success: #34c759;
-  --console-success-bg: rgba(52, 199, 89, 0.12);
-  --console-warning: #ff9500;
-  --console-warning-bg: rgba(255, 149, 0, 0.12);
-  --console-info: #0071e3;
-  --console-info-bg: rgba(0, 113, 227, 0.1);
-  --console-duration: 200ms;
-  --console-ease: cubic-bezier(0.2, 0.65, 0.3, 1);
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --console-canvas: var(--vntez-palette-white);
+  --console-content: var(--vntez-palette-white);
+  --console-sidebar-surface: var(--vntez-palette-neutral-50);
+  --console-navbar-surface: var(--vntez-palette-neutral-100);
+  --console-elevated-surface: var(--vntez-palette-white);
+  --console-table-header: var(--vntez-palette-neutral-100);
+  --console-hover-surface: var(--vntez-palette-neutral-100);
+  --console-active-navigation: #e8f3fc;
+  --console-active-navigation-foreground: #005a9e;
+  --console-functional-border: var(--vntez-palette-neutral-500);
+  --console-subtle-separator: var(--vntez-palette-neutral-200);
+
+  --background: var(--console-canvas);
+  --foreground: var(--vntez-palette-neutral-900);
+  --card: var(--console-content);
+  --card-foreground: var(--vntez-palette-neutral-900);
+  --popover: var(--console-elevated-surface);
+  --popover-foreground: var(--vntez-palette-neutral-900);
+
+  --primary: #0067b8;
+  --primary-foreground: #ffffff;
+  --primary-hover: #005a9e;
+  --console-brand-solid: var(--vntez-palette-blue-600);
+
+  --secondary: var(--vntez-palette-neutral-100);
+  --secondary-foreground: var(--vntez-palette-neutral-600);
+  --muted: var(--vntez-palette-neutral-100);
+  --muted-foreground: #62626b;
+  --accent: var(--vntez-palette-neutral-200);
+  --accent-foreground: var(--vntez-palette-neutral-900);
+
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --success: #047857;
+  --success-foreground: #ffffff;
+  --warning: #b45309;
+  --warning-foreground: #ffffff;
+
+  --border: var(--console-subtle-separator);
+  --input: var(--console-functional-border);
+  --console-border-strong: var(--console-functional-border);
+  --ring: var(--vntez-palette-blue-600);
+
+  --chart-1: #0078d4;
+  --chart-2: #047857;
+  --chart-3: #0284c7;
+  --chart-4: #b45309;
+  --chart-5: #7c3aed;
+
+  --radius: 0.5rem;
+
+  --sidebar: var(--console-sidebar-surface);
+  --sidebar-foreground: var(--vntez-palette-neutral-900);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--console-hover-surface);
+  --sidebar-accent-foreground: var(--vntez-palette-neutral-900);
+  --sidebar-border: var(--console-subtle-separator);
+  --sidebar-ring: var(--ring);
+
+  --console-sidebar: var(--console-sidebar-surface);
+  --console-nav-active-bg: var(--console-active-navigation);
+  --console-nav-active-fg: var(--console-active-navigation-foreground);
+  --console-panel-shadow: none;
+  --console-shadow-hover: 0 8px 24px rgba(24, 24, 27, 0.12);
+  --console-success: #047857;
+  --console-success-bg: #ecfdf5;
+  --console-warning: #b45309;
+  --console-warning-bg: #fffbeb;
+  --console-info: #005a9e;
+  --console-info-bg: #eaf4fc;
+  --console-danger: #b91c1c;
+  --console-danger-bg: #fef2f2;
+  --console-duration: var(--vntez-duration-fast);
+  --console-ease: var(--vntez-ease-standard);
 }
+
 .dark {
-  --background: #000000;
-  --foreground: #f5f5f7;
-  --card: #161617;
-  --card-foreground: #f5f5f7;
-  --muted: #1d1d1f;
-  --muted-foreground: #86868b;
-  --border: rgba(255, 255, 255, 0.08);
-  --input: rgba(255, 255, 255, 0.14);
-  --primary: #2997ff;
-  --console-brand-solid: #2997ff;
-  --primary-hover: #409cff;
-  --ring: rgba(41, 151, 255, 0.45);
-  --console-sidebar: #000000;
-  --console-shadow: none;
-  --console-shadow-hover: none;
-  --console-success: #30d158;
-  --console-success-bg: rgba(48, 209, 88, 0.14);
-  --console-warning: #ff9f0a;
-  --console-warning-bg: rgba(255, 159, 10, 0.14);
-  --console-info: #2997ff;
-  --console-info-bg: rgba(41, 151, 255, 0.14);
+  --console-canvas: var(--vntez-palette-neutral-950);
+  --console-content: #101012;
+  --console-sidebar-surface: #111113;
+  --console-navbar-surface: var(--vntez-palette-neutral-900);
+  --console-elevated-surface: #18181b;
+  --console-table-header: var(--vntez-palette-neutral-900);
+  --console-hover-surface: var(--vntez-palette-neutral-800);
+  --console-active-navigation: rgba(56, 155, 255, 0.2);
+  --console-active-navigation-foreground: #b8ddff;
+  --console-functional-border: var(--vntez-palette-neutral-500);
+  --console-subtle-separator: var(--vntez-palette-neutral-800);
+
+  --background: var(--console-canvas);
+  --foreground: #fafafa;
+  --card: var(--console-content);
+  --card-foreground: #fafafa;
+  --popover: var(--console-elevated-surface);
+  --popover-foreground: #fafafa;
+
+  --primary: #389bff;
+  --primary-foreground: #09090b;
+  --primary-hover: #60aeff;
+  --console-brand-solid: #389bff;
+
+  --secondary: var(--vntez-palette-neutral-900);
+  --secondary-foreground: #d4d4d8;
+  --muted: var(--vntez-palette-neutral-900);
+  --muted-foreground: #a1a1aa;
+  --accent: var(--vntez-palette-neutral-800);
+  --accent-foreground: #fafafa;
+
+  --destructive: #f87171;
+  --destructive-foreground: #09090b;
+  --success: #34d399;
+  --success-foreground: #09090b;
+  --warning: #fbbf24;
+  --warning-foreground: #09090b;
+
+  --border: var(--console-subtle-separator);
+  --input: var(--console-functional-border);
+  --console-border-strong: var(--console-functional-border);
+  --ring: #60a5fa;
+
+  --sidebar: var(--console-sidebar-surface);
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #389bff;
+  --sidebar-primary-foreground: #09090b;
+  --sidebar-accent: var(--console-hover-surface);
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: var(--console-subtle-separator);
+
+  --console-sidebar: var(--console-sidebar-surface);
+  --console-nav-active-bg: var(--console-active-navigation);
+  --console-nav-active-fg: var(--console-active-navigation-foreground);
+  --console-panel-shadow: none;
+  --console-shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.36);
+  --console-success: #34d399;
+  --console-success-bg: rgba(52, 211, 153, 0.14);
+  --console-warning: #fbbf24;
+  --console-warning-bg: rgba(251, 191, 36, 0.14);
+  --console-info: #93c5fd;
+  --console-info-bg: rgba(56, 155, 255, 0.16);
+  --console-danger: #fca5a5;
+  --console-danger-bg: rgba(248, 113, 113, 0.14);
 }
+
+/* Keep older Console route classes on the same scoped semantic surfaces. */
+.console-ui :is(
+  [class~="bg-white"], [class~="bg-white/70"], [class~="bg-white/40"],
+  [class~="bg-card"]
+) {
+  background-color: var(--console-content);
+}
+
+.console-ui :is(
+  [class~="bg-gray-50"], [class~="bg-gray-100"], [class~="bg-slate-50"], [class~="bg-slate-100"],
+  [class~="bg-zinc-50"], [class~="bg-zinc-50/70"], [class~="bg-zinc-50/50"], [class~="bg-zinc-50/40"],
+  [class~="bg-zinc-100"], [class~="bg-zinc-100/80"], [class~="bg-zinc-100/70"], [class~="bg-zinc-100/50"],
+  [class~="bg-neutral-50"], [class~="bg-neutral-100"], [class~="bg-secondary/70"], [class~="bg-secondary/60"],
+  [class~="bg-secondary/50"], [class~="bg-secondary/40"], [class~="bg-secondary/30"], [class~="bg-secondary/20"]
+) {
+  background-color: var(--secondary);
+}
+
+.console-ui :is(
+  [class~="bg-gray-200"], [class~="bg-slate-200"], [class~="bg-zinc-200"],
+  [class~="bg-neutral-200"], [class~="bg-accent/70"]
+) {
+  background-color: var(--accent);
+}
+
+.console-ui :is(
+  [class~="hover:bg-gray-50"], [class~="hover:bg-gray-100"], [class~="hover:bg-slate-50"], [class~="hover:bg-slate-100"],
+  [class~="hover:bg-zinc-50"], [class~="hover:bg-zinc-100"], [class~="hover:bg-zinc-100/70"],
+  [class~="hover:bg-neutral-50"], [class~="hover:bg-neutral-100"], [class~="hover:bg-secondary"], [class~="hover:bg-accent/70"]
+):hover {
+  background-color: var(--console-hover-surface);
+}
+
+.console-ui :is(
+  [class~="text-gray-900"], [class~="text-gray-800"], [class~="text-slate-900"], [class~="text-slate-800"],
+  [class~="text-zinc-900"], [class~="text-zinc-800"], [class~="text-neutral-900"],
+  [class~="text-gray-700"], [class~="text-slate-700"], [class~="text-zinc-700"], [class~="text-neutral-700"]
+) {
+  color: var(--foreground);
+}
+
+.console-ui :is(
+  [class~="text-gray-600"], [class~="text-slate-600"], [class~="text-zinc-600"], [class~="text-neutral-600"],
+  [class~="text-gray-500"], [class~="text-slate-500"], [class~="text-zinc-500"], [class~="text-neutral-500"],
+  [class~="text-gray-400"], [class~="text-slate-400"], [class~="text-zinc-400"], [class~="text-neutral-400"],
+  [class~="text-zinc-300"]
+) {
+  color: var(--secondary-foreground);
+}
+
+.console-ui :is(
+  [class~="border-gray-100"], [class~="border-gray-200"], [class~="border-slate-100"], [class~="border-slate-200"],
+  [class~="border-zinc-100"], [class~="border-zinc-200"], [class~="border-zinc-200/70"], [class~="border-zinc-200/80"],
+  [class~="border-neutral-100"], [class~="border-neutral-200"]
+) {
+  border-color: var(--console-subtle-separator);
+}
+
+.dark .console-ui :is(
+  [class~="dark:bg-card"], [class~="dark:bg-card/70"], [class~="dark:bg-card/40"], [class~="dark:bg-zinc-50"], [class~="dark:bg-zinc-100"],
+  [class~="dark:bg-zinc-800"], [class~="dark:bg-zinc-800/80"], [class~="dark:bg-zinc-900"], [class~="dark:bg-zinc-900/60"],
+  [class~="dark:bg-zinc-900/40"], [class~="dark:bg-zinc-900/30"], [class~="dark:bg-neutral-800"], [class~="dark:bg-neutral-900"]
+) {
+  background-color: var(--console-content);
+}
+
+.dark .console-ui :is(
+  [class~="dark:hover:bg-zinc-700"], [class~="dark:hover:bg-zinc-800"], [class~="dark:hover:bg-zinc-800/40"],
+  [class~="dark:hover:bg-zinc-900"], [class~="dark:hover:bg-neutral-800"]
+):hover {
+  background-color: var(--console-hover-surface);
+}
+
+.dark .console-ui :is(
+  [class~="dark:text-zinc-900"], [class~="dark:text-zinc-300"], [class~="dark:text-zinc-400"], [class~="dark:text-zinc-500"],
+  [class~="dark:text-gray-400"], [class~="dark:text-slate-400"]
+) {
+  color: var(--secondary-foreground);
+}
+
+.dark .console-ui :is(
+  [class~="dark:border-zinc-700"], [class~="dark:border-zinc-700/60"], [class~="dark:border-zinc-800"],
+  [class~="dark:border-zinc-800/80"], [class~="dark:border-zinc-800/70"], [class~="dark:border-zinc-800/60"],
+  [class~="dark:border-neutral-800"]
+) {
+  border-color: var(--console-subtle-separator);
+}
+
 .console-ui {
-  font-family: var(--font-sans), sans-serif;
+  font-family: var(--font-sans);
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.55;
 }
+
+.console-navbar {
+  background-color: var(--console-navbar-surface);
+}
+
 .console-ui :is(h1, h2, h3) {
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-display);
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
-.console-ui h1 {
-  font-size: clamp(26px, 2.1vw, 30px);
-  font-weight: 650;
-  line-height: 1.25;
-}
-.console-ui :is(h2, h3) {
-  font-size: 16px;
-  font-weight: 600;
+
+/* Prevent legacy utility classes from shrinking Console content below readable sizes. */
+.console-ui :is(
+  .text-xs,
+  [class~="text-[10px]"],
+  [class~="text-[11px]"]
+) {
+  font-size: 13px;
   line-height: 1.4;
 }
-.console-ui :is(.text-xs, label) {
-  font-size: 13px;
-  line-height: 1.5;
+
+.console-ui :is(input, textarea)::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
 }
-.console-ui .text-\[11px\] {
-  font-size: 12px;
-  line-height: 1.5;
+
+.console-ui :is(
+  [class~="text-muted-foreground/40"],
+  [class~="text-muted-foreground/50"],
+  [class~="text-muted-foreground/60"],
+  [class~="text-muted-foreground/70"]
+) {
+  color: var(--muted-foreground);
 }
+
+.console-ui :is(
+  [class~="text-red-500"],
+  [class~="text-red-600"],
+  [class~="text-red-700"],
+  [class~="text-rose-500"],
+  [class~="text-rose-600"],
+  [class~="text-rose-700"],
+  [class~="text-rose-800"]
+) {
+  color: var(--console-danger);
+}
+
+.console-ui :is(
+  [class~="text-emerald-500"],
+  [class~="text-emerald-600"],
+  [class~="text-emerald-700"],
+  [class~="text-green-500"],
+  [class~="text-green-600"],
+  [class~="text-green-700"]
+) {
+  color: var(--console-success);
+}
+
+.console-ui :is(
+  [class~="text-amber-500"],
+  [class~="text-amber-600"],
+  [class~="text-amber-700"],
+  [class~="text-orange-500"],
+  [class~="text-orange-600"],
+  [class~="text-orange-700"],
+  [class~="text-yellow-500"],
+  [class~="text-yellow-600"],
+  [class~="text-yellow-700"]
+) {
+  color: var(--console-warning);
+}
+
+.console-ui :is(
+  [class~="text-blue-500"],
+  [class~="text-blue-600"],
+  [class~="text-cyan-500"],
+  [class~="text-cyan-600"],
+  [class~="text-sky-500"],
+  [class~="text-sky-600"]
+) {
+  color: var(--console-info);
+}
+
+.console-ui h1 {
+  font-size: clamp(28px, 2vw, 32px);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.console-ui h2 {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.console-ui h3 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
 .console-ui :is(code, pre, kbd, time, .font-mono) {
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-mono);
 }
-.console-ui :is(.rounded-2xl, .rounded-3xl) {
-  border-radius: 12px;
-}
-.console-ui .rounded-xl {
-  border-radius: 8px;
-}
-.console-ui :is(.shadow-xs, .shadow-sm, .shadow-2xs) {
-  box-shadow: var(--console-shadow);
-}
+
 .console-ui :is(button, a, input, select, textarea, [role="tab"], tbody tr) {
-  transition-property:
-    background-color, border-color, color, box-shadow, opacity, transform;
+  transition-property: background-color, border-color, color, opacity, transform;
   transition-duration: var(--console-duration);
   transition-timing-function: var(--console-ease);
 }
-.console-ui
-  :is(
-    .transition-all,
-    .transition-transform,
-    .transition-opacity,
-    .transition-colors
-  ) {
-  transition-duration: var(--console-duration);
-  transition-timing-function: var(--console-ease);
-}
-.console-ui :is(.shadow-lg, .shadow-xl, .shadow-2xl) {
-  box-shadow: var(--console-shadow-hover);
-}
+
 .console-ui .bg-primary {
   background-color: var(--console-brand-solid);
 }
+
 .console-ui .bg-primary:not(:disabled):hover {
   background-color: var(--primary-hover);
 }
+
 .console-ui :is(button, input, textarea, select, a):focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
+
+.console-ui :is(button, [data-slot="button"])[class~="border-border"] {
+  border-color: var(--console-functional-border);
+}
+
+.console-ui :is(input, select, textarea, button, [role="combobox"], [role="tab"])[class*="border"] {
+  border-color: var(--console-functional-border);
+}
+
+.console-ui button[aria-pressed="true"],
+.console-ui [role="tab"][aria-selected="true"] {
+  background-color: var(--console-nav-active-bg);
+  color: var(--console-nav-active-fg);
+}
+
 .console-ui :is(button, [data-slot="button"]):disabled {
   cursor: not-allowed;
+  opacity: 1;
+  filter: saturate(0.65);
 }
-.console-ui [data-slot="button"]:not(:disabled):hover {
-  box-shadow: var(--console-shadow);
+
+.console-ui :is([data-disabled], [aria-disabled="true"]) {
+  opacity: 1;
+  filter: saturate(0.65);
 }
-.console-ui
-  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
-  border-radius: 7px;
-}
+
 .console-ui :is(input, select, textarea):not(:disabled):hover {
-  border-color: color-mix(in srgb, var(--foreground) 35%, var(--border));
+  border-color: var(--muted-foreground);
 }
-.console-ui :is(input, select, textarea):focus-visible {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 12%, transparent);
-}
+
 .console-ui table {
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.5;
 }
+
 .console-ui th {
-  background: color-mix(in srgb, var(--muted) 70%, var(--card));
-  color: var(--muted-foreground);
-  font-family: var(--font-sans), sans-serif;
-  font-size: 12px;
-  font-weight: 500;
+  background: var(--console-table-header);
+  color: var(--secondary-foreground);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
   text-transform: none;
   letter-spacing: 0;
+  border-bottom: 1px solid var(--border);
 }
+
 .console-ui :is(th, td) {
-  padding: 12px 18px;
+  padding: 12px 16px;
 }
+
 .console-ui tbody tr:hover {
-  background: color-mix(in srgb, var(--muted) 55%, transparent);
+  background: color-mix(in srgb, var(--console-table-header) 65%, transparent);
 }
+
 .console-ui :is([role="dialog"], [aria-modal="true"]) {
   max-height: 90dvh;
   overflow-y: auto;
   box-shadow: var(--console-shadow-hover);
 }
+
 .console-ui :is([role="dialog"], [aria-modal="true"])[data-state="open"] {
   animation: console-surface-in var(--console-duration) var(--console-ease);
 }
+
 .console-panel {
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 0;
+  border-radius: var(--radius);
   background: var(--card);
-  box-shadow: var(--console-shadow);
+  box-shadow: none;
   overflow: hidden;
 }
-.console-panel-heading {
-  padding: 18px 20px;
-  border-bottom: 1px solid var(--border);
+
+.console-ui :is([class~="shadow-xs"], [class~="shadow-2xs"]) {
+  box-shadow: none;
 }
+
+.console-ui div[class*="rounded-2xl"][class~="shadow-xs"],
+.console-ui div[class*="rounded-2xl"][class~="shadow-2xs"] {
+  border-color: transparent;
+}
+
+.console-panel-heading {
+  padding: 16px 20px;
+}
+
 .console-empty {
   padding: 32px 20px;
-  color: var(--muted-foreground);
+  color: var(--secondary-foreground);
   text-align: center;
-  font-size: 13px;
+  font-size: 13.5px;
 }
-.console-interactive-card {
-  transition:
-    transform var(--console-duration) var(--console-ease),
-    box-shadow var(--console-duration) var(--console-ease),
-    border-color var(--console-duration) var(--console-ease);
-}
-.console-interactive-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--console-shadow-hover);
-  border-color: color-mix(in srgb, var(--foreground) 22%, var(--border));
-}
+
 .console-metric-value {
+  font-family: var(--font-display);
   font-size: 34px;
   font-weight: 650;
-  line-height: 1.2;
-  letter-spacing: -0.04em;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
 }
-.console-metric-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--muted);
-  color: var(--muted-foreground);
-}
+
 .console-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-  border-radius: 6px;
-  padding: 3px 8px;
-  font-size: 12px;
+  border-radius: var(--vntez-radius-sm);
+  padding: 3px 9px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
 }
+
 .console-status::before {
   content: "";
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: currentColor;
   flex-shrink: 0;
 }
+
 .console-status[data-tone="success"] {
   color: var(--console-success);
-  background: var(--console-success-bg);
+  background: transparent;
 }
+
 .console-status[data-tone="warning"] {
   color: var(--console-warning);
-  background: var(--console-warning-bg);
+  background: transparent;
 }
+
 .console-status[data-tone="info"] {
   color: var(--console-info);
-  background: var(--console-info-bg);
+  background: transparent;
 }
+
+.console-status[data-tone="danger"] {
+  color: var(--console-danger);
+  background: transparent;
+}
+
 .console-status[data-tone="neutral"] {
-  color: var(--muted-foreground);
-  background: var(--muted);
+  color: var(--secondary-foreground);
+  background: transparent;
 }
+
 .console-sidebar {
-  width: 240px;
+  width: 248px;
   background: var(--console-sidebar);
   transition:
     width var(--console-duration) var(--console-ease),
     transform var(--console-duration) var(--console-ease);
 }
+
 .console-sidebar-label {
   white-space: nowrap;
   overflow: hidden;
   opacity: 1;
-  max-width: 180px;
+  max-width: 190px;
   transition:
-    opacity 180ms ease-out,
+    opacity 150ms ease-out,
     max-width var(--console-duration) var(--console-ease);
 }
+
 .console-sidebar-group {
-  height: 26px;
+  height: 24px;
+  font-size: 13px;
+  line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
-  transition: opacity 180ms ease-out;
+  transition: opacity 150ms ease-out;
 }
+
 .console-sidebar-footer {
   white-space: nowrap;
   overflow: hidden;
-  transition: opacity 180ms ease-out;
+  transition: opacity 150ms ease-out;
 }
+
 .console-nav-link {
-  min-height: 38px;
+  min-height: 36px;
 }
+
 .console-nav-link[aria-current="page"] {
-  box-shadow: inset 2px 0 0 var(--primary);
+  background: var(--console-nav-active-bg);
+  color: var(--console-nav-active-fg);
+  font-weight: 600;
 }
+
+.console-nav-link[aria-current="page"]::before {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  width: 2px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--primary);
+  content: "";
+  transform: translateY(-50%);
+}
+
 .console-content {
   transition: padding-left var(--console-duration) var(--console-ease);
 }
+
 .console-collapse-trigger svg {
   transition: transform var(--console-duration) var(--console-ease);
 }
+
 .console-tooltip {
   position: fixed;
   z-index: 100;
   transform: translateY(-50%);
   pointer-events: none;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--card);
-  color: var(--foreground);
-  padding: 7px 10px;
-  font:
-    500 13px/1.4 var(--font-sans),
-    sans-serif;
+  border: 1px solid var(--console-border-strong);
+  border-radius: var(--vntez-radius-sm);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  padding: 6px 10px;
+  font: 500 13px/1.4 var(--font-sans);
   box-shadow: var(--console-shadow-hover);
   animation: console-tooltip-in 120ms ease-out;
 }
-.console-chart-grid {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  pointer-events: none;
-}
-.console-chart-grid span {
-  position: relative;
-  border-top: 1px dashed var(--border);
-  width: 100%;
-}
-.console-chart-grid small {
-  position: absolute;
-  right: calc(100% + 8px);
-  top: -8px;
-  font:
-    11px/1.4 var(--font-mono),
-    monospace;
-  color: var(--muted-foreground);
-}
-.console-chart-columns {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  gap: 12px;
-  height: 148px;
-  margin: 24px 0 0 26px;
-}
-.console-chart-day {
-  position: relative;
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-  align-items: center;
-  border-radius: 4px;
-}
-.console-chart-day:hover,
-.console-chart-day:focus-visible {
-  background: color-mix(in srgb, var(--primary) 5%, transparent);
-}
-.console-chart-bar {
-  width: 65%;
-  max-width: 38px;
-  background: color-mix(in srgb, var(--primary) 78%, var(--card));
-  border-radius: 4px 4px 0 0;
-  transition: background-color var(--console-duration) ease-out;
-}
-.console-chart-day:is(:hover, :focus-visible) .console-chart-bar {
-  background: var(--primary);
-}
-.console-chart-tooltip {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%) translateY(3px);
-  z-index: 2;
-  padding: 5px 8px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  box-shadow: var(--console-shadow);
-  background: var(--card);
-  font-size: 12px;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity 120ms ease-out,
-    transform 120ms ease-out;
-}
-.console-chart-day:is(:hover, :focus-visible) .console-chart-tooltip {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-.console-chart-day:nth-child(2) .console-chart-tooltip {
-  left: 0;
-  transform: translateY(3px);
-}
-.console-chart-day:last-child .console-chart-tooltip {
-  left: auto;
-  right: 0;
-  transform: translateY(3px);
-}
-.console-chart-day:is(:first-of-type, :nth-child(2), :last-child):is(
-    :hover,
-    :focus-visible
-  )
-  .console-chart-tooltip {
-  transform: translateY(0);
-}
-.console-chart-date {
-  position: absolute;
-  top: calc(100% + 9px);
-  font-size: 11px;
-  color: var(--muted-foreground);
-}
-.console-app-logo {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  object-fit: cover;
-  background: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--muted-foreground);
-}
+
 .console-ui [data-sonner-toast] {
-  border-radius: 10px !important;
+  border-radius: var(--vntez-radius-md) !important;
   box-shadow: var(--console-shadow-hover) !important;
-  font-size: 13px !important;
+  font-size: 13.5px !important;
 }
+
 @media (min-width: 768px) {
   .console-sidebar {
     transform: none;
   }
   .console-content {
-    padding-left: 240px;
+    padding-left: 248px;
   }
   :root[data-sidebar-collapsed="true"] .console-sidebar {
     width: 64px;
   }
   :root[data-sidebar-collapsed="true"] .console-nav-link {
     gap: 0;
+    justify-content: center;
+    padding-inline: 0;
   }
   :root[data-sidebar-collapsed="true"] .console-content {
     padding-left: 64px;
@@ -435,8 +618,7 @@
     opacity: 0;
     max-width: 0;
   }
-  :root[data-sidebar-collapsed="true"]
-    :is(.console-sidebar-group, .console-sidebar-footer) {
+  :root[data-sidebar-collapsed="true"] :is(.console-sidebar-group, .console-sidebar-footer) {
     opacity: 0;
     pointer-events: none;
   }
@@ -444,6 +626,7 @@
     transform: rotate(180deg);
   }
 }
+
 @keyframes console-surface-in {
   from {
     opacity: 0;
@@ -454,6 +637,7 @@
     transform: none;
   }
 }
+
 @keyframes console-tooltip-in {
   from {
     opacity: 0;
@@ -462,14 +646,12 @@
     opacity: 1;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .console-ui *,
   .console-ui *::before,
   .console-ui *::after {
     animation: none !important;
     transition: none !important;
-  }
-  .console-interactive-card:hover {
-    transform: none;
   }
 }
