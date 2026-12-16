@@ -37,7 +37,7 @@ export function LegalTab() {
     slug: "privacy",
     title: "Privacy Policy",
     version: "1.0",
-    effectiveDate: "01/11/2026",
+    effectiveDate: "2026-11-01",
     content: `# Privacy Policy — ${app.name}\n\nDescribe how data is handled.\n`,
     updatedAt: new Date().toISOString(),
   }
@@ -51,7 +51,7 @@ export function LegalTab() {
             slug: "terms",
             title: "Terms of Service",
             version: "1.0",
-            effectiveDate: "01/11/2026",
+            effectiveDate: "2026-11-01",
             content: `# Terms of Service — ${app.name}\n\nService usage terms.\n`,
             updatedAt: new Date().toISOString(),
           },

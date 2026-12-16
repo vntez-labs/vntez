@@ -1,4 +1,4 @@
-/** UI projection of an app row used by the registration status view. */
+/** UI projection of a pending or reviewed row in public.apps. */
 export interface ClientRequestRecord {
   id: string;
   user_id: string | null;
@@ -8,6 +8,6 @@ export interface ClientRequestRecord {
   project_idea: string;
   project_website: string | null;
   requested_redirect_uris: string[];
-  status: "pending" | "approved" | "rejected";
+  status: "pending" | "active" | "rejected" | "draft";
   created_at: string;
 }

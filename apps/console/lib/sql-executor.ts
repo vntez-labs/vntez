@@ -34,15 +34,15 @@ export async function executeSqlQuery(sql: string): Promise<SqlQueryResult> {
   if (lower === "show tables" || lower === "select table_name from information_schema.tables") {
     const knownTables = [
       { table_name: "apps", schema: "public" },
-      { table_name: "app_requests", schema: "public" },
       { table_name: "app_remote_configs", schema: "public" },
-      { table_name: "app_permissions", schema: "public" },
       { table_name: "app_docs_pages", schema: "public" },
       { table_name: "app_legal_docs", schema: "public" },
       { table_name: "blog_posts", schema: "public" },
       { table_name: "blog_comments", schema: "public" },
-      { table_name: "oauth_clients", schema: "public" },
       { table_name: "oauth_codes", schema: "public" },
+      { table_name: "oauth_consents", schema: "public" },
+      { table_name: "oauth_refresh_tokens", schema: "public" },
+      { table_name: "audit_logs", schema: "public" },
       { table_name: "iam_roles", schema: "public" },
       { table_name: "iam_role_permissions", schema: "public" },
       { table_name: "iam_user_roles", schema: "public" },

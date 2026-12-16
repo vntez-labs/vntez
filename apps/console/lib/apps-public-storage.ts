@@ -6,11 +6,14 @@ import { supabase } from "./supabase-public";
 import { getSupabaseAdminClient } from "./supabase";
 import { getR2Client, getR2BucketName } from "./r2-client";
 
-export async function getStoredApps(): Promise<AppItem[]> {
+export async function getStoredApps(includeNonActive = false): Promise<AppItem[]> {
   try {
     const { data, error } = await supabase.from("apps")
       .select(APP_PUBLIC_COLUMNS).order("name", { ascending: true });
-    if (!error && Array.isArray(data) && data.length > 0) return data.map((item) => toPublicApp(item));
+    if (!error && Array.isArray(data) && data.length > 0) {
+      const apps = data.map((item) => toPublicApp(item));
+      return includeNonActive ? apps : apps.filter((app) => app.status === "active");
+    }
   } catch {
     // Public reads may use the legacy R2 fallback, always through the same DTO.
   }
@@ -19,7 +22,8 @@ export async function getStoredApps(): Promise<AppItem[]> {
       Bucket: getR2BucketName(), Key: "apps.json",
     }));
     const parsed: unknown = JSON.parse(await result.Body?.transformToString() || "[]");
-    return Array.isArray(parsed) ? parsed.map((item) => toPublicApp(item)) : [];
+    const apps = Array.isArray(parsed) ? parsed.map((item) => toPublicApp(item)) : [];
+    return includeNonActive ? apps : apps.filter((app) => app.status === "active");
   } catch {
     return [];
   }
@@ -28,13 +32,15 @@ export async function getStoredApps(): Promise<AppItem[]> {
 export async function saveAppsDatabase(apps: AppItem[]): Promise<void> {
   // Resolve privileged configuration before any storage writes.
   const admin = getSupabaseAdminClient();
-  const publicApps = apps.map((item) => toPublicApp(item));
-  if (publicApps.length > 0) {
-    const records = publicApps.map((app) => ({
+  if (apps.length > 0) {
+    const records = apps.map((app) => ({
       id: app.id, name: app.name, description: app.description, homepage_url: app.url,
       app_type: app.category || null,
       release_date: app.releaseDate, avatar_url: app.avatarUrl,
       illustration_key: app.illustrationKey, status: app.status,
+      owner_id: app.ownerId || null,
+      contact_email: app.contactEmail?.trim().toLowerCase() || null,
+      secret_prefix: app.secretPrefix || null,
       updated_at: new Date().toISOString(),
     }));
     for (const record of records) {
@@ -43,13 +49,14 @@ export async function saveAppsDatabase(apps: AppItem[]): Promise<void> {
       const result = existing
         ? await admin.from("apps").update(record).eq("id", record.id)
         : await admin.from("apps").insert({ ...record, redirect_uris: [], client_type: null });
+      if (result.error?.code === "23505") throw result.error;
       if (result.error) throw new Error("Application database save failed; no R2 snapshot was published");
     }
   }
 }
 
 export async function saveAppsSnapshot(apps: AppItem[]): Promise<void> {
-  const publicApps = apps.map((item) => toPublicApp(item));
+  const publicApps = apps.filter((item) => item.status === "active").map((item) => toPublicApp(item));
   try {
     await getR2Client().send(new PutObjectCommand({
       Bucket: getR2BucketName(), Key: "apps.json",
@@ -62,12 +69,6 @@ export async function saveAppsSnapshot(apps: AppItem[]): Promise<void> {
 
 export async function deleteAppDatabase(id: string): Promise<void> {
   const admin = getSupabaseAdminClient();
-  await Promise.all([
-    admin.from("app_remote_configs").delete().eq("app_id", id),
-    admin.from("app_permissions").delete().eq("app_id", id),
-    admin.from("app_docs_pages").delete().eq("app_id", id),
-    admin.from("app_legal_docs").delete().eq("app_id", id),
-  ]);
   const { error } = await admin.from("apps").delete().eq("id", id);
   if (error) throw new Error("Failed to delete application from database");
 }

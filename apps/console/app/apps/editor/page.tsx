@@ -95,7 +95,7 @@ function AppsEditorContent() {
               color: a.color || "#E5484D",
               platforms: a.platforms?.length ? a.platforms : ["Web"],
               url: a.url || "",
-              status: a.status || "active",
+              status: a.status === "draft" ? "draft" : "active",
               illustrationKey: a.illustrationKey || "ecosystem",
               avatarUrl: a.avatarUrl || "",
             },

@@ -1,7 +1,7 @@
 import "server-only";
 import { getSupabaseAdminClient } from "./supabase";
 import { getStoredApps } from "./storage-content";
-import { getDefaultMetadata } from "./apps-repository";
+import { getDefaultAppPermissions, getDefaultMetadata } from "./apps-repository";
 import type { AppItem, AppDocPage, AppLegalDocument } from "@workspace/ui/lib/content-types";
 
 import { fetchAppMetadataMap } from "./apps-metadata-storage";
@@ -9,13 +9,25 @@ export { fetchAppMetadataMap, saveAppMetadataMap } from "./apps-metadata-storage
 export { saveFullAppWorkspace } from "./apps-workspace-save";
 
 export async function getFullAppWorkspace(id: string): Promise<AppItem | null> {
-  const apps = await getStoredApps();
+  const apps = await getStoredApps(true);
   const app = apps.find((a) => a.id === id);
   if (!app) return null;
 
   const supabase = getSupabaseAdminClient();
   const metaMap = await fetchAppMetadataMap();
   const defaultMeta = metaMap[id] || getDefaultMetadata(app);
+  const defaultPermissions = getDefaultAppPermissions(id);
+  let secretPrefix: string | null = null;
+  let ownerId: string | null = null;
+  let contactEmail: string | null = null;
+  const { data: secretData } = await supabase
+    .from("apps")
+    .select("secret_prefix, owner_id, contact_email")
+    .eq("id", id)
+    .maybeSingle();
+  secretPrefix = secretData?.secret_prefix || null;
+  ownerId = secretData?.owner_id || null;
+  contactEmail = secretData?.contact_email || null;
 
   // 1. Fetch Real Remote Config from Supabase
   let remoteConfig = defaultMeta.remoteConfig;
@@ -36,24 +48,44 @@ export async function getFullAppWorkspace(id: string): Promise<AppItem | null> {
   }
 
   // 2. Fetch Real Permissions & Tailored Resources from Supabase
-  let roles = defaultMeta.roles;
-  let resources = defaultMeta.resources;
-  let rolePermissions = defaultMeta.rolePermissions;
+  let roles = defaultPermissions.roles;
+  let resources = defaultPermissions.resources;
+  let rolePermissions = defaultPermissions.rolePermissions;
   try {
-    const { data: permData } = await supabase
-      .from("app_permissions")
-      .select("roles, resources, role_permissions")
+    const { data: roleRows, error: rolesError } = await supabase
+      .from("iam_roles")
+      .select("id, name, description")
       .eq("app_id", id)
-      .maybeSingle();
-    if (permData) {
-      if (Array.isArray(permData.roles) && permData.roles.length > 0) roles = permData.roles;
-      if (Array.isArray(permData.resources) && permData.resources.length > 0) resources = permData.resources;
-      if (permData.role_permissions && typeof permData.role_permissions === "object") {
-        rolePermissions = permData.role_permissions;
+      .order("name", { ascending: true });
+    if (rolesError) throw rolesError;
+    if (roleRows?.length) {
+      const roleIds = roleRows.map((role) => role.id);
+      const { data: permissionRows, error: permissionsError } = await supabase
+        .from("iam_role_permissions")
+        .select("role_id, permission")
+        .in("role_id", roleIds);
+      if (permissionsError) throw permissionsError;
+
+      roles = roleRows.map((role) => ({
+        id: role.id,
+        name: role.name,
+        description: role.description || "",
+        isSystem: defaultPermissions.roles.some((item) => item.id === role.id),
+      }));
+      rolePermissions = Object.fromEntries(roles.map((role) => [role.id, []]));
+      for (const item of permissionRows || []) {
+        const permission = normalizePermission(item.permission, id);
+        rolePermissions[item.role_id] = [...(rolePermissions[item.role_id] || []), permission];
       }
+      resources = [...new Set([
+        ...defaultPermissions.resources,
+        ...Object.values(rolePermissions)
+          .flatMap((items) => items.map((item) => item.split(":", 1)[0]))
+          .filter((item): item is string => Boolean(item)),
+      ])];
     }
   } catch (err) {
-    console.warn("Could not query app_permissions from Supabase:", err);
+    console.warn("Could not query app IAM roles from Supabase:", err);
   }
 
   // 3. Fetch Real MDX Docs Pages from Supabase
@@ -101,10 +133,12 @@ export async function getFullAppWorkspace(id: string): Promise<AppItem | null> {
 
   return {
     ...app,
+    ownerId,
+    contactEmail,
     clientId: defaultMeta.clientId,
-    clientSecret: defaultMeta.clientSecret,
     redirectUris: defaultMeta.redirectUris,
     isInternal: defaultMeta.isInternal,
+    secretPrefix,
     roles,
     resources,
     rolePermissions,
@@ -113,4 +147,9 @@ export async function getFullAppWorkspace(id: string): Promise<AppItem | null> {
     docsMdx: docsPages?.[0]?.content || "",
     remoteConfig,
   };
+}
+
+function normalizePermission(permission: string, appId: string) {
+  const prefix = `${appId}:`;
+  return permission.startsWith(prefix) ? permission.slice(prefix.length) : permission;
 }

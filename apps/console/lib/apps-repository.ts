@@ -33,12 +33,8 @@ export const DEFAULT_APP_ROLES: AppRole[] = [
 
 export interface AppMetadata {
   clientId: string;
-  clientSecret: string;
   redirectUris: string[];
   isInternal: boolean;
-  roles: AppRole[];
-  resources: string[];
-  rolePermissions: Record<string, string[]>;
   docsPages: AppDocPage[];
   legalDocuments: AppLegalDocument[];
   remoteConfig: Record<string, unknown>;
@@ -53,36 +49,44 @@ export function generateAppSecret(): string {
   return `vsec_${crypto.randomBytes(24).toString("hex")}`;
 }
 
-function buildDefaultRolePerms(appId: string): Record<string, string[]> {
+export function hashAppSecret(secret: string): string {
+  return crypto.createHash("sha256").update(secret).digest("hex");
+}
+
+export function getAppSecretPrefix(secret: string): string {
+  return secret.slice(0, 12);
+}
+
+function buildDefaultRolePerms(): Record<string, string[]> {
   const allPerms: string[] = [];
   STANDARD_APP_RESOURCES.forEach((r) => {
     STANDARD_APP_ACTIONS.forEach((a) => {
-      allPerms.push(`${appId}:${r}:${a}`);
+      allPerms.push(`${r}:${a}`);
     });
   });
 
   return {
     admin: allPerms,
     developer: [
-      `${appId}:users:read:all`,
-      `${appId}:database:read:all`,
-      `${appId}:database:update:all`,
-      `${appId}:api:create`,
-      `${appId}:api:read:all`,
-      `${appId}:settings:read:all`,
+      "users:read:all",
+      "database:read:all",
+      "database:update:all",
+      "api:create",
+      "api:read:all",
+      "settings:read:all",
     ],
     member: [
-      `${appId}:users:read:self`,
-      `${appId}:users:update:self`,
-      `${appId}:files:create`,
-      `${appId}:files:read:self`,
-      `${appId}:database:read:self`,
-      `${appId}:database:update:self`,
+      "users:read:self",
+      "users:update:self",
+      "files:create",
+      "files:read:self",
+      "database:read:self",
+      "database:update:self",
     ],
     viewer: [
-      `${appId}:users:read:self`,
-      `${appId}:files:read:self`,
-      `${appId}:database:read:self`,
+      "users:read:self",
+      "files:read:self",
+      "database:read:self",
     ],
   };
 }
@@ -95,19 +99,22 @@ export const APP_DOMAIN_RESOURCES: Record<string, string[]> = {
   gitvn: ["repositories", "branches", "commits", "kanban_boards", "wiki_pages"],
 };
 
+export function getDefaultAppPermissions(appId: string) {
+  const resources = APP_DOMAIN_RESOURCES[appId] || STANDARD_APP_RESOURCES;
+  return {
+    roles: DEFAULT_APP_ROLES,
+    resources,
+    rolePermissions: buildDefaultRolePerms(),
+  };
+}
+
 export function getDefaultMetadata(app: AppItem): AppMetadata {
   const clientId = app.clientId || generateAppClientId(app.id);
-  const clientSecret = app.clientSecret || generateAppSecret();
   const redirectUris = app.redirectUris || [
     `https://${app.id}.vntez.net/auth/callback`,
     "http://localhost:3000/auth/callback",
   ];
   const isInternal = app.isInternal !== undefined ? app.isInternal : true;
-  const roles = app.roles && app.roles.length > 0 ? app.roles : DEFAULT_APP_ROLES;
-  const fallbackResources = APP_DOMAIN_RESOURCES[app.id] || STANDARD_APP_RESOURCES;
-  const resources = app.resources && app.resources.length > 0 ? app.resources : fallbackResources;
-  const rolePermissions = app.rolePermissions || buildDefaultRolePerms(app.id);
-
   const docsPages: AppDocPage[] = [
     {
       slug: "index",
@@ -132,7 +139,7 @@ export function getDefaultMetadata(app: AppItem): AppMetadata {
       slug: "privacy",
       title: "Chính sách Bảo mật Quyền riêng tư",
       version: "1.0",
-      effectiveDate: "01/11/2026",
+      effectiveDate: "2026-11-01",
       content: `# Chính sách Bảo mật — ${app.name}\n\nTuân thủ Nghị định 13/2023/NĐ-CP.\n\n## 1. Dữ liệu thu thập\nChúng tôi chỉ thu thập các định danh phiên cần thiết theo cơ chế Zero-Knowledge.\n`,
       updatedAt: new Date().toISOString(),
     },
@@ -140,7 +147,7 @@ export function getDefaultMetadata(app: AppItem): AppMetadata {
       slug: "terms",
       title: "Điều khoản Sử dụng Dịch vụ",
       version: "1.0",
-      effectiveDate: "01/11/2026",
+      effectiveDate: "2026-11-01",
       content: `# Điều khoản Sử dụng — ${app.name}\n\n## 1. Cam kết Dịch vụ\nNgười dùng đồng ý tuân thủ toàn bộ các chính sách bảo vệ tài nguyên trên hệ sinh thái.\n`,
       updatedAt: new Date().toISOString(),
     },
@@ -154,13 +161,9 @@ export function getDefaultMetadata(app: AppItem): AppMetadata {
   };
 
   return {
-    clientId,
-    clientSecret,
+    clientId: app.clientId || generateAppClientId(app.id),
     redirectUris,
     isInternal,
-    roles,
-    resources,
-    rolePermissions,
     docsPages,
     legalDocuments,
     remoteConfig,

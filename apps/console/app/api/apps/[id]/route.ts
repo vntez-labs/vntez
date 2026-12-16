@@ -8,6 +8,7 @@ import {
 import { deleteAppDatabase, saveAppsSnapshot } from "@/lib/apps-public-storage"
 import { getStoredApps } from "@/lib/storage-content"
 import { deleteR2AssetByUrl } from "@/lib/r2-gc"
+import { recordAuditLog } from "@/lib/audit-log"
 import type { AppItem } from "@workspace/ui/lib/content-types"
 
 interface RouteParams {
@@ -113,6 +114,15 @@ export async function PUT(req: Request, { params }: RouteParams) {
       await deleteR2AssetByUrl(current.avatarUrl)
     }
 
+    await recordAuditLog({
+      actorId: auth.user?.sub ?? null,
+      appId: id,
+      action: "app.updated",
+      targetType: "app",
+      targetId: id,
+      changes: { fields: Object.keys(body) },
+    })
+
     return NextResponse.json({ success: true, app: updated })
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to update application"
@@ -142,6 +152,15 @@ export async function DELETE(_req: Request, { params }: RouteParams) {
     if (target?.avatarUrl) {
       await deleteR2AssetByUrl(target.avatarUrl)
     }
+
+    await recordAuditLog({
+      actorId: auth.user?.sub ?? null,
+      appId: null,
+      action: "app.deleted",
+      targetType: "app",
+      targetId: id,
+      changes: { name: target?.name ?? id },
+    })
 
     return NextResponse.json({ success: true, id })
   } catch (err: unknown) {

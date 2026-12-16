@@ -32,6 +32,24 @@ export function decryptMetadata(text: string): Record<string, AppMetadata> {
   ]).toString("utf8"));
 }
 
+function sanitizeMetadata(value: unknown): Record<string, AppMetadata> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return Object.fromEntries(Object.entries(value).flatMap(([appId, raw]) => {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return [];
+    const row = raw as Record<string, unknown>;
+    return [[appId, {
+      clientId: typeof row.clientId === "string" ? row.clientId : `vntez_${appId}`,
+      redirectUris: Array.isArray(row.redirectUris) ? row.redirectUris.filter((uri): uri is string => typeof uri === "string") : [],
+      isInternal: typeof row.isInternal === "boolean" ? row.isInternal : true,
+      docsPages: Array.isArray(row.docsPages) ? row.docsPages as AppMetadata["docsPages"] : [],
+      legalDocuments: Array.isArray(row.legalDocuments) ? row.legalDocuments as AppMetadata["legalDocuments"] : [],
+      remoteConfig: row.remoteConfig && typeof row.remoteConfig === "object" && !Array.isArray(row.remoteConfig)
+        ? row.remoteConfig as Record<string, unknown>
+        : {},
+    } satisfies AppMetadata]];
+  }));
+}
+
 async function readObject(key: string): Promise<string | null> {
   try {
     const result = await getR2Client().send(new GetObjectCommand({ Bucket: getR2BucketName(), Key: key }));
@@ -48,9 +66,9 @@ async function readObject(key: string): Promise<string | null> {
 export async function fetchAppMetadataMap(): Promise<Record<string, AppMetadata>> {
   try {
     const encrypted = await readObject(PRIVATE_KEY);
-    if (encrypted) return decryptMetadata(encrypted);
+    if (encrypted) return sanitizeMetadata(decryptMetadata(encrypted));
     const legacy = await readObject("apps_meta.json");
-    return legacy ? JSON.parse(legacy) : {};
+    return legacy ? sanitizeMetadata(JSON.parse(legacy)) : {};
   } catch {
     throw new Error("Application metadata is unavailable or invalid; check storage and the server encryption key");
   }

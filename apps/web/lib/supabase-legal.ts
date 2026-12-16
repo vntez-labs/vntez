@@ -31,7 +31,7 @@ export async function fetchRootLegalDoc(slugs: string[]): Promise<LegalDocData |
     return {
       title: data.title,
       version: data.version || "2.5.0",
-      effectiveDate: data.effective_date || "01/01/2026",
+      effectiveDate: data.effective_date || "2026-01-01",
       content: clean,
       lastUpdated: data.updated_at ? new Date(data.updated_at).toLocaleDateString("vi-VN") : "01/01/2026",
     };
