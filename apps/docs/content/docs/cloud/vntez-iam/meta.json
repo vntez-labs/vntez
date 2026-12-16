@@ -4,6 +4,7 @@
     "---Getting Started---",
     "index",
     "quickstart",
+    "sdk",
     "---Core Concepts---",
     "sessions-tokens",
     "roles-permissions",

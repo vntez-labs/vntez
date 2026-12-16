@@ -1,11 +1,11 @@
 ---
 title: Roles & Permissions
-description: Resolve application-scoped RBAC roles and permissions through /oauth/userinfo.
+description: Resolve application-scoped RBAC roles and permissions via /oauth/userinfo and @vntez/sdk utilities.
 ---
 
-VNTEZ IAM isolates roles and permissions per registered application. A single user identity can hold distinct roles in different applications without cross-application privilege leakage.
+VNTEZ IAM isolates roles and permissions per registered application using the relational RBAC schema (`iam_roles`, `iam_role_permissions`, `iam_user_roles`). A single user identity can hold distinct roles in different applications without cross-application privilege leakage.
 
-## Querying app-scoped RBAC claims
+## 1. Querying app-scoped RBAC claims (`GET /oauth/userinfo`)
 
 Send the user's Bearer token to `GET /oauth/userinfo` (or `POST /oauth/userinfo`) with either an `X-App-Id` header or an `app_id` query parameter:
 
@@ -27,6 +27,31 @@ If both `X-App-Id` and `?app_id=` are supplied, they must match; otherwise the s
   "picture": null,
   "app_id": "your-app-id",
   "roles": ["member"],
-  "permissions": ["storage.upload"]
+  "permissions": ["storage:upload", "apps:read"]
+}
+```
+
+## 2. Checking permissions with `@vntez/sdk`
+
+Avoid re-implementing wildcard or role checks per application. Use the universal RBAC helpers exported from `@vntez/sdk` (browser & server) or the route guards from `@vntez/sdk/next`:
+
+```typescript
+import { hasPermission, hasAnyPermission, hasRole, isGlobalAdmin } from "@vntez/sdk";
+
+if (hasPermission(user, "apps:write")) {
+  // Matches exact "apps:write", "apps:*", "*:write", "*:*", or "appId:apps:*"
+}
+
+if (isGlobalAdmin(user)) {
+  // Root-scoped admin (app_id === null && role includes "admin")
+}
+```
+
+On server API routes with `@vntez/sdk/next`:
+
+```typescript
+const guard = await auth.requirePermission(req, "apps:write");
+if (!guard.authorized) {
+  return Response.json({ error: guard.error }, { status: guard.status });
 }
 ```

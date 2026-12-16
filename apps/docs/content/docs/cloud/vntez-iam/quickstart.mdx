@@ -1,103 +1,72 @@
 ---
 title: Quickstart
-description: Register an application, configure redirect URIs, and exchange an OAuth 2.0 PKCE authorization code.
+description: Integrate VNTEZ IAM SSO, automatic token refresh, and RBAC into your application using @vntez/sdk v0.3.0.
 ---
 
 <Steps>
 
 <Step>
-### Create an application in VNTEZ Console
+### Register an application in VNTEZ Console
 
-Open [VNTEZ Console](https://vntez-console.vercel.app) and register a new application to obtain your `client_id`. Choose `public` for browser/mobile apps or `confidential` for backend services.
+Open [VNTEZ Console](https://vntez-console.vercel.app) and register your application to obtain `client_id` (and `client_secret` if `client_type = confidential`).
+
+Add your exact callback URL to **Redirect URIs**:
+- For Next.js apps using `@vntez/sdk/next`: `https://yourapp.example/api/auth/callback`
+- For browser SPAs using `@vntez/sdk`: `https://yourapp.example/callback`
 </Step>
 
 <Step>
-### Configure exact redirect URIs
+### Install `@vntez/sdk`
 
-Add every callback URL your application uses (for example `https://yourapp.example/auth/callback`). VNTEZ IAM enforces exact redirect URI matching during token exchange.
+```bash
+bun add @vntez/sdk
+```
 </Step>
 
 <Step>
-### Generate a PKCE pair and redirect the user
+### Mount the single catch-all Auth Route (Recommended for Next.js)
 
-Use the Web Crypto API to generate a random `code_verifier` and `S256` `code_challenge`:
+Create **one** file at `app/api/auth/[...vntez]/route.ts`. This handles login (S256 PKCE), callback, encrypted HTTP-only session cookies, automatic `refresh_token` rotation, `revoke`, and RP-Initiated SSO logout.
 
 ```typescript
-export async function createPkcePair() {
-  const bytes = crypto.getRandomValues(new Uint8Array(48));
-  const codeVerifier = btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
+// app/api/auth/[...vntez]/route.ts
+import { createVntezAuthHandler } from "@vntez/sdk/next";
 
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(codeVerifier)
-  );
-  const codeChallenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
+export const auth = createVntezAuthHandler({
+  clientId: process.env.VNTEZ_CLIENT_ID!,
+  clientSecret: process.env.VNTEZ_CLIENT_SECRET, // omit for public clients
+  iamUrl: process.env.VNTEZ_IAM_URL || "https://vntez-iam.vercel.app",
+  sessionSecret: process.env.VNTEZ_SESSION_SECRET!, // >= 16 chars
+  basePath: "/api/auth",
+  defaultRedirect: "/",
+  postLogoutPath: "/login",
+});
 
-  return { codeVerifier, codeChallenge };
+export const { GET, POST } = auth;
+```
+
+Client components then call:
+- Login: `window.location.href = "/api/auth/login"` (or `/api/auth/login?prompt=select_account`)
+- Current user: `GET /api/auth/me` → `{ authenticated: boolean, user: VntezUser | null }`
+- Logout: `POST /api/auth/logout` → `{ success: true, logoutUrl }` → `window.location.href = logoutUrl`
+</Step>
+
+<Step>
+### Protect API routes with built-in RBAC guards
+
+```typescript
+import { auth } from "@/app/api/auth/[...vntez]/route";
+
+export async function POST(req: Request) {
+  const guard = await auth.requirePermission(req, "apps:write");
+  if (!guard.authorized) {
+    return Response.json({ error: guard.error }, { status: guard.status });
+  }
+  return Response.json({ ok: true, userId: guard.user.id });
 }
 ```
 </Step>
 
-<Step>
-### Exchange the authorization code for an access token
-
-`POST /oauth/token` accepts both `application/x-www-form-urlencoded` and `application/json`.
-
-<Tabs items={["cURL", "TypeScript", "Python"]}>
-<Tab value="cURL">
-```bash
-curl -X POST https://iam.hnamhocit.workers.dev/oauth/token \
-  -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "grant_type=authorization_code" \
-  -d "code=YOUR_AUTH_CODE" \
-  -d "client_id=your-app-id" \
-  -d "redirect_uri=https://yourapp.example/auth/callback" \
-  -d "code_verifier=YOUR_PKCE_VERIFIER"
-```
-</Tab>
-<Tab value="TypeScript">
-```typescript
-const res = await fetch("https://iam.hnamhocit.workers.dev/oauth/token", {
-  method: "POST",
-  headers: { "Content-Type": "application/x-www-form-urlencoded" },
-  body: new URLSearchParams({
-    grant_type: "authorization_code",
-    code: authCode,
-    client_id: "your-app-id",
-    redirect_uri: "https://yourapp.example/auth/callback",
-    code_verifier: pkceVerifier,
-  }),
-});
-const token = await res.json();
-```
-</Tab>
-<Tab value="Python">
-```python
-import requests
-
-res = requests.post(
-    "https://iam.hnamhocit.workers.dev/oauth/token",
-    data={
-        "grant_type": "authorization_code",
-        "code": auth_code,
-        "client_id": "your-app-id",
-        "redirect_uri": "https://yourapp.example/auth/callback",
-        "code_verifier": pkce_verifier,
-    },
-    timeout=10,
-)
-token = res.json()
-```
-</Tab>
-</Tabs>
-</Step>
-
 </Steps>
 
-For full parameter schemas and interactive testing, open the [VNTEZ IAM API Reference](/api-reference/vntez-iam).
+For full SDK method signatures, browser SPA usage, and low-level server helpers, see the [SDK Reference](/en/docs/cloud/vntez-iam/sdk). For raw OAuth 2.0 endpoints, see [Sessions & Tokens](/en/docs/cloud/vntez-iam/sessions-tokens).

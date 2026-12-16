@@ -1,25 +1,61 @@
 ---
 title: Sessions & Tokens
-description: Understand access token structure, cache directives, and centralized logout behavior.
+description: Exact OAuth 2.0 / OIDC contract for authorization, consent persistence, refresh token rotation, revocation, and centralized logout.
 ---
 
-## Access token response
+## 1. Authorization (`GET /oauth/authorize`)
 
-A successful `POST /oauth/token` exchange returns a signed Bearer JWT access token with `Cache-Control: no-store`:
+| Parameter | Required | Description |
+|---|---|---|
+| `client_id` (or `app_id`) | Yes | Registered application ID in `public.apps`. |
+| `redirect_uri` | Yes | Must match an exact registered URI for the app. |
+| `response_type` | Yes | Must be `code`. |
+| `code_challenge` | Yes | Base64URL SHA-256 hash of `code_verifier`. |
+| `code_challenge_method` | Yes | Must be `S256`. |
+| `state` | Recommended | Opaque CSRF token echoed on callback. |
+| `scope` | No | Space-separated scopes (default: `openid profile email`). |
+| `prompt` | No | `login` or `select_account` forces re-authentication & Google account chooser even for `is_internal` apps; `consent` forces the consent screen. |
+
+### Consent Persistence (`public.oauth_consents`)
+- First-party apps (`is_internal = true`) skip consent unless `prompt=consent`.
+- Third-party apps record user approval in `public.oauth_consents (user_id, client_id, scope)` and auto-approve subsequent authorizations when the granted scope covers the requested scope.
+
+---
+
+## 2. Token Exchange & Refresh (`POST /oauth/token`)
+
+Accepts `application/x-www-form-urlencoded` or `application/json`. Confidential clients must authenticate via HTTP Basic (`Authorization: Basic ...`). All responses include `Cache-Control: no-store`.
+
+### Authorization Code Exchange (`grant_type=authorization_code`)
 
 ```json
 {
   "access_token": "eyJhbGciOiJSUzI1NiIs...",
+  "refresh_token": "vntez_rt_...",
   "token_type": "Bearer",
   "expires_in": 3600,
   "scope": "openid profile email"
 }
 ```
 
-<Callout type="warn" title="Token storage">
-  Prefer `HttpOnly`, `Secure`, `SameSite=Lax` cookies managed by a backend-for-frontend (BFF) route rather than storing access tokens in `localStorage`.
-</Callout>
+### Refresh Token Rotation (`grant_type=refresh_token`)
 
-## Centralized logout
+Send `grant_type=refresh_token`, `client_id`, and `refresh_token`:
+- Refresh tokens are stored hashed (SHA-256) in `public.oauth_refresh_tokens` with a 30-day TTL.
+- Every refresh **atomically rotates** the token (marks the previous token `revoked = true` and returns a new `access_token` + `refresh_token`).
+- **Reuse detection**: Presenting an already-revoked refresh token immediately revokes all active refresh tokens for that `(user_id, client_id)`, logs `oauth.refresh_token.reuse_detected` in `public.audit_logs`, and returns `400 invalid_grant`.
 
-Redirect users to `GET /oauth/logout?post_logout_redirect_uri=...` or call `POST /oauth/logout` programmatically. Any return URL is validated against the server's allowed return-URL list before redirection.
+---
+
+## 3. Token Revocation (`POST /oauth/revoke`)
+
+RFC 7009 compliant endpoint. Accepts `token` (and optional `client_id`) as form-urlencoded or JSON, marks the matching SHA-256 hash as `revoked = true`, logs `oauth.refresh_token.revoked`, and returns `200 OK`.
+
+---
+
+## 4. Centralized SSO Logout (`GET /oauth/logout`)
+
+Redirect users to `GET /oauth/logout?post_logout_redirect_uri=https://yourapp.example/login`.
+- Clears the central Supabase SSO session on VNTEZ IAM.
+- Validates `post_logout_redirect_uri` against allowed return URLs before redirecting.
+- Always revoke the client's `refresh_token` and clear local HTTP-only session cookies before redirecting (handled automatically by `@vntez/sdk/next`).

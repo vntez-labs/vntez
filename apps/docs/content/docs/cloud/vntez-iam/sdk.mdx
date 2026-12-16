@@ -1,0 +1,103 @@
+---
+title: "@vntez/sdk Reference"
+description: Exact 1:1 API reference for @vntez/sdk v0.3.0 across @vntez/sdk/next, @vntez/sdk/server, and browser entrypoints.
+---
+
+`@vntez/sdk` (`v0.3.0`) is a zero-dependency TypeScript SDK that encapsulates the entire VNTEZ IAM OAuth 2.0 PKCE + Refresh Token Rotation + RBAC protocol. Upgrading `@vntez/sdk` keeps client apps compatible with IAM changes without rewriting route boilerplate.
+
+## Entrypoints
+
+| Import Path | Runtime | Purpose |
+|---|---|---|
+| `@vntez/sdk/next` | Server only (Next.js / Edge / Bun / Node) | Single catch-all auth route handler (`GET`, `POST`) + server guards (`getSession`, `requireAuth`, `requirePermission`, `requireRole`). |
+| `@vntez/sdk/server` | Server only | Stateless OAuth primitives (`createPkce`, `createAuthorizationUrl`, `exchangeCode`, `refreshToken`, `revokeToken`, `getUserInfo`, `createLogoutUrl`), AES-256-GCM cookie crypto (`sealSession`, `unsealSession`), and RBAC utils. |
+| `@vntez/sdk` | Browser / Universal | `VntezClient` (`auth`, `config`, `upload`), public OAuth helpers, and universal RBAC utils. |
+
+---
+
+## 1. `@vntez/sdk/next` — `createVntezAuthHandler(config)`
+
+### Config (`VntezAuthHandlerConfig`)
+
+| Option | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `clientId` | `string` | Yes | — | Registered application `id` / `client_id`. |
+| `clientSecret` | `string` | No | `undefined` | Required only for `confidential` clients. Omit for `public` clients. |
+| `iamUrl` | `string` | No | `'https://vntez-iam.vercel.app'` | VNTEZ IAM issuer base URL. |
+| `sessionSecret` | `string` | Yes | — | Secret (`>= 16` chars) used to derive AES-256-GCM keys for session & PKCE cookies. |
+| `basePath` | `string` | No | `'/api/auth'` | Base mount path of the catch-all route. Callback URI becomes `${origin}${basePath}/callback`. |
+| `defaultRedirect` | `string` | No | `'/'` | Post-login fallback redirect path (must be relative `/...`). |
+| `postLogoutPath` | `string` | No | `'/login'` | Post-SSO-logout path passed to `/oauth/logout?post_logout_redirect_uri=...`. |
+| `cookiePrefix` | `string` | No | `'vntez'` | Cookie prefix (`${prefix}_session`, `${prefix}_oauth_tx`). |
+
+### Returned Handlers & Guards
+
+```typescript
+const { GET, POST, getSession, requireAuth, requirePermission, requireRole } =
+  createVntezAuthHandler(config);
+```
+
+- `GET /api/auth/login?redirect=/path&prompt=select_account` → 302 to `/oauth/authorize` + sets `vntez_oauth_tx`.
+- `GET /api/auth/callback?code=...&state=...` → exchanges code, fetches `/oauth/userinfo`, sets `vntez_session` (HttpOnly, SameSite=Lax, AES-256-GCM), clears `vntez_oauth_tx`, 302 to target.
+- `GET /api/auth/me` → returns `{ authenticated: boolean, user: VntezUser | null }`. If access token has `< 60s` remaining and `refreshToken` is present, transparently calls `POST /oauth/token` (`grant_type=refresh_token`) and emits a rotated `Set-Cookie`.
+- `POST /api/auth/logout` → verifies same-origin CSRF, revokes `refreshToken` via `POST /oauth/revoke`, clears `vntez_session`, returns `{ success: true, logoutUrl }`.
+- `getSession(req)` → `Promise<{ user: VntezUser; accessToken: string; refreshed: boolean; setCookieHeader?: string } | null>`
+- `requireAuth(req)` → `{ authorized: true, user, accessToken, refreshed, setCookieHeader? } | { authorized: false, status: 401, error }`
+- `requirePermission(req, permission)` → returns `401` if unauthenticated or `403` if missing permission.
+- `requireRole(req, role)` → returns `401` if unauthenticated or `403` if missing role.
+
+---
+
+## 2. Universal RBAC Utilities (`@vntez/sdk` & `@vntez/sdk/server`)
+
+```typescript
+import {
+  hasPermission,
+  hasAnyPermission,
+  hasAllPermissions,
+  hasRole,
+  hasAnyRole,
+  isGlobalAdmin,
+} from "@vntez/sdk";
+```
+
+Wildcard matching rules supported by `hasPermission(user, required)`:
+- Global wildcard: `*:*` or `*`
+- Resource wildcard: `storage:*` matches `storage:upload`
+- Action wildcard: `*:read` matches `apps:read`
+- App-scoped wildcard: `solotype:lessons:*` or `solotype:*:*` matches `solotype:lessons:write`
+- Global admin helper: `isGlobalAdmin(user)` checks `app_id == null` AND `roles` includes `'admin'`.
+
+---
+
+## 3. Browser SPA Client (`VntezClient`)
+
+```typescript
+import { VntezClient } from "@vntez/sdk";
+
+const client = new VntezClient({
+  appId: "your-app-id",
+  iamUrl: "https://vntez-iam.vercel.app",
+});
+
+await client.auth.signIn({ redirectUri: "/callback", prompt: "select_account" });
+const { accessToken, refreshToken, user } = await client.auth.handleCallback();
+await client.auth.refresh();
+client.auth.can("apps:write");
+client.auth.hasRole("admin");
+client.auth.signOut("/login");
+```
+
+---
+
+## 4. Low-Level Stateless Server API (`@vntez/sdk/server`)
+
+- `createPkce()` → `{ verifier, challenge, state }`
+- `createAuthorizationUrl(config, { redirectUri, state, codeChallenge, prompt? })` → `string`
+- `exchangeCode(serverConfig, { code, codeVerifier, redirectUri })` → `TokenResponse & { expires_in: number }`
+- `refreshToken(serverConfig, refreshToken)` → `TokenResponse & { expires_in: number }`
+- `revokeToken(serverConfig, token)` → `Promise<void>`
+- `getUserInfo(config, accessToken)` → `Promise<OAuthUserInfo>`
+- `normalizeUserInfo(userInfo)` → `VntezUser`
+- `createLogoutUrl(config, { endpoint: '/oauth/logout' | '/auth/logout', redirectUri? })` → `string`
+- `sealSession(payload, secret, purpose)` / `unsealSession<T>(sealed, secret, purpose)`
