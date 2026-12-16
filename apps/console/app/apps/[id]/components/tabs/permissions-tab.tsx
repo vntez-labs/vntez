@@ -10,14 +10,12 @@ import {
 import { PermissionsToolbar } from "./permissions/permissions-toolbar";
 import { PermissionsMatrixGrid } from "./permissions/permissions-matrix-grid";
 import { CreateAppRoleModal } from "./create-app-role-modal";
-import { CreateAppResourceModal } from "./create-app-resource-modal";
 import type { AppRole } from "@workspace/ui/lib/content-types";
 
 export function PermissionsTab() {
   const { app, updateApp } = useAppWorkspaceStore();
   const [selectedRoleId, setSelectedRoleId] = useState("admin");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isResourceModalOpen, setIsResourceModalOpen] = useState(false);
 
   if (!app) return null;
 
@@ -35,7 +33,7 @@ export function PermissionsTab() {
   const activePermsForRole = new Set(rolePerms[currentRole.id] || []);
 
   const handleTogglePerm = (resource: string, action: string) => {
-    const key = `${app.id}:${resource}:${action}`;
+    const key = `${resource}:${action}`;
     const nextSet = new Set(activePermsForRole);
     if (nextSet.has(key)) {
       nextSet.delete(key);
@@ -52,28 +50,28 @@ export function PermissionsTab() {
 
   const handleGrantAllForResource = (res: string) => {
     const nextSet = new Set(activePermsForRole);
-    STANDARD_APP_ACTIONS.forEach((act) => nextSet.add(`${app.id}:${res}:${act}`));
+    STANDARD_APP_ACTIONS.forEach((act) => nextSet.add(`${res}:${act}`));
     updateApp({ rolePermissions: { ...rolePerms, [currentRole.id]: Array.from(nextSet) } });
   };
 
   const handleRevokeAllForResource = (res: string) => {
     const nextSet = new Set(activePermsForRole);
-    STANDARD_APP_ACTIONS.forEach((act) => nextSet.delete(`${app.id}:${res}:${act}`));
+    STANDARD_APP_ACTIONS.forEach((act) => nextSet.delete(`${res}:${act}`));
     updateApp({ rolePermissions: { ...rolePerms, [currentRole.id]: Array.from(nextSet) } });
   };
 
   const handleGrantReadOnlyForResource = (res: string) => {
     const nextSet = new Set(activePermsForRole);
-    nextSet.add(`${app.id}:${res}:read:self`);
-    nextSet.add(`${app.id}:${res}:read:all`);
+    nextSet.add(`${res}:read:self`);
+    nextSet.add(`${res}:read:all`);
     updateApp({ rolePermissions: { ...rolePerms, [currentRole.id]: Array.from(nextSet) } });
   };
 
   const handleToggleColumnAction = (act: string) => {
     const nextSet = new Set(activePermsForRole);
-    const allActiveForColumn = resources.every((r) => nextSet.has(`${app.id}:${r}:${act}`));
+    const allActiveForColumn = resources.every((r) => nextSet.has(`${r}:${act}`));
     resources.forEach((r) => {
-      const key = `${app.id}:${r}:${act}`;
+      const key = `${r}:${act}`;
       if (allActiveForColumn) {
         nextSet.delete(key);
       } else {
@@ -86,7 +84,7 @@ export function PermissionsTab() {
   const handleGrantAllRole = () => {
     const nextSet = new Set<string>();
     resources.forEach((r) => {
-      STANDARD_APP_ACTIONS.forEach((a) => nextSet.add(`${app.id}:${r}:${a}`));
+      STANDARD_APP_ACTIONS.forEach((a) => nextSet.add(`${r}:${a}`));
     });
     updateApp({ rolePermissions: { ...rolePerms, [currentRole.id]: Array.from(nextSet) } });
   };
@@ -103,8 +101,8 @@ export function PermissionsTab() {
   const handleGrantReadOnly = () => {
     const nextSet = new Set<string>();
     resources.forEach((r) => {
-      nextSet.add(`${app.id}:${r}:read:self`);
-      nextSet.add(`${app.id}:${r}:read:all`);
+      nextSet.add(`${r}:read:self`);
+      nextSet.add(`${r}:read:all`);
     });
     updateApp({ rolePermissions: { ...rolePerms, [currentRole.id]: Array.from(nextSet) } });
   };
@@ -112,15 +110,9 @@ export function PermissionsTab() {
   const handleAddRole = (newRole: AppRole) => {
     const updatedRoles = [...roles, newRole];
     const defaultResource = resources[0] || "users";
-    const updatedPerms = { ...rolePerms, [newRole.id]: [`${app.id}:${defaultResource}:read:self`] };
+    const updatedPerms = { ...rolePerms, [newRole.id]: [`${defaultResource}:read:self`] };
     updateApp({ roles: updatedRoles, rolePermissions: updatedPerms });
     setSelectedRoleId(newRole.id);
-  };
-
-  const handleAddResource = (newRes: string) => {
-    if (!resources.includes(newRes)) {
-      updateApp({ resources: [...resources, newRes] });
-    }
   };
 
   return (
@@ -132,7 +124,6 @@ export function PermissionsTab() {
         rolePerms={rolePerms}
         onSelectRole={setSelectedRoleId}
         onOpenCreateRole={() => setIsModalOpen(true)}
-        onOpenCreateResource={() => setIsResourceModalOpen(true)}
         onGrantAll={handleGrantAllRole}
         onGrantReadOnly={handleGrantReadOnly}
         onRevokeAll={handleRevokeAllRole}
@@ -155,11 +146,6 @@ export function PermissionsTab() {
         onAddRole={handleAddRole}
       />
 
-      <CreateAppResourceModal
-        isOpen={isResourceModalOpen}
-        onClose={() => setIsResourceModalOpen(false)}
-        onAddResource={handleAddResource}
-      />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { IconShieldCheck } from "@tabler/icons-react"
 import { fetchRootLegalDoc } from "@/lib/supabase-legal"
+import { formatIsoDate } from "@/lib/date-format"
 import { BlogMarkdownReader } from "../blog/[slug]/components/blog-markdown-reader"
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export default async function PrivacyPage() {
         </h1>
 
         <p className="text-sm text-zinc-500 font-mono">
-          Phiên bản {doc?.version || "2.5.0"} • Hiệu lực từ: {doc?.effectiveDate || "01/01/2026"} • Tuân thủ Nghị định 13/2023/NĐ-CP
+          Phiên bản {doc?.version || "2.5.0"} • Hiệu lực từ: {formatIsoDate(doc?.effectiveDate || "2026-01-01")} • Tuân thủ Nghị định 13/2023/NĐ-CP
         </p>
       </div>
 

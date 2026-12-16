@@ -15,8 +15,8 @@ import { useSaveShortcut, useUnsavedChangesGuard } from "@/lib/keyboard-utils"
 import { queryKeys } from "@/lib/query-keys"
 import { AppsEditorHeader } from "./components/apps-editor-header"
 import { AppsEditorFields } from "./components/apps-editor-fields"
-import { PaperAvatarUploader } from "./components/paper-avatar-uploader"
-import { PaperPlatformsSelector } from "./components/paper-platforms-selector"
+import { CreatedSecretDialog } from "./components/created-secret-dialog"
+import { AppBrandingSection } from "./components/app-branding-section"
 
 interface AppEditorDraft {
   id: string
@@ -71,6 +71,8 @@ function AppsEditorContent() {
   const [isLoading, setIsLoading] = useState(Boolean(editId))
   const [isUploading, setIsUploading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [createdSecret, setCreatedSecret] = useState<string | null>(null)
+  const [createdSecretPrefix, setCreatedSecretPrefix] = useState<string | undefined>()
 
   const { draft, isDirty, isSaving, updateDraft, syncSnapshot, save } =
     useDirtyDraft<AppEditorDraft>({ initialValue: EMPTY_DRAFT })
@@ -147,6 +149,8 @@ function AppsEditorContent() {
       return
     }
     setErrorMessage(null)
+    let oneTimeSecret: string | undefined
+    let oneTimePrefix: string | undefined
     const ok = await save(async (submitted) => {
       const payload = {
         id:
@@ -163,15 +167,24 @@ function AppsEditorContent() {
         avatarUrl: submitted.avatarUrl.trim() || null,
       }
       if (editId) {
-        await api.put(`/api/apps/${encodeURIComponent(editId)}`, payload)
+        const result = await api.put<{ clientSecret?: string; app?: AppItem }>(`/api/apps/${encodeURIComponent(editId)}`, payload)
+        oneTimeSecret = result.clientSecret
+        oneTimePrefix = result.app?.secretPrefix || undefined
       } else {
-        await api.post("/api/apps", payload)
+        const result = await api.post<{ clientSecret?: string; secretPrefix?: string }>("/api/apps", payload)
+        oneTimeSecret = result.clientSecret
+        oneTimePrefix = result.secretPrefix
       }
       return submitted
     })
     if (ok) {
       await queryClient.invalidateQueries({ queryKey: queryKeys.apps.list })
       toast.success(editId ? "Application updated" : "Application created")
+      if (oneTimeSecret) {
+        setCreatedSecret(oneTimeSecret)
+        setCreatedSecretPrefix(oneTimePrefix)
+        return
+      }
       router.push("/apps")
     }
   }
@@ -200,6 +213,8 @@ function AppsEditorContent() {
           {errorMessage}
         </p>
       )}
+
+      {createdSecret && <CreatedSecretDialog secret={createdSecret} prefix={createdSecretPrefix} onDone={() => router.push("/apps")} />}
 
       <div className="divide-y divide-border border-t border-border">
         <section className="grid grid-cols-1 gap-6 py-6 lg:grid-cols-12">
@@ -260,35 +275,19 @@ function AppsEditorContent() {
           </div>
         </section>
 
-        <section className="grid grid-cols-1 gap-6 py-6 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <h2 className="text-sm font-semibold text-foreground">
-              Logo &amp; Platforms
-            </h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Upload to R2 or paste an external image URL, and select supported platforms.
-            </p>
-          </div>
-          <div className="space-y-6 lg:col-span-8">
-            <PaperAvatarUploader
-              avatarUrl={draft.avatarUrl}
-              setAvatarUrl={(avatarUrl) => updateDraft((p) => ({ ...p, avatarUrl }))}
-              color={draft.color}
-              isUploading={isUploading}
-              onFileUpload={handleFileUpload}
-              onRemove={() => updateDraft((p) => ({ ...p, avatarUrl: "" }))}
-            />
-            <PaperPlatformsSelector
-              platforms={draft.platforms}
-              setPlatforms={(next) =>
-                updateDraft((p) => ({
-                  ...p,
-                  platforms: typeof next === "function" ? next(p.platforms) : next,
-                }))
-              }
-            />
-          </div>
-        </section>
+        <AppBrandingSection
+          avatarUrl={draft.avatarUrl}
+          color={draft.color}
+          platforms={draft.platforms}
+          isUploading={isUploading}
+          onAvatarChange={(avatarUrl) => updateDraft((p) => ({ ...p, avatarUrl }))}
+          onFileUpload={handleFileUpload}
+          onRemove={() => updateDraft((p) => ({ ...p, avatarUrl: "" }))}
+          setPlatforms={(next) => updateDraft((p) => ({
+            ...p,
+            platforms: typeof next === "function" ? next(p.platforms) : next,
+          }))}
+        />
       </div>
     </div>
   )

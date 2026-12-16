@@ -138,6 +138,14 @@ export function HeaderUserMenu() {
               <IconSettings className="size-4" />
               <span>Cài đặt & Hồ sơ</span>
             </a>
+            <button
+              type="button"
+              onClick={() => window.location.assign("/api/auth/login?prompt=select_account")}
+              className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
+            >
+              <IconSettings className="size-4" />
+              <span>Chuyển tài khoản</span>
+            </button>
           </div>
 
           {/* Logout */}

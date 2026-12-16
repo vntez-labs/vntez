@@ -18,6 +18,7 @@ import { ConsoleAccessDenied } from "@/components/console-access-denied"
 import { ConsoleCommandMenu } from "@/components/console-command-menu"
 import { getDocsBaseUrl } from "@/lib/portal-url"
 import { getApplicationIdFromPathname } from "@/lib/navigation-context"
+import { isGlobalAdmin } from "@vntez/sdk"
 
 function resolveBreadcrumb(pathname: string): { parent?: { label: string; href: string }; current: string } {
   if (pathname.includes("/apps/editor")) {
@@ -39,10 +40,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
   const { user, logout, isLoading } = useAuthStore()
   const isApplicationContext = Boolean(getApplicationIdFromPathname(pathname))
 
-  const isAdmin = Boolean(
-    user?.app_id === null &&
-      (user.role === "admin" || user.roles?.includes("admin"))
-  )
+  const isAdmin = isGlobalAdmin(user)
 
   if (!isLoading && user && !isAdmin) {
     return <ConsoleAccessDenied user={user} onLogout={logout} />

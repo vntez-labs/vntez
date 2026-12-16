@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@vntez/sdk": "0.2.0",
+    "@vntez/sdk": "file:../../../../lib/vntez-sdk",
     "zustand": "^5.0.3"
   },
   "peerDependencies": {
@@ -30,16 +30,12 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./cookies": "./src/cookies.ts",
     "./encoding": "./src/encoding.ts",
     "./types": "./src/types.ts",
     "./store": "./src/store.ts",
     "./guard": "./src/guard.tsx",
     "./provider": "./src/provider.tsx",
-    "./server": "./src/server.ts",
-    "./sdk": "./src/sdk.ts",
-    "./permissions": "./src/permissions.ts",
-    "./oauth": "./src/oauth.ts",
+    "./next-session-cookie": "./src/next-session-cookie.ts",
     "./csrf": "./src/csrf.ts"
   }
 }

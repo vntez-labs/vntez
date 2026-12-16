@@ -16,7 +16,7 @@ export async function getStoredBlogPosts(): Promise<BlogPostItem[]> {
       .order("created_at", { ascending: false });
 
     if (!error && Array.isArray(data) && data.length > 0) {
-      const comments = await readComments(supabase);
+      const comments = await readComments(supabase, undefined, true);
       return data.map((r) => ({
         slug: r.slug,
         title: r.title,

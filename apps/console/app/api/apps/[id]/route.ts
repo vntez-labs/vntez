@@ -8,12 +8,40 @@ import {
 import { deleteAppDatabase, saveAppsSnapshot } from "@/lib/apps-public-storage"
 import { getStoredApps } from "@/lib/storage-content"
 import { deleteR2AssetByUrl } from "@/lib/r2-gc"
-import { recordAuditLog } from "@/lib/audit-log"
+import { logAudit } from "@/lib/audit-log"
+import { DatabaseConflictError } from "@/lib/database-errors"
+import { getSupabaseAdminClient } from "@/lib/supabase"
+import { generateAppSecret, getAppSecretPrefix, hashAppSecret } from "@/lib/apps-repository"
+import { revokeOAuthRefreshTokens } from "@/lib/oauth-storage"
 import type { AppItem } from "@workspace/ui/lib/content-types"
 
 interface RouteParams {
   params: Promise<{ id: string }>
 }
+
+const appRoleSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(1),
+  description: z.string().optional(),
+  isSystem: z.boolean().optional(),
+})
+const docPageSchema = z.object({
+  slug: z.string().min(1),
+  title: z.string().min(1),
+  category: z.string().optional(),
+  content: z.string(),
+  order: z.number().optional(),
+  updatedAt: z.string().optional(),
+})
+const legalDocumentSchema = z.object({
+  slug: z.string().min(1),
+  title: z.string().min(1),
+  version: z.string().optional(),
+  effectiveDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "effectiveDate must use YYYY-MM-DD").optional(),
+  content: z.string(),
+  updatedAt: z.string().optional(),
+})
+const permissionSchema = z.string().regex(/^[^:]+:.+$/, "Permissions must use resource:action format")
 
 const updateAppSchema = z.object({
   name: z.string().min(1).optional(),
@@ -36,16 +64,16 @@ const updateAppSchema = z.object({
       "sdk",
     ])
     .optional(),
-  status: z.enum(["active", "draft"]).optional(),
+  status: z.enum(["active", "draft", "pending", "rejected"]).optional(),
   releaseDate: z.string().optional(),
   clientId: z.string().optional(),
   redirectUris: z.array(z.string()).optional(),
   isInternal: z.boolean().optional(),
-  roles: z.array(z.any()).optional(),
+  roles: z.array(appRoleSchema).optional(),
   resources: z.array(z.string()).optional(),
-  rolePermissions: z.record(z.string(), z.array(z.string())).optional(),
-  docsPages: z.array(z.any()).optional(),
-  legalDocuments: z.array(z.any()).optional(),
+  rolePermissions: z.record(z.string(), z.array(permissionSchema)).optional(),
+  docsPages: z.array(docPageSchema).optional(),
+  legalDocuments: z.array(legalDocumentSchema).optional(),
   remoteConfig: z.record(z.string(), z.unknown()).optional(),
 })
 
@@ -95,15 +123,41 @@ export async function PUT(req: Request, { params }: RouteParams) {
       return NextResponse.json({ error: "Application not found" }, { status: 404 })
     }
 
+    if (current.status === "pending" && body.status === "active") {
+      return NextResponse.json({ error: "Review pending submissions through the app requests approval flow" }, { status: 400 })
+    }
+
+    const db = getSupabaseAdminClient()
+    const { data: credentials, error: credentialsError } = await db.from("apps")
+      .select("app_secret, secret_prefix").eq("id", id).maybeSingle()
+    if (credentialsError) throw credentialsError
+    const nextSecret = body.status === "active" && !credentials?.app_secret ? generateAppSecret() : null
     const updated: AppItem = {
       ...current,
       ...body,
       id,
+      secretPrefix: nextSecret ? getAppSecretPrefix(nextSecret) : credentials?.secret_prefix || current.secretPrefix,
       updatedAt: new Date().toISOString(),
     }
 
-    const saved = await saveFullAppWorkspace(updated)
+    const saved = await saveFullAppWorkspace(
+      updated,
+      auth.user.sub,
+      body.roles !== undefined || body.rolePermissions !== undefined
+    )
     if (!saved) throw new Error("Failed to save application")
+    if (nextSecret) {
+      const { error } = await db.from("apps").update({
+        app_secret: hashAppSecret(nextSecret),
+        secret_prefix: updated.secretPrefix,
+        client_type: "confidential",
+      })
+        .eq("id", id)
+      if (error) throw error
+    }
+    if (body.status && body.status !== "active" && current.status === "active") {
+      await revokeOAuthRefreshTokens({ clientId: id })
+    }
 
     // Only purge old R2 asset after the new state has been persisted
     if (
@@ -114,7 +168,7 @@ export async function PUT(req: Request, { params }: RouteParams) {
       await deleteR2AssetByUrl(current.avatarUrl)
     }
 
-    await recordAuditLog({
+    await logAudit({
       actorId: auth.user?.sub ?? null,
       appId: id,
       action: "app.updated",
@@ -122,11 +176,21 @@ export async function PUT(req: Request, { params }: RouteParams) {
       targetId: id,
       changes: { fields: Object.keys(body) },
     })
+    if (body.status && body.status !== current.status) {
+      await logAudit({
+        actorId: auth.user.sub,
+        appId: id,
+        action: "app.status_changed",
+        targetType: "app",
+        targetId: id,
+        changes: { from: current.status, to: body.status },
+      })
+    }
 
-    return NextResponse.json({ success: true, app: updated })
+    return NextResponse.json({ success: true, app: updated, ...(nextSecret ? { clientSecret: nextSecret } : {}) })
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to update application"
-    return NextResponse.json({ error: msg }, { status: 500 })
+    return NextResponse.json({ error: msg }, { status: err instanceof DatabaseConflictError ? 409 : 500 })
   }
 }
 
@@ -142,9 +206,10 @@ export async function DELETE(_req: Request, { params }: RouteParams) {
   }
 
   try {
-    const apps = await getStoredApps()
+    const apps = await getStoredApps(true)
     const target = apps.find((a) => a.id === id)
 
+    await revokeOAuthRefreshTokens({ clientId: id })
     await deleteAppDatabase(id)
     const remaining = apps.filter((a) => a.id !== id)
     await saveAppsSnapshot(remaining)
@@ -153,7 +218,7 @@ export async function DELETE(_req: Request, { params }: RouteParams) {
       await deleteR2AssetByUrl(target.avatarUrl)
     }
 
-    await recordAuditLog({
+    await logAudit({
       actorId: auth.user?.sub ?? null,
       appId: null,
       action: "app.deleted",

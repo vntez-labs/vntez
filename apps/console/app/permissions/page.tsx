@@ -9,7 +9,6 @@ import { TableSkeleton } from "@workspace/ui/components/skeleton"
 import { RoleSelector } from "./components/role-selector"
 import { MatrixTable } from "./components/matrix-table"
 import { CreateRoleModal } from "./components/create-role-modal"
-import { CreateResourceModal } from "./components/create-resource-modal"
 
 export default function PermissionsPage() {
   return (
@@ -43,7 +42,6 @@ function PermissionsContent() {
           <RoleSelector />
           <MatrixTable />
           <CreateRoleModal />
-          <CreateResourceModal />
         </>
       )}
     </div>

@@ -27,6 +27,10 @@ export function DocumentMetaBar({
   previousVersion,
   isFallbackTranslation,
 }: DocumentMetaBarProps) {
+  const displayEffectiveDate = effectiveDate && /^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)
+    ? new Intl.DateTimeFormat("vi-VN", { dateStyle: "long", timeZone: "UTC" })
+      .format(new Date(effectiveDate + "T00:00:00Z"))
+    : effectiveDate;
   const [copied, setCopied] = useState(false);
   const isVi = locale === "vi";
 
@@ -82,7 +86,7 @@ export function DocumentMetaBar({
               <strong className="font-medium text-fd-foreground">
                 {isVi ? "Hiệu lực:" : "Effective:"}
               </strong>{" "}
-              {effectiveDate}
+              {displayEffectiveDate}
             </span>
           )}
         </div>

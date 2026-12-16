@@ -1,6 +1,7 @@
 import { verifyAdminSession } from "@/lib/admin-guard";
 import { NextResponse } from "next/server";
 import { addComment, deleteComment, getLiveBlogPosts } from "@/lib/blog-storage";
+import { getVerifiedIamSession } from "@/lib/iam-session";
 
 export async function GET(req: Request) {
   try {
@@ -27,12 +28,30 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const { slug, author, content, parentId, replyToAuthor, avatar } = await req.json();
-    if (!slug || !author || !content) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    const body: unknown = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid comment" }, { status: 400 });
+    const input = body as Record<string, unknown>;
+    const slug = typeof input.slug === "string" ? input.slug.trim() : "";
+    const author = typeof input.author === "string" ? input.author.trim() : "";
+    const content = typeof input.content === "string" ? input.content.trim() : "";
+    const parentId = typeof input.parentId === "string" ? input.parentId : null;
+    const replyToAuthor = typeof input.replyToAuthor === "string" ? input.replyToAuthor : undefined;
+    const avatar = typeof input.avatar === "string" ? input.avatar : undefined;
+    if (!slug || !content || content.length > 5000 || (input.parentId != null && typeof input.parentId !== "string")) {
+      return NextResponse.json({ error: "Invalid comment" }, { status: 400 });
     }
 
-    const res = await addComment(slug, author, content, parentId, replyToAuthor, avatar);
+    const user = (await getVerifiedIamSession())?.user ?? null;
+    if (!user && !author) return NextResponse.json({ error: "Author is required" }, { status: 400 });
+    const res = await addComment(
+      slug,
+      user?.name || author || "VNTEZ User",
+      content,
+      parentId,
+      replyToAuthor,
+      user?.avatar || avatar,
+      user?.sub || null,
+    );
     if (!res) return NextResponse.json({ error: "Post not found" }, { status: 404 });
 
     return NextResponse.json({ success: true, ...res });

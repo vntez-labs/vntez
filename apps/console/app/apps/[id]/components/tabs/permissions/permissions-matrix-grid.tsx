@@ -30,8 +30,8 @@ export function PermissionsMatrixGrid({
       roleLabel={appId}
       formatResource={formatResourceName}
       isGranted={(resource, action) =>
-        rolePerms.has(`${appId}:${resource}:${action}`) ||
-        rolePerms.has(`${appId}:*:*`)
+        rolePerms.has(`${resource}:${action}`) ||
+        rolePerms.has("*:*")
       }
       onToggle={onTogglePerm}
       onToggleColumn={onToggleColumnAction}

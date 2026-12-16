@@ -5,18 +5,22 @@ import type { AppItem } from "@workspace/ui/lib/content-types";
 import { supabase } from "./supabase-public";
 import { getSupabaseAdminClient } from "./supabase";
 import { getR2Client, getR2BucketName } from "./r2-client";
+import { DatabaseConflictError, isUniqueViolation } from "./database-errors";
 
 export async function getStoredApps(includeNonActive = false): Promise<AppItem[]> {
   try {
-    const { data, error } = await supabase.from("apps")
+    const source = includeNonActive ? getSupabaseAdminClient() : supabase;
+    const { data, error } = await source.from("apps")
       .select(APP_PUBLIC_COLUMNS).order("name", { ascending: true });
-    if (!error && Array.isArray(data) && data.length > 0) {
+    if (!error && Array.isArray(data)) {
       const apps = data.map((item) => toPublicApp(item));
       return includeNonActive ? apps : apps.filter((app) => app.status === "active");
     }
   } catch {
+    if (includeNonActive) return [];
     // Public reads may use the legacy R2 fallback, always through the same DTO.
   }
+  if (includeNonActive) return [];
   try {
     const result = await getR2Client().send(new GetObjectCommand({
       Bucket: getR2BucketName(), Key: "apps.json",
@@ -34,22 +38,31 @@ export async function saveAppsDatabase(apps: AppItem[]): Promise<void> {
   const admin = getSupabaseAdminClient();
   if (apps.length > 0) {
     const records = apps.map((app) => ({
-      id: app.id, name: app.name, description: app.description, homepage_url: app.url,
-      app_type: app.category || null,
-      release_date: app.releaseDate, avatar_url: app.avatarUrl,
-      illustration_key: app.illustrationKey, status: app.status,
-      owner_id: app.ownerId || null,
-      contact_email: app.contactEmail?.trim().toLowerCase() || null,
-      secret_prefix: app.secretPrefix || null,
-      updated_at: new Date().toISOString(),
+      app,
+      metadata: {
+        id: app.id, name: app.name, description: app.description, homepage_url: app.url,
+        app_type: app.category || null,
+        release_date: app.releaseDate, avatar_url: app.avatarUrl,
+        illustration_key: app.illustrationKey, status: app.status,
+        updated_at: new Date().toISOString(),
+      },
     }));
-    for (const record of records) {
+    for (const { app, metadata } of records) {
+      const record = metadata;
       const { data: existing, error: lookupError } = await admin.from("apps").select("id").eq("id", record.id).maybeSingle();
       if (lookupError) throw new Error("Application database lookup failed");
       const result = existing
         ? await admin.from("apps").update(record).eq("id", record.id)
-        : await admin.from("apps").insert({ ...record, redirect_uris: [], client_type: null });
-      if (result.error?.code === "23505") throw result.error;
+        : await admin.from("apps").insert({
+            ...record,
+            redirect_uris: app.redirectUris || [],
+            is_internal: Boolean(app.isInternal),
+            owner_id: app.ownerId || null,
+            contact_email: app.contactEmail?.trim().toLowerCase() || null,
+            secret_prefix: app.secretPrefix || null,
+            client_type: app.secretPrefix ? "confidential" : null,
+          });
+      if (result.error && isUniqueViolation(result.error)) throw new DatabaseConflictError("Application identifier already exists");
       if (result.error) throw new Error("Application database save failed; no R2 snapshot was published");
     }
   }

@@ -100,7 +100,7 @@ export default function RootLayout({
           <QueryProvider>
             <TopProgressBar />
             <Toaster />
-            <AuthProvider>{children}</AuthProvider>
+            <AuthProvider profilePath="/api/profile">{children}</AuthProvider>
           </QueryProvider>
         </ThemeProvider>
       </body>

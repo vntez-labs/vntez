@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { listConsoleUsers } from "@/lib/console-users";
 import { getSupabaseAdminClient } from "@/lib/supabase";
 import { verifyAdminSession } from "@/lib/admin-guard";
+import { logAudit } from "@/lib/audit-log";
+import { revokeOAuthRefreshTokens } from "@/lib/oauth-storage";
 
 // 1. GET /api/users - Lấy danh sách người dùng đầy đủ các cột từ Supabase Auth
 export async function GET() {
@@ -139,14 +141,23 @@ export async function DELETE(req: Request) {
 
     const supabaseClient = getSupabaseAdminClient();
 
-    // Abort user deletion if required code cleanup fails.
+    await revokeOAuthRefreshTokens({ userId });
     const { error: codesError } = await supabaseClient.from("oauth_codes").delete().eq("user_id", userId);
     if (codesError) throw new Error("OAuth code cleanup failed; user deletion aborted");
+    const { error: consentsError } = await supabaseClient.from("oauth_consents").delete().eq("user_id", userId);
+    if (consentsError) throw new Error("OAuth consent cleanup failed; user deletion aborted");
     const deleteUserRes = await supabaseClient.auth.admin.deleteUser(userId);
 
     if (deleteUserRes.error) {
       throw deleteUserRes.error;
     }
+
+    await logAudit({
+      actorId: user.sub,
+      action: "iam.user.deleted",
+      targetType: "user",
+      targetId: userId,
+    });
 
     return NextResponse.json({
       success: true,

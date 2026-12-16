@@ -23,7 +23,7 @@ export async function getLiveBlogPosts(): Promise<BlogPostItem[]> {
         author: String(r.author || ""),
         date: String(r.date || ""),
         readTime: String(r.read_time || "5 phút đọc"),
-        commentsCount: typeof r.comments_count === "number" ? r.comments_count : 0,
+        commentsCount: (comments[r.slug] || []).length,
         likesCount: typeof r.likes_count === "number" ? r.likes_count : 0,
         viewsCount: typeof r.views_count === "number" ? r.views_count : 0,
         illustrationKey: typeof r.illustration_key === "string" ? r.illustration_key : undefined,
@@ -132,8 +132,8 @@ export async function incrementLike(slug: string): Promise<number> {
 }
 
 export async function addComment(slug: string, author: string, content: string,
-  parentId?: string | null, replyToAuthor?: string, avatar?: string) {
-  return addBlogComment(getSupabaseAdminClient(), slug, author, content, parentId, replyToAuthor, avatar);
+  parentId?: string | null, replyToAuthor?: string, avatar?: string, userId?: string | null) {
+  return addBlogComment(getSupabaseAdminClient(), slug, author, content, parentId, replyToAuthor, avatar, userId);
 }
 export async function deleteComment(slug: string, id: string) {
   return deleteBlogComment(getSupabaseAdminClient(), slug, id);

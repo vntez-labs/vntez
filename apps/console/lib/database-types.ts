@@ -5,10 +5,15 @@ export interface AppDatabaseRow {
   name: string;
   description: string;
   homepage_url: string | null;
+  app_type: string | null;
+  release_date: string | null;
+  avatar_url: string | null;
   owner_id: string | null;
   contact_email: string | null;
   secret_prefix: string | null;
   app_secret: string | null;
+  client_type: "public" | "confidential" | null;
+  is_internal: boolean;
   redirect_uris: string[];
   status: AppDatabaseStatus;
   created_at: string;
@@ -16,6 +21,7 @@ export interface AppDatabaseRow {
 }
 
 export interface AppLegalDocumentRow {
+  id: string;
   app_id: string;
   slug: string;
   title: string;
@@ -23,6 +29,24 @@ export interface AppLegalDocumentRow {
   /** PostgreSQL date serialized as YYYY-MM-DD. */
   effective_date: string;
   content: string;
+  updated_at: string;
+}
+
+export interface AppDocPageRow {
+  id: string;
+  app_id: string;
+  slug: string;
+  title: string;
+  category: string | null;
+  order_index: number;
+  content: string;
+  updated_at: string;
+}
+
+export interface AppRemoteConfigRow {
+  app_id: string;
+  config: Record<string, unknown>;
+  is_enabled: boolean;
   updated_at: string;
 }
 
@@ -84,7 +108,7 @@ export interface OAuthRefreshTokenRow {
 
 export interface AuditLogRow {
   id: string;
-  actor_id: string;
+  actor_id: string | null;
   app_id: string | null;
   action: string;
   target_type: string;

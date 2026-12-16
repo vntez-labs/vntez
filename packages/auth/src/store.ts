@@ -9,7 +9,6 @@ import type { AuthState, VntezUser } from './types';
 
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
-  accessToken: null,
   status: 'loading',
   isLoading: true,
   isAuthenticated: false,
@@ -23,12 +22,9 @@ export const useAuthStore = create<AuthState>((set) => ({
       isLoading: false,
     }),
 
-  setToken: (accessToken: string | null) => set({ accessToken }),
-
-  setAuthenticated: (user: VntezUser, accessToken?: string) =>
+  setAuthenticated: (user: VntezUser) =>
     set({
       user,
-      accessToken: accessToken ?? null,
       status: 'authenticated',
       isAuthenticated: true,
       isLoading: false,
@@ -38,7 +34,6 @@ export const useAuthStore = create<AuthState>((set) => ({
   setUnauthenticated: () =>
     set({
       user: null,
-      accessToken: null,
       status: 'unauthenticated',
       isAuthenticated: false,
       isLoading: false,
@@ -60,10 +55,8 @@ export const useAuthStore = create<AuthState>((set) => ({
       try {
         localStorage.removeItem('vntez_access_token');
         localStorage.removeItem('vntez_user_profile');
-        sessionStorage.removeItem('vntez_oauth_state');
-        sessionStorage.removeItem('vntez_code_verifier');
       } catch {}
-      set({ user: null, accessToken: null, status: 'unauthenticated',
+      set({ user: null, status: 'unauthenticated',
         isAuthenticated: false, isLoading: false, error: null });
       window.location.href = data?.logoutUrl || '/';
     } catch {

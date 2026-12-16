@@ -38,7 +38,7 @@ Bảng điều khiển quản trị đám mây tập trung (Cloud Management Con
   - Quản lý state bằng Zustand: `app/permissions/permissions-store.ts`.
 - **`/audit-logs`**: Trang nhật ký kiểm toán hệ thống (dùng component `UnderConstructionView`).
 - **`/settings`**: Kiểm tra thông tin phiên làm việc, trạng thái token và nút đăng xuất.
-- **`/login` & `/auth/callback`**: Luồng xác thực đăng nhập một chạm qua VNTEZ IAM PKCE.
+- **`/login` & `/api/auth/[...vntez]`**: Luồng xác thực VNTEZ IAM do `@vntez/sdk/next` quản lý. Đăng ký callback `/api/auth/callback` trong VNTEZ IAM.
 - **`app/error.tsx` & `app/not-found.tsx`**: Trang bắt lỗi ErrorBoundary và trang 404 tích hợp từ `@workspace/ui`.
 
 ---

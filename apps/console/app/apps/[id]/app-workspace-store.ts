@@ -158,12 +158,12 @@ export const useAppWorkspaceStore = create<WorkspaceState>((set, get) => ({
 
     set({ isRotatingSecret: true, errorMessage: null })
     try {
-      const data = await api.post<{ success: boolean; clientSecret: string }>(
+      const data = await api.post<{ success: boolean; clientSecret: string; secretPrefix: string }>(
         `/api/apps/${encodeURIComponent(app.id)}/rotate-secret`
       )
-      const nextDraft = { ...get().app!, clientSecret: data.clientSecret }
+      const nextDraft = { ...get().app!, clientSecret: data.clientSecret, secretPrefix: data.secretPrefix }
       const nextPersisted = persistedApp
-        ? { ...persistedApp, clientSecret: data.clientSecret }
+        ? { ...persistedApp, secretPrefix: data.secretPrefix }
         : persistedApp
       set({
         app: nextDraft,
@@ -186,10 +186,13 @@ export const useAppWorkspaceStore = create<WorkspaceState>((set, get) => ({
     const submittedNorm = normalizeAppForComparison(submittedDraft)
     set({ isSaving: true, errorMessage: null })
     try {
-      const data = await api.put<{ success: boolean; app: AppItem }>(
+      const data = await api.put<{ success: boolean; app: AppItem; clientSecret?: string }>(
         `/api/apps/${encodeURIComponent(submittedDraft.id)}`,
         submittedDraft
       )
+      const savedApp = data.clientSecret
+        ? { ...data.app, clientSecret: data.clientSecret }
+        : data.app
       const latestDraft = get().app
       const editedInFlight =
         latestDraft !== null &&
@@ -197,13 +200,13 @@ export const useAppWorkspaceStore = create<WorkspaceState>((set, get) => ({
 
       if (editedInFlight && latestDraft) {
         set({
-          persistedApp: data.app,
+          persistedApp: savedApp,
           isDirty: isAppDraftDirty(data.app, latestDraft),
         })
       } else {
         set({
-          persistedApp: data.app,
-          app: data.app,
+          persistedApp: savedApp,
+          app: savedApp,
           isDirty: false,
         })
       }

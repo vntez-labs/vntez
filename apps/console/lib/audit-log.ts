@@ -13,7 +13,7 @@ export interface AuditLogInput {
 export async function logAudit(entry: AuditLogInput): Promise<void> {
   try {
     const admin = getSupabaseAdminClient()
-    await admin.from("audit_logs").insert({
+    const { error } = await admin.from("audit_logs").insert({
       actor_id: entry.actorId ?? null,
       app_id: entry.appId ?? null,
       action: entry.action,
@@ -21,6 +21,7 @@ export async function logAudit(entry: AuditLogInput): Promise<void> {
       target_id: entry.targetId ?? null,
       changes: entry.changes ?? {},
     })
+    if (error) throw error
   } catch (err) {
     console.warn("[audit_logs] Failed to record audit log:", err)
   }

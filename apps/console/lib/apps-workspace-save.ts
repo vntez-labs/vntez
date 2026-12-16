@@ -5,7 +5,8 @@ import { getSupabaseAdminClient } from "./supabase";
 import { DatabaseConflictError, isUniqueViolation } from "./database-errors";
 import { toIsoDate } from "./date-only";
 import { saveAppsDatabase, saveAppsSnapshot } from "./apps-public-storage";
-import { fetchAppMetadataMap, saveAppMetadataMap } from "./apps-metadata-storage";
+import { encryptMetadata, fetchAppMetadataMap, saveEncryptedMetadata } from "./apps-metadata-storage";
+import { logAudit } from "./audit-log";
 
 function persistentRoleId(appId: string, roleId: string) {
   return roleId.startsWith(`${appId}:`) ? roleId : `${appId}:${roleId}`;
@@ -16,7 +17,7 @@ function databasePermission(permission: string, appId: string) {
   return permission.startsWith(prefix) ? permission.slice(prefix.length) : permission;
 }
 
-async function writeRoleMatrix(app: AppItem) {
+async function writeRoleMatrix(app: AppItem, actorId?: string | null, auditChange = false) {
   const supabase = getSupabaseAdminClient();
   const roles = (app.roles || []).map((role) => ({
     id: persistentRoleId(app.id, role.id),
@@ -61,6 +62,16 @@ async function writeRoleMatrix(app: AppItem) {
       if (isUniqueViolation(error)) throw new DatabaseConflictError("Duplicate role permission");
       throw error;
     }
+  }
+  if (auditChange) {
+    await logAudit({
+      actorId,
+      appId: app.id,
+      action: "iam.app_roles_permissions.updated",
+      targetType: "iam_roles",
+      targetId: app.id,
+      changes: { roleCount: roles.length, permissionCount: permissions.length },
+    });
   }
 }
 
@@ -109,7 +120,7 @@ async function writeWorkspaceDocuments(app: AppItem) {
   }
 }
 
-export async function saveFullAppWorkspace(app: AppItem): Promise<boolean> {
+export async function saveFullAppWorkspace(app: AppItem, actorId?: string | null, auditIamChange = false): Promise<boolean> {
   const supabase = getSupabaseAdminClient();
   const metaMap = await fetchAppMetadataMap();
   metaMap[app.id] = {
@@ -120,6 +131,7 @@ export async function saveFullAppWorkspace(app: AppItem): Promise<boolean> {
     legalDocuments: app.legalDocuments || [],
     remoteConfig: app.remoteConfig || {},
   };
+  const encryptedMetadata = encryptMetadata(metaMap);
 
   let stage = "application database";
   try {
@@ -133,11 +145,11 @@ export async function saveFullAppWorkspace(app: AppItem): Promise<boolean> {
       if (error) throw error;
     }
     stage = "IAM roles and permissions";
-    await writeRoleMatrix(app);
+    await writeRoleMatrix(app, actorId, auditIamChange);
     stage = "application documents";
     await writeWorkspaceDocuments(app);
     stage = "encrypted application metadata";
-    await saveAppMetadataMap(metaMap);
+    await saveEncryptedMetadata(encryptedMetadata);
     stage = "public snapshot";
     const { data, error } = await supabase.from("apps").select(APP_PUBLIC_COLUMNS).order("name", { ascending: true });
     if (error || !data) throw error || new Error("Snapshot source read failed");

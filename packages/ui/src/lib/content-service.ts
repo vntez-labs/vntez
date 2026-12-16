@@ -83,7 +83,7 @@ export async function fetchLiveBlogPosts(): Promise<BlogPostItem[]> {
     if (res.ok) {
       const rows = await res.json();
       if (Array.isArray(rows) && rows.length > 0) {
-        const response = await fetch(`${SUPABASE_REST_URL}/rest/v1/blog_comments?select=*&order=created_at.desc`, {
+        const response = await fetch(`${SUPABASE_REST_URL}/rest/v1/blog_comments?select=*&status=eq.approved&order=created_at.desc`, {
           headers: { apikey: SUPABASE_REST_KEY, Authorization: `Bearer ${SUPABASE_REST_KEY}` }, cache: "no-store",
         });
         if (!response.ok) throw new Error("Comment lookup unavailable");
@@ -98,7 +98,7 @@ export async function fetchLiveBlogPosts(): Promise<BlogPostItem[]> {
           author: String(r.author || ""),
           date: String(r.date || ""),
           readTime: String(r.read_time || "5 phút đọc"),
-          commentsCount: typeof r.comments_count === "number" ? r.comments_count : 0,
+          commentsCount: comments.filter(c => c.post_slug === r.slug && c.status === "approved").length,
           likesCount: typeof r.likes_count === "number" ? r.likes_count : 0,
           viewsCount: typeof r.views_count === "number" ? r.views_count : 0,
           illustrationKey: typeof r.illustration_key === "string" ? r.illustration_key : undefined,

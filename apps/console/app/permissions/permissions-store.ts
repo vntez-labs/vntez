@@ -26,9 +26,6 @@ interface PermissionsState {
   isCreateRoleOpen: boolean
   newRoleName: string
   newRoleDescription: string
-  isCreateResourceOpen: boolean
-  newResourceName: string
-  newResourceDescription: string
 
   fetchMatrix: () => Promise<void>
   setSelectedRoleId: (roleId: string) => void
@@ -44,11 +41,6 @@ interface PermissionsState {
   setNewRoleDescription: (desc: string) => void
   handleCreateRole: () => Promise<void>
 
-  openCreateResourceModal: () => void
-  closeCreateResourceModal: () => void
-  setNewResourceName: (name: string) => void
-  setNewResourceDescription: (desc: string) => void
-  handleCreateResource: () => Promise<void>
 }
 
 export const usePermissionsStore = create<PermissionsState>((set, get) => ({
@@ -67,9 +59,6 @@ export const usePermissionsStore = create<PermissionsState>((set, get) => ({
   isCreateRoleOpen: false,
   newRoleName: "",
   newRoleDescription: "",
-  isCreateResourceOpen: false,
-  newResourceName: "",
-  newResourceDescription: "",
 
   fetchMatrix: async () => {
     set({ isLoading: true, saveError: null })
@@ -248,36 +237,4 @@ export const usePermissionsStore = create<PermissionsState>((set, get) => ({
     }
   },
 
-  openCreateResourceModal: () => set({ isCreateResourceOpen: true, newResourceName: "", newResourceDescription: "" }),
-  closeCreateResourceModal: () => set({ isCreateResourceOpen: false }),
-  setNewResourceName: (newResourceName) => set({ newResourceName }),
-  setNewResourceDescription: (newResourceDescription) => set({ newResourceDescription }),
-
-  handleCreateResource: async () => {
-    const { newResourceName, resources } = get()
-    if (!newResourceName.trim()) return
-
-    const key = newResourceName
-      .toLowerCase()
-      .replace(/[^a-z0-9_]+/g, "_")
-      .replace(/^_+|_+$/g, "")
-    if (resources.includes(key)) {
-      toast.error(`Resource "${key}" already exists.`)
-      return
-    }
-
-    set({
-      resources: [...resources, key],
-      isCreateResourceOpen: false,
-      newResourceName: "",
-      newResourceDescription: "",
-    })
-
-    try {
-      await api.post("/api/permissions", { resource: key })
-      toast.success(`Added resource "${key}".`)
-    } catch {
-      toast.info(`Added resource "${key}" locally.`)
-    }
-  },
 }))

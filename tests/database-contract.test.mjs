@@ -6,7 +6,7 @@ process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "fixture-public";
 process.env.SUPABASE_SERVICE_ROLE_KEY = "fixture-service";
 const { APP_PUBLIC_COLUMNS } = await import("../packages/ui/src/lib/public-app.ts");
 const { saveAppsDatabase, getStoredApps } = await import("../apps/console/lib/apps-public-storage.ts");
-const { createClientRequest, updateClientRequest, approveClientRequest, getAllClientRequests, deleteClientRequest } = await import("../apps/console/lib/client-requests.ts");
+const { createClientRequest, updateClientRequest, getAllClientRequests, deleteClientRequest } = await import("../apps/console/lib/client-requests.ts");
 const { addBlogComment, readComments, deleteBlogComment } = await import("../packages/ui/src/lib/blog-comments.ts");
 const allowed = ["id", "name", "description", "release_date", "avatar_url", "illustration_key", "status", "homepage_url", "app_type"];
 let calls = [], exists = true, failWrite = false;
@@ -40,21 +40,21 @@ test("metadata edits never overwrite existing OAuth security fields", async () =
   await saveAppsDatabase([{ id: "app", name: "App", description: "Desc", platforms: [], status: "active" }]);
   const write = calls.find(c => c.method === "PATCH");
   expect(write).toBeDefined();
-  for (const key of ["client_type", "app_secret", "redirect_uris", "is_internal", "roles", "permissions", "url", "category"]) expect(write.body).not.toHaveProperty(key);
+  for (const key of ["client_type", "app_secret", "redirect_uris", "is_internal", "owner_id", "contact_email", "secret_prefix", "roles", "permissions", "url", "category"]) expect(write.body).not.toHaveProperty(key);
   exists = false; calls = [];
   await saveAppsDatabase([{ id: "new", name: "New", description: "Desc", platforms: [] }]);
   const created = calls.find(c => c.method === "POST");
   expect(created.body.client_type).toBeNull(); expect(created.body.redirect_uris).toEqual([]);
 });
-test("request submission uses restricted INSERT columns and requests no representation", async () => {
-  const input = { applicant_name: "Applicant", applicant_email: "A@EXAMPLE.TEST", project_name: "App", project_idea: "Idea", requested_redirect_uris: ["https://app.test/cb"] };
+test("application submission writes the unified apps contract", async () => {
+  const input = { owner_id: "user-1", applicant_name: "Applicant", contact_email: "A@EXAMPLE.TEST", name: "App", description: "An application", redirect_uris: ["https://app.test/cb"], homepage_url: "https://app.test" };
   expect((await createClientRequest(input)).status).toBe("pending");
   expect(calls).toHaveLength(1);
-  const call = calls[0]; expect(call.table).toBe("app_requests"); expect(call.method).toBe("POST");
-  expect(call.headers.get("apikey")).toBe("fixture-public");
-  expect(Object.keys(call.body).sort()).toEqual(["id", "app_name", "team_email", "redirect_uris", "url"].sort());
-  expect(call.headers.get("prefer") || "").not.toContain("return=representation");
-  failWrite = true; await expect(createClientRequest(input)).rejects.toThrow("save failed");
+  const call = calls[0]; expect(call.table).toBe("apps"); expect(call.method).toBe("POST");
+  expect(call.headers.get("apikey")).toBe("fixture-service");
+  expect(Object.keys(call.body).sort()).toEqual(["id", "name", "description", "owner_id", "contact_email", "redirect_uris", "homepage_url", "client_type", "status", "created_at", "updated_at"].sort());
+  expect(call.body.status).toBe("pending");
+  failWrite = true; await expect(createClientRequest(input)).rejects.toThrow();
 });
 function fixtureDb() {
   const rows = [], writes = []; let denied = false;
@@ -79,8 +79,8 @@ test("comments persist in blog_comments, map fields, and remove descendants rega
   expect(result.count).toBe(1); expect(result.comment.author).toBe("Author");
   expect(db.writes[0].table).toBe("blog_comments");
   const parent = result.comment.id;
-  db.rows.unshift({ id: "grandchild", post_slug: "post", parent_id: "child", author: "A", content: "C" },
-    { id: "child", post_slug: "post", parent_id: parent, author: "A", content: "C" });
+  db.rows.unshift({ id: "grandchild", post_slug: "post", status: "approved", parent_id: "child", author: "A", content: "C" },
+    { id: "child", post_slug: "post", status: "approved", parent_id: parent, author: "A", content: "C" });
   expect((await readComments(db, "post")).post).toHaveLength(3);
   expect((await deleteBlogComment(db, "post", parent)).count).toBe(0);
   expect(db.writes.filter(w => w.table === "blog_posts").every(w => !Object.hasOwn(w.payload, "comments"))).toBe(true);
@@ -105,15 +105,8 @@ test("public blog reads keep valid ordering and load normalized comments", async
   expect(posts[0].comments[0].id).toBe("comment");
 });
 
-test("automated approval and generic approval updates are disabled before database access", async () => {
-  await expect(approveClientRequest("fixture")).rejects.toThrow("temporarily unavailable");
-  await expect(updateClientRequest("fixture", {status:"approved"})).rejects.toThrow("temporarily unavailable");
-  await expect(updateClientRequest("fixture", {approved_client_id:"forged"})).rejects.toThrow("temporarily unavailable");
-  expect(calls).toHaveLength(0);
-});
-
-test("request listing, rejection and deletion remain available without provisioning OAuth", async () => {
-  const row = { id:"request",app_name:"App",team_email:"app@example.test",redirect_uris:[],url:null,status:"pending",created_at:"2026-12-01" };
+test("pending app listing, rejection and deletion use the unified apps table", async () => {
+  const row = { id:"request",name:"App",contact_email:"app@example.test",redirect_uris:[],homepage_url:null,description:"Idea",owner_id:"user-1",status:"pending",created_at:"2026-12-01" };
   const operations=[];
   globalThis.fetch=async (input,options={}) => {
     const url=new URL(String(input)); const method=options.method || "GET";
@@ -126,5 +119,5 @@ test("request listing, rejection and deletion remain available without provision
   expect((await updateClientRequest("request",{status:"rejected"})).status).toBe("rejected");
   expect(await deleteClientRequest("request")).toBe(true);
   expect(operations.map(o=>o.method)).toEqual(["GET","PATCH","DELETE"]);
-  expect(operations.every(o=>o.table === "app_requests")).toBe(true);
+  expect(operations.every(o=>o.table === "apps")).toBe(true);
 });

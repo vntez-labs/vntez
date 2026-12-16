@@ -18,7 +18,6 @@ interface PermissionsToolbarProps {
   rolePerms: Record<string, string[]>;
   onSelectRole: (roleId: string) => void;
   onOpenCreateRole: () => void;
-  onOpenCreateResource?: () => void;
   onGrantAll: () => void;
   onGrantReadOnly: () => void;
   onRevokeAll: () => void;
@@ -31,7 +30,6 @@ export function PermissionsToolbar({
   rolePerms,
   onSelectRole,
   onOpenCreateRole,
-  onOpenCreateResource,
   onGrantAll,
   onGrantReadOnly,
   onRevokeAll,
@@ -51,25 +49,12 @@ export function PermissionsToolbar({
           <p className="text-xs text-muted-foreground pt-0.5">
             Enterprise resource permissions:{" "}
             <code className="text-primary font-mono text-[11px]">
-              {appId}:&lt;resource&gt;:&lt;action&gt;
+              &lt;resource&gt;:&lt;action&gt; (example: docs:write)
             </code>
           </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {onOpenCreateResource && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onOpenCreateResource}
-              className="h-8 px-3 text-xs font-semibold rounded-xl cursor-pointer"
-            >
-              <IconPlus className="h-3.5 w-3.5 mr-1 text-primary" />
-              Add Resource
-            </Button>
-          )}
-
           <Button
             type="button"
             size="sm"

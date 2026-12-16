@@ -1,43 +1,39 @@
 import { NextResponse } from "next/server";
 import { verifyAdminSession } from "@/lib/admin-guard";
-import { generateAppSecret } from "@/lib/apps-repository";
-import {
-  getFullAppWorkspace,
-  saveFullAppWorkspace,
-} from "@/lib/apps-storage-service";
+import { generateAppSecret, getAppSecretPrefix, hashAppSecret } from "@/lib/apps-repository";
+import { getSupabaseAdminClient } from "@/lib/supabase";
+import { logAudit } from "@/lib/audit-log";
+import { revokeOAuthRefreshTokens } from "@/lib/oauth-storage";
 
-interface RouteParams {
-  params: Promise<{ id: string }>;
-}
+interface RouteParams { params: Promise<{ id: string }> }
 
 export async function POST(_req: Request, { params }: RouteParams) {
   const auth = await verifyAdminSession();
   if (!auth.authorized) return NextResponse.json({ error: auth.error }, { status: auth.status });
-
   const { id } = await params;
-  if (!id) {
-    return NextResponse.json({ error: "Thiếu ID ứng dụng" }, { status: 400 });
-  }
+  if (!id) return NextResponse.json({ error: "Thiếu ID ứng dụng" }, { status: 400 });
 
   try {
-    const app = await getFullAppWorkspace(id);
-    if (!app) {
-      return NextResponse.json({ error: "Không tìm thấy ứng dụng" }, { status: 404 });
-    }
-
     const newSecret = generateAppSecret();
-    app.clientSecret = newSecret;
-    app.updatedAt = new Date().toISOString();
+    const secretPrefix = getAppSecretPrefix(newSecret);
+    const { data, error } = await getSupabaseAdminClient().from("apps")
+      .update({ app_secret: hashAppSecret(newSecret), secret_prefix: secretPrefix, client_type: "confidential", updated_at: new Date().toISOString() })
+      .eq("id", id).select("id").maybeSingle();
+    if (error) throw error;
+    if (!data) return NextResponse.json({ error: "Không tìm thấy ứng dụng" }, { status: 404 });
 
-    await saveFullAppWorkspace(app);
-
-    return NextResponse.json({
-      success: true,
-      clientSecret: newSecret,
-      message: "Đã tạo mới và cập nhật Client Secret thành công",
+    await revokeOAuthRefreshTokens({ clientId: id });
+    await logAudit({
+      actorId: auth.user.sub,
+      appId: id,
+      action: "app.secret_rotated",
+      targetType: "app_secret",
+      targetId: id,
+      changes: { secret_prefix: secretPrefix },
     });
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "Lỗi khi cấp mới Client Secret";
-    return NextResponse.json({ error: msg }, { status: 500 });
+
+    return NextResponse.json({ success: true, clientSecret: newSecret, secretPrefix });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Secret rotation failed" }, { status: 500 });
   }
 }

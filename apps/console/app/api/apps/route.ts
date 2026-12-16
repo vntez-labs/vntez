@@ -7,7 +7,10 @@ import {
   fetchAppMetadataMap,
   saveFullAppWorkspace,
 } from "@/lib/apps-storage-service";
-import { generateAppClientId, generateAppSecret } from "@/lib/apps-repository";
+import { generateAppClientId, generateAppSecret, getAppSecretPrefix, hashAppSecret } from "@/lib/apps-repository";
+import { logAudit } from "@/lib/audit-log";
+import { DatabaseConflictError } from "@/lib/database-errors";
+import { getSupabaseAdminClient } from "@/lib/supabase";
 import type { AppItem } from "@workspace/ui/lib/content-types";
 
 const createAppSchema = z.object({
@@ -18,20 +21,22 @@ const createAppSchema = z.object({
   platforms: z.array(z.string()).optional(),
   color: z.string().optional(),
   ctaLink: z.string().optional(),
+  homepage_url: z.string().nullable().optional(),
   url: z.string().nullable().optional(),
   avatarUrl: z.string().nullable().optional(),
   illustrationKey: z.enum(["storage", "security", "offline", "supply-chain", "telemetry", "ecosystem", "iam", "sdk"]).optional(),
   status: z.enum(["active", "draft"]).optional(),
   clientId: z.string().optional(),
-  clientSecret: z.string().optional(),
   redirectUris: z.array(z.string()).optional(),
   isInternal: z.boolean().optional(),
   releaseDate: z.string().optional(),
 });
 
 export async function GET() {
+  const auth = await verifyAdminSession();
+  if (!auth.authorized) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const [apps, metaMap] = await Promise.all([
-    getStoredApps(),
+    getStoredApps(true),
     fetchAppMetadataMap().catch(() => ({} as Awaited<ReturnType<typeof fetchAppMetadataMap>>)),
   ]);
 
@@ -68,14 +73,19 @@ export async function POST(req: Request) {
     }
 
     const body = parsed.data;
-    const { name, category, description, platforms, color, ctaLink, url, avatarUrl, illustrationKey, status } = body;
+    const { name, category, description, platforms, color, ctaLink, avatarUrl, illustrationKey, status } = body;
 
     const id = body.id || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const { data: existing, error: lookupError } = await getSupabaseAdminClient()
+      .from("apps").select("id").eq("id", id).maybeSingle();
+    if (lookupError) throw lookupError;
+    if (existing) return NextResponse.json({ error: "Application identifier already exists" }, { status: 409 });
     const clientId = body.clientId || generateAppClientId(id);
-    const clientSecret = body.clientSecret || generateAppSecret();
+    const clientSecret = generateAppSecret();
 
-    const resolvedUrl = url !== undefined
-      ? (url ? String(url).trim() : null)
+    const homepageUrl = body.homepage_url !== undefined ? body.homepage_url : body.url;
+    const resolvedUrl = homepageUrl !== undefined
+      ? (homepageUrl ? String(homepageUrl).trim() : null)
       : (ctaLink && String(ctaLink).startsWith("http") ? String(ctaLink).trim() : null);
 
     const newApp: AppItem = {
@@ -90,9 +100,9 @@ export async function POST(req: Request) {
       ctaLink: resolvedUrl || ctaLink || `/docs/${id}`,
       avatarUrl: avatarUrl || null,
       illustrationKey: illustrationKey || "ecosystem",
-      status: status === "draft" ? "draft" : "active",
+      status: status || "active",
       clientId,
-      clientSecret,
+      secretPrefix: clientSecret ? getAppSecretPrefix(clientSecret) : null,
       redirectUris: body.redirectUris && body.redirectUris.length > 0
         ? body.redirectUris
         : [`https://${id}.vntez.net/auth/callback`, "http://localhost:3000/auth/callback"],
@@ -100,12 +110,28 @@ export async function POST(req: Request) {
       updatedAt: new Date().toISOString(),
     };
 
-    const saved = await saveFullAppWorkspace(newApp);
+    const saved = await saveFullAppWorkspace(newApp, authCheck.user.sub);
     if (!saved) throw new Error("Lưu vào cơ sở dữ liệu thất bại");
 
-    return NextResponse.json({ success: true, app: newApp });
+    if (clientSecret) {
+      const { error } = await getSupabaseAdminClient()
+        .from("apps").update({
+          app_secret: hashAppSecret(clientSecret),
+          secret_prefix: newApp.secretPrefix,
+          client_type: "confidential",
+        })
+        .eq("id", id);
+      if (error) throw error;
+    }
+    await logAudit({ actorId: authCheck.user.sub, appId: id, action: "app.created", targetType: "app", targetId: id });
+
+    return NextResponse.json({
+      success: true,
+      app: newApp,
+      ...(clientSecret ? { clientSecret, secretPrefix: newApp.secretPrefix } : {}),
+    });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Lỗi tạo app";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return NextResponse.json({ error: msg }, { status: err instanceof DatabaseConflictError ? 409 : 500 });
   }
 }

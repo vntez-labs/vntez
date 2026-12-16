@@ -7,15 +7,13 @@
 
 import React, { useEffect, useRef, useCallback } from 'react';
 import { useAuthStore } from './store';
-import type { VntezUser } from './types';
 
 export interface AuthProviderProps {
   children: React.ReactNode;
-  initialUser?: VntezUser | null;
-  initialToken?: string | null;
+  profilePath?: string;
 }
 
-export function AuthProvider({ children, initialUser, initialToken }: AuthProviderProps) {
+export function AuthProvider({ children, profilePath }: AuthProviderProps) {
   const initialized = useRef(false);
   const { setAuthenticated, setUnauthenticated } = useAuthStore();
 
@@ -30,7 +28,18 @@ export function AuthProvider({ children, initialUser, initialToken }: AuthProvid
       if (res.ok) {
         const data = await res.json();
         if (data?.user) {
-          setAuthenticated(data.user);
+          let user = data.user;
+          if (profilePath) {
+            const profileResponse = await fetch(profilePath, {
+              credentials: 'same-origin',
+              cache: 'no-store',
+            });
+            if (profileResponse.ok) {
+              const profileData = await profileResponse.json();
+              if (profileData?.user) user = profileData.user;
+            }
+          }
+          setAuthenticated(user);
           return true;
         }
       }
@@ -40,7 +49,7 @@ export function AuthProvider({ children, initialUser, initialToken }: AuthProvid
       setUnauthenticated();
       return false;
     }
-  }, [setAuthenticated, setUnauthenticated]);
+  }, [profilePath, setAuthenticated, setUnauthenticated]);
 
   useEffect(() => {
     if (!initialized.current) {
@@ -50,13 +59,9 @@ export function AuthProvider({ children, initialUser, initialToken }: AuthProvid
         localStorage.removeItem('vntez_access_token');
         localStorage.removeItem('vntez_user_profile');
       } catch {}
-      if (initialUser) {
-        setAuthenticated(initialUser, initialToken ?? undefined);
-      } else {
-        syncSession().then((ok) => {
-          if (!ok) setUnauthenticated();
-        });
-      }
+      syncSession().then((ok) => {
+        if (!ok) setUnauthenticated();
+      });
     }
 
     // 1. Sliding session & auto-refresh on tab visibility / window focus
@@ -82,7 +87,7 @@ export function AuthProvider({ children, initialUser, initialToken }: AuthProvid
       window.removeEventListener('focus', handleFocus);
       clearInterval(intervalId);
     };
-  }, [initialUser, initialToken, setAuthenticated, setUnauthenticated, syncSession]);
+  }, [setAuthenticated, setUnauthenticated, syncSession]);
 
   return <>{children}</>;
 }

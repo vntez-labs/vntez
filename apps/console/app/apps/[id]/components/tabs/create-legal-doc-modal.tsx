@@ -13,11 +13,16 @@ interface CreateLegalDocModalProps {
   onAddDoc: (doc: AppLegalDocument) => void;
 }
 
+function localIsoDate() {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
 export function CreateLegalDocModal({ isOpen, onClose, onAddDoc }: CreateLegalDocModalProps) {
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [version, setVersion] = useState("1.0");
-  const [effectiveDate, setEffectiveDate] = useState(new Date().toLocaleDateString("vi-VN"));
+  const [effectiveDate, setEffectiveDate] = useState(localIsoDate());
   const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
@@ -38,8 +43,8 @@ export function CreateLegalDocModal({ isOpen, onClose, onAddDoc }: CreateLegalDo
       slug: cleanSlug,
       title: title.trim(),
       version: version.trim() || "1.0",
-      effectiveDate: effectiveDate.trim() || new Date().toLocaleDateString("vi-VN"),
-      content: `# ${title.trim()}\n\nHiệu lực từ ngày: ${effectiveDate.trim()} • Phiên bản ${version.trim()}.\n\n## 1. Điều khoản Chung\nNhập quy định pháp lý tại đây.\n`,
+      effectiveDate: effectiveDate.trim() || localIsoDate(),
+      content: `# ${title.trim()}\n\nHiệu lực từ ngày: ${effectiveDate.trim() || localIsoDate()} • Phiên bản ${version.trim()}.\n\n## 1. Điều khoản Chung\nNhập quy định pháp lý tại đây.\n`,
       updatedAt: new Date().toISOString(),
     });
 
@@ -81,7 +86,7 @@ export function CreateLegalDocModal({ isOpen, onClose, onAddDoc }: CreateLegalDo
               Tiêu đề Văn bản
             </label>
             <Input
-              type="text"
+              type="date"
               placeholder="ví dụ: Cam kết Chất lượng Dịch vụ (SLA)"
               value={title}
               onChange={(e) => setTitle(e.target.value)}

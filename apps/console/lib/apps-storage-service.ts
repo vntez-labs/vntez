@@ -22,7 +22,7 @@ export async function getFullAppWorkspace(id: string): Promise<AppItem | null> {
   let contactEmail: string | null = null;
   const { data: secretData } = await supabase
     .from("apps")
-    .select("secret_prefix, owner_id, contact_email")
+    .select("secret_prefix, owner_id, contact_email, redirect_uris")
     .eq("id", id)
     .maybeSingle();
   secretPrefix = secretData?.secret_prefix || null;
@@ -136,7 +136,9 @@ export async function getFullAppWorkspace(id: string): Promise<AppItem | null> {
     ownerId,
     contactEmail,
     clientId: defaultMeta.clientId,
-    redirectUris: defaultMeta.redirectUris,
+    redirectUris: Array.isArray(secretData?.redirect_uris) && secretData.redirect_uris.length
+      ? secretData.redirect_uris
+      : defaultMeta.redirectUris,
     isInternal: defaultMeta.isInternal,
     secretPrefix,
     roles,

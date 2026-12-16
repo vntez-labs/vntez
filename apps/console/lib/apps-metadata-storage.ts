@@ -75,7 +75,10 @@ export async function fetchAppMetadataMap(): Promise<Record<string, AppMetadata>
 }
 
 export async function saveAppMetadataMap(map: Record<string, AppMetadata>): Promise<boolean> {
-  const body = encryptMetadata(map); // Validate key before starting persistence.
+  return saveEncryptedMetadata(encryptMetadata(map));
+}
+
+export async function saveEncryptedMetadata(body: string): Promise<boolean> {
   await getR2Client().send(new PutObjectCommand({
     Bucket: getR2BucketName(), Key: PRIVATE_KEY,
     Body: Buffer.from(body), ContentType: "application/json", CacheControl: "no-store",

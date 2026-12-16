@@ -10,10 +10,10 @@ export async function POST(req: Request) {
     const { slug, author, content, parentId, replyToAuthor, avatar } = await req.json();
     if (![slug, author, content].every(x => typeof x === "string" && x.trim())) return NextResponse.json({ error: "Missing fields" }, { status: 400 });
     const db = getSupabaseAdminClient();
-    const result = await addBlogComment(db, slug, author, content, parentId, replyToAuthor, avatar);
+    const result = await addBlogComment(db, slug, author, content, parentId, replyToAuthor, avatar, auth.user.sub);
     if (!result) return NextResponse.json({ error: "Post not found" }, { status: 404 });
     return NextResponse.json({ success: true, comment: result.comment, commentsCount: result.count,
-      comments: (await readComments(db, slug))[slug] || [] });
+      comments: (await readComments(db, slug, true))[slug] || [] });
   } catch { return NextResponse.json({ error: "Comment save failed" }, { status: 503 }); }
 }
 export async function DELETE(req: Request) {
@@ -25,6 +25,6 @@ export async function DELETE(req: Request) {
     if (!slug || !id) return NextResponse.json({ error: "Missing fields" }, { status: 400 });
     const db = getSupabaseAdminClient();
     const result = await deleteBlogComment(db, slug, id);
-    return NextResponse.json({ success: true, commentsCount: result.count, comments: (await readComments(db, slug))[slug] || [] });
+    return NextResponse.json({ success: true, commentsCount: result.count, comments: (await readComments(db, slug, true))[slug] || [] });
   } catch { return NextResponse.json({ error: "Comment deletion failed" }, { status: 503 }); }
 }

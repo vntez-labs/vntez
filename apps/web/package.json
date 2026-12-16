@@ -15,7 +15,7 @@
     "@supabase/supabase-js": "^2.49.1",
     "@tabler/icons-react": "^3.50.0",
     "@types/prismjs": "^1.26.6",
-    "@vntez/sdk": "0.2.0",
+    "@vntez/sdk": "file:../../../../lib/vntez-sdk",
     "@workspace/auth": "workspace:*",
     "@workspace/ui": "workspace:*",
     "lucide-react": "^1.63.0",

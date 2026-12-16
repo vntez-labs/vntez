@@ -209,7 +209,7 @@
 
 ### 1.9. Tối ưu Hiệu năng Toàn diện với `Promise.all` & Tái sử dụng Schema/Metadata
 - **Tập trung hóa Schema & Metadata Dùng chung ([`database-schema-constants.ts`](apps/console/app/database/database-schema-constants.ts))**:
-  - `TABLE_METADATA_MAP`: Chuẩn hóa tên bảng, nhãn danh mục (Tag), mô tả chi tiết tiếng Việt và danh sách cột trọng tâm mặc định cho toàn bộ bảng hệ thống (`apps`, `app_requests`, `oauth_codes`, `blog_posts`, `blog_comments`, `telebot_subscribers`, `oauth_clients`).
+  - `TABLE_METADATA_MAP`: Chuẩn hóa tên bảng, nhãn danh mục (Tag), mô tả chi tiết tiếng Việt và danh sách cột trọng tâm mặc định cho các bảng ứng dụng, OAuth, blog, TeleBot và IAM.
   - `getTableDisplayInfo(tableName)`: Dùng chung thống nhất giữa [`DatabaseTableTabs`](apps/console/app/database/components/database-table-tabs.tsx), [`SqlSchemaSidebar`](apps/console/app/database/components/sql-schema-sidebar.tsx) và [`SqlCodeEditor`](apps/console/app/database/components/sql-code-editor.tsx).
   - `generateSelectQuery(tableName, limit)`: Tự động sinh câu lệnh `SELECT` tinh gọn (chỉ chọn các cột quan trọng thay vì `SELECT *` gây nghẽn băng thông).
   - `SQL_KEYWORDS`: Tập trung danh sách từ khóa SQL chuẩn.
@@ -289,7 +289,7 @@
   - **Không fetch lại danh sách bảng**: `fetchTables` trong [`useDatabaseManager`](apps/console/app/database/hooks/use-database-manager.ts) chỉ chạy duy nhất 1 lần khi mount trang (bỏ `selectedTableName` khỏi dependency).
   - **Tab bar không bao giờ unmount hay hiện skeleton khi chuyển bảng**: Trong [`DatabaseTableTabs`](apps/console/app/database/components/database-table-tabs.tsx), điều kiện hiển thị skeleton là `if (isLoading && tables.length === 0)`. Khi đã có danh sách bảng, thanh tab duy trì 100% hiển thị mượt mà.
   - **Bộ nhớ đệm trong phiên (In-memory Cache `rowsCache`)**: Dữ liệu các dòng của các bảng đã tải được cache theo key `${tableName}:${page}:${limit}:${searchQuery}`, chuyển đổi qua lại giữa các tab diễn ra tức thì trong 0ms mà không cần set `isLoadingRows = true`.
-  - **Loại bỏ trùng lặp tab `app_requests`**: Cập nhật mapping `oauth_client_requests` hiển thị đúng tên thật, xóa bỏ hoàn toàn nhầm lẫn với bảng `public.app_requests`.
+  - **Loại bỏ tab yêu cầu trùng lặp**: Cập nhật mapping phần yêu cầu OAuth hiển thị đúng nguồn dữ liệu thống nhất trong bảng ứng dụng.
 
 - **Đạt chuẩn Kiểm Thử Tuyệt Đối**:
   - `find apps packages` kiểm tra độ dài file: 100% các file `.ts`/`.tsx` đều $< 300$ dòng.
@@ -299,14 +299,14 @@
 ### 1.7. Hệ Thống Dữ Liệu Thật Supabase Cho Không Gian Làm Việc Từng Ứng Dụng (`/apps/[id]`)
 - **Tạo và Seed 4 Bảng Postgres Cốt Lõi Trên Supabase**:
   1. `public.app_remote_configs`: Lưu trữ cấu hình JSON động và feature flags cho từng app (`app_id TEXT PK`, `config JSONB`, `is_enabled BOOLEAN`, `updated_at TIMESTAMPTZ`). Đã nạp dữ liệu runtime thực tế cho cả 5 apps (`solotype`, `vntez-iam`, `workers-hub`, `bonsai-reader`, `gitvn`).
-  2. `public.app_permissions`: Lưu trữ ma trận vai trò, tài nguyên và quyền hạn riêng biệt theo domain nghiệp vụ của từng app (`app_id TEXT PK`, `roles JSONB`, `resources JSONB`, `role_permissions JSONB`, `updated_at TIMESTAMPTZ`).
+  2. Ma trận vai trò và quyền theo ứng dụng trước đây được lưu bằng JSON; hợp đồng hiện tại dùng các bảng IAM quan hệ `iam_roles`, `iam_role_permissions` và `iam_user_roles`.
      - `solotype`: Các tài nguyên gõ phím (`typing_tests`, `leaderboards`, `custom_texts`, `user_stats`, `analytics`) & vai trò (`admin`, `pro_typist`, `member`, `viewer`).
      - `vntez-iam`: Các tài nguyên danh tính (`oauth_clients`, `tokens`, `identities`, `audit_logs`, `security_policies`) & vai trò (`admin`, `developer`, `auditor`).
      - `workers-hub`: Các tài nguyên serverless (`workers`, `kv_namespaces`, `r2_buckets`, `d1_databases`, `telemetry`) & vai trò (`admin`, `operator`, `viewer`).
      - `bonsai-reader`: Các tài nguyên đọc sách (`books`, `annotations`, `reading_sessions`, `sync_state`, `collections`) & vai trò (`admin`, `reader`).
      - `gitvn`: Các tài nguyên git (`repositories`, `branches`, `commits`, `kanban_boards`, `wiki_pages`) & vai trò (`admin`, `maintainer`, `contributor`).
   3. `public.app_docs_pages`: Lưu trữ tài liệu MDX kỹ thuật của từng app (`id TEXT PK`, `app_id TEXT`, `slug TEXT`, `title TEXT`, `category TEXT`, `order_index INT`, `content TEXT`, `updated_at TIMESTAMPTZ`). Đã seed 19 trang MDX thật từ `apps/docs/src/content/docs/`.
-  4. `public.app_legal_docs`: Lưu trữ chính sách bảo mật và điều khoản pháp lý của từng app (`id TEXT PK`, `app_id TEXT`, `slug TEXT`, `title TEXT`, `version TEXT`, `effective_date TEXT`, `content TEXT`, `updated_at TIMESTAMPTZ`). Đã seed 10 văn bản pháp lý thật từ `apps/legal/src/content/legal/`.
+  4. `public.app_legal_docs`: Lưu trữ chính sách bảo mật và điều khoản pháp lý của từng app (`id TEXT PK`, `app_id TEXT`, `slug TEXT`, `title TEXT`, `version TEXT`, `effective_date DATE`, `content TEXT`, `updated_at TIMESTAMPTZ`). Đã seed 10 văn bản pháp lý thật từ `apps/legal/src/content/legal/`.
 - **Nâng Cấp Monaco Editor Cho Tab Remote Config ([`json-code-editor.tsx`](apps/console/components/json-code-editor.tsx))**:
   - Tích hợp `@monaco-editor/react` với ngôn ngữ `json`, đồng bộ theme VS Code (`vs-dark` / `light`), số dòng, tô màu cú pháp chuẩn xác, hiển thị lỗi JSON tức thì và nút định dạng / sao chép JSON.
   - Tinh giản giao diện [`remote-config-tab.tsx`](apps/console/app/apps/[id]/components/tabs/remote-config-tab.tsx): Gỡ bỏ các card toggle và form thêm key rườm rà, thay bằng live API endpoint card và Monaco Editor toàn màn hình.

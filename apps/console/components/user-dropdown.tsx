@@ -10,6 +10,7 @@ import {
   LogOut,
   Settings,
   ShieldCheck,
+  UsersRound,
 } from "lucide-react"
 import { getPortalBaseUrl } from "@/lib/portal-url"
 
@@ -126,6 +127,15 @@ export function UserDropdown() {
             <ShieldCheck className="size-3.5" />
             <span>IAM Permissions</span>
           </Link>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => window.location.assign("/api/auth/login?prompt=select_account")}
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+          >
+            <UsersRound className="size-3.5" />
+            <span>Switch account</span>
+          </button>
           <a
             href={getPortalBaseUrl()}
             target="_blank"

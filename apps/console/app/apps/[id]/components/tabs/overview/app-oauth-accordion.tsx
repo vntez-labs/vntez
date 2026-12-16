@@ -128,41 +128,31 @@ export function AppOAuthAccordion({
               </div>
 
               <div className="flex items-center gap-2">
-                <Input
-                  type={showSecret ? "text" : "password"}
-                  readOnly
-                  value={app.clientSecret || "••••••••••••••••••••••••••••••••"}
-                  className="flex-1 px-3.5 py-2 text-xs font-mono rounded-xl bg-muted/50 border border-input text-foreground shadow-2xs"
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowSecret(!showSecret)}
-                  className="h-9 px-2.5 rounded-xl cursor-pointer"
-                >
-                  {showSecret ? (
-                    <IconEyeOff className="h-3.5 w-3.5" />
-                  ) : (
-                    <IconEye className="h-3.5 w-3.5" />
-                  )}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    onCopy(app.clientSecret || "", "clientSecret")
-                  }
-                  className="h-9 px-3 rounded-xl cursor-pointer"
-                >
-                  {copiedField === "clientSecret" ? (
-                    <IconCheck className="h-3.5 w-3.5 text-emerald-500" />
-                  ) : (
-                    <IconCopy className="h-3.5 w-3.5" />
-                  )}
-                </Button>
+                {app.clientSecret ? (
+                  <>
+                    <Input
+                      type={showSecret ? "text" : "password"}
+                      readOnly
+                      value={app.clientSecret}
+                      className="flex-1 px-3.5 py-2 text-xs font-mono rounded-xl bg-muted/50 border border-input text-foreground shadow-2xs"
+                    />
+                    <Button type="button" variant="outline" size="sm" onClick={() => setShowSecret(!showSecret)} className="h-9 px-2.5 rounded-xl cursor-pointer">
+                      {showSecret ? <IconEyeOff className="h-3.5 w-3.5" /> : <IconEye className="h-3.5 w-3.5" />}
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" onClick={() => onCopy(app.clientSecret || "", "clientSecret")} className="h-9 px-3 rounded-xl cursor-pointer">
+                      {copiedField === "clientSecret" ? <IconCheck className="h-3.5 w-3.5 text-emerald-500" /> : <IconCopy className="h-3.5 w-3.5" />}
+                    </Button>
+                  </>
+                ) : (
+                  <Input
+                    type="text"
+                    readOnly
+                    value={app.secretPrefix ? `${app.secretPrefix}••••••••` : "No secret generated"}
+                    className="flex-1 px-3.5 py-2 text-xs font-mono rounded-xl bg-muted/50 border border-input text-foreground shadow-2xs"
+                  />
+                )}
               </div>
+              {!app.clientSecret && <p className="text-[11px] text-muted-foreground">Only the secret prefix is stored for display. Rotate to create a new one-time secret.</p>}
             </div>
           </div>
 

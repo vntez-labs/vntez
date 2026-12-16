@@ -6,7 +6,6 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import "@workspace/ui/globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { AuthProvider } from "@workspace/auth/provider"
-import { getServerSession } from "@workspace/auth/server"
 import { cn } from "@workspace/ui/lib/utils"
 import { Header } from "@/components/landing/header"
 import { Footer } from "@/components/landing/footer"
@@ -159,10 +158,7 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale)
 
-  const [messages, session] = await Promise.all([
-    getMessages(),
-    getServerSession(),
-  ])
+  const messages = await getMessages()
 
   return (
     <html
@@ -187,7 +183,7 @@ export default async function LocaleLayout({
       >
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-            <AuthProvider initialUser={session.user}>
+            <AuthProvider>
               <TopProgressBar />
               <Toaster />
               <div className="min-h-screen flex flex-col bg-background text-foreground antialiased font-sans transition-colors duration-200">

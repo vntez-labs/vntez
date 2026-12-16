@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { verifyAdminSession } from "@/lib/admin-guard";
 import { getSupabaseAdminClient } from "@/lib/supabase";
+import { logAudit } from "@/lib/audit-log";
+import { revokeOAuthRefreshTokens } from "@/lib/oauth-storage";
+import { isUniqueViolation } from "@/lib/database-errors";
 
 export interface OAuthClientRecord {
   client_id: string;
@@ -134,8 +137,11 @@ export async function POST(req: Request) {
       .single();
 
     if (error) {
+      if (isUniqueViolation(error)) return NextResponse.json({ success: false, error: "Client ID already exists" }, { status: 409 });
       throw error;
     }
+
+    await logAudit({ actorId: auth.user.sub, appId: data.id, action: "oauth.client.created", targetType: "app", targetId: data.id });
 
     return NextResponse.json({
       success: true,
@@ -200,8 +206,11 @@ export async function PUT(req: Request) {
       .single();
 
     if (error) {
+      if (isUniqueViolation(error)) return NextResponse.json({ success: false, error: "Client ID or redirect URI conflicts with an existing record" }, { status: 409 });
       throw error;
     }
+
+    await logAudit({ actorId: auth.user.sub, appId: client_id, action: "oauth.client.updated", targetType: "app", targetId: client_id, changes: { fields: Object.keys(updates) } });
 
     return NextResponse.json({
       success: true,
@@ -247,9 +256,7 @@ export async function DELETE(req: Request) {
 
     const supabaseClient = getSupabaseAdminClient();
 
-    // 1. Delete any cascading auth codes referencing this client
-    const { error: codesError } = await supabaseClient.from("oauth_codes").delete().eq("client_id", clientId);
-    if (codesError) throw new Error("OAuth code cleanup failed; client deletion aborted");
+    await revokeOAuthRefreshTokens({ clientId });
 
     // 2. Delete the client itself
     const { error } = await supabaseClient
@@ -261,6 +268,8 @@ export async function DELETE(req: Request) {
     if (error) {
       throw error;
     }
+
+    await logAudit({ actorId: auth.user.sub, action: "oauth.client.deleted", targetType: "app", targetId: clientId });
 
     return NextResponse.json({
       success: true,

@@ -5,6 +5,7 @@ import {
   getFullAppWorkspace,
   saveFullAppWorkspace,
 } from "@/lib/apps-storage-service";
+import { logAudit } from "@/lib/audit-log";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -73,6 +74,14 @@ export async function PUT(req: Request, { params }: RouteParams) {
     app.remoteConfig = config;
     app.updatedAt = new Date().toISOString();
     await saveFullAppWorkspace(app);
+    await logAudit({
+      actorId: auth.user.sub,
+      appId: id,
+      action: "app.remote_config.updated",
+      targetType: "app_remote_configs",
+      targetId: id,
+      changes: { keys: Object.keys(config as Record<string, unknown>) },
+    });
 
     return NextResponse.json({
       success: true,

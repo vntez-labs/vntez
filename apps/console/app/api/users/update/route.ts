@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSupabaseAdminClient } from "@/lib/supabase";
 import { verifyAdminSession } from "@/lib/admin-guard";
+import { logAudit } from "@/lib/audit-log";
+import { DatabaseConflictError, isUniqueViolation } from "@/lib/database-errors";
 
 const updateUserSchema = z.object({
   userId: z.string().min(1, "Thiếu userId hợp lệ"),
@@ -67,10 +69,21 @@ export async function POST(req: Request) {
     if (grantAdmin) {
       const { error } = await supabase.from("iam_user_roles").upsert(
         { user_id: userId, role_id: "admin", app_id: null },
-        { onConflict: "user_id,role_id" }
+        { onConflict: "user_id,role_id,app_id" }
       );
-      if (error) throw error;
+      if (error) {
+        if (isUniqueViolation(error)) throw new DatabaseConflictError("This user already has that role in the selected app");
+        throw error;
+      }
     }
+
+    await logAudit({
+      actorId: authCheck.user.sub,
+      action: "iam.user_role.updated",
+      targetType: "iam_user_roles",
+      targetId: userId,
+      changes: { role, status },
+    });
 
     return NextResponse.json({
       success: true,
@@ -79,12 +92,13 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error("POST /api/users/update error:", err);
+    const conflict = err instanceof DatabaseConflictError || (typeof err === "object" && err !== null && "code" in err && err.code === "23505");
     return NextResponse.json(
       {
         success: false,
         error: err instanceof Error ? err.message : String(err),
       },
-      { status: 500 }
+      { status: conflict ? 409 : 500 }
     );
   }
 }

@@ -141,7 +141,7 @@ test("successful writes use service role and publish only safe snapshots", async
 });
 
 test("encrypted metadata roundtrips; tampering and missing keys fail closed", () => {
-  const map = { "test-app": { clientSecret: app.clientSecret } };
+  const map = { "test-app": { clientId: "vntez_test_app", redirectUris: [], isInternal: true, docsPages: [], legalDocuments: [], remoteConfig: {} } };
   const encrypted = metadata.encryptMetadata(map);
   expect(encrypted).not.toContain(app.clientSecret);
   expect(metadata.decryptMetadata(encrypted)).toEqual(map);
@@ -152,11 +152,20 @@ test("encrypted metadata roundtrips; tampering and missing keys fail closed", ()
 });
 
 test("workspace saves check every required database stage and stop on error", async () => {
-  const fullApp = { ...app, roles: [], docsPages: [{ slug: "a", title: "A", content: "A" }],
+  const fullApp = { ...app, roles: [{ id: "viewer", name: "Viewer", description: "Read only" }],
+    rolePermissions: { viewer: ["storage:read"] }, docsPages: [{ slug: "a", title: "A", content: "A" }],
     legalDocuments: [{ slug: "a", title: "A", content: "A" }] };
-  for (const table of ["apps", "app_remote_configs", "app_permissions", "app_docs_pages", "app_legal_docs"]) {
+  const stages = {
+    apps: "application database",
+    app_remote_configs: "remote config",
+    iam_roles: "IAM roles and permissions",
+    iam_role_permissions: "IAM roles and permissions",
+    app_docs_pages: "application documents",
+    app_legal_docs: "application documents",
+  };
+  for (const [table, stage] of Object.entries(stages)) {
     failTable = table; storageCalls.length = 0;
-    await expect(saveFullAppWorkspace(fullApp)).rejects.toThrow(`at ${table === "apps" ? "application database" : table}`);
+    await expect(saveFullAppWorkspace(fullApp)).rejects.toThrow(`at ${stage}`);
     expect(storageCalls.filter((call) => call.command === "PutObjectCommand")).toHaveLength(0);
   }
 });
@@ -168,7 +177,7 @@ test("metadata failures abort before writes and successful workspace saves prese
   storageFailure = undefined;
   expect(await saveFullAppWorkspace(app)).toBe(true);
   expect(objects.has("apps_meta.json")).toBe(false);
-  expect(metadata.decryptMetadata(objects.get("private/apps-meta.enc.json"))[app.id].clientSecret).toBe(app.clientSecret);
+  expect(metadata.decryptMetadata(objects.get("private/apps-meta.enc.json"))[app.id]).not.toHaveProperty("clientSecret");
   expectSafe(JSON.parse(objects.get("apps.json")));
 });
 
@@ -193,6 +202,7 @@ test("public remote config strips nested credential keys", () => {
 });
 
 test("authorized Console creation succeeds with complete required persistence", async () => {
+  publicRows = [];
   const response = await routes.POST(new Request("https://example.invalid/api/apps", {
     method: "POST", body: JSON.stringify({ name: "Test", description: "Fixture" }),
   }));
@@ -204,10 +214,11 @@ test("authorized Console creation succeeds with complete required persistence", 
 test("legacy metadata remains untouched and private data takes precedence", async () => {
   const legacy = { old: { clientSecret: "legacy-fixture" } };
   objects.set("apps_meta.json", JSON.stringify(legacy));
-  expect(await metadata.fetchAppMetadataMap()).toEqual(legacy);
+  const sanitizedLegacy = { old: { clientId: "vntez_old", redirectUris: [], isInternal: true, docsPages: [], legalDocuments: [], remoteConfig: {} } };
+  expect(await metadata.fetchAppMetadataMap()).toEqual(sanitizedLegacy);
   await metadata.saveAppMetadataMap({ newer: { clientSecret: "private-fixture" } });
   expect(JSON.parse(objects.get("apps_meta.json"))).toEqual(legacy);
-  expect(await metadata.fetchAppMetadataMap()).toEqual({ newer: { clientSecret: "private-fixture" } });
+  expect(await metadata.fetchAppMetadataMap()).toEqual({ newer: { clientId: "vntez_newer", redirectUris: [], isInternal: true, docsPages: [], legalDocuments: [], remoteConfig: {} } });
   process.env.APP_METADATA_ENCRYPTION_KEY = "cd".repeat(32);
   await expect(metadata.fetchAppMetadataMap()).rejects.toThrow("unavailable or invalid");
 });
@@ -229,7 +240,7 @@ test("metadata publication errors never return successful workspace saves", asyn
     storageFailure = "private/apps-meta.enc.json";
     return fixtureFetch(...args);
   };
-  await expect(saveFullAppWorkspace(app)).rejects.toThrow("at encrypted metadata");
+  await expect(saveFullAppWorkspace(app)).rejects.toThrow("at encrypted application metadata");
   expect(reads).toBeGreaterThan(0);
   expect(objects.has("apps.json")).toBe(false);
 });

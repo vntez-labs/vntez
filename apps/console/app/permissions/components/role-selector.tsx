@@ -6,7 +6,6 @@ import React, { useEffect, useRef, useState } from "react"
 import {
   Check,
   ChevronDown,
-  Layers,
   Plus,
   Search,
   Shield,
@@ -24,7 +23,6 @@ export function RoleSelector() {
     rolePermissions,
     dirtyRoleIds,
     openCreateRoleModal,
-    openCreateResourceModal,
   } = usePermissionsStore()
 
   const [isOpen, setIsOpen] = useState(false)
@@ -161,16 +159,6 @@ export function RoleSelector() {
             </div>
           )}
         </div>
-
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={openCreateResourceModal}
-          className="h-9 cursor-pointer gap-1.5 text-[13px]"
-        >
-          <Layers className="size-3.5 text-primary" />
-          <span>Add Resource</span>
-        </Button>
 
         <Button
           size="sm"

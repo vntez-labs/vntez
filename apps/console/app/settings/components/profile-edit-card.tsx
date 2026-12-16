@@ -59,7 +59,7 @@ export function ProfileEditCard() {
       const data = await api.patch<{
         success: boolean
         user: { name: string; avatar?: string | null; phone?: string | null }
-      }>("/api/auth/me", {
+      }>("/api/profile", {
         name: name.trim(),
         avatar: avatar.trim() || null,
         phone: phone.trim() || null,

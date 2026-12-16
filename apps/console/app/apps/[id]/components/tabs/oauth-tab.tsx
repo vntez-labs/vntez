@@ -191,7 +191,7 @@ export function OAuthTab() {
                 </div>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  Client secrets are hashed at rest. Rotate to generate a new secret.
+                  Stored prefix: <code className="font-mono">{app.secretPrefix || "not generated"}</code>. The secret is hashed at rest. Rotate to reveal a new secret once.
                 </p>
               )}
             </div>
