@@ -1,10 +1,9 @@
 "use client"
 
-
-import { Input } from "@workspace/ui/components/input"
 import React, { useState } from "react"
 import { useRouter } from "next/navigation"
-import { Trash2, AlertTriangle } from "lucide-react"
+import { Trash2 } from "lucide-react"
+import { Input } from "@workspace/ui/components/input"
 import { Button } from "@workspace/ui/components/button"
 import { AutoResizeTextarea } from "@workspace/ui/components/auto-resize-textarea"
 import {
@@ -19,12 +18,12 @@ const STATUS_OPTIONS: CustomSelectOption[] = [
   {
     value: "active",
     label: "Active",
-    icon: <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />,
+    icon: <span className="size-2 shrink-0 rounded-full bg-emerald-500" />,
   },
   {
     value: "draft",
     label: "Draft",
-    icon: <span className="h-2 w-2 shrink-0 rounded-full bg-zinc-400" />,
+    icon: <span className="size-2 shrink-0 rounded-full bg-zinc-400" />,
   },
 ]
 
@@ -39,31 +38,31 @@ export function GeneralTab() {
   const handleDelete = async () => {
     setIsDeleting(true)
     try {
-      await api.delete(`/api/apps?id=${encodeURIComponent(app.id)}`)
+      await api.delete(`/api/apps/${encodeURIComponent(app.id)}`)
       toast.success(`Deleted application "${app.name}"`)
       router.push("/apps")
     } catch (err: unknown) {
-      const msg =
+      toast.error(
         err instanceof Error ? err.message : "Failed to delete application"
-      toast.error(msg)
+      )
       setIsDeleting(false)
     }
   }
 
   return (
-    <div className="max-w-3xl space-y-6">
-      {/* Identity & Description */}
-      <section className="rounded-xl border border-border bg-card p-6 space-y-5">
-        <div>
+    <div className="max-w-5xl divide-y divide-border border-t border-border">
+      {/* Identity */}
+      <section className="grid grid-cols-1 gap-6 py-6 lg:grid-cols-12">
+        <div className="lg:col-span-4">
           <h2 className="text-sm font-semibold text-foreground">
             Application Identity
           </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Basic metadata used across the VNTEZ ecosystem and developer portal.
+          <p className="mt-1 text-xs text-muted-foreground">
+            Metadata shown across the VNTEZ ecosystem and developer portal.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-foreground">
               Display Name
@@ -72,7 +71,7 @@ export function GeneralTab() {
               type="text"
               value={app.name}
               onChange={(e) => updateAppField({ name: e.target.value })}
-              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+              className="h-9 text-xs"
             />
           </div>
 
@@ -84,7 +83,7 @@ export function GeneralTab() {
               type="text"
               disabled
               value={app.id}
-              className="w-full cursor-not-allowed rounded-lg border border-input bg-muted/50 px-3 py-2 font-mono text-xs text-muted-foreground"
+              className="h-9 cursor-not-allowed bg-secondary font-mono text-xs text-muted-foreground"
             />
           </div>
 
@@ -97,7 +96,7 @@ export function GeneralTab() {
               value={app.category || ""}
               onChange={(e) => updateAppField({ category: e.target.value })}
               placeholder="e.g. Developer Tools, Productivity, Infrastructure"
-              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+              className="h-9 text-xs"
             />
           </div>
 
@@ -105,31 +104,29 @@ export function GeneralTab() {
             <label className="block text-xs font-medium text-foreground">
               Description
             </label>
-            <div className="rounded-lg border border-input bg-background p-2.5 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
-              <AutoResizeTextarea
-                minRows={3}
-                value={app.description}
-                onChange={(e) => updateAppField({ description: e.target.value })}
-                placeholder="Describe what this application does..."
-                className="bg-transparent text-xs leading-relaxed text-foreground placeholder:text-muted-foreground/50"
-              />
-            </div>
+            <AutoResizeTextarea
+              minRows={2}
+              value={app.description}
+              onChange={(e) => updateAppField({ description: e.target.value })}
+              placeholder="Describe what this application does..."
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs leading-relaxed text-foreground outline-none focus:border-primary"
+            />
           </div>
         </div>
       </section>
 
-      {/* Branding & Homepage */}
-      <section className="rounded-xl border border-border bg-card p-6 space-y-5">
-        <div>
+      {/* Branding & Deployment */}
+      <section className="grid grid-cols-1 gap-6 py-6 lg:grid-cols-12">
+        <div className="lg:col-span-4">
           <h2 className="text-sm font-semibold text-foreground">
             Branding &amp; Deployment
           </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Visual accent, homepage URL, and registry visibility.
+          <p className="mt-1 text-xs text-muted-foreground">
+            Homepage URL, registry status, accent color, and logo.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-foreground">
               Homepage URL
@@ -139,7 +136,7 @@ export function GeneralTab() {
               value={app.url || ""}
               onChange={(e) => updateAppField({ url: e.target.value })}
               placeholder="https://example.vntez.net"
-              className="w-full rounded-lg border border-input bg-background px-3 py-2 font-mono text-xs text-foreground transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+              className="h-9 font-mono text-xs"
             />
           </div>
 
@@ -167,13 +164,13 @@ export function GeneralTab() {
                 type="color"
                 value={app.color || "#E5484D"}
                 onChange={(e) => updateAppField({ color: e.target.value })}
-                className="h-9 w-11 cursor-pointer rounded-lg border border-input bg-background p-1"
+                className="h-9 w-11 cursor-pointer p-1"
               />
               <Input
                 type="text"
                 value={app.color || "#E5484D"}
                 onChange={(e) => updateAppField({ color: e.target.value })}
-                className="flex-1 rounded-lg border border-input bg-background px-3 py-2 font-mono text-xs text-foreground transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+                className="h-9 flex-1 font-mono text-xs"
               />
             </div>
           </div>
@@ -187,33 +184,35 @@ export function GeneralTab() {
               value={app.avatarUrl || ""}
               onChange={(e) => updateAppField({ avatarUrl: e.target.value })}
               placeholder="https://..."
-              className="w-full rounded-lg border border-input bg-background px-3 py-2 font-mono text-xs text-foreground transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+              className="h-9 font-mono text-xs"
             />
           </div>
         </div>
       </section>
 
       {/* Danger Zone */}
-      <section className="rounded-xl border border-rose-500/30 bg-card p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-sm font-semibold text-rose-600 dark:text-rose-400">
-              <AlertTriangle className="h-4 w-4" />
-              <span>Danger Zone</span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Permanently delete this application and its workspace
-              configuration. This action cannot be undone.
-            </p>
-          </div>
+      <section className="grid grid-cols-1 items-center gap-4 py-6 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <h2 className="text-sm font-semibold text-destructive">
+            Delete Application
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Permanently remove this application and its configuration.
+          </p>
+        </div>
+
+        <div className="flex items-center justify-between gap-4 lg:col-span-8">
+          <p className="text-xs text-muted-foreground">
+            This action cannot be undone.
+          </p>
           <Button
             type="button"
-            variant="outline"
+            variant="destructive"
             size="sm"
             onClick={() => setConfirmDeleteOpen(true)}
-            className="shrink-0 cursor-pointer gap-1.5 rounded-lg border-rose-500/40 text-xs font-medium text-rose-600 hover:bg-rose-500/10 hover:text-rose-700 dark:text-rose-400"
+            className="shrink-0 cursor-pointer gap-1.5 text-xs"
           >
-            <Trash2 className="h-3.5 w-3.5" />
+            <Trash2 className="size-3.5" />
             <span>Delete Application</span>
           </Button>
         </div>
@@ -221,12 +220,16 @@ export function GeneralTab() {
 
       {confirmDeleteOpen && (
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="confirm-delete-app"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
+          onClick={() => !isDeleting && setConfirmDeleteOpen(false)}
         >
-          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-delete-app"
+            className="w-full max-w-md rounded-xl border border-border bg-popover p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             <h3
               id="confirm-delete-app"
               className="text-base font-semibold text-foreground"
@@ -246,16 +249,17 @@ export function GeneralTab() {
                 size="sm"
                 disabled={isDeleting}
                 onClick={() => setConfirmDeleteOpen(false)}
-                className="cursor-pointer rounded-lg text-xs"
+                className="cursor-pointer text-xs"
               >
                 Cancel
               </Button>
               <Button
                 type="button"
+                variant="destructive"
                 size="sm"
                 disabled={isDeleting}
                 onClick={handleDelete}
-                className="cursor-pointer rounded-lg bg-rose-600 text-xs font-semibold text-white hover:bg-rose-700"
+                className="cursor-pointer text-xs"
               >
                 {isDeleting ? "Deleting..." : "Delete"}
               </Button>

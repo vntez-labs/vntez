@@ -1,5 +1,6 @@
 import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { getR2Client, getR2BucketName } from "./r2-client";
+import { isSafeAssetKey } from "./asset-validation";
 
 /**
  * Safely extracts R2 Object Key from a URL or key string.
@@ -30,8 +31,8 @@ export function extractR2KeyFromUrl(url?: string | null): string | null {
       rawKey = decodeURIComponent(url).replace(/^\/+/, "");
     }
 
-    // Safety check: only allow purging from asset folders
-    if (/^(avatars|thumbnails|uploads)\/.+/.test(rawKey)) {
+    // Safety check: only allow purging from asset folders, no path traversal
+    if (isSafeAssetKey(rawKey)) {
       return rawKey;
     }
 
@@ -48,8 +49,8 @@ export function extractR2KeyFromUrl(url?: string | null): string | null {
 export async function deleteR2AssetByKey(key?: string | null): Promise<boolean> {
   if (!key) return false;
 
-  // Enforce safety boundary: protect system files
-  if (!/^(avatars|thumbnails|uploads)\/.+/.test(key)) {
+  // Enforce safety boundary: protect system files and prevent traversal
+  if (!isSafeAssetKey(key)) {
     console.warn(`[R2 GC] Skipped deletion for protected or invalid key: ${key}`);
     return false;
   }

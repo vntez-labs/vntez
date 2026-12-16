@@ -1,43 +1,46 @@
-"use client";
+"use client"
 
-
-import { Input } from "@workspace/ui/components/input"
-import React, { useState } from "react";
+import React, { useRef, useState } from "react"
 import {
-  IconExternalLink,
-  IconCopy,
   IconCheck,
+  IconCopy,
   IconEdit,
-  IconLayoutColumns,
+  IconExternalLink,
   IconEye,
-} from "@tabler/icons-react";
-import { MarkdownCodeEditor } from "@/components/markdown-code-editor";
-import { useAppWorkspaceStore } from "../../app-workspace-store";
-import { MdxLivePreview } from "../shared/mdx-live-preview";
-import { CreateLegalDocModal } from "./create-legal-doc-modal";
-import { LegalSidebar } from "./legal/legal-sidebar";
-import type { AppLegalDocument } from "@workspace/ui/lib/content-types";
+  IconLayoutColumns,
+  IconSettings,
+} from "@tabler/icons-react"
+import { toast } from "@workspace/ui/components/toaster"
+import { MarkdownCodeEditor } from "@/components/markdown-code-editor"
+import { useAppWorkspaceStore } from "../../app-workspace-store"
+import { MdxLivePreview } from "../shared/mdx-live-preview"
+import { DocumentMetaModal } from "../shared/document-meta-modal"
+import { CreateLegalDocModal } from "./create-legal-doc-modal"
+import { LegalSidebar } from "./legal/legal-sidebar"
+import type { AppLegalDocument } from "@workspace/ui/lib/content-types"
 
-type ViewMode = "split" | "edit" | "preview";
+type ViewMode = "split" | "edit" | "preview"
 
 export function LegalTab() {
-  const { app, updateApp, copyToClipboard, copiedField } = useAppWorkspaceStore();
-  const [viewMode, setViewMode] = useState<ViewMode>("split");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedSlug, setSelectedSlug] = useState<string>("privacy");
+  const { app, updateApp, copyToClipboard, copiedField } =
+    useAppWorkspaceStore()
+  const [viewMode, setViewMode] = useState<ViewMode>("split")
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isMetaOpen, setIsMetaOpen] = useState(false)
+  const [selectedSlug, setSelectedSlug] = useState<string>("privacy")
+  const [splitPercent, setSplitPercent] = useState(50)
+  const splitRef = useRef<HTMLDivElement>(null)
 
-  if (!app) return null;
+  if (!app) return null
 
   const fallbackDoc: AppLegalDocument = {
     slug: "privacy",
-    title: "Chính sách Bảo mật & Quyền riêng tư",
+    title: "Privacy Policy",
     version: "1.0",
     effectiveDate: "01/11/2026",
-    content:
-      app.legal?.privacyPolicyMdx ||
-      `# Chính sách Bảo mật — ${app.name}\n\nTuân thủ Nghị định 13/2023/NĐ-CP.\n`,
+    content: `# Privacy Policy — ${app.name}\n\nDescribe how data is handled.\n`,
     updatedAt: new Date().toISOString(),
-  };
+  }
 
   const docs: AppLegalDocument[] =
     app.legalDocuments && app.legalDocuments.length > 0
@@ -46,54 +49,71 @@ export function LegalTab() {
           fallbackDoc,
           {
             slug: "terms",
-            title: "Điều khoản Sử dụng Dịch vụ",
+            title: "Terms of Service",
             version: "1.0",
             effectiveDate: "01/11/2026",
-            content:
-              app.legal?.termsOfServiceMdx ||
-              `# Điều khoản Dịch vụ — ${app.name}\n\nQuy tắc sử dụng hệ thống.\n`,
+            content: `# Terms of Service — ${app.name}\n\nService usage terms.\n`,
             updatedAt: new Date().toISOString(),
           },
-        ];
+        ]
 
-  const currentDoc = docs.find((d) => d.slug === selectedSlug) || docs[0] || fallbackDoc;
+  const currentDoc =
+    docs.find((d) => d.slug === selectedSlug) || docs[0] || fallbackDoc
 
   const handleUpdateCurrentDoc = (updates: Partial<AppLegalDocument>) => {
-    const nextDocs = docs.map((d) => {
-      if (d.slug === currentDoc.slug) {
-        return { ...d, ...updates, updatedAt: new Date().toISOString() };
-      }
-      return d;
-    });
-    updateApp({ legalDocuments: nextDocs });
-  };
+    const nextDocs = docs.map((d) =>
+      d.slug === currentDoc.slug
+        ? { ...d, ...updates, updatedAt: new Date().toISOString() }
+        : d
+    )
+    updateApp({ legalDocuments: nextDocs })
+    if (updates.slug && updates.slug !== currentDoc.slug) {
+      setSelectedSlug(updates.slug)
+    }
+  }
 
   const handleAddDoc = (newDoc: AppLegalDocument) => {
-    const nextDocs = [...docs, newDoc];
-    updateApp({ legalDocuments: nextDocs });
-    setSelectedSlug(newDoc.slug);
-  };
+    updateApp({ legalDocuments: [...docs, newDoc] })
+    setSelectedSlug(newDoc.slug)
+  }
 
   const handleDeleteDoc = (slug: string) => {
     if (docs.length <= 1) {
-      alert("Cần giữ lại ít nhất một văn bản pháp lý");
-      return;
+      toast.error("At least one legal document is required.")
+      return
     }
-    if (!confirm(`Bạn có chắc chắn muốn xóa văn bản [${slug}]?`)) return;
+    if (!confirm(`Delete legal document "/${slug}"?`)) return
 
-    const nextDocs = docs.filter((d) => d.slug !== slug);
-    updateApp({ legalDocuments: nextDocs });
-    setSelectedSlug(nextDocs[0]?.slug || "privacy");
-  };
+    const nextDocs = docs.filter((d) => d.slug !== slug)
+    updateApp({ legalDocuments: nextDocs })
+    if (selectedSlug === slug) {
+      setSelectedSlug(nextDocs[0]?.slug || "privacy")
+    }
+  }
 
-  const isRoot = !app.id || app.id === "root";
+  const startResize = (e: React.MouseEvent) => {
+    e.preventDefault()
+    const onMove = (ev: MouseEvent) => {
+      if (!splitRef.current) return
+      const rect = splitRef.current.getBoundingClientRect()
+      const next = ((ev.clientX - rect.left) / rect.width) * 100
+      setSplitPercent(Math.min(72, Math.max(28, next)))
+    }
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove)
+      window.removeEventListener("mouseup", onUp)
+    }
+    window.addEventListener("mousemove", onMove)
+    window.addEventListener("mouseup", onUp)
+  }
+
+  const isRoot = !app.id || app.id === "root"
   const canonicalUrl = isRoot
     ? `https://vntez-legal.vercel.app/${currentDoc.slug}`
-    : `https://vntez-legal.vercel.app/${app.id}/${currentDoc.slug}`;
+    : `https://vntez-legal.vercel.app/${app.id}/${currentDoc.slug}`
 
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden flex flex-col lg:flex-row divide-y lg:divide-y-0 lg:divide-x divide-border min-h-[720px] w-full min-w-0">
-      {/* 1. Docked Left Sidebar: Documents Tree */}
+    <div className="flex min-h-[calc(100vh-148px)] w-full min-w-0 flex-col border-t border-border lg:flex-row">
       <LegalSidebar
         docs={docs}
         currentSlug={currentDoc.slug}
@@ -102,124 +122,107 @@ export function LegalTab() {
         onOpenCreateModal={() => setIsModalOpen(true)}
       />
 
-      {/* 2. Main Workbench Area: Header Bar + Editor & Live Preview */}
-      <div className="flex-1 flex flex-col min-w-0 bg-card">
-        {/* Top Workbench Header Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3 border-b border-border bg-card">
-          <div className="flex items-center gap-2.5 flex-1 min-w-0">
-            <Input
-              type="text"
-              value={currentDoc.title}
-              onChange={(e) => handleUpdateCurrentDoc({ title: e.target.value })}
-              className="font-bold text-sm sm:text-base text-foreground font-display bg-transparent border-0 focus:outline-none focus:ring-0 w-full"
-              placeholder="Tiêu đề văn bản pháp lý..."
-            />
-            <span className="text-[11px] font-mono text-muted-foreground shrink-0 px-2 py-0.5 rounded-md bg-muted border border-border/60">
-              /{currentDoc.slug}
-            </span>
-            <span className="text-[11px] font-mono text-muted-foreground shrink-0 hidden md:inline">
-              v{currentDoc.version || "1.0"}
-            </span>
-          </div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2">
+          <input
+            data-borderless-input
+            type="text"
+            value={currentDoc.title}
+            onChange={(e) => handleUpdateCurrentDoc({ title: e.target.value })}
+            className="min-w-0 flex-1 border-0 bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground"
+            placeholder="Legal document title..."
+          />
 
-          <div className="flex items-center gap-2 shrink-0">
-            {/* View Mode Toggle: Edit / Split / Preview */}
-            <div className="flex items-center rounded-xl bg-muted/70 p-0.5 text-xs border border-border/60">
-              <button
-                type="button"
-                onClick={() => setViewMode("edit")}
-                className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
-                  viewMode === "edit" ? "bg-card text-foreground shadow-2xs font-semibold" : "text-muted-foreground hover:text-foreground"
-                }`}
-                title="Chỉ mở trình soạn thảo"
-              >
-                <IconEdit className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("split")}
-                className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
-                  viewMode === "split" ? "bg-card text-foreground shadow-2xs font-semibold" : "text-muted-foreground hover:text-foreground"
-                }`}
-                title="Chia đôi màn hình (Editor + Preview)"
-              >
-                <IconLayoutColumns className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("preview")}
-                className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
-                  viewMode === "preview" ? "bg-card text-foreground shadow-2xs font-semibold" : "text-muted-foreground hover:text-foreground"
-                }`}
-                title="Xem trước kết quả rendered"
-              >
-                <IconEye className="h-3.5 w-3.5" />
-              </button>
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setIsMetaOpen(true)}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs text-secondary-foreground hover:bg-accent hover:text-foreground"
+              title="Rename, edit path or version"
+            >
+              <IconSettings className="size-3.5" />
+              <span className="hidden sm:inline">Metadata</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => copyToClipboard(canonicalUrl, "legalCanonical")}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs text-secondary-foreground hover:bg-accent hover:text-foreground"
+              title={canonicalUrl}
+            >
+              {copiedField === "legalCanonical" ? (
+                <IconCheck className="size-3.5 text-emerald-500" />
+              ) : (
+                <IconCopy className="size-3.5" />
+              )}
+              <span className="hidden sm:inline">URL</span>
+            </button>
+
+            <div className="mx-1 flex items-center rounded-md bg-secondary p-0.5">
+              {(
+                [
+                  { id: "edit", icon: IconEdit, title: "Editor only" },
+                  { id: "split", icon: IconLayoutColumns, title: "Split view" },
+                  { id: "preview", icon: IconEye, title: "Preview only" },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setViewMode(m.id)}
+                  aria-pressed={viewMode === m.id}
+                  className={`cursor-pointer rounded p-1.5 transition-colors ${
+                    viewMode === m.id
+                      ? "bg-background text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                  title={m.title}
+                >
+                  <m.icon className="size-3.5" />
+                </button>
+              ))}
             </div>
 
             <a
               href={canonicalUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 transition-all cursor-pointer shadow-xs"
+              className="inline-flex items-center rounded-md p-1.5 text-secondary-foreground hover:bg-accent hover:text-foreground"
+              title="Open published page"
             >
-              <span>Xem trang thật</span>
-              <IconExternalLink className="h-3 w-3" />
+              <IconExternalLink className="size-3.5" />
             </a>
           </div>
         </div>
 
-        {/* Canonical Info Sub-bar */}
-        <div className="flex items-center justify-between px-5 py-2 bg-muted/20 border-b border-border text-xs font-mono">
-          <div className="flex items-center gap-2 truncate text-muted-foreground">
-            <span className="text-muted-foreground/60">Canonical:</span>
-            <span className="text-foreground font-semibold truncate">{canonicalUrl}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => copyToClipboard(canonicalUrl, "legalCanonical")}
-            className="text-[11px] text-primary hover:underline font-sans font-medium inline-flex items-center gap-1 shrink-0 cursor-pointer"
-          >
-            {copiedField === "legalCanonical" ? (
-              <>
-                <IconCheck className="h-3 w-3 text-emerald-500" />
-                <span>Đã sao chép</span>
-              </>
-            ) : (
-              <>
-                <IconCopy className="h-3 w-3" />
-                <span>Sao chép URL</span>
-              </>
-            )}
-          </button>
-        </div>
+        <div ref={splitRef} className="flex min-h-[560px] min-w-0 flex-1 flex-col xl:flex-row">
+          {(viewMode === "edit" || viewMode === "split") && (
+            <div
+              style={viewMode === "split" ? { width: `${splitPercent}%` } : undefined}
+              className={`flex min-w-0 flex-col ${viewMode === "split" ? "w-full xl:flex-none" : "flex-1"}`}
+            >
+              <MarkdownCodeEditor
+                value={currentDoc.content || ""}
+                onChange={(val) => handleUpdateCurrentDoc({ content: val })}
+                minHeight="calc(100vh - 200px)"
+                borderless
+              />
+            </div>
+          )}
 
-        {/* Unified Canvas: Split Editor & Preview */}
-        <div className="flex-1 grid min-w-0 h-full">
-          <div
-            className={`grid min-w-0 h-full ${
-              viewMode === "split"
-                ? "grid-cols-1 xl:grid-cols-2 divide-y xl:divide-y-0 xl:divide-x divide-border"
-                : "grid-cols-1"
-            }`}
-          >
-            {(viewMode === "edit" || viewMode === "split") && (
-              <div className="min-w-0 h-full flex flex-col">
-                <MarkdownCodeEditor
-                  value={currentDoc.content || ""}
-                  onChange={(val) => handleUpdateCurrentDoc({ content: val })}
-                  minHeight="640px"
-                  borderless={true}
-                />
-              </div>
-            )}
+          {viewMode === "split" && (
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              onMouseDown={startResize}
+              className="hidden w-px cursor-col-resize bg-border transition-colors hover:w-0.5 hover:bg-primary/60 xl:block"
+            />
+          )}
 
-            {(viewMode === "preview" || viewMode === "split") && (
-              <div className="min-w-0 h-full flex flex-col overflow-y-auto max-h-[700px]">
-                <MdxLivePreview content={currentDoc.content} borderless={true} />
-              </div>
-            )}
-          </div>
+          {(viewMode === "preview" || viewMode === "split") && (
+            <div className="flex max-h-[calc(100vh-190px)] min-w-0 flex-1 flex-col overflow-y-auto border-t border-border xl:border-t-0">
+              <MdxLivePreview content={currentDoc.content} borderless />
+            </div>
+          )}
         </div>
       </div>
 
@@ -228,6 +231,16 @@ export function LegalTab() {
         onClose={() => setIsModalOpen(false)}
         onAddDoc={handleAddDoc}
       />
+      <DocumentMetaModal
+        open={isMetaOpen}
+        mode="legal"
+        initialTitle={currentDoc.title}
+        initialSlug={currentDoc.slug}
+        initialVersion={currentDoc.version}
+        existingSlugs={docs.map((d) => d.slug)}
+        onClose={() => setIsMetaOpen(false)}
+        onSave={(vals) => handleUpdateCurrentDoc(vals)}
+      />
     </div>
-  );
+  )
 }

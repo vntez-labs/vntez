@@ -1,29 +1,90 @@
-import { create } from "zustand";
-import { toast } from "@workspace/ui/components/toaster";
-import { api } from "@workspace/ui/lib/api-client";
-import type { AppItem } from "@workspace/ui/lib/content-types";
-import type { WorkspaceTab } from "./types";
+import { create } from "zustand"
+import { toast } from "@workspace/ui/components/toaster"
+import { api } from "@workspace/ui/lib/api-client"
+import type { AppItem } from "@workspace/ui/lib/content-types"
+import {
+  canonicalizeValue,
+  isDeepEqual,
+  normalizeNullableString,
+} from "@/lib/dirty-state"
+import type { WorkspaceTab } from "./types"
+
+/**
+ * Normalizes an AppItem to its persisted contract fields for accurate dirty-state comparison.
+ * Excludes transient/derived fields (`updatedAt`, `clientSecret`, `docsMdx`, `legal`).
+ */
+export function normalizeAppForComparison(app: AppItem | null): unknown {
+  if (!app) return null
+  return canonicalizeValue({
+    id: app.id,
+    name: (app.name || "").trim(),
+    description: (app.description || "").trim(),
+    category: (app.category || "").trim(),
+    url: normalizeNullableString(app.url),
+    avatarUrl: normalizeNullableString(app.avatarUrl),
+    color: app.color || "#E5484D",
+    status: app.status || "active",
+    platforms: app.platforms || [],
+    redirectUris: (app.redirectUris || []).map((u) => u.trim()).filter(Boolean),
+    isInternal: Boolean(app.isInternal),
+    roles: app.roles || [],
+    resources: app.resources || [],
+    rolePermissions: Object.fromEntries(
+      Object.entries(app.rolePermissions || {}).map(([roleId, perms]) => [
+        roleId,
+        [...new Set(perms)].sort(),
+      ])
+    ),
+    docsPages: (app.docsPages || []).map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      category: p.category || "",
+      content: p.content || "",
+    })),
+    legalDocuments: (app.legalDocuments || []).map((d) => ({
+      slug: d.slug,
+      title: d.title,
+      version: d.version || "1.0",
+      effectiveDate: d.effectiveDate || "",
+      content: d.content || "",
+    })),
+    remoteConfig: app.remoteConfig || {},
+  })
+}
+
+export function isAppDraftDirty(
+  persisted: AppItem | null,
+  draft: AppItem | null
+): boolean {
+  if (!persisted || !draft) return false
+  return !isDeepEqual(
+    normalizeAppForComparison(persisted),
+    normalizeAppForComparison(draft)
+  )
+}
 
 interface WorkspaceState {
-  app: AppItem | null;
-  activeTab: WorkspaceTab;
-  isLoading: boolean;
-  isSaving: boolean;
-  isRotatingSecret: boolean;
-  isDirty: boolean;
-  copiedField: string | null;
-  errorMessage: string | null;
-  successMessage: string | null;
+  persistedApp: AppItem | null
+  app: AppItem | null
+  activeTab: WorkspaceTab
+  isLoading: boolean
+  isSaving: boolean
+  isRotatingSecret: boolean
+  isDirty: boolean
+  copiedField: string | null
+  errorMessage: string | null
 
-  setActiveTab: (tab: WorkspaceTab) => void;
-  fetchApp: (id: string) => Promise<void>;
-  updateApp: (updates: Partial<AppItem>) => void;
-  rotateSecret: () => Promise<void>;
-  saveChanges: () => Promise<boolean>;
-  copyToClipboard: (text: string, fieldId: string) => void;
+  setActiveTab: (tab: WorkspaceTab) => void
+  fetchApp: (id: string) => Promise<void>
+  updateApp: (updates: Partial<AppItem>) => void
+  discardChanges: () => void
+  rotateSecret: () => Promise<void>
+  saveChanges: () => Promise<boolean>
+  copyToClipboard: (text: string, fieldId: string) => void
 }
 
 export const useAppWorkspaceStore = create<WorkspaceState>((set, get) => ({
+  persistedApp: null,
   app: null,
   activeTab: "general",
   isLoading: true,
@@ -32,93 +93,140 @@ export const useAppWorkspaceStore = create<WorkspaceState>((set, get) => ({
   isDirty: false,
   copiedField: null,
   errorMessage: null,
-  successMessage: null,
 
   setActiveTab: (activeTab) => set({ activeTab }),
 
   fetchApp: async (id: string) => {
-    set({ isLoading: true, errorMessage: null });
+    const prev = get()
+    const switchingApp = prev.persistedApp?.id !== id
+    set({ isLoading: switchingApp, errorMessage: null })
     try {
       const data = await api.get<{ success: boolean; app: AppItem }>(
         `/api/apps/${encodeURIComponent(id)}`
-      );
-      set({ app: data.app, isDirty: false });
+      )
+      const current = get()
+      // Preserve unsaved draft if this was a background refetch of the same app
+      if (!switchingApp && current.isDirty && current.app?.id === id) {
+        set({
+          persistedApp: data.app,
+          isDirty: isAppDraftDirty(data.app, current.app),
+        })
+      } else {
+        set({
+          persistedApp: data.app,
+          app: data.app,
+          isDirty: false,
+        })
+      }
     } catch (err: unknown) {
-      set({ errorMessage: err instanceof Error ? err.message : String(err) });
+      set({ errorMessage: err instanceof Error ? err.message : String(err) })
     } finally {
-      set({ isLoading: false });
+      set({ isLoading: false })
     }
   },
 
   updateApp: (updates) => {
-    const { app } = get();
-    if (!app) return;
+    const { app, persistedApp } = get()
+    if (!app) return
+    const nextDraft = { ...app, ...updates }
     set({
-      app: { ...app, ...updates },
-      isDirty: true,
-      successMessage: null,
-    });
+      app: nextDraft,
+      isDirty: isAppDraftDirty(persistedApp, nextDraft),
+    })
+  },
+
+  discardChanges: () => {
+    const { persistedApp } = get()
+    if (!persistedApp) return
+    set({
+      app: persistedApp,
+      isDirty: false,
+    })
+    toast.info("Discarded unsaved changes")
   },
 
   rotateSecret: async () => {
-    const { app } = get();
-    if (!app) return;
-    if (!confirm("Are you sure you want to rotate the Client Secret? Services using the previous secret may be interrupted.")) {
-      return;
+    const { app, persistedApp } = get()
+    if (!app) return
+    if (
+      !confirm(
+        "Rotate Client Secret? Services using the previous secret may be interrupted."
+      )
+    ) {
+      return
     }
 
-    set({ isRotatingSecret: true, errorMessage: null });
+    set({ isRotatingSecret: true, errorMessage: null })
     try {
       const data = await api.post<{ success: boolean; clientSecret: string }>(
         `/api/apps/${encodeURIComponent(app.id)}/rotate-secret`
-      );
+      )
+      const nextDraft = { ...get().app!, clientSecret: data.clientSecret }
+      const nextPersisted = persistedApp
+        ? { ...persistedApp, clientSecret: data.clientSecret }
+        : persistedApp
       set({
-        app: { ...app, clientSecret: data.clientSecret },
-        successMessage: "Client secret rotated successfully",
-      });
-      toast.success("Client secret rotated successfully");
+        app: nextDraft,
+        persistedApp: nextPersisted,
+        isDirty: isAppDraftDirty(nextPersisted, nextDraft),
+      })
+      toast.success("Client secret rotated")
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      set({ errorMessage: msg });
+      toast.error(err instanceof Error ? err.message : "Failed to rotate secret")
     } finally {
-      set({ isRotatingSecret: false });
+      set({ isRotatingSecret: false })
     }
   },
 
   saveChanges: async () => {
-    const { app } = get();
-    if (!app) return false;
+    const { app, isDirty } = get()
+    if (!app || !isDirty) return false
 
-    set({ isSaving: true, errorMessage: null, successMessage: null });
+    const submittedDraft = app
+    const submittedNorm = normalizeAppForComparison(submittedDraft)
+    set({ isSaving: true, errorMessage: null })
     try {
       const data = await api.put<{ success: boolean; app: AppItem }>(
-        `/api/apps/${encodeURIComponent(app.id)}`,
-        app
-      );
-      set({
-        app: data.app,
-        isDirty: false,
-        successMessage: "Application settings saved successfully",
-      });
-      toast.success("Application settings saved successfully");
-      return true;
+        `/api/apps/${encodeURIComponent(submittedDraft.id)}`,
+        submittedDraft
+      )
+      const latestDraft = get().app
+      const editedInFlight =
+        latestDraft !== null &&
+        !isDeepEqual(normalizeAppForComparison(latestDraft), submittedNorm)
+
+      if (editedInFlight && latestDraft) {
+        set({
+          persistedApp: data.app,
+          isDirty: isAppDraftDirty(data.app, latestDraft),
+        })
+      } else {
+        set({
+          persistedApp: data.app,
+          app: data.app,
+          isDirty: false,
+        })
+      }
+      toast.success("Application settings saved")
+      return true
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      set({ errorMessage: msg });
-      return false;
+      const msg = err instanceof Error ? err.message : String(err)
+      set({ errorMessage: msg })
+      toast.error(msg)
+      return false
     } finally {
-      set({ isSaving: false });
+      set({ isSaving: false })
     }
   },
 
   copyToClipboard: (text: string, fieldId: string) => {
-    navigator.clipboard.writeText(text);
-    set({ copiedField: fieldId });
-    toast.success("Copied to clipboard");
+    void navigator.clipboard.writeText(text)
+    set({ copiedField: fieldId })
+    toast.success("Copied to clipboard")
     setTimeout(() => {
       if (get().copiedField === fieldId) {
-        set({ copiedField: null });
+        set({ copiedField: null })
       }
-    }, 2000);
+    }, 2000)
   },
-}));
+}))

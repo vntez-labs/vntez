@@ -1,0 +1,32 @@
+import {
+  IconApps,
+  IconAppsFilled,
+  IconCloud,
+  IconCloudFilled,
+  IconDatabase,
+  IconDatabaseFilled,
+  IconFileText,
+  IconFileTextFilled,
+  IconKey,
+  IconKeyFilled,
+  IconLayoutDashboard,
+  IconLayoutDashboardFilled,
+  IconSend,
+  IconSendFilled,
+  IconSettings,
+  IconSettingsFilled,
+  IconUser,
+  IconUserFilled,
+} from "@tabler/icons-react"
+
+export const NAV_ITEMS = [
+  { href: "/", label: "Overview", icon: IconLayoutDashboard, activeIcon: IconLayoutDashboardFilled, group: "Workspace" },
+  { href: "/apps", label: "Applications", icon: IconApps, activeIcon: IconAppsFilled, group: "Workspace" },
+  { href: "/users", label: "Users", icon: IconUser, activeIcon: IconUserFilled, group: "Identity & Access" },
+  { href: "/permissions", label: "Permissions", icon: IconKey, activeIcon: IconKeyFilled, group: "Identity & Access" },
+  { href: "/database", label: "Database", icon: IconDatabase, activeIcon: IconDatabaseFilled, group: "Infrastructure" },
+  { href: "/storage", label: "R2 Storage", icon: IconCloud, activeIcon: IconCloudFilled, group: "Infrastructure" },
+  { href: "/telebot", label: "Telegram Subscribers", icon: IconSend, activeIcon: IconSendFilled, group: "Management" },
+  { href: "/blog-posts", label: "Blog Posts", icon: IconFileText, activeIcon: IconFileTextFilled, group: "Management" },
+  { href: "/settings", label: "Settings", icon: IconSettings, activeIcon: IconSettingsFilled, group: "Management" },
+]

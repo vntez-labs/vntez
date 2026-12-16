@@ -2,30 +2,12 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 import {
-  IconApps,
-  IconAppsFilled,
   IconChevronDown,
-  IconCloud,
-  IconCloudFilled,
-  IconDatabase,
-  IconDatabaseFilled,
-  IconFileText,
-  IconFileTextFilled,
-  IconKey,
-  IconKeyFilled,
   IconLayoutDashboard,
-  IconLayoutDashboardFilled,
-  IconSend,
-  IconSendFilled,
   IconSettings,
-  IconSettingsFilled,
-  IconShieldCheck,
-  IconShieldCheckFilled,
-  IconUser,
-  IconUserFilled,
   IconX,
   type TablerIcon,
 } from "@tabler/icons-react"
@@ -37,19 +19,10 @@ import { useAppWorkspaceStore } from "@/app/apps/[id]/app-workspace-store"
 import { APP_NAV_GROUPS } from "@/app/apps/[id]/app-navigation"
 import { getApplicationIdFromPathname } from "@/lib/navigation-context"
 import { queryKeys } from "@/lib/query-keys"
+import { NAV_ITEMS } from "./console-nav-items"
 import { ConsoleTooltip } from "./console-tooltip"
 
-export const NAV_ITEMS = [
-  { href: "/", label: "Overview", icon: IconLayoutDashboard, activeIcon: IconLayoutDashboardFilled, group: "Workspace" },
-  { href: "/apps", label: "Applications", icon: IconApps, activeIcon: IconAppsFilled, group: "Workspace" },
-  { href: "/users", label: "Users", icon: IconUser, activeIcon: IconUserFilled, group: "Identity & Access" },
-  { href: "/permissions", label: "Permissions", icon: IconKey, activeIcon: IconKeyFilled, group: "Identity & Access" },
-  { href: "/database", label: "Database", icon: IconDatabase, activeIcon: IconDatabaseFilled, group: "Infrastructure" },
-  { href: "/storage", label: "R2 Storage", icon: IconCloud, activeIcon: IconCloudFilled, group: "Infrastructure" },
-  { href: "/telebot", label: "Telegram Subscribers", icon: IconSend, activeIcon: IconSendFilled, group: "Management" },
-  { href: "/blog-posts", label: "Blog Posts", icon: IconFileText, activeIcon: IconFileTextFilled, group: "Management" },
-  { href: "/settings", label: "Settings", icon: IconSettings, activeIcon: IconSettingsFilled, group: "Management" },
-]
+export { NAV_ITEMS }
 
 function AppSwitcher({
   appId,
@@ -62,57 +35,88 @@ function AppSwitcher({
   collapsed: boolean
   onClose: () => void
 }) {
-  const router = useRouter()
   const [open, setOpen] = useState(false)
-  const { activeTab } = useAppWorkspaceStore()
+  const containerRef = useRef<HTMLDivElement>(null)
+  const { activeTab, isDirty } = useAppWorkspaceStore()
   const appsQuery = useQuery({
     queryKey: queryKeys.apps.list,
-    queryFn: ({ signal }) =>
-      api.get<{ success: boolean; apps: AppItem[] }>("/api/apps", {
+    queryFn: async ({ signal }) => {
+      const response = await api.get<{ success: boolean; apps: AppItem[] }>("/api/apps", {
         signal,
         silent: true,
-      }),
+      })
+      return Array.isArray(response.apps) ? response.apps : []
+    },
     enabled: Boolean(appId),
   })
-  const applications = appsQuery.data?.apps ?? []
+  const applications = Array.isArray(appsQuery.data) ? appsQuery.data : []
   const currentApp = app?.id === appId ? app : applications.find((item) => item.id === appId)
   const name = currentApp?.name ?? appId
 
+  useEffect(() => {
+    if (!open) return
+    const handlePointer = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) setOpen(false)
+    }
+    const handleKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false) }
+    document.addEventListener("mousedown", handlePointer)
+    document.addEventListener("keydown", handleKey)
+    return () => {
+      document.removeEventListener("mousedown", handlePointer)
+      document.removeEventListener("keydown", handleKey)
+    }
+  }, [open])
+
   return (
-    <div className="relative px-2.5 py-3">
+    <div ref={containerRef} className="relative px-2.5 py-2.5">
       <button
         type="button"
         aria-label={`Switch application. Current application: ${name}`}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className={`flex w-full items-center gap-2.5 rounded-lg px-1.5 py-2 text-left hover:bg-accent/70 focus-visible:outline-2 focus-visible:outline-primary ${collapsed ? "justify-center" : ""}`}
+        className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2 text-left hover:bg-accent/70 focus-visible:outline-2 focus-visible:outline-primary ${collapsed ? "justify-center" : ""}`}
       >
         <AppRegistryLogo name={name} url={currentApp?.avatarUrl} size="sm" />
         {!collapsed && (
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold text-foreground">{name}</span>
-            <span className="block text-xs text-secondary-foreground">Switch application</span>
+            <span className="block text-xs text-muted-foreground">
+              {applications.length ? `${applications.length} applications` : "Switch application"}
+            </span>
           </span>
         )}
-        {!collapsed && <IconChevronDown className={`size-4 text-secondary-foreground transition-transform ${open ? "rotate-180" : ""}`} />}
+        {!collapsed && <IconChevronDown className={`size-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />}
       </button>
 
       {open && (
-        <div className={`absolute top-2 z-50 w-64 rounded-lg border border-input bg-popover p-1.5 shadow-lg ${collapsed ? "left-[calc(100%+8px)]" : "left-2.5 right-2.5 w-auto"}`}>
-          <p className="px-2.5 py-1.5 text-xs font-semibold text-secondary-foreground">Applications</p>
+        <div className={`absolute z-50 rounded-lg border border-border bg-popover p-1.5 shadow-xl ${collapsed ? "top-2 left-[calc(100%+8px)] w-64" : "top-full left-2.5 right-2.5 mt-1"}`}>
+          <p className="px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+            Applications ({applications.length})
+          </p>
           {appsQuery.isLoading ? (
             <p className="px-2.5 py-2 text-[13px] text-secondary-foreground" role="status">Loading applications…</p>
           ) : appsQuery.isError ? (
             <button type="button" onClick={() => appsQuery.refetch()} className="w-full rounded-md px-2.5 py-2 text-left text-[13px] text-destructive hover:bg-accent">Could not load applications · Retry</button>
           ) : applications.length ? (
-            <div className="max-h-64 overflow-y-auto">
+            <div className="max-h-72 overflow-y-auto">
               {applications.map((item) => (
                 <Link
                   key={item.id}
                   href={`/apps/${encodeURIComponent(item.id)}?tab=${activeTab}`}
-                  onClick={() => { setOpen(false); onClose() }}
+                  onClick={(e) => {
+                    if (
+                      item.id !== appId &&
+                      isDirty &&
+                      !window.confirm("You have unsaved changes. Leave this application?")
+                    ) {
+                      e.preventDefault()
+                      return
+                    }
+                    setOpen(false)
+                    onClose()
+                  }}
                   aria-current={item.id === appId ? "page" : undefined}
-                  className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] hover:bg-accent ${item.id === appId ? "bg-accent font-semibold text-foreground" : "text-secondary-foreground"}`}
+                  className={`flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] hover:bg-accent ${item.id === appId ? "bg-accent font-semibold text-foreground" : "text-secondary-foreground"}`}
                 >
                   <AppRegistryLogo name={item.name} url={item.avatarUrl} size="sm" />
                   <span className="min-w-0 flex-1 truncate">{item.name}</span>

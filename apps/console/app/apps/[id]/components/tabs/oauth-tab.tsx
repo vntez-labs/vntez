@@ -1,16 +1,8 @@
 "use client"
 
-
-import { Input } from "@workspace/ui/components/input"
 import React, { useMemo } from "react"
-import {
-  Copy,
-  Check,
-  RefreshCw,
-  ShieldCheck,
-  AlertCircle,
-  Info,
-} from "lucide-react"
+import { Copy, Check, RefreshCw, Info } from "lucide-react"
+import { Input } from "@workspace/ui/components/input"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { AutoResizeTextarea } from "@workspace/ui/components/auto-resize-textarea"
@@ -72,8 +64,6 @@ export function OAuthTab() {
   const isConfigured = Boolean(app.clientId)
   const isConfidential = clientType === "confidential"
   const isPublic = clientType === "public"
-
-  // Only show plaintext secret if it was just rotated in this session
   const hasNewlyRotatedSecret = Boolean(app.clientSecret)
 
   const handleRedirectsChange = (val: string) => {
@@ -85,49 +75,37 @@ export function OAuthTab() {
   }
 
   return (
-    <div className="max-w-3xl space-y-6">
-      {/* Registration Status & Client Identity */}
-      <section className="rounded-xl border border-border bg-card p-6 space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-foreground">
-              OAuth 2.0 Client Registration
-            </h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Registered client identity and OAuth 2.0 PKCE configuration.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            {isConfigured ? (
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span>Registered</span>
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                <AlertCircle className="h-3.5 w-3.5" />
-                <span>Not configured</span>
-              </span>
-            )}
+    <div className="max-w-5xl divide-y divide-border border-t border-border">
+      {/* Client Identity */}
+      <section className="grid grid-cols-1 gap-6 py-6 lg:grid-cols-12">
+        <div className="space-y-2 lg:col-span-4">
+          <h2 className="text-sm font-semibold text-foreground">
+            OAuth 2.0 Credentials
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            Registered client identity and PKCE settings.
+          </p>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <span
+              className="console-status"
+              data-tone={isConfigured ? "success" : "neutral"}
+            >
+              {isConfigured ? "Registered" : "Not configured"}
+            </span>
             {isConfigured && (
-              <span
-                className={`rounded-md px-2.5 py-1 text-[11px] font-medium ${
-                  isConfidential
-                    ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                    : "bg-sky-500/10 text-sky-700 dark:text-sky-400"
-                }`}
-              >
+              <span className="font-mono text-xs text-muted-foreground">
+                ·{" "}
                 {isConfidential
-                  ? "Confidential Client"
+                  ? "Confidential"
                   : isPublic
-                    ? "Public Client"
-                    : "Unknown Type"}
+                    ? "Public (PKCE)"
+                    : "Standard"}
               </span>
             )}
           </div>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4 lg:col-span-8">
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-foreground">
               Client ID
@@ -138,30 +116,29 @@ export function OAuthTab() {
                   type="text"
                   readOnly
                   value={app.clientId}
-                  className="flex-1 rounded-lg border border-input bg-muted/50 px-3 py-2 font-mono text-xs text-foreground"
+                  className="h-9 flex-1 bg-secondary font-mono text-xs"
                 />
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => copyToClipboard(app.clientId || "", "clientId")}
-                  className="h-9 cursor-pointer rounded-lg px-3"
+                  className="h-9 cursor-pointer px-3"
                 >
                   {copiedField === "clientId" ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    <Check className="size-3.5 text-emerald-500" />
                   ) : (
-                    <Copy className="h-3.5 w-3.5" />
+                    <Copy className="size-3.5" />
                   )}
                 </Button>
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2.5 text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 No OAuth client ID is registered for this application.
-              </div>
+              </p>
             )}
           </div>
 
-          {/* Client Secret Section */}
           {isConfigured && isConfidential && (
             <div className="space-y-2 border-t border-border pt-4">
               <div className="flex items-center justify-between">
@@ -174,23 +151,23 @@ export function OAuthTab() {
                   size="sm"
                   onClick={rotateSecret}
                   disabled={isRotatingSecret}
-                  className="h-7 cursor-pointer gap-1.5 rounded-lg px-2.5 text-xs"
+                  className="h-7 cursor-pointer gap-1.5 px-2.5 text-xs"
                 >
                   <RefreshCw
-                    className={`h-3 w-3 ${isRotatingSecret ? "animate-spin" : ""}`}
+                    className={`size-3 ${isRotatingSecret ? "animate-spin" : ""}`}
                   />
                   <span>{isRotatingSecret ? "Rotating..." : "Rotate Secret"}</span>
                 </Button>
               </div>
 
               {hasNewlyRotatedSecret ? (
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
                     <Input
                       type="text"
                       readOnly
                       value={app.clientSecret}
-                      className="flex-1 rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-2 font-mono text-xs text-foreground"
+                      className="h-9 flex-1 bg-amber-500/5 font-mono text-xs"
                     />
                     <Button
                       type="button"
@@ -199,92 +176,87 @@ export function OAuthTab() {
                       onClick={() =>
                         copyToClipboard(app.clientSecret || "", "clientSecret")
                       }
-                      className="h-9 cursor-pointer rounded-lg px-3"
+                      className="h-9 cursor-pointer px-3"
                     >
                       {copiedField === "clientSecret" ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-500" />
+                        <Check className="size-3.5 text-emerald-500" />
                       ) : (
-                        <Copy className="h-3.5 w-3.5" />
+                        <Copy className="size-3.5" />
                       )}
                     </Button>
                   </div>
-                  <p className="text-[11px] text-amber-700 dark:text-amber-400">
-                    Copy this secret now. For security, it cannot be viewed again
-                    after you leave this page.
+                  <p className="text-xs text-amber-600 dark:text-amber-400">
+                    Copy this secret now — it cannot be viewed again after leaving.
                   </p>
                 </div>
               ) : (
-                <p className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-                  Client secrets are hashed at rest and cannot be recovered.
-                  Rotate the secret to generate a new one.
+                <p className="text-xs text-muted-foreground">
+                  Client secrets are hashed at rest. Rotate to generate a new secret.
                 </p>
               )}
             </div>
           )}
 
           {isConfigured && isPublic && (
-            <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
-              <span>
-                Public clients use OAuth 2.0 PKCE without a client secret.
-              </span>
-            </div>
+            <p className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Info className="size-3.5 shrink-0 text-primary" />
+              <span>Public clients use OAuth 2.0 PKCE without a client secret.</span>
+            </p>
           )}
         </div>
       </section>
 
       {/* Redirect URIs */}
-      <section className="rounded-xl border border-border bg-card p-6 space-y-4">
-        <div>
+      <section className="grid grid-cols-1 gap-6 py-6 lg:grid-cols-12">
+        <div className="lg:col-span-4">
           <h2 className="text-sm font-semibold text-foreground">
             Redirect URIs
           </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Exact-match callback URLs allowed during OAuth 2.0 authorization
-            (one per line).
+          <p className="mt-1 text-xs text-muted-foreground">
+            Exact-match callback URLs allowed during OAuth 2.0 authorization, one per line.
           </p>
         </div>
 
-        <div className="rounded-lg border border-input bg-background p-2.5 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
+        <div className="space-y-2 lg:col-span-8">
           <AutoResizeTextarea
             minRows={3}
             value={redirectUrisText}
             onChange={(e) => handleRedirectsChange(e.target.value)}
-            placeholder="https://app.vntez.net/auth/callback&#10;http://localhost:3000/auth/callback"
-            className="bg-transparent font-mono text-xs leading-relaxed text-foreground placeholder:text-muted-foreground/40"
+            placeholder={"https://app.vntez.net/auth/callback\nhttp://localhost:3000/auth/callback"}
+            className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs leading-relaxed text-foreground outline-none focus:border-primary"
           />
-        </div>
 
-        {uriErrors.length > 0 && (
-          <div className="space-y-1 rounded-lg border border-rose-500/30 bg-rose-500/5 p-3">
-            {uriErrors.map((err, idx) => (
-              <p
-                key={`${err.uri}-${idx}`}
-                className="text-[11px] text-rose-600 dark:text-rose-400"
-              >
-                <span className="font-mono font-medium">{err.uri}</span>:{" "}
-                {err.message}
-              </p>
-            ))}
-          </div>
-        )}
+          {uriErrors.length > 0 && (
+            <div className="space-y-1 pt-1">
+              {uriErrors.map((err, idx) => (
+                <p key={`${err.uri}-${idx}`} className="text-xs text-destructive">
+                  <span className="font-mono font-medium">{err.uri}</span>: {err.message}
+                </p>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Internal App Flag */}
-      <section className="rounded-xl border border-border bg-card p-6">
-        <div className="flex items-center justify-between gap-4">
-          <div className="space-y-0.5">
-            <span className="block text-xs font-semibold text-foreground">
-              Internal Application
-            </span>
-            <span className="block text-xs text-muted-foreground">
-              Skip the user consent screen during VNTEZ IAM SSO sign-in.
-            </span>
-          </div>
+      <section className="grid grid-cols-1 items-center gap-6 py-6 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <h2 className="text-sm font-semibold text-foreground">
+            Internal Application
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Skip user consent screen during VNTEZ IAM SSO sign-in.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3 lg:col-span-8">
           <Checkbox
             checked={Boolean(app.isInternal)}
             onCheckedChange={(checked) => updateAppField({ isInternal: checked })}
           />
+          <span className="text-xs text-foreground">
+            Trusted first-party VNTEZ application
+          </span>
         </div>
       </section>
     </div>

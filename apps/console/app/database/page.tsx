@@ -56,6 +56,7 @@ function DatabaseContent() {
     handleDeleteSelected,
     handleDeleteSingle,
     handleSaveRow,
+    handleSaveBatchRows,
   } = useDatabaseManager()
 
   const [editingRow, setEditingRow] = useState<Record<string, unknown> | null>(
@@ -185,7 +186,7 @@ function DatabaseContent() {
           }}
           onDeleteSingle={handleDeleteSingle}
           isLoading={isLoadingRows}
-          onSaveCell={(row, column, value) => handleSaveRow(row, { ...row, [column]: value })}
+          onSaveBatchRows={handleSaveBatchRows}
         />
       ) : (
         <div className="console-panel p-12 text-center text-xs text-muted-foreground">
@@ -218,6 +219,8 @@ function DatabaseContent() {
       <DatabaseSqlModal
         isOpen={isSqlModalOpen}
         onClose={() => setIsSqlModalOpen(false)}
+        tables={tables}
+        isLoading={isLoadingTables}
       />
 
       <DatabaseSqlRunnerModal

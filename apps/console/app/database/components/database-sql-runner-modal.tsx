@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { X, Play, Terminal, ExternalLink } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
 import { api } from "@workspace/ui/lib/api-client";
+import { isImeComposing } from "@/lib/keyboard-utils";
 import { SqlSchemaSidebar } from "./sql-schema-sidebar";
 import { SqlCodeEditor } from "./sql-code-editor";
 import { SqlResultsViewer } from "./sql-results-viewer";
@@ -37,6 +38,8 @@ export function DatabaseSqlRunnerModal({
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isImeComposing(e)) return;
+      if (e.target instanceof HTMLElement && e.target.closest(".monaco-editor")) return;
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKeyDown);

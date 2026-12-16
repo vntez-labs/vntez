@@ -32,6 +32,7 @@ export async function saveAppsDatabase(apps: AppItem[]): Promise<void> {
   if (publicApps.length > 0) {
     const records = publicApps.map((app) => ({
       id: app.id, name: app.name, description: app.description, homepage_url: app.url,
+      app_type: app.category || null,
       release_date: app.releaseDate, avatar_url: app.avatarUrl,
       illustration_key: app.illustrationKey, status: app.status,
       updated_at: new Date().toISOString(),
@@ -57,6 +58,18 @@ export async function saveAppsSnapshot(apps: AppItem[]): Promise<void> {
   } catch {
     throw new Error("Application snapshot save failed; database changes may already be committed. Retry the save");
   }
+}
+
+export async function deleteAppDatabase(id: string): Promise<void> {
+  const admin = getSupabaseAdminClient();
+  await Promise.all([
+    admin.from("app_remote_configs").delete().eq("app_id", id),
+    admin.from("app_permissions").delete().eq("app_id", id),
+    admin.from("app_docs_pages").delete().eq("app_id", id),
+    admin.from("app_legal_docs").delete().eq("app_id", id),
+  ]);
+  const { error } = await admin.from("apps").delete().eq("id", id);
+  if (error) throw new Error("Failed to delete application from database");
 }
 
 export async function saveStoredApps(apps: AppItem[]): Promise<boolean> {

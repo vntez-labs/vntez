@@ -56,6 +56,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       const response = await fetch('/api/auth/logout', { method: 'POST' });
       if (!response.ok) throw new Error('Local session logout failed');
+      const data = await response.json().catch(() => ({})) as { logoutUrl?: string | null };
       try {
         localStorage.removeItem('vntez_access_token');
         localStorage.removeItem('vntez_user_profile');
@@ -64,7 +65,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       } catch {}
       set({ user: null, accessToken: null, status: 'unauthenticated',
         isAuthenticated: false, isLoading: false, error: null });
-      window.location.href = '/';
+      window.location.href = data?.logoutUrl || '/';
     } catch {
       set({ status: 'idle', isLoading: false, error: 'Logout failed. Please retry.' });
     }

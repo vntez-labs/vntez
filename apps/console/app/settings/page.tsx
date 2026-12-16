@@ -23,81 +23,81 @@ function SettingsContent() {
   const { logout, user } = useAuthStore()
 
   return (
-    <div className="w-full min-w-0 space-y-6">
-      <ConsolePageHeader
-        title="Settings"
-      />
+    <div className="w-full max-w-5xl min-w-0 space-y-6">
+      <ConsolePageHeader title="Settings" />
 
-      <ProfileEditCard />
+      <div className="divide-y divide-border border-t border-border">
+        <ProfileEditCard />
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <section className="console-panel flex flex-col justify-between p-5">
-          <div className="space-y-4">
-            <div>
-              <h2>Current Session</h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Administrative session issued by VNTEZ IAM
-              </p>
-            </div>
+        {/* Current Session */}
+        <section className="grid grid-cols-1 gap-6 py-6 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2 className="text-sm font-semibold text-foreground">
+              Current Session
+            </h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Administrative session issued by VNTEZ IAM.
+            </p>
+          </div>
 
-            <dl className="divide-y divide-border rounded-lg border border-border text-xs">
-              <div className="flex items-center justify-between gap-3 px-3 py-2.5">
+          <div className="space-y-4 lg:col-span-8">
+            <dl className="divide-y divide-border text-xs">
+              <div className="flex items-center justify-between gap-4 py-2.5">
                 <dt className="text-muted-foreground">Account</dt>
                 <dd className="truncate font-mono font-medium text-foreground">
                   {user?.email || "—"}
                 </dd>
               </div>
-              <div className="flex items-center justify-between gap-3 px-3 py-2.5">
+              <div className="flex items-center justify-between gap-4 py-2.5">
                 <dt className="text-muted-foreground">Protocol</dt>
                 <dd className="font-mono font-medium text-foreground">
                   OAuth 2.0 PKCE
                 </dd>
               </div>
-              <div className="flex items-center justify-between gap-3 px-3 py-2.5">
+              <div className="flex items-center justify-between gap-4 py-2.5">
                 <dt className="text-muted-foreground">Validity</dt>
                 <dd className="font-mono font-medium text-foreground">
                   Per IAM session policy
                 </dd>
               </div>
             </dl>
-          </div>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => window.location.reload()}
-            className="mt-5 h-9 w-full cursor-pointer gap-1.5 text-xs"
-          >
-            <RefreshCw className="size-3.5 text-primary" />
-            <span>Sync session data</span>
-          </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => window.location.reload()}
+              className="h-8 cursor-pointer gap-1.5 text-xs"
+            >
+              <RefreshCw className="size-3.5 text-primary" />
+              <span>Sync session data</span>
+            </Button>
+          </div>
         </section>
 
-        <section className="flex flex-col justify-between rounded-xl border border-destructive/25 bg-card p-5">
-          <div className="space-y-3">
-            <div>
-              <h2 className="text-destructive">Sign Out</h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Terminate your current console session
-              </p>
-            </div>
-
-            <p className="rounded-lg bg-destructive/8 p-3 text-xs leading-relaxed text-destructive">
-              Signing out clears all HTTP-only session cookies from your
-              browser. You will need to authenticate again via VNTEZ IAM to
-              regain access.
+        {/* Sign Out */}
+        <section className="grid grid-cols-1 items-center gap-6 py-6 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2 className="text-sm font-semibold text-destructive">Sign Out</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Terminate your current console session.
             </p>
           </div>
 
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => logout()}
-            className="mt-5 h-9 w-full cursor-pointer gap-2 text-xs font-medium"
-          >
-            <LogOut className="size-3.5" />
-            <span>Sign out of VNTEZ Console</span>
-          </Button>
+          <div className="flex flex-wrap items-center justify-between gap-4 lg:col-span-8">
+            <p className="max-w-md text-xs text-muted-foreground">
+              Clears HTTP-only session cookies from this browser. You will need
+              to sign in again via VNTEZ IAM.
+            </p>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={() => logout()}
+              className="h-8 shrink-0 cursor-pointer gap-1.5 text-xs"
+            >
+              <LogOut className="size-3.5" />
+              <span>Sign out</span>
+            </Button>
+          </div>
         </section>
       </div>
     </div>

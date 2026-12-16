@@ -1,40 +1,40 @@
-"use client";
+"use client"
 
-
+import React from "react"
 import { Input } from "@workspace/ui/components/input"
-import React from "react";
-import { CustomSelect } from "@workspace/ui/components/custom-select";
-import type { AppItem } from "@workspace/ui/lib/content-types";
+import { CustomSelect } from "@workspace/ui/components/custom-select"
+import type { AppItem } from "@workspace/ui/lib/content-types"
 
 const ILLUSTRATION_OPTIONS = [
-  { value: "storage", label: "Lưu trữ Đối tượng" },
-  { value: "iam", label: "Định danh & Phân quyền IAM" },
-  { value: "pos", label: "Bán lẻ & POS Offline" },
-  { value: "wms", label: "Kho vận & WMS" },
-  { value: "telemetry", label: "Giám sát Telemetry" },
-  { value: "sdk", label: "Bộ Công cụ SDK" },
-  { value: "ecosystem", label: "Hệ sinh thái chung" },
-];
+  { value: "ecosystem", label: "Ecosystem (Default)" },
+  { value: "storage", label: "Object Storage" },
+  { value: "iam", label: "Identity & Access (IAM)" },
+  { value: "security", label: "Security" },
+  { value: "offline", label: "Offline / Edge" },
+  { value: "supply-chain", label: "Supply Chain" },
+  { value: "telemetry", label: "Telemetry" },
+  { value: "sdk", label: "Developer SDK" },
+]
 
 const STATUS_OPTIONS = [
-  { value: "active", label: "Hoạt động (Hiển thị Public)" },
-  { value: "draft", label: "Bản nháp (Ẩn khỏi trang chủ)" },
-];
+  { value: "active", label: "Active (Public)" },
+  { value: "draft", label: "Draft (Hidden)" },
+]
 
 interface AppsEditorFieldsProps {
-  id: string;
-  setId: (val: string) => void;
-  isEdit: boolean;
-  category: string;
-  setCategory: (val: string) => void;
-  color: string;
-  setColor: (val: string) => void;
-  ctaLink: string;
-  setCtaLink: (val: string) => void;
-  illustrationKey: AppItem["illustrationKey"];
-  setIllustrationKey: (val: AppItem["illustrationKey"]) => void;
-  status: "active" | "draft";
-  setStatus: (val: "active" | "draft") => void;
+  id: string
+  setId: (val: string) => void
+  isEdit: boolean
+  category: string
+  setCategory: (val: string) => void
+  color: string
+  setColor: (val: string) => void
+  url: string
+  setUrl: (val: string) => void
+  illustrationKey: AppItem["illustrationKey"]
+  setIllustrationKey: (val: AppItem["illustrationKey"]) => void
+  status: "active" | "draft"
+  setStatus: (val: "active" | "draft") => void
 }
 
 export function AppsEditorFields({
@@ -45,102 +45,100 @@ export function AppsEditorFields({
   setCategory,
   color,
   setColor,
-  ctaLink,
-  setCtaLink,
+  url,
+  setUrl,
   illustrationKey,
   setIllustrationKey,
   status,
   setStatus,
 }: AppsEditorFieldsProps) {
   return (
-    <div className="space-y-8">
-      {/* Identifier, Category & Color Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <div className="space-y-2">
-          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
-            Mã định danh (ID / Slug)
-          </label>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="space-y-1.5">
+        <label className="block text-xs font-medium text-foreground">
+          Application ID (Slug)
+        </label>
+        <Input
+          type="text"
+          placeholder="my-application"
+          value={id}
+          disabled={isEdit}
+          onChange={(e) => setId(e.target.value)}
+          className="h-9 font-mono text-xs disabled:opacity-60"
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <label className="block text-xs font-medium text-foreground">
+          Category
+        </label>
+        <Input
+          type="text"
+          placeholder="Developer Tools, Infrastructure..."
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          className="h-9 text-xs"
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <label className="block text-xs font-medium text-foreground">
+          Homepage URL
+        </label>
+        <Input
+          type="url"
+          value={url}
+          placeholder="https://example.vntez.net"
+          onChange={(e) => setUrl(e.target.value)}
+          className="h-9 font-mono text-xs"
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <label className="block text-xs font-medium text-foreground">
+          Registry Status
+        </label>
+        <CustomSelect
+          value={status}
+          onChange={(val) => setStatus(val as "active" | "draft")}
+          options={STATUS_OPTIONS}
+          variant="outline"
+          className="w-full"
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <label className="block text-xs font-medium text-foreground">
+          Brand Accent Color
+        </label>
+        <div className="flex items-center gap-2">
+          <Input
+            type="color"
+            value={color}
+            onChange={(e) => setColor(e.target.value)}
+            className="h-9 w-11 cursor-pointer p-1"
+          />
           <Input
             type="text"
-            placeholder="slug-ung-dung"
-            value={id}
-            disabled={isEdit}
-            onChange={(e) => setId(e.target.value)}
-            className="w-full bg-transparent border-0 border-b border-zinc-200/80 dark:border-zinc-800 focus:border-primary px-0 py-2 text-xs font-mono text-foreground placeholder:text-muted-foreground/40 outline-none transition-colors disabled:opacity-60"
+            value={color}
+            onChange={(e) => setColor(e.target.value)}
+            className="h-9 flex-1 font-mono text-xs"
           />
-        </div>
-
-        <div className="space-y-2">
-          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
-            Phân loại danh mục
-          </label>
-          <Input
-            type="text"
-            placeholder="VD: Lưu trữ đối tượng, POS..."
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="w-full bg-transparent border-0 border-b border-zinc-200/80 dark:border-zinc-800 focus:border-primary px-0 py-2 text-xs text-foreground placeholder:text-muted-foreground/40 outline-none transition-colors"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
-            Màu sắc nhận diện
-          </label>
-          <div className="flex items-center gap-2.5 pt-1">
-            <Input
-              type="color"
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-              className="h-8 w-10 rounded-lg cursor-pointer border-0 bg-transparent"
-            />
-            <Input
-              type="text"
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-              className="w-full bg-transparent border-0 border-b border-zinc-200/80 dark:border-zinc-800 focus:border-primary px-0 py-1.5 text-xs font-mono text-foreground outline-none transition-colors"
-            />
-          </div>
         </div>
       </div>
 
-      {/* Links, Illustration & Status */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-2">
-        <div className="space-y-2">
-          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
-            Website Trực tiếp (Live Website URL)
-          </label>
-          <Input
-            type="text"
-            value={ctaLink}
-            placeholder="https://solotype.vntez.com (hoặc để trống)"
-            onChange={(e) => setCtaLink(e.target.value)}
-            className="w-full bg-transparent border-0 border-b border-border focus:border-primary px-0 py-2 text-xs text-foreground placeholder:text-muted-foreground/40 outline-none transition-colors"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
-            Hình minh họa Fallback
-          </label>
-          <CustomSelect
-            value={illustrationKey || "ecosystem"}
-            onChange={(val) => setIllustrationKey(val as AppItem["illustrationKey"])}
-            options={ILLUSTRATION_OPTIONS}
-          />
-        </div>
-
-        <div className="space-y-2">
-          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
-            Trạng thái hiển thị
-          </label>
-          <CustomSelect
-            value={status}
-            onChange={(val) => setStatus(val as "active" | "draft")}
-            options={STATUS_OPTIONS}
-          />
-        </div>
+      <div className="space-y-1.5">
+        <label className="block text-xs font-medium text-foreground">
+          Fallback Illustration
+        </label>
+        <CustomSelect
+          value={illustrationKey || "ecosystem"}
+          onChange={(val) => setIllustrationKey(val as AppItem["illustrationKey"])}
+          options={ILLUSTRATION_OPTIONS}
+          variant="outline"
+          className="w-full"
+        />
       </div>
     </div>
-  );
+  )
 }

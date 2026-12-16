@@ -2,6 +2,7 @@ import { create } from "zustand"
 import { api } from "@workspace/ui/lib/api-client"
 import { toast } from "@workspace/ui/components/toaster"
 import type { RoleDefinition } from "./permissions-types"
+import { computeDirtyRoleIds } from "./permissions-store-utils"
 import {
   STANDARD_RESOURCES,
   STANDARD_ACTIONS,
@@ -14,6 +15,7 @@ interface PermissionsState {
   actions: string[]
   roles: RoleDefinition[]
   selectedRoleId: string
+  persistedPermissions: Record<string, Set<string>>
   rolePermissions: Record<string, Set<string>>
   dirtyRoleIds: Set<string>
   isLoading: boolean
@@ -33,6 +35,7 @@ interface PermissionsState {
   togglePermission: (roleId: string, permission: string) => void
   grantAllRolePermissions: (roleId: string) => void
   revokeAllRolePermissions: (roleId: string) => void
+  discardRolePermissions: (roleId: string) => void
   saveRolePermissions: (roleId: string) => Promise<void>
 
   openCreateRoleModal: () => void
@@ -53,6 +56,7 @@ export const usePermissionsStore = create<PermissionsState>((set, get) => ({
   actions: STANDARD_ACTIONS,
   roles: ROOT_DEFAULT_ROLES,
   selectedRoleId: "developer",
+  persistedPermissions: {},
   rolePermissions: {},
   dirtyRoleIds: new Set<string>(),
   isLoading: false,
@@ -105,6 +109,7 @@ export const usePermissionsStore = create<PermissionsState>((set, get) => ({
           resources: resKeys,
           actions: actKeys,
           roles: roleDefs,
+          persistedPermissions: permsMap,
           rolePermissions: permsMap,
           dirtyRoleIds: new Set<string>(),
         })
@@ -120,106 +125,95 @@ export const usePermissionsStore = create<PermissionsState>((set, get) => ({
     set({ selectedRoleId: roleId, saveMessage: null, saveError: null }),
 
   togglePermission: (roleId, permission) => {
-    const current = get().rolePermissions[roleId] || new Set<string>()
-    const updated = new Set(current)
+    const { rolePermissions, persistedPermissions } = get()
+    const updated = new Set(rolePermissions[roleId] || [])
     if (updated.has(permission)) updated.delete(permission)
     else updated.add(permission)
     if (updated.has("*:*")) updated.delete("*:*")
 
-    const dirty = new Set(get().dirtyRoleIds)
-    dirty.add(roleId)
-
+    const nextDraft = { ...rolePermissions, [roleId]: updated }
     set({
-      rolePermissions: { ...get().rolePermissions, [roleId]: updated },
-      dirtyRoleIds: dirty,
+      rolePermissions: nextDraft,
+      dirtyRoleIds: computeDirtyRoleIds(persistedPermissions, nextDraft),
       saveMessage: null,
       saveError: null,
     })
   },
 
   grantAllRolePermissions: (roleId) => {
-    const { resources, actions } = get()
-    const allPerms: string[] = []
-    resources.forEach((r) => {
-      actions.forEach((a) => {
-        allPerms.push(`${r}:${a}`)
-      })
-    })
-    const dirty = new Set(get().dirtyRoleIds)
-    dirty.add(roleId)
-
+    const { resources, actions, rolePermissions, persistedPermissions } = get()
+    const allPerms = resources.flatMap((r) => actions.map((a) => `${r}:${a}`))
+    const nextDraft = { ...rolePermissions, [roleId]: new Set(allPerms) }
     set({
-      rolePermissions: {
-        ...get().rolePermissions,
-        [roleId]: new Set(allPerms),
-      },
-      dirtyRoleIds: dirty,
+      rolePermissions: nextDraft,
+      dirtyRoleIds: computeDirtyRoleIds(persistedPermissions, nextDraft),
       saveMessage: null,
       saveError: null,
     })
   },
 
   revokeAllRolePermissions: (roleId) => {
-    const dirty = new Set(get().dirtyRoleIds)
-    dirty.add(roleId)
-
+    const { rolePermissions, persistedPermissions } = get()
+    const nextDraft = { ...rolePermissions, [roleId]: new Set<string>() }
     set({
-      rolePermissions: {
-        ...get().rolePermissions,
-        [roleId]: new Set<string>(),
-      },
-      dirtyRoleIds: dirty,
+      rolePermissions: nextDraft,
+      dirtyRoleIds: computeDirtyRoleIds(persistedPermissions, nextDraft),
+      saveMessage: null,
+      saveError: null,
+    })
+  },
+
+  discardRolePermissions: (roleId) => {
+    const { rolePermissions, persistedPermissions } = get()
+    const nextDraft = {
+      ...rolePermissions,
+      [roleId]: new Set(persistedPermissions[roleId] || []),
+    }
+    set({
+      rolePermissions: nextDraft,
+      dirtyRoleIds: computeDirtyRoleIds(persistedPermissions, nextDraft),
       saveMessage: null,
       saveError: null,
     })
   },
 
   saveRolePermissions: async (roleId) => {
-    const { rolePermissions } = get()
+    const { rolePermissions, dirtyRoleIds } = get()
+    if (!dirtyRoleIds.has(roleId)) return
     set({ isSaving: true, saveError: null, saveMessage: null })
-    const currentPerms = Array.from(rolePermissions[roleId] || [])
+    const submitted = new Set(rolePermissions[roleId] || [])
+    const currentPerms = Array.from(submitted)
 
     try {
       const res = await api.post<{ ok: boolean; message?: string }>(
         "/api/permissions",
-        {
-          roleId,
-          permissions: currentPerms,
-        }
+        { roleId, permissions: currentPerms }
       )
+      if (!res.ok) throw new Error("Save failed")
 
-      if (res.ok) {
-        const dirty = new Set(get().dirtyRoleIds)
-        dirty.delete(roleId)
-        toast.success(
-          `Saved ${currentPerms.length} permissions for role "${roleId}".`
-        )
-        set({
-          isSaving: false,
-          dirtyRoleIds: dirty,
-          saveMessage: `Saved (${currentPerms.length} permissions)`,
-        })
-      } else {
-        throw new Error("Save failed")
-      }
+      const latest = get()
+      const nextPersisted = { ...latest.persistedPermissions, [roleId]: submitted }
+      toast.success(`Saved ${currentPerms.length} permissions for "${roleId}".`)
+      set({
+        isSaving: false,
+        persistedPermissions: nextPersisted,
+        dirtyRoleIds: computeDirtyRoleIds(nextPersisted, latest.rolePermissions),
+        saveMessage: `Saved (${currentPerms.length})`,
+      })
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Unknown error"
       toast.error(`Failed to save permissions: ${msg}`)
-      set({
-        isSaving: false,
-        saveError: "Failed to save permissions matrix.",
-      })
+      set({ isSaving: false, saveError: "Failed to save permissions." })
     }
   },
 
-  openCreateRoleModal: () =>
-    set({ isCreateRoleOpen: true, newRoleName: "", newRoleDescription: "" }),
+  openCreateRoleModal: () => set({ isCreateRoleOpen: true, newRoleName: "", newRoleDescription: "" }),
   closeCreateRoleModal: () => set({ isCreateRoleOpen: false }),
   setNewRoleName: (newRoleName) => set({ newRoleName }),
   setNewRoleDescription: (newRoleDescription) => set({ newRoleDescription }),
 
   handleCreateRole: async () => {
-    const { newRoleName, newRoleDescription, roles, rolePermissions } = get()
+    const { newRoleName, newRoleDescription, roles, rolePermissions, persistedPermissions } = get()
     if (!newRoleName.trim()) return
 
     const id = newRoleName
@@ -235,9 +229,11 @@ export const usePermissionsStore = create<PermissionsState>((set, get) => ({
       permissions: [],
     }
 
+    const emptySet = new Set<string>()
     set({
       roles: [...roles, newRole],
-      rolePermissions: { ...rolePermissions, [id]: new Set<string>() },
+      persistedPermissions: { ...persistedPermissions, [id]: emptySet },
+      rolePermissions: { ...rolePermissions, [id]: emptySet },
       selectedRoleId: id,
       isCreateRoleOpen: false,
       newRoleName: "",
@@ -252,16 +248,10 @@ export const usePermissionsStore = create<PermissionsState>((set, get) => ({
     }
   },
 
-  openCreateResourceModal: () =>
-    set({
-      isCreateResourceOpen: true,
-      newResourceName: "",
-      newResourceDescription: "",
-    }),
+  openCreateResourceModal: () => set({ isCreateResourceOpen: true, newResourceName: "", newResourceDescription: "" }),
   closeCreateResourceModal: () => set({ isCreateResourceOpen: false }),
   setNewResourceName: (newResourceName) => set({ newResourceName }),
-  setNewResourceDescription: (newResourceDescription) =>
-    set({ newResourceDescription }),
+  setNewResourceDescription: (newResourceDescription) => set({ newResourceDescription }),
 
   handleCreateResource: async () => {
     const { newResourceName, resources } = get()
@@ -285,7 +275,7 @@ export const usePermissionsStore = create<PermissionsState>((set, get) => ({
 
     try {
       await api.post("/api/permissions", { resource: key })
-      toast.success(`Added resource "${key}" for Root IAM.`)
+      toast.success(`Added resource "${key}".`)
     } catch {
       toast.info(`Added resource "${key}" locally.`)
     }

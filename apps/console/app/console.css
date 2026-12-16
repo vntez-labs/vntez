@@ -15,7 +15,7 @@
   --console-hover-surface: var(--vntez-palette-neutral-100);
   --console-active-navigation: #e8f3fc;
   --console-active-navigation-foreground: #005a9e;
-  --console-functional-border: var(--vntez-palette-neutral-500);
+  --console-functional-border: var(--vntez-palette-neutral-300);
   --console-subtle-separator: var(--vntez-palette-neutral-200);
 
   --background: var(--console-canvas);
@@ -93,7 +93,7 @@
   --console-hover-surface: var(--vntez-palette-neutral-800);
   --console-active-navigation: rgba(56, 155, 255, 0.2);
   --console-active-navigation-foreground: #b8ddff;
-  --console-functional-border: var(--vntez-palette-neutral-500);
+  --console-functional-border: var(--vntez-palette-neutral-700);
   --console-subtle-separator: var(--vntez-palette-neutral-800);
 
   --background: var(--console-canvas);
@@ -362,9 +362,13 @@
   background-color: var(--primary-hover);
 }
 
-.console-ui :is(button, input, textarea, select, a):focus-visible {
+.console-ui :is(button, input, textarea, select, a):not([data-borderless-input]):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+.console-ui [data-borderless-input]:focus-visible {
+  outline: none;
 }
 
 .console-ui :is(button, [data-slot="button"])[class~="border-border"] {
@@ -420,7 +424,7 @@
   background: color-mix(in srgb, var(--console-table-header) 65%, transparent);
 }
 
-.console-ui :is([role="dialog"], [aria-modal="true"]) {
+.console-ui :is([role="dialog"], [aria-modal="true"]):not(.fixed) {
   max-height: 90dvh;
   overflow-y: auto;
   box-shadow: var(--console-shadow-hover);

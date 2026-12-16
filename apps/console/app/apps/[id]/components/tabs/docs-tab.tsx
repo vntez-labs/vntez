@@ -1,257 +1,213 @@
-"use client";
+"use client"
 
-
-import { Input } from "@workspace/ui/components/input"
-import React, { useState } from "react";
-import {
-  IconEye,
-  IconEdit,
-  IconLayoutColumns,
-  IconExternalLink,
-  IconPlus,
-  IconTrash,
-  IconFileText,
-} from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
-import { MarkdownCodeEditor } from "@/components/markdown-code-editor";
-import { useAppWorkspaceStore } from "../../app-workspace-store";
-import { MdxLivePreview } from "../shared/mdx-live-preview";
-import { CreateDocPageModal } from "./create-doc-page-modal";
-import type { AppDocPage } from "@workspace/ui/lib/content-types";
-
-type ViewMode = "split" | "edit" | "preview";
+import React, { useRef, useState } from "react"
+import { IconPlus, IconTrash } from "@tabler/icons-react"
+import { toast } from "@workspace/ui/components/toaster"
+import { MarkdownCodeEditor } from "@/components/markdown-code-editor"
+import { isDeepEqual } from "@/lib/dirty-state"
+import { useAppWorkspaceStore } from "../../app-workspace-store"
+import { MdxLivePreview } from "../shared/mdx-live-preview"
+import { DocumentMetaModal } from "../shared/document-meta-modal"
+import { CreateDocPageModal } from "./create-doc-page-modal"
+import { DocsTabToolbar, type DocsViewMode } from "./docs-tab-toolbar"
+import type { AppDocPage } from "@workspace/ui/lib/content-types"
 
 export function DocsTab() {
-  const { app, updateApp } = useAppWorkspaceStore();
-  const [viewMode, setViewMode] = useState<ViewMode>("split");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedSlug, setSelectedSlug] = useState<string>("index");
+  const { app, persistedApp, updateApp } = useAppWorkspaceStore()
+  const [viewMode, setViewMode] = useState<DocsViewMode>("split")
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isMetaOpen, setIsMetaOpen] = useState(false)
+  const [selectedSlug, setSelectedSlug] = useState<string>("index")
+  const [splitPercent, setSplitPercent] = useState(50)
+  const splitRef = useRef<HTMLDivElement>(null)
 
-  if (!app) return null;
+  if (!app) return null
 
   const fallbackPage: AppDocPage = {
     slug: "index",
-    title: "Tổng quan & Kiến trúc",
-    category: "Bắt đầu",
-    content: app.docsMdx || `# Tài liệu: ${app.name}\n\nNhập nội dung MDX...`,
+    title: "Overview",
+    category: "Getting Started",
+    content: app.docsMdx || `# ${app.name}\n\nWrite documentation in MDX...`,
     updatedAt: new Date().toISOString(),
-  };
+  }
 
   const pages: AppDocPage[] =
-    app.docsPages && app.docsPages.length > 0 ? app.docsPages : [fallbackPage];
+    app.docsPages && app.docsPages.length > 0 ? app.docsPages : [fallbackPage]
 
-  const currentPage = pages.find((p) => p.slug === selectedSlug) || pages[0] || fallbackPage;
+  const currentPage =
+    pages.find((p) => p.slug === selectedSlug) || pages[0] || fallbackPage
+
+  const persistedPages = persistedApp?.docsPages || []
+  const isPageDirty = (page: AppDocPage) => {
+    const orig = persistedPages.find((p) => p.slug === page.slug)
+    if (!orig) return true
+    return !isDeepEqual(
+      { title: orig.title, category: orig.category || "", content: orig.content || "" },
+      { title: page.title, category: page.category || "", content: page.content || "" }
+    )
+  }
 
   const handleUpdateCurrentPage = (updates: Partial<AppDocPage>) => {
-    const nextPages = pages.map((p) => {
-      if (p.slug === currentPage.slug) {
-        return { ...p, ...updates, updatedAt: new Date().toISOString() };
-      }
-      return p;
-    });
-    updateApp({ docsPages: nextPages });
-  };
+    const nextPages = pages.map((p) =>
+      p.slug === currentPage.slug
+        ? { ...p, ...updates, updatedAt: new Date().toISOString() }
+        : p
+    )
+    updateApp({ docsPages: nextPages })
+    if (updates.slug && updates.slug !== currentPage.slug) {
+      setSelectedSlug(updates.slug)
+    }
+  }
 
   const handleAddPage = (newPage: AppDocPage) => {
-    const nextPages = [...pages, newPage];
-    updateApp({ docsPages: nextPages });
-    setSelectedSlug(newPage.slug);
-  };
+    updateApp({ docsPages: [...pages, newPage] })
+    setSelectedSlug(newPage.slug)
+  }
+
+  const handleDuplicatePage = () => {
+    let candidate = `${currentPage.slug}-copy`
+    let idx = 2
+    while (pages.some((p) => p.slug === candidate)) {
+      candidate = `${currentPage.slug}-copy-${idx++}`
+    }
+    handleAddPage({
+      ...currentPage,
+      slug: candidate,
+      title: `${currentPage.title} (Copy)`,
+      updatedAt: new Date().toISOString(),
+    })
+    toast.success(`Duplicated as /${candidate}`)
+  }
 
   const handleDeletePage = (slug: string) => {
-    if (pages.length <= 1) {
-      alert("Cần giữ lại ít nhất một trang tài liệu");
-      return;
+    if (pages.length <= 1) { toast.error("At least one documentation page is required."); return }
+    if (!confirm(`Delete documentation page "/${slug}"?`)) return
+    const nextPages = pages.filter((p) => p.slug !== slug)
+    updateApp({ docsPages: nextPages })
+    if (selectedSlug === slug) setSelectedSlug(nextPages[0]?.slug || "index")
+  }
+
+  const startResize = (e: React.MouseEvent) => {
+    e.preventDefault()
+    const onMove = (ev: MouseEvent) => {
+      if (!splitRef.current) return
+      const rect = splitRef.current.getBoundingClientRect()
+      setSplitPercent(Math.min(72, Math.max(28, ((ev.clientX - rect.left) / rect.width) * 100)))
     }
-    if (!confirm(`Bạn có chắc chắn muốn xóa trang tài liệu [${slug}]?`)) return;
+    const onUp = () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp) }
+    window.addEventListener("mousemove", onMove)
+    window.addEventListener("mouseup", onUp)
+  }
 
-    const nextPages = pages.filter((p) => p.slug !== slug);
-    updateApp({ docsPages: nextPages });
-    setSelectedSlug(nextPages[0]?.slug || "index");
-  };
-
-  const isRoot = !app.id || app.id === "root";
+  const isRoot = !app.id || app.id === "root"
   const publicDocUrl = isRoot
     ? "https://vntez-docs.vercel.app"
-    : `https://vntez-docs.vercel.app/docs/${app.id}${
-        currentPage.slug === "index" ? "" : `/${currentPage.slug}`
-      }`;
+    : `https://vntez-docs.vercel.app/docs/${app.id}${currentPage.slug === "index" ? "" : `/${currentPage.slug}`}`
 
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden flex flex-col lg:flex-row divide-y lg:divide-y-0 lg:divide-x divide-border min-h-[720px] w-full min-w-0">
-      {/* 1. Docked Left Sidebar: Pages Tree (Compact width to maximize editor workspace) */}
-      <div className="w-full lg:w-48 xl:w-56 shrink-0 bg-muted/20 flex flex-col divide-y divide-border">
-        {/* Sidebar Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-muted/40">
-          <div className="flex items-center gap-2">
-            <IconFileText className="h-4 w-4 text-primary" />
-            <h4 className="text-xs font-bold font-display uppercase tracking-wider text-foreground">
-              Danh Sách Trang ({pages.length})
-            </h4>
-          </div>
+    <div className="flex min-h-[calc(100vh-148px)] w-full min-w-0 flex-col border-t border-border lg:flex-row">
+      <aside className="flex w-full shrink-0 flex-col border-b border-border lg:w-52 lg:border-r lg:border-b-0">
+        <div className="flex items-center justify-between border-b border-border px-3 py-2">
+          <span className="text-xs font-semibold text-muted-foreground">
+            Pages ({pages.length})
+          </span>
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="p-1.5 rounded-lg text-primary hover:bg-primary/10 transition-colors cursor-pointer"
-            title="Thêm trang mới"
+            className="cursor-pointer rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+            title="New page"
           >
-            <IconPlus className="h-4 w-4" />
+            <IconPlus className="size-4" />
           </button>
         </div>
 
-        {/* Pages Navigation List */}
-        <div className="flex-1 p-2 space-y-1 overflow-y-auto max-h-[600px]">
+        <div className="flex-1 space-y-0.5 overflow-y-auto p-1.5">
           {pages.map((p) => {
-            const isSelected = p.slug === currentPage.slug;
+            const isSelected = p.slug === currentPage.slug
+            const dirty = isPageDirty(p)
             return (
               <div
                 key={p.slug}
                 onClick={() => setSelectedSlug(p.slug)}
-                className={`group flex items-center justify-between p-2.5 rounded-xl text-left cursor-pointer transition-colors ${
+                className={`group flex cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 transition-colors ${
                   isSelected
-                    ? "bg-primary text-white font-semibold shadow-xs"
-                    : "hover:bg-muted/70 text-muted-foreground hover:text-foreground"
+                    ? "bg-accent font-medium text-foreground"
+                    : "text-secondary-foreground hover:bg-accent/50 hover:text-foreground"
                 }`}
               >
                 <div className="min-w-0 flex-1 pr-2">
-                  <div className={`text-xs truncate ${isSelected ? "text-white font-bold" : "text-foreground"}`}>
-                    {p.title}
+                  <div className="flex items-center gap-1.5">
+                    <span className="truncate text-[13px]">{p.title}</span>
+                    {dirty && (
+                      <span
+                        className="size-1.5 shrink-0 rounded-full bg-amber-500"
+                        title="Unsaved changes"
+                      />
+                    )}
                   </div>
-                  <div className={`text-[10px] font-mono truncate ${isSelected ? "text-white/80" : "text-muted-foreground"}`}>
+                  <div className="truncate font-mono text-[11px] text-muted-foreground">
                     /{p.slug}
                   </div>
                 </div>
-
                 {pages.length > 1 && (
                   <button
                     type="button"
                     onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeletePage(p.slug);
+                      e.stopPropagation()
+                      handleDeletePage(p.slug)
                     }}
-                    className={`opacity-0 group-hover:opacity-100 p-1 rounded-md cursor-pointer transition-opacity ${
-                      isSelected
-                        ? "text-white/90 hover:bg-white/20"
-                        : "text-rose-500 hover:bg-rose-500/10"
-                    }`}
-                    title="Xóa trang"
+                    className="cursor-pointer rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100"
+                    title="Delete page"
                   >
-                    <IconTrash className="h-3 w-3" />
+                    <IconTrash className="size-3.5" />
                   </button>
                 )}
               </div>
-            );
+            )
           })}
         </div>
+      </aside>
 
-        {/* Sidebar Bottom Action */}
-        <div className="p-3 bg-muted/30">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setIsModalOpen(true)}
-            className="w-full text-xs rounded-xl cursor-pointer gap-1.5 bg-card border-border shadow-2xs hover:bg-muted font-medium"
-          >
-            <IconPlus className="h-3.5 w-3.5" />
-            <span>Thêm trang tài liệu</span>
-          </Button>
-        </div>
-      </div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <DocsTabToolbar
+          title={currentPage.title}
+          publicDocUrl={publicDocUrl}
+          viewMode={viewMode}
+          onTitleChange={(title) => handleUpdateCurrentPage({ title })}
+          onOpenMetadata={() => setIsMetaOpen(true)}
+          onDuplicate={handleDuplicatePage}
+          onViewModeChange={setViewMode}
+        />
 
-      {/* 2. Main Workbench Area: Header Bar + Editor & Live Preview */}
-      <div className="flex-1 flex flex-col min-w-0 bg-card">
-        {/* Top Workbench Header Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3 border-b border-border bg-card">
-          <div className="flex items-center gap-2.5 flex-1 min-w-0">
-            <Input
-              type="text"
-              value={currentPage.title}
-              onChange={(e) => handleUpdateCurrentPage({ title: e.target.value })}
-              className="font-bold text-sm sm:text-base text-foreground font-display bg-transparent border-0 focus:outline-none focus:ring-0 w-full"
-              placeholder="Tiêu đề trang tài liệu..."
-            />
-            <span className="text-[11px] font-mono text-muted-foreground shrink-0 px-2 py-0.5 rounded-md bg-muted border border-border/60">
-              /{currentPage.slug}
-            </span>
-            <span className="text-[11px] font-sans text-muted-foreground shrink-0 hidden md:inline">
-              • {currentPage.category || "Tài liệu"}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {/* View Mode Toggle: Edit / Split / Preview */}
-            <div className="flex items-center rounded-xl bg-muted/70 p-0.5 text-xs border border-border/60">
-              <button
-                type="button"
-                onClick={() => setViewMode("edit")}
-                className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
-                  viewMode === "edit" ? "bg-card text-foreground shadow-2xs font-semibold" : "text-muted-foreground hover:text-foreground"
-                }`}
-                title="Chỉ mở trình soạn thảo"
-              >
-                <IconEdit className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("split")}
-                className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
-                  viewMode === "split" ? "bg-card text-foreground shadow-2xs font-semibold" : "text-muted-foreground hover:text-foreground"
-                }`}
-                title="Chia đôi màn hình (Editor + Preview)"
-              >
-                <IconLayoutColumns className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("preview")}
-                className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
-                  viewMode === "preview" ? "bg-card text-foreground shadow-2xs font-semibold" : "text-muted-foreground hover:text-foreground"
-                }`}
-                title="Xem trước kết quả rendered"
-              >
-                <IconEye className="h-3.5 w-3.5" />
-              </button>
-            </div>
-
-            <a
-              href={publicDocUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-primary text-white hover:opacity-90 transition-all cursor-pointer shadow-xs"
+        <div ref={splitRef} className="flex min-h-[560px] min-w-0 flex-1 flex-col xl:flex-row">
+          {(viewMode === "edit" || viewMode === "split") && (
+            <div
+              style={viewMode === "split" ? { width: `${splitPercent}%` } : undefined}
+              className={`flex min-w-0 flex-col ${viewMode === "split" ? "w-full xl:flex-none" : "flex-1"}`}
             >
-              <span>Xem Docs</span>
-              <IconExternalLink className="h-3 w-3" />
-            </a>
-          </div>
-        </div>
+              <MarkdownCodeEditor
+                value={currentPage.content || ""}
+                onChange={(val) => handleUpdateCurrentPage({ content: val })}
+                minHeight="calc(100vh - 200px)"
+                borderless
+              />
+            </div>
+          )}
 
-        {/* Unified Canvas: Split Editor & Preview */}
-        <div className="flex-1 grid min-w-0 h-full">
-          <div
-            className={`grid min-w-0 h-full ${
-              viewMode === "split"
-                ? "grid-cols-1 xl:grid-cols-2 divide-y xl:divide-y-0 xl:divide-x divide-border"
-                : "grid-cols-1"
-            }`}
-          >
-            {(viewMode === "edit" || viewMode === "split") && (
-              <div className="min-w-0 h-full flex flex-col">
-                <MarkdownCodeEditor
-                  value={currentPage.content || ""}
-                  onChange={(val) => handleUpdateCurrentPage({ content: val })}
-                  minHeight="640px"
-                  borderless={true}
-                />
-              </div>
-            )}
+          {viewMode === "split" && (
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              onMouseDown={startResize}
+              className="hidden w-px cursor-col-resize bg-border transition-colors hover:w-0.5 hover:bg-primary/60 xl:block"
+            />
+          )}
 
-            {(viewMode === "preview" || viewMode === "split") && (
-              <div className="min-w-0 h-full flex flex-col overflow-y-auto max-h-[700px]">
-                <MdxLivePreview content={currentPage.content} borderless={true} />
-              </div>
-            )}
-          </div>
+          {(viewMode === "preview" || viewMode === "split") && (
+            <div className="flex max-h-[calc(100vh-190px)] min-w-0 flex-1 flex-col overflow-y-auto border-t border-border xl:border-t-0">
+              <MdxLivePreview content={currentPage.content} borderless />
+            </div>
+          )}
         </div>
       </div>
 
@@ -260,6 +216,16 @@ export function DocsTab() {
         onClose={() => setIsModalOpen(false)}
         onAddPage={handleAddPage}
       />
+      <DocumentMetaModal
+        open={isMetaOpen}
+        mode="doc"
+        initialTitle={currentPage.title}
+        initialSlug={currentPage.slug}
+        initialCategory={currentPage.category}
+        existingSlugs={pages.map((p) => p.slug)}
+        onClose={() => setIsMetaOpen(false)}
+        onSave={(vals) => handleUpdateCurrentPage(vals)}
+      />
     </div>
-  );
+  )
 }

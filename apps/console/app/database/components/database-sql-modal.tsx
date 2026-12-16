@@ -1,25 +1,33 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Copy, Check, ExternalLink, Database } from "lucide-react";
+import { Copy, Check, Download, Database } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
+import { CustomSelect } from "@workspace/ui/components/custom-select";
+import { toast } from "@workspace/ui/components/toaster";
 import Editor from "@monaco-editor/react";
 import { useTheme } from "next-themes";
+import type { TableMeta } from "../types";
 import {
-  PHASE_1_TABLES_SQL,
-  PHASE_2_RLS_POLICIES_SQL,
-  MIGRATION_SQL,
-} from "../database-migration-sql";
+  ALL_TABLES_SCOPE,
+  buildSchemaSql,
+  getSchemaExportFilename,
+} from "../database-schema-export";
 
 interface DatabaseSqlModalProps {
   isOpen: boolean;
   onClose: () => void;
+  tables: TableMeta[];
+  isLoading?: boolean;
 }
 
-type SqlPhase = "phase1" | "phase2" | "all";
-
-export function DatabaseSqlModal({ isOpen, onClose }: DatabaseSqlModalProps) {
-  const [activePhase, setActivePhase] = useState<SqlPhase>("phase1");
+export function DatabaseSqlModal({
+  isOpen,
+  onClose,
+  tables,
+  isLoading = false,
+}: DatabaseSqlModalProps) {
+  const [scope, setScope] = useState(ALL_TABLES_SCOPE);
   const [copied, setCopied] = useState(false);
   const { resolvedTheme } = useTheme();
 
@@ -34,17 +42,43 @@ export function DatabaseSqlModal({ isOpen, onClose }: DatabaseSqlModalProps) {
 
   if (!isOpen) return null;
 
-  const currentSql =
-    activePhase === "phase1"
-      ? PHASE_1_TABLES_SQL
-      : activePhase === "phase2"
-      ? PHASE_2_RLS_POLICIES_SQL
-      : MIGRATION_SQL;
+  const currentSql = buildSchemaSql(tables, scope);
+  const hasSchema = !isLoading && currentSql.length > 0;
+  const schemaOptions = [
+    {
+      value: ALL_TABLES_SCOPE,
+      label: "Toàn bộ database",
+      description: `${tables.length} bảng · ${tables.reduce((count, table) => count + table.columns.length, 0)} trường`,
+      icon: <Database className="size-4 text-secondary-foreground" aria-hidden="true" />,
+    },
+    ...tables.map((table) => ({
+      value: table.name,
+      label: table.name,
+      description: `${table.columns.length} trường`,
+    })),
+  ];
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(currentSql);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(currentSql);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+      toast.error("Không thể sao chép schema vào clipboard");
+    }
+  };
+
+  const handleDownload = () => {
+    const blob = new Blob([currentSql], { type: "application/sql;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = getSchemaExportFilename(scope);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const monacoTheme = resolvedTheme === "dark" ? "vs-dark" : "light";
@@ -58,65 +92,45 @@ export function DatabaseSqlModal({ isOpen, onClose }: DatabaseSqlModalProps) {
     >
       <div className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-card border border-border shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-border bg-muted/40">
+        <div className="flex flex-col gap-3 border-b border-border bg-muted/40 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
             <Database className="h-5 w-5 text-primary shrink-0" />
             <div>
               <h3 className="font-display font-bold text-base text-foreground">
-                Cấu trúc DDL Schema (2 Đợt Migration)
+                Xuất cấu trúc database
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Chia làm 2 đợt: Đợt 1 Tạo Bảng & Seed; Đợt 2 Bật RLS Policies
+                Kiểu dữ liệu, trường, khóa chính và giá trị mặc định · không gồm dữ liệu
               </p>
             </div>
           </div>
-
-          {/* Phase Selector Tabs */}
-          <div className="flex items-center gap-1 bg-muted p-1 rounded-xl border border-border text-xs">
-            <button
-              type="button"
-              onClick={() => setActivePhase("phase1")}
-              className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
-                activePhase === "phase1"
-                  ? "bg-card text-foreground font-semibold shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Đợt 1: Tạo Bảng
-            </button>
-            <button
-              type="button"
-              onClick={() => setActivePhase("phase2")}
-              className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
-                activePhase === "phase2"
-                  ? "bg-card text-foreground font-semibold shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Đợt 2: RLS Policies
-            </button>
-            <button
-              type="button"
-              onClick={() => setActivePhase("all")}
-              className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
-                activePhase === "all"
-                  ? "bg-card text-foreground font-semibold shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Tất cả
-            </button>
-          </div>
+          <CustomSelect
+            ariaLabel="Chọn phạm vi xuất schema"
+            value={scope}
+            onChange={(value) => {
+              setScope(value);
+              setCopied(false);
+            }}
+            options={schemaOptions}
+            variant="outline"
+            size="sm"
+            searchable
+            searchPlaceholder="Tìm bảng..."
+            disabled={isLoading || tables.length === 0}
+            className="w-full sm:w-64"
+          />
         </div>
 
         {/* Code Content with Monaco Editor Syntax Highlighting */}
         <div className="flex-1 overflow-hidden p-5">
-          <div className="h-[440px] w-full rounded-2xl overflow-hidden border border-border shadow-inner">
+          <div className="h-[440px] w-full overflow-hidden rounded-2xl border border-border shadow-inner">
             <Editor
               height="100%"
               language="sql"
               theme={monacoTheme}
-              value={currentSql}
+              value={isLoading
+                ? "-- Đang tải cấu trúc database..."
+                : currentSql || "-- Không tìm thấy schema. Hãy tải lại danh sách bảng."}
               options={{
                 readOnly: true,
                 fontSize: 13,
@@ -133,27 +147,29 @@ export function DatabaseSqlModal({ isOpen, onClose }: DatabaseSqlModalProps) {
         </div>
 
         {/* Actions Footer */}
-        <div className="p-4 sm:px-6 border-t border-border bg-muted/30 flex flex-wrap items-center justify-between gap-3">
-          <a
-            href="https://supabase.com/dashboard/project/stbswcnsitztbusqrdhi/sql/new"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-semibold"
-          >
-            <span>Mở Supabase SQL Editor</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-
+        <div className="p-4 sm:px-6 border-t border-border bg-muted/30 flex flex-wrap items-center justify-end gap-3">
           <div className="flex items-center gap-2">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={handleCopy}
+              disabled={!hasSchema}
               className="rounded-xl text-xs font-semibold gap-1.5 cursor-pointer shadow-xs"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? "Đã sao chép!" : `Sao chép ${activePhase === "phase1" ? "Đợt 1" : activePhase === "phase2" ? "Đợt 2" : "Toàn bộ"}`}</span>
+              <span aria-live="polite">{copied ? "Đã sao chép!" : "Sao chép SQL"}</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleDownload}
+              disabled={!hasSchema}
+              className="rounded-xl text-xs font-semibold gap-1.5 cursor-pointer shadow-xs"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>Tải file .sql</span>
             </Button>
             <Button type="button" size="sm" onClick={onClose} className="rounded-xl text-xs font-semibold">
               Đóng

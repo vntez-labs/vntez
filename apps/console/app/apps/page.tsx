@@ -60,7 +60,7 @@ function AppsManagementContent() {
   const [viewMode, setViewMode] = useState<"table" | "grid">("table")
   const [pendingDelete, setPendingDelete] = useState<AppItem | null>(null)
   const deleteApplication = useMutation({
-    mutationFn: (app: AppItem) => api.delete(`/api/apps?id=${encodeURIComponent(app.id)}`),
+    mutationFn: (app: AppItem) => api.delete(`/api/apps/${encodeURIComponent(app.id)}`),
     onSuccess: async (_result, app) => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.apps.list })
       toast.success(`Deleted application "${app.name}"`)

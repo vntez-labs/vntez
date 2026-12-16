@@ -1,10 +1,10 @@
 "use client"
 
 
-import { Input } from "@workspace/ui/components/input"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
+import { useQuery } from "@tanstack/react-query"
 import {
   AppWindow,
   BookOpen,
@@ -16,6 +16,8 @@ import {
 } from "lucide-react"
 import { api } from "@workspace/ui/lib/api-client"
 import type { AppItem } from "@workspace/ui/lib/content-types"
+import { queryKeys } from "@/lib/query-keys"
+import { isImeComposing } from "@/lib/keyboard-utils"
 import { NAV_ITEMS } from "./console-sidebar"
 import { getDocsBaseUrl, getPortalBaseUrl } from "@/lib/portal-url"
 
@@ -40,12 +42,27 @@ export function ConsoleCommandMenu({
   const { theme, setTheme } = useTheme()
   const [query, setQuery] = useState("")
   const [activeIndex, setActiveIndex] = useState(0)
-  const [apps, setApps] = useState<AppItem[]>([])
-  const loadedAppsRef = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
+
+  const appsQuery = useQuery({
+    queryKey: queryKeys.apps.list,
+    queryFn: async ({ signal }) => {
+      const res = await api.get<{ success: boolean; apps: AppItem[] }>("/api/apps", {
+        signal,
+        silent: true,
+      })
+      return Array.isArray(res.apps) ? res.apps : []
+    },
+    enabled: open,
+  })
+  const apps = useMemo(
+    () => (Array.isArray(appsQuery.data) ? appsQuery.data : []),
+    [appsQuery.data]
+  )
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (isImeComposing(e)) return
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault()
         onOpenChange(!open)
@@ -65,17 +82,6 @@ export function ConsoleCommandMenu({
       return
     }
     requestAnimationFrame(() => inputRef.current?.focus())
-    if (!loadedAppsRef.current) {
-      loadedAppsRef.current = true
-      api
-        .get<{ success: boolean; apps: AppItem[] }>("/api/apps", { silent: true })
-        .then((res) => {
-          if (res.success && Array.isArray(res.apps)) setApps(res.apps)
-        })
-        .catch(() => {
-          loadedAppsRef.current = false
-        })
-    }
   }, [open])
 
   const entries = useMemo<CommandEntry[]>(() => {
@@ -182,24 +188,26 @@ export function ConsoleCommandMenu({
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Command search"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 px-4 pt-[12vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 px-4 pt-[12vh] backdrop-blur-[2px]"
       onClick={() => onOpenChange(false)}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-xl"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command search"
+        className="w-full max-w-lg overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2.5 border-b border-border px-3.5">
+        <div className="flex items-center gap-2.5 border-b border-border px-4">
           <Search className="size-4 shrink-0 text-muted-foreground" />
-          <Input
+          <input
             ref={inputRef}
+            data-borderless-input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
+              if (isImeComposing(e)) return
               if (e.key === "ArrowDown") {
                 e.preventDefault()
                 setActiveIndex((i) => (filtered.length ? (i + 1) % filtered.length : 0))
@@ -214,9 +222,9 @@ export function ConsoleCommandMenu({
               }
             }}
             placeholder="Jump to page, application, or action..."
-            className="h-11 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+            className="h-12 w-full border-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
           />
-          <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+          <kbd className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
             ESC
           </kbd>
         </div>

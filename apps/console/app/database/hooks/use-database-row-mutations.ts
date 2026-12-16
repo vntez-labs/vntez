@@ -101,5 +101,31 @@ export function useDatabaseRowMutations({
   };
 
 
-  return { isDeleting, handleDeleteSelected, handleDeleteSingle, handleSaveRow };
+  // 7. Batch Save Staged Cell Edits
+  const handleSaveBatchRows = async (
+    updates: Array<{ row: Record<string, unknown>; changes: Record<string, unknown> }>
+  ): Promise<boolean> => {
+    if (!canEditRows || !primaryKey || updates.length === 0) return false;
+    try {
+      await Promise.all(
+        updates.map(({ row, changes }) =>
+          api.patch("/api/database/rows", {
+            table: selectedTableName,
+            pkField: primaryKey,
+            pkValue: row[primaryKey],
+            data: { ...row, ...changes },
+          })
+        )
+      );
+      toast.success(`Đã lưu thay đổi cho ${updates.length} bản ghi!`);
+      refreshRows();
+      return true;
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Lưu thay đổi thất bại";
+      toast.error(msg);
+      return false;
+    }
+  };
+
+  return { isDeleting, handleDeleteSelected, handleDeleteSingle, handleSaveRow, handleSaveBatchRows };
 }

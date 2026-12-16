@@ -36,7 +36,9 @@ export function toPublicApp(value: unknown, oauth?: Record<string, unknown>): Pu
     avatarUrl: text(row.avatarUrl ?? row.avatar_url) ?? null,
     illustrationKey: illustrations.includes(illustration ?? "")
       ? illustration as AppItem["illustrationKey"] : "ecosystem",
-    status: row.status === "draft" ? "draft" : "active",
+    status: row.status === "pending" || row.status === "rejected" || row.status === "draft"
+      ? row.status
+      : "active",
     updatedAt: text(row.updatedAt ?? row.updated_at) ?? new Date().toISOString(),
     clientId: text(metadata.clientId),
     redirectUris: metadata.redirectUris === undefined ? undefined : strings(metadata.redirectUris),

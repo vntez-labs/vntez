@@ -17,6 +17,7 @@ export interface AppLegalDocument {
   slug: string;
   title: string;
   version?: string;
+  /** ISO date-only value (`YYYY-MM-DD`), matching PostgreSQL `date`. */
   effectiveDate?: string;
   content: string;
   updatedAt?: string;
@@ -41,11 +42,15 @@ export interface AppItem {
   ctaLink?: string;
   avatarUrl?: string | null;
   illustrationKey?: "storage" | "security" | "offline" | "supply-chain" | "telemetry" | "ecosystem" | "iam" | "sdk";
-  status: "active" | "draft";
+  status: "pending" | "active" | "rejected" | "draft";
   updatedAt: string;
+  ownerId?: string | null;
+  contactEmail?: string | null;
+  secretPrefix?: string | null;
 
   // Consolidated OAuth 2.0 Credentials & Scopes
   clientId?: string;
+  /** Ephemeral one-time secret returned only by create/rotate endpoints. Never persisted or fetched. */
   clientSecret?: string;
   redirectUris?: string[];
   isInternal?: boolean;
@@ -70,6 +75,8 @@ export interface AppItem {
 
 export interface BlogComment {
   id: string;
+  userId?: string | null;
+  status?: "approved" | "pending" | "rejected";
   parentId?: string | null;
   replyToAuthor?: string;
   author: string;

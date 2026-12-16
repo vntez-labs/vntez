@@ -4,6 +4,7 @@
 import { Input } from "@workspace/ui/components/input"
 import React, { useState } from "react";
 import { Check, Plus } from "lucide-react";
+import { isImeComposing } from "@/lib/keyboard-utils";
 
 const COMMON_PLATFORMS = [
   "Web",
@@ -50,8 +51,8 @@ export function PaperPlatformsSelector({
 
   return (
     <div className="space-y-3">
-      <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
-        Nền tảng & Hệ thống hỗ trợ
+      <label className="block text-xs font-medium text-foreground">
+        Supported Platforms
       </label>
 
       <div className="flex flex-wrap gap-2">
@@ -78,24 +79,25 @@ export function PaperPlatformsSelector({
       <div className="flex items-center gap-3 pt-1">
         <Input
           type="text"
-          placeholder="Thêm nền tảng tùy biến khác..."
+          placeholder="Add custom platform..."
           value={customPlatform}
           onChange={(e) => setCustomPlatform(e.target.value)}
           onKeyDown={(e) => {
+            if (isImeComposing(e)) return;
             if (e.key === "Enter") {
               e.preventDefault();
               handleAddCustomPlatform();
             }
           }}
-          className="max-w-xs bg-transparent border-0 border-b border-zinc-200/80 dark:border-zinc-800 focus:border-primary px-0 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/40 outline-none transition-colors"
+          className="h-8 max-w-xs text-xs"
         />
         <button
           type="button"
           onClick={handleAddCustomPlatform}
-          className="inline-flex items-center gap-1 text-xs text-primary font-medium hover:underline cursor-pointer"
+          className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-primary hover:underline"
         >
-          <Plus className="h-3.5 w-3.5" />
-          <span>Thêm nền tảng</span>
+          <Plus className="size-3.5" />
+          <span>Add</span>
         </button>
       </div>
     </div>

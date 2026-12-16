@@ -1,16 +1,15 @@
-"use client";
+"use client"
 
-import React from "react";
-import { IconScale, IconPlus, IconTrash } from "@tabler/icons-react";
-import { Button } from "@workspace/ui/components/button";
-import type { AppLegalDocument } from "@workspace/ui/lib/content-types";
+import React from "react"
+import { IconPlus, IconTrash } from "@tabler/icons-react"
+import type { AppLegalDocument } from "@workspace/ui/lib/content-types"
 
 interface LegalSidebarProps {
-  docs: AppLegalDocument[];
-  currentSlug: string;
-  onSelectDoc: (slug: string) => void;
-  onDeleteDoc: (slug: string) => void;
-  onOpenCreateModal: () => void;
+  docs: AppLegalDocument[]
+  currentSlug: string
+  onSelectDoc: (slug: string) => void
+  onDeleteDoc: (slug: string) => void
+  onOpenCreateModal: () => void
 }
 
 export function LegalSidebar({
@@ -21,83 +20,57 @@ export function LegalSidebar({
   onOpenCreateModal,
 }: LegalSidebarProps) {
   return (
-    <div className="w-full lg:w-48 xl:w-56 shrink-0 bg-muted/20 flex flex-col divide-y divide-border">
-      {/* Sidebar Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-muted/40">
-        <div className="flex items-center gap-2">
-          <IconScale className="h-4 w-4 text-primary" />
-          <h4 className="text-xs font-bold font-display uppercase tracking-wider text-foreground">
-            Văn Bản Pháp Lý ({docs.length})
-          </h4>
-        </div>
+    <aside className="flex w-full shrink-0 flex-col border-b border-border lg:w-52 lg:border-r lg:border-b-0">
+      <div className="flex items-center justify-between border-b border-border px-3 py-2.5">
+        <span className="text-xs font-semibold text-muted-foreground">
+          Documents ({docs.length})
+        </span>
         <button
           type="button"
           onClick={onOpenCreateModal}
-          className="p-1.5 rounded-lg text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+          className="cursor-pointer rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
           title="Thêm văn bản mới"
         >
-          <IconPlus className="h-4 w-4" />
+          <IconPlus className="size-4" />
         </button>
       </div>
 
-      {/* Document Navigation List */}
-      <div className="flex-1 p-2 space-y-1 overflow-y-auto max-h-[600px]">
+      <div className="flex-1 space-y-0.5 overflow-y-auto p-1.5">
         {docs.map((d) => {
-          const isSelected = d.slug === currentSlug;
+          const isSelected = d.slug === currentSlug
           return (
             <div
               key={d.slug}
               onClick={() => onSelectDoc(d.slug)}
-              className={`group flex items-center justify-between p-2.5 rounded-xl text-left cursor-pointer transition-colors ${
+              className={`group flex cursor-pointer items-center justify-between rounded-md px-2.5 py-2 transition-colors ${
                 isSelected
-                  ? "bg-primary text-white font-semibold shadow-xs"
-                  : "hover:bg-muted/70 text-muted-foreground hover:text-foreground"
+                  ? "bg-accent font-medium text-foreground"
+                  : "text-secondary-foreground hover:bg-accent/50 hover:text-foreground"
               }`}
             >
               <div className="min-w-0 flex-1 pr-2">
-                <div className={`text-xs truncate ${isSelected ? "text-white font-bold" : "text-foreground"}`}>
-                  {d.title}
-                </div>
-                <div className={`text-[10px] font-mono truncate ${isSelected ? "text-white/80" : "text-muted-foreground"}`}>
-                  /{d.slug} • v{d.version || "1.0"}
+                <div className="truncate text-[13px]">{d.title}</div>
+                <div className="truncate font-mono text-[11px] text-muted-foreground">
+                  /{d.slug} · v{d.version || "1.0"}
                 </div>
               </div>
-
               {docs.length > 1 && (
                 <button
                   type="button"
                   onClick={(e) => {
-                    e.stopPropagation();
-                    onDeleteDoc(d.slug);
+                    e.stopPropagation()
+                    onDeleteDoc(d.slug)
                   }}
-                  className={`opacity-0 group-hover:opacity-100 p-1 rounded-md cursor-pointer transition-opacity ${
-                    isSelected
-                      ? "text-white/90 hover:bg-white/20"
-                      : "text-rose-500 hover:bg-rose-500/10"
-                  }`}
+                  className="cursor-pointer rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100"
                   title="Xóa văn bản"
                 >
-                  <IconTrash className="h-3 w-3" />
+                  <IconTrash className="size-3.5" />
                 </button>
               )}
             </div>
-          );
+          )
         })}
       </div>
-
-      {/* Sidebar Bottom Action */}
-      <div className="p-3 bg-muted/30">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onOpenCreateModal}
-          className="w-full text-xs rounded-xl cursor-pointer gap-1.5 bg-card border border-border shadow-2xs hover:bg-muted font-medium"
-        >
-          <IconPlus className="h-3.5 w-3.5" />
-          <span>Thêm văn bản pháp lý</span>
-        </Button>
-      </div>
-    </div>
-  );
+    </aside>
+  )
 }

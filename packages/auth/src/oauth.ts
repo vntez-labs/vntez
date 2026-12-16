@@ -1,6 +1,6 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
-import { createPkce, createAuthorizationUrl, exchangeCode } from "@vntez/sdk/server";
+import { createPkce, createAuthorizationUrl, createLogoutUrl, exchangeCode } from "@vntez/sdk/server";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { COOKIE_NAMES, DEFAULT_COOKIE_OPTIONS, PKCE_COOKIE_MAX_AGE } from "./cookies";
@@ -21,10 +21,15 @@ export async function beginLogin(request: NextRequest) {
     const redirectUri = new URL("/auth/callback", request.url).href;
     const transaction: Transaction = { state, verifier, redirectUri,
       target: localTarget(request.nextUrl.searchParams.get("redirect")), expiresAt: Date.now() + PKCE_COOKIE_MAX_AGE * 1000 };
-    const url = createAuthorizationUrl({ clientId, iamUrl: issuer.href }, {
+    const rawUrl = createAuthorizationUrl({ clientId, iamUrl: issuer.href }, {
       redirectUri, state, codeChallenge: challenge,
     });
-    const response = NextResponse.redirect(url);
+    const authUrl = new URL(rawUrl);
+    const prompt = request.nextUrl.searchParams.get("prompt");
+    if (prompt === "login" || prompt === "select_account" || prompt === "consent") {
+      authUrl.searchParams.set("prompt", prompt);
+    }
+    const response = NextResponse.redirect(authUrl.href);
     response.cookies.set(COOKIE_NAMES.TRANSACTION, seal(transaction, "oauth-transaction"), {
       ...DEFAULT_COOKIE_OPTIONS, maxAge: PKCE_COOKIE_MAX_AGE,
     });
@@ -71,5 +76,16 @@ export async function completeLogin(request: NextRequest) {
 export async function logoutSession(request: Request) {
   if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Forbidden origin" }, { status: 403 });
   await clearServerSession();
-  return NextResponse.json({ success: true }, { headers: privateHeaders });
+  let logoutUrl: string | null = null;
+  try {
+    const { issuer, clientId } = iamConfig();
+    const postLogoutRedirectUri = new URL("/login", request.url).href;
+    logoutUrl = createLogoutUrl(
+      { clientId, iamUrl: issuer.href },
+      { endpoint: "/oauth/logout", redirectUri: postLogoutRedirectUri },
+    );
+  } catch {
+    logoutUrl = null;
+  }
+  return NextResponse.json({ success: true, logoutUrl }, { headers: privateHeaders });
 }
