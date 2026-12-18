@@ -1,0 +1,141 @@
+---
+title: Tham chiếu @vntez/sdk
+description: Giải thích cấu hình từng trường, module Vntez, Analytics batching, route Next.js và xác minh JWT offline.
+---
+
+Trang này theo source mới nhất của `vntez-sdk`. Module root `Vntez`, analytics và entrypoint `@vntez/sdk/verify` chưa được build/publish. Trước khi import, hãy kiểm tra package đã cài có các export này chưa.
+
+## `Vntez` là root của SDK
+
+`Vntez` giữ cấu hình chung và mở các module như `auth`, `config`, `upload`, `analytics`. `auth` là một module, không phải toàn bộ SDK. `appId` cần có trước khi dùng `auth`, `config` hoặc `upload`; analytics dùng project config riêng.
+
+```ts
+import { Vntez } from '@vntez/sdk';
+
+const vntez = new Vntez({
+  appId: 'your-registered-client-id',
+  iamUrl: 'https://vntez-iam.vercel.app', // tùy chọn
+});
+
+await vntez.auth.signIn();
+```
+
+Nếu khởi tạo không truyền tham số, phải cấu hình trước khi đọc module:
+
+```ts
+const vntez = new Vntez();
+vntez.configure({ appId: 'your-registered-client-id' });
+const auth = vntez.auth;
+```
+
+Root có thể được khởi tạo khi render server vì các module tạo lazy. `vntez.auth` dùng browser storage nên chỉ truy cập ở client; API server Next.js dùng `@vntez/sdk/next`.
+
+## Route đăng nhập Next.js
+
+Tạo một file `app/api/auth/[...vntez]/route.ts`:
+
+```ts
+import { createVntezAuthHandler } from '@vntez/sdk/next';
+
+export const auth = createVntezAuthHandler({
+  clientId: process.env.VNTEZ_CLIENT_ID!,
+  clientSecret: process.env.VNTEZ_CLIENT_SECRET, // bỏ qua với public client
+  iamUrl: process.env.VNTEZ_IAM_URL,
+  sessionSecret: process.env.VNTEZ_SESSION_SECRET!,
+  basePath: '/api/auth',
+  defaultRedirect: '/',
+  postLogoutPath: '/login',
+});
+
+export const { GET, POST } = auth;
+```
+
+### Các trường `VntezAuthHandlerConfig`
+
+| Trường | Bắt buộc? | Mặc định | Dùng để làm gì |
+|---|---:|---|---|
+| `clientId` | Có | — | Application ID đã đăng ký trong VNTEZ Console. IAM nhận nó là OAuth `client_id`, token có `audience` tương ứng. Đây không phải secret. |
+| `clientSecret` | Không | — | Chỉ đặt với **confidential client** chạy trên server để xác thực client với IAM. Với **public client**, bỏ hẳn trường này. Tuyệt đối không đưa vào bundle trình duyệt. |
+| `iamUrl` | Không | `https://vntez-iam.vercel.app` | URL gốc của VNTEZ IAM issuer; SDK nối các đường dẫn OAuth vào URL này. |
+| `sessionSecret` | Có | — | Secret do ứng dụng sở hữu, dùng mã hóa và xác thực session cookie cùng cookie giao dịch PKCE. Chỉ giữ trên server; tối thiểu 16 ký tự, nên dùng giá trị random entropy cao. SDK không gửi giá trị này sang IAM. Nó khác `clientSecret`. |
+| `basePath` | Không | `/api/auth` | Prefix của catch-all route. Callback là `<origin><basePath>/callback`; phải đăng ký đúng URI đó trong Console. |
+| `defaultRedirect` | Không | `/` | Path cùng site để chuyển đến sau login nếu query `redirect` không hợp lệ hoặc không có. |
+| `postLogoutPath` | Không | `/login` | Path cùng site gửi sang IAM làm nơi quay về sau SSO logout. IAM cần cho phép URL này trong cấu hình ứng dụng. |
+| `cookiePrefix` | Không | `vntez` | Prefix của cookie session và giao dịch OAuth; đổi nếu cùng host có nhiều session VNTEZ. |
+
+Hai trường luôn bắt buộc là `clientId` và `sessionSecret`. `clientSecret` phụ thuộc loại OAuth client; các trường còn lại có mặc định.
+
+### Route và cách session hoạt động
+
+| Request | Tác dụng |
+|---|---|
+| `GET /api/auth/login` | Bắt đầu Authorization Code + PKCE S256, lưu transaction cookie mã hóa trong thời gian ngắn rồi chuyển hướng đến IAM. Hỗ trợ `prompt=login`, `select_account`, `consent`. |
+| `GET /api/auth/callback` | Kiểm tra `state` và callback URI, đổi code lấy token, lấy user info, ghi session cookie mã hóa HttpOnly rồi redirect về path nội bộ đã lưu. |
+| `GET /api/auth/me` | Trả `{ authenticated, user }`; tự refresh khi access token gần hết hạn. Nếu IAM tạm thời lỗi, session vẫn dùng được khi access token chưa hết hạn. |
+| `POST /api/auth/refresh` | Chạy logic đọc/refresh session như `/me`. |
+| `POST /api/auth/logout` | Kiểm tra same-origin, thử revoke refresh token, luôn xóa cookie local, trả `{ success, revoked, logoutUrl }`. |
+
+Cookie session là `HttpOnly`, `SameSite=Lax`, và thêm `Secure` trên HTTPS. Refresh token được giữ trong cookie đã mã hóa. Nếu refresh lỗi, token hiện tại chỉ dùng được đến thời điểm `exp`; token đã hết hạn không thể dùng khi IAM offline. Logout luôn xóa cookie; `revoked: false` nghĩa là IAM chưa xác nhận revoke.
+
+## Analytics: event tường minh và gửi theo batch
+
+SDK không tự đọc click, nội dung form hoặc DOM. Ứng dụng quyết định page view và event nào được gửi:
+
+```ts
+const vntez = new Vntez({
+  analytics: {
+    endpoint: 'https://analytics.example.com',
+    projectKey: 'vntez_pk_0123abcd.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+  },
+});
+
+vntez.analytics.page('/pricing');
+vntez.analytics.track('checkout_completed', { plan: 'pro' });
+await vntez.analytics.flush();
+```
+
+| Trường `VntezAnalyticsConfig` | Bắt buộc? | Mặc định | Ý nghĩa |
+|---|---:|---|---|
+| `endpoint` | Có | — | Origin của Analytics Worker; SDK gửi đến `/v1/collect/batch`. |
+| `projectKey` | Có | — | Public key định danh project để thu thập event. Có thể nằm trong code browser; không cấp quyền đọc dữ liệu hay quản lý key. |
+| `flushAt` | Không | `20` | Số event trước khi gửi batch. Không đặt cao hơn `MAX_BATCH_EVENTS` của Worker. |
+| `flushIntervalMs` | Không | `5000` | Chu kỳ gửi nền, đơn vị ms; tối thiểu 1000. |
+| `maxQueueSize` | Không | `500` | Kích thước queue trong memory; event mới bị bỏ nếu queue đã đầy. |
+| `maxBatchBytes` | Không | `48000` | Body tối đa theo byte UTF-8; không vượt `MAX_BATCH_BYTES` của Worker. |
+
+```mermaid
+flowchart LR
+  A[Ứng dụng gọi page / track] --> Q[Queue có giới hạn trong memory]
+  Q -->|20 event hoặc 5 giây| W[POST collect batch]
+  Q -->|pagehide| B[sendBeacon best effort]
+  W --> V[Worker xác thực key và event]
+  B --> V
+  V --> T[Transaction database]
+  T --> D[Đếm event ID trùng]
+  T --> S[Visitor, session, page view, event, DAU]
+```
+
+Batching làm giảm số HTTP request và overhead mạng, không làm giảm số event đã chấp nhận hay số record lưu. Queue chỉ ở memory, không phục hồi sau reload. `sendBeacon` không có response xác nhận transaction đã commit. Retry dùng lại event IDs; `optOut()` dừng thu thập và xóa queue; `close()` gỡ listener/timer và mặc định flush. SDK chỉ gửi pathname, bỏ query string và fragment. Không gửi credential, email, số điện thoại, raw IP hoặc nội dung form.
+
+## Xác minh access token offline
+
+Dùng entrypoint server-only `@vntez/sdk/verify` để API kiểm tra chữ ký token mà không gọi IAM trên mỗi request:
+
+> **Giới hạn IAM hiện tại:** VNTEZ issuer đang triển khai trả JWKS rỗng và phát hành token HS256. Verifier này chỉ nhận RS256, nên chưa xác minh được token hiện tại cho tới khi IAM công bố public key RS256 hợp lệ (hoặc ứng dụng cấu hình snapshot JWKS public đáng tin cậy cho token RS256). Không chép HS256 signing secret của IAM vào verifier hoặc service ứng dụng. Analytics Worker hiện nhờ IAM `/oauth/userinfo` xác minh token HS256.
+
+```ts
+import { createVntezJwtVerifier } from '@vntez/sdk/verify';
+
+const verifier = createVntezJwtVerifier({
+  issuer: 'https://vntez-iam.vercel.app',
+  audience: process.env.VNTEZ_CLIENT_ID!,
+  // Mặc định `${issuer}/.well-known/jwks.json`.
+  // jwks: JSON.parse(process.env.VNTEZ_IAM_JWKS!), // snapshot public key tùy chọn
+});
+
+const claims = await verifier.verifyRequest(request);
+```
+
+Verifier chỉ nhận RS256; kiểm tra chữ ký, `issuer`, audience chính xác, `app_id === aud`, `sub`, `iat`, `nbf`, `exp`. JWKS remote mặc định cache 5 phút, fetch timeout 3 giây (`jwksTimeoutMs`). Instance có cache còn hiệu lực hoặc snapshot public key có thể xác minh token chưa hết hạn khi IAM/JWKS tạm thời lỗi. Instance lạnh không có snapshot cần lấy JWKS ít nhất một lần. Xác minh token không tải role/permission hiện tại; server vẫn phải kiểm tra quyền trước thao tác nhạy cảm.
+
+Xem thêm [VNTEZ Analytics](/vi/docs/cloud/vntez-analytics) để biết route, batch limit và cách Worker dùng IAM.

@@ -1,0 +1,127 @@
+---
+title: VNTEZ Analytics
+description: Cài đặt Analytics Worker, quản lý quyền dự án, gom lô sự kiện và các API hiện có.
+---
+
+VNTEZ Analytics là backend Hono chạy trên Cloudflare Workers, lưu dữ liệu vào Supabase. SDK chỉ gửi những sự kiện ứng dụng chủ động chọn, dùng public project key. IAM được dùng để quản lý dự án; đường nhận sự kiện không gọi IAM.
+
+## Ranh giới dịch vụ và khi IAM gián đoạn
+
+```mermaid
+flowchart LR
+  App[Ứng dụng] -->|page / track| SDK[@vntez/sdk analytics]
+  SDK -->|batch giới hạn, public project key| Worker[Analytics Worker]
+  Worker -->|kiểm tra key và ghi RPC| DB[(Supabase Analytics)]
+  Console[Server hoặc Console] -->|Bearer token| Worker
+  Worker -->|xác minh token HS256 hiện tại| IAM[VNTEZ IAM userinfo]
+  IAM -->|subject và quyền đã xác minh| Worker
+```
+
+- **Gửi sự kiện:** không gọi IAM. Key dự án còn hiệu lực là đủ để ghi sự kiện; IAM ngừng hoạt động không làm dừng đường ingestion.
+- **Xác minh token production hiện tại:** IAM issuer đang cấu hình công bố JWKS rỗng và phát hành token HS256. Analytics không giữ signing secret của IAM nên gửi token quản lý tới IAM `/oauth/userinfo?app_id=...`; IAM kiểm tra chữ ký rồi trả subject và quyền theo app đã xác minh. Mỗi Worker isolate cache kết quả tối đa 60 giây và không vượt thời hạn token. Cache miss cần IAM; nếu IAM không truy cập được, Worker từ chối an toàn với `503`. Token bị IAM từ chối nhận `401`.
+- **Hỗ trợ RS256 sau này:** khi IAM công bố JWKS public hợp lệ, Worker có thể xác minh chữ ký RS256 cục bộ bằng JWKS trong cache hoặc snapshot public đã cấu hình. Lần đọc quyền đầu tiên/cache miss vẫn cần IAM userinfo. Snapshot chỉ chứa public key, không chứa signing secret.
+- **Đăng nhập và refresh token:** vẫn cần IAM. Xác minh chữ ký cục bộ không cấp token hoặc lấy được quyền hiện tại của người dùng.
+
+Đường nhận event độc lập với IAM. Quyền quản lý hiện vẫn cần IAM khi cache trong isolate chưa có token; cache chỉ giảm một số request lặp trong thời gian ngắn.
+
+## Quyền quản lý dự án
+
+Các route quản lý yêu cầu `Authorization: Bearer <VNTEZ access token>` và quyền được gán qua role trong IAM:
+
+| Quyền | Cho phép |
+|---|---|
+| `analytics:read` | Đọc dự án của ứng dụng và metadata public key. |
+| `analytics:write` | Tạo/sửa dự án, tắt collection, tạo hoặc thu hồi key. |
+
+Worker giới hạn truy vấn theo `app_id` đã xác minh trong token; request không thể tự chọn tenant khác. Mỗi IAM application chỉ có một analytics project. Public key đầy đủ chỉ trả về lúc tạo; database lưu SHA-256 hash và prefix. Key này có thể dùng trong browser để gửi event nhưng không đọc dữ liệu hay quản lý project/key.
+
+## Dùng SDK
+
+API `Vntez` root và module `analytics` đã có trong source mới nhất của `vntez-sdk`, nhưng chưa được build/publish. Chỉ dùng sau khi package được phát hành có các export này.
+
+```ts
+import { Vntez } from '@vntez/sdk';
+
+export const vntez = new Vntez({
+  analytics: {
+    endpoint: 'https://analytics.example.com',
+    projectKey: process.env.NEXT_PUBLIC_VNTEZ_ANALYTICS_KEY!,
+  },
+});
+
+// Gọi trong client-side hook sau mỗi lần pathname đổi.
+vntez.analytics.page('/pricing');
+
+// Chỉ ghi sự kiện sản phẩm mà ứng dụng muốn đo.
+vntez.analytics.track('checkout_completed', { plan: 'pro' });
+```
+
+| Trường Analytics config | Bắt buộc | Mặc định | Ý nghĩa |
+|---|---:|---|---|
+| `endpoint` | Có | — | Origin của Worker; SDK gửi đến `/v1/collect/batch`. |
+| `projectKey` | Có | — | Public key của một analytics project. Được phép xuất hiện trong browser. |
+| `flushAt` | Không | `20` | Số event trong queue trước khi gửi batch. Không đặt cao hơn `MAX_BATCH_EVENTS` của Worker. |
+| `flushIntervalMs` | Không | `5000` ms | Chu kỳ gửi nền, tối thiểu 1000 ms. |
+| `maxQueueSize` | Không | `500` | Số event tối đa giữ trong bộ nhớ; event mới bị bỏ nếu queue đầy. |
+| `maxBatchBytes` | Không | `48000` byte | Kích thước body tối đa; không vượt `MAX_BATCH_BYTES` của Worker. |
+
+Mặc định SDK gửi khi có 20 event hoặc sau 5 giây; Worker mặc định nhận tối đa 50 event và 48.000 byte mỗi request. Batching giảm số HTTP request và overhead mạng, không giảm số event đã chấp nhận hay số dòng được lưu.
+
+```mermaid
+sequenceDiagram
+  participant App as Mã ứng dụng
+  participant SDK as Queue trong bộ nhớ
+  participant Worker
+  participant DB as Transaction Supabase
+  App->>SDK: page(path) / track(name, properties)
+  Note over SDK: Không tự thu click hoặc form
+  SDK->>SDK: Chờ ngưỡng hoặc timer
+  SDK->>Worker: POST /v1/collect/batch
+  Worker->>Worker: Kiểm tra project key và event
+  Worker->>DB: ingest_event_batch(project_id, events)
+  DB->>DB: Ghi visitor/session/page view/event/DAU cùng transaction
+  DB-->>Worker: accepted_count, duplicate_count
+  Worker-->>SDK: 202 accepted, duplicates
+```
+
+Queue chỉ ở memory nên mất khi reload hoặc process kết thúc. Retry dùng lại event ID để backend đếm duplicate thay vì tạo event lần hai. `sendBeacon` khi đóng trang chỉ là best effort, không có xác nhận transaction đã commit. Dùng `optOut()` khi người dùng rút consent; chỉ gọi `optIn()` sau khi ứng dụng có consent.
+
+## Payload và quyền riêng tư
+
+```json
+{
+  "project_key": "vntez_pk_0123abcd.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "events": [{
+    "id": "8c9a20ea-12c1-4ad2-a6f4-67cf64e56f67",
+    "visitor_id": "ca8c8d47-cae8-49e6-9bcb-d50bc90d6a02",
+    "session_id": "a9c8935c-29f4-4e88-a5f8-2844b915ba56",
+    "event_name": "page_view",
+    "occurred_at": "2026-12-17T03:00:00.000Z",
+    "sequence": 1,
+    "path": "/pricing",
+    "properties": { "source": "navigation" }
+  }]
+}
+```
+
+Worker giới hạn body/số event; kiểm tra UUID, tên event và thời điểm (tối đa 30 ngày trước, 5 phút sau); giới hạn properties 8 KiB mỗi event; bỏ query string/fragment khỏi path. Key có tên giống password, secret, token, cookie, authorization, email, phone hoặc raw IP sẽ bị từ chối. Không gửi thông tin nhạy cảm, thông tin liên hệ hay nội dung form.
+
+Thành công trả `202` với `{ accepted, duplicates, request_id }`. Lỗi validation trả `400`, `413` hoặc `422`; lỗi DB/ingestion trả `503` đã được làm sạch.
+
+## API hiện đã triển khai
+
+| Method | Path | Quyền |
+|---|---|---|
+| `GET` | `/health` | Public; chỉ kiểm tra Worker còn sống. |
+| `GET` | `/ready` | Public; kiểm tra binding và đọc bảng `projects`. |
+| `POST` | `/v1/collect/batch` | Public project key trong JSON body; không gọi IAM. |
+| `GET`, `POST` | `/v1/projects` | `analytics:read` hoặc `analytics:write`; xem/tạo project của app. |
+| `GET`, `PATCH`, `DELETE` | `/v1/projects/:projectId` | Quyền đọc hoặc ghi; DELETE chỉ tắt collection, giữ dữ liệu. |
+| `GET`, `POST` | `/v1/projects/:projectId/keys` | Đọc metadata hoặc tạo public key. |
+| `DELETE` | `/v1/projects/:projectId/keys/:keyId` | Thu hồi public key. |
+
+Các API overview, realtime, pages, journeys, audience, retention, funnels, performance, errors và dashboard chưa được triển khai. Migration cộng thêm `supabase/migrations/20261217000100_ingest_event_batch.sql` đã được áp dụng vào database Analytics production. `/ready` chỉ kiểm tra kết nối bảng Supabase, không probe RPC. Probe batch rỗng không hợp lệ đã tới RPC và nhận lỗi validation như dự kiến; chưa có project key hợp lệ để xác nhận ghi event và retry trùng.
+
+Worker đang chạy tại `https://analytics.hnamhocit.workers.dev`. Production `/health` và `/ready` trả `200`; batch sai định dạng bị từ chối trước khi ghi; token quản lý không hợp lệ bị IAM từ chối. Chưa kiểm tra ghi batch thành công hoặc CRUD quản lý bằng access token hợp lệ end-to-end.
+
+Xem [SDK Reference](/vi/docs/cloud/vntez-iam/sdk) để biết toàn bộ cấu hình SDK và xác minh JWT.

@@ -1,6 +1,6 @@
 ---
 title: Quickstart
-description: Integrate VNTEZ IAM SSO, automatic token refresh, and RBAC into your application using @vntez/sdk v0.3.0.
+description: Integrate VNTEZ IAM using the modular @vntez/sdk root, Next.js auth route, and server-side RBAC guards.
 ---
 
 <Steps>
@@ -21,6 +21,8 @@ Add your exact callback URL to **Redirect URIs**:
 ```bash
 bun add @vntez/sdk
 ```
+
+The modular `Vntez` root, Analytics module, and `@vntez/sdk/verify` entrypoint are present in the latest SDK source and await a package build/release. Check the installed package before importing those new entrypoints.
 </Step>
 
 <Step>
@@ -45,10 +47,27 @@ export const auth = createVntezAuthHandler({
 export const { GET, POST } = auth;
 ```
 
+### What each route option means
+
+| Field | Required | Purpose |
+|---|---:|---|
+| `clientId` | Yes | The application ID from VNTEZ Console. IAM uses it as OAuth `client_id` and the access-token audience. |
+| `clientSecret` | No | Only for a confidential server-side OAuth client. Omit for a public client. Never put it in a browser app. |
+| `iamUrl` | No | IAM base URL; defaults to `https://vntez-iam.vercel.app`. |
+| `sessionSecret` | Yes | App-owned key material for encrypting the local session and OAuth transaction cookies. Keep it server-side and use a random value of at least 16 characters. IAM never receives this value. |
+| `basePath` | No | Catch-all route prefix; defaults to `/api/auth`. Callback URI is `<origin><basePath>/callback`. Register that exact callback in VNTEZ Console. |
+| `defaultRedirect` | No | Same-site fallback path after login; defaults to `/`. |
+| `postLogoutPath` | No | Same-site path after SSO logout; defaults to `/login`. It must be an allowed IAM logout return URL. |
+| `cookiePrefix` | No | Cookie-name prefix; defaults to `vntez`. |
+
+Only `clientId` and `sessionSecret` are always required. `clientSecret` depends on the registered client type; the remaining settings have defaults.
+
+Keep the two secrets separate: `clientSecret` proves the confidential OAuth client to IAM, while `sessionSecret` protects cookies owned by your application. If IAM cannot be reached, an already-created session can continue while its access token is unexpired; login and refresh still need IAM. Logout always clears the local session cookie and reports `revoked: false` if IAM did not confirm token revocation.
+
 Client components then call:
 - Login: `window.location.href = "/api/auth/login"` (or `/api/auth/login?prompt=select_account`)
 - Current user: `GET /api/auth/me` → `{ authenticated: boolean, user: VntezUser | null }`
-- Logout: `POST /api/auth/logout` → `{ success: true, logoutUrl }` → `window.location.href = logoutUrl`
+- Logout: `POST /api/auth/logout` → `{ success: true, revoked: boolean, logoutUrl }` → `window.location.href = logoutUrl`
 </Step>
 
 <Step>
@@ -69,4 +88,4 @@ export async function POST(req: Request) {
 
 </Steps>
 
-For full SDK method signatures, browser SPA usage, and low-level server helpers, see the [SDK Reference](/en/docs/cloud/vntez-iam/sdk). For raw OAuth 2.0 endpoints, see [Sessions & Tokens](/en/docs/cloud/vntez-iam/sessions-tokens).
+For `Vntez` modules, client-side auth, field-by-field route configuration, analytics batching, and local JWT verification, see the [SDK Reference](/en/docs/cloud/vntez-iam/sdk). For raw OAuth 2.0 endpoints, see [Sessions & Tokens](/en/docs/cloud/vntez-iam/sessions-tokens). For the Analytics Worker and its collection API, see [VNTEZ Analytics](/docs/cloud/vntez-analytics).

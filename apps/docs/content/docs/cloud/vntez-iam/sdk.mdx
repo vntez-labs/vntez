@@ -1,103 +1,216 @@
 ---
 title: "@vntez/sdk Reference"
-description: Exact 1:1 API reference for @vntez/sdk v0.3.0 across @vntez/sdk/next, @vntez/sdk/server, and browser entrypoints.
+description: Complete configuration and API reference for the modular VNTEZ SDK, Next.js sessions, analytics batching, and local JWT verification.
 ---
 
-`@vntez/sdk` (`v0.3.0`) is a zero-dependency TypeScript SDK that encapsulates the entire VNTEZ IAM OAuth 2.0 PKCE + Refresh Token Rotation + RBAC protocol. Upgrading `@vntez/sdk` keeps client apps compatible with IAM changes without rewriting route boilerplate.
+This page follows the latest source in `vntez-sdk`. The modular `Vntez` root, analytics module, and `@vntez/sdk/verify` entrypoint are source changes that have not been built or published yet. Check that the installed package release contains these exports before using them.
 
-## Entrypoints
+## Entry points
 
-| Import Path | Runtime | Purpose |
+| Import | Runtime | What it provides |
 |---|---|---|
-| `@vntez/sdk/next` | Server only (Next.js / Edge / Bun / Node) | Single catch-all auth route handler (`GET`, `POST`) + server guards (`getSession`, `requireAuth`, `requirePermission`, `requireRole`). |
-| `@vntez/sdk/server` | Server only | Stateless OAuth primitives (`createPkce`, `createAuthorizationUrl`, `exchangeCode`, `refreshToken`, `revokeToken`, `getUserInfo`, `createLogoutUrl`), AES-256-GCM cookie crypto (`sealSession`, `unsealSession`), and RBAC utils. |
-| `@vntez/sdk` | Browser / Universal | `VntezClient` (`auth`, `config`, `upload`), public OAuth helpers, and universal RBAC utils. |
+| `@vntez/sdk` | Browser / universal | `Vntez` root, `auth`, `config`, `upload`, `analytics`, OAuth helpers, and RBAC helpers. |
+| `@vntez/sdk/next` | Server only | Next.js catch-all route handler and request-based auth/permission/role guards. |
+| `@vntez/sdk/server` | Server only | OAuth primitives, encrypted cookie helpers, RBAC helpers, and JWT verification. |
+| `@vntez/sdk/verify` | Server only | Dedicated Web Crypto RS256 verifier for VNTEZ access tokens. |
 
----
+## `Vntez` is the SDK root
 
-## 1. `@vntez/sdk/next` — `createVntezAuthHandler(config)`
+`Vntez` holds configuration and exposes feature modules. `auth` is one module on the root object. An `appId` is needed before using `auth`, `config`, or `upload`; analytics only needs its own project configuration.
 
-### Config (`VntezAuthHandlerConfig`)
+```ts
+import { Vntez } from '@vntez/sdk';
 
-| Option | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `clientId` | `string` | Yes | — | Registered application `id` / `client_id`. |
-| `clientSecret` | `string` | No | `undefined` | Required only for `confidential` clients. Omit for `public` clients. |
-| `iamUrl` | `string` | No | `'https://vntez-iam.vercel.app'` | VNTEZ IAM issuer base URL. |
-| `sessionSecret` | `string` | Yes | — | Secret (`>= 16` chars) used to derive AES-256-GCM keys for session & PKCE cookies. |
-| `basePath` | `string` | No | `'/api/auth'` | Base mount path of the catch-all route. Callback URI becomes `${origin}${basePath}/callback`. |
-| `defaultRedirect` | `string` | No | `'/'` | Post-login fallback redirect path (must be relative `/...`). |
-| `postLogoutPath` | `string` | No | `'/login'` | Post-SSO-logout path passed to `/oauth/logout?post_logout_redirect_uri=...`. |
-| `cookiePrefix` | `string` | No | `'vntez'` | Cookie prefix (`${prefix}_session`, `${prefix}_oauth_tx`). |
-
-### Returned Handlers & Guards
-
-```typescript
-const { GET, POST, getSession, requireAuth, requirePermission, requireRole } =
-  createVntezAuthHandler(config);
-```
-
-- `GET /api/auth/login?redirect=/path&prompt=select_account` → 302 to `/oauth/authorize` + sets `vntez_oauth_tx`.
-- `GET /api/auth/callback?code=...&state=...` → exchanges code, fetches `/oauth/userinfo`, sets `vntez_session` (HttpOnly, SameSite=Lax, AES-256-GCM), clears `vntez_oauth_tx`, 302 to target.
-- `GET /api/auth/me` → returns `{ authenticated: boolean, user: VntezUser | null }`. If access token has `< 60s` remaining and `refreshToken` is present, transparently calls `POST /oauth/token` (`grant_type=refresh_token`) and emits a rotated `Set-Cookie`.
-- `POST /api/auth/logout` → verifies same-origin CSRF, revokes `refreshToken` via `POST /oauth/revoke`, clears `vntez_session`, returns `{ success: true, logoutUrl }`.
-- `getSession(req)` → `Promise<{ user: VntezUser; accessToken: string; refreshed: boolean; setCookieHeader?: string } | null>`
-- `requireAuth(req)` → `{ authorized: true, user, accessToken, refreshed, setCookieHeader? } | { authorized: false, status: 401, error }`
-- `requirePermission(req, permission)` → returns `401` if unauthenticated or `403` if missing permission.
-- `requireRole(req, role)` → returns `401` if unauthenticated or `403` if missing role.
-
----
-
-## 2. Universal RBAC Utilities (`@vntez/sdk` & `@vntez/sdk/server`)
-
-```typescript
-import {
-  hasPermission,
-  hasAnyPermission,
-  hasAllPermissions,
-  hasRole,
-  hasAnyRole,
-  isGlobalAdmin,
-} from "@vntez/sdk";
-```
-
-Wildcard matching rules supported by `hasPermission(user, required)`:
-- Global wildcard: `*:*` or `*`
-- Resource wildcard: `storage:*` matches `storage:upload`
-- Action wildcard: `*:read` matches `apps:read`
-- App-scoped wildcard: `solotype:lessons:*` or `solotype:*:*` matches `solotype:lessons:write`
-- Global admin helper: `isGlobalAdmin(user)` checks `app_id == null` AND `roles` includes `'admin'`.
-
----
-
-## 3. Browser SPA Client (`VntezClient`)
-
-```typescript
-import { VntezClient } from "@vntez/sdk";
-
-const client = new VntezClient({
-  appId: "your-app-id",
-  iamUrl: "https://vntez-iam.vercel.app",
+const vntez = new Vntez({
+  appId: 'your-registered-client-id',
+  iamUrl: 'https://vntez-iam.vercel.app', // optional
+  uploadUrl: 'https://upload.vntez.com', // optional
 });
 
-await client.auth.signIn({ redirectUri: "/callback", prompt: "select_account" });
-const { accessToken, refreshToken, user } = await client.auth.handleCallback();
-await client.auth.refresh();
-client.auth.can("apps:write");
-client.auth.hasRole("admin");
-client.auth.signOut("/login");
+await vntez.auth.signIn();
 ```
 
----
+For zero-argument construction, configure the root before reading any module:
 
-## 4. Low-Level Stateless Server API (`@vntez/sdk/server`)
+```ts
+const vntez = new Vntez();
+vntez.configure({ appId: 'your-registered-client-id' });
+const auth = vntez.auth;
+```
 
-- `createPkce()` → `{ verifier, challenge, state }`
-- `createAuthorizationUrl(config, { redirectUri, state, codeChallenge, prompt? })` → `string`
-- `exchangeCode(serverConfig, { code, codeVerifier, redirectUri })` → `TokenResponse & { expires_in: number }`
-- `refreshToken(serverConfig, refreshToken)` → `TokenResponse & { expires_in: number }`
-- `revokeToken(serverConfig, token)` → `Promise<void>`
-- `getUserInfo(config, accessToken)` → `Promise<OAuthUserInfo>`
-- `normalizeUserInfo(userInfo)` → `VntezUser`
-- `createLogoutUrl(config, { endpoint: '/oauth/logout' | '/auth/logout', redirectUri? })` → `string`
-- `sealSession(payload, secret, purpose)` / `unsealSession<T>(sealed, secret, purpose)`
+`VntezClient` remains as a deprecated compatibility alias. The SDK does not put `auth` in charge of the other SDK modules.
+
+## Next.js catch-all route
+
+Create one route at `app/api/auth/[...vntez]/route.ts`:
+
+```ts
+import { createVntezAuthHandler } from '@vntez/sdk/next';
+
+export const auth = createVntezAuthHandler({
+  clientId: process.env.VNTEZ_CLIENT_ID!,
+  clientSecret: process.env.VNTEZ_CLIENT_SECRET, // omit for public clients
+  iamUrl: process.env.VNTEZ_IAM_URL,
+  sessionSecret: process.env.VNTEZ_SESSION_SECRET!,
+  basePath: '/api/auth',
+  defaultRedirect: '/',
+  postLogoutPath: '/login',
+});
+
+export const { GET, POST } = auth;
+```
+
+### `VntezAuthHandlerConfig`
+
+| Field | Required? | Default | What it controls |
+|---|---:|---|---|
+| `clientId` | Yes | — | Registered VNTEZ application ID. It is sent as OAuth `client_id` and becomes the callback token audience. It is not a secret. |
+| `clientSecret` | No | — | Send only for a **confidential** server-side OAuth client. Omit it for a **public** client. Never expose it to browser code. |
+| `iamUrl` | No | `https://vntez-iam.vercel.app` | Base URL of the VNTEZ IAM issuer. The SDK adds OAuth endpoint paths to this URL. |
+| `sessionSecret` | Yes | — | Application-owned secret used to encrypt and authenticate session and PKCE transaction cookies. Keep it on the server; use at least 16 characters and a high-entropy random value. It is not sent to IAM and is not the OAuth `clientSecret`. |
+| `basePath` | No | `/api/auth` | Mount path for the catch-all route. The SDK builds the callback URI as `<request-origin><basePath>/callback`; register that exact URI in the VNTEZ Console. |
+| `defaultRedirect` | No | `/` | Safe same-site path used when login has no valid `?redirect=` path. |
+| `postLogoutPath` | No | `/login` | Same-site path sent to IAM as the post-logout redirect URI. It must be permitted by the IAM application's logout return URL configuration. |
+| `cookiePrefix` | No | `vntez` | Prefix for the HttpOnly session and OAuth transaction cookie names. Useful when one host has multiple VNTEZ sessions. |
+
+Only `clientId` and `sessionSecret` are required by the handler. `clientSecret` is conditional on the OAuth client type; all other fields have defaults.
+
+### Routes and session behavior
+
+| Request | Behavior |
+|---|---|
+| `GET /api/auth/login` | Starts OAuth Authorization Code + PKCE S256, saves a short-lived encrypted transaction cookie, and redirects to IAM. Supports `?prompt=login`, `select_account`, or `consent`. |
+| `GET /api/auth/callback` | Checks state and callback URI, exchanges the code, fetches user info, writes the encrypted HttpOnly session cookie, then redirects to the saved local path. |
+| `GET /api/auth/me` | Returns `{ authenticated, user }`. Rotates a refresh token when the access token is near expiry. If IAM is temporarily unavailable, it can keep returning a still-unexpired local session. |
+| `POST /api/auth/refresh` | Runs the same session read/refresh logic as `/me`. |
+| `POST /api/auth/logout` | Checks same-origin, attempts refresh-token revocation, always clears the local cookie, and returns `{ success, revoked, logoutUrl }`. |
+
+The session cookie is `HttpOnly`, `SameSite=Lax`, and `Secure` on HTTPS. The SDK stores the refresh token inside that encrypted cookie. A failed refresh can use the current access token only until its `exp`; an expired token cannot authorize while IAM is unavailable. Logout clears the local cookie even if revocation fails, and `revoked: false` reports that IAM did not confirm revocation.
+
+### Request guards
+
+```ts
+import { auth } from '@/app/api/auth/[...vntez]/route';
+
+export async function POST(request: Request) {
+  const result = await auth.requirePermission(request, 'apps:write');
+  if (!result.authorized) {
+    return Response.json({ error: result.error }, { status: result.status });
+  }
+  return Response.json({ userId: result.user.id });
+}
+```
+
+`requireAuth`, `requirePermission`, and `requireRole` read the server session. These guards are for server routes; browser `auth.can()` checks are only for showing or hiding UI and do not replace server authorization.
+
+## Browser modules
+
+```ts
+import { Vntez } from '@vntez/sdk';
+
+const vntez = new Vntez({ appId: 'your-registered-client-id' });
+await vntez.auth.signIn({ redirectUri: '/callback', prompt: 'select_account' });
+const { accessToken, user } = await vntez.auth.handleCallback();
+await vntez.auth.refresh();
+vntez.auth.can('apps:write');
+vntez.auth.hasRole('admin');
+vntez.auth.signOut('/login');
+```
+
+The root also exposes `vntez.config.get<T>()` for remote config and `vntez.upload` for single or multipart R2 uploads. Both modules use the root `appId`; uploads read the current auth token when present.
+
+`Vntez` can be constructed at module scope during server rendering because modules are created lazily. Access browser `vntez.auth` only in browser code; Next.js server routes should use `@vntez/sdk/next` guards instead.
+
+## Analytics module: explicit events and batches
+
+Analytics does not automatically inspect clicks, form values, or arbitrary DOM events. The app decides which page views and product events to send:
+
+```ts
+const vntez = new Vntez({
+  analytics: {
+    endpoint: 'https://analytics.example.com',
+    projectKey: 'vntez_pk_0123abcd.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+  },
+});
+
+vntez.analytics.page('/pricing');
+vntez.analytics.track('checkout_completed', { plan: 'pro' });
+await vntez.analytics.flush();
+```
+
+| `VntezAnalyticsConfig` field | Required? | Default | Description |
+|---|---:|---|---|
+| `endpoint` | Yes | — | Origin of the Analytics Worker. The SDK sends to `/v1/collect/batch`. |
+| `projectKey` | Yes | — | Public collection key issued for one analytics project. It may be present in browser code; it cannot read project data or manage keys. |
+| `flushAt` | No | `20` | Maximum events to collect before triggering a batch. |
+| `flushIntervalMs` | No | `5000` | Background flush interval in milliseconds. Minimum accepted value is 1000. |
+| `maxQueueSize` | No | `500` | Maximum events held in memory. New events are dropped when the queue is full. |
+| `maxBatchBytes` | No | `48000` | Maximum UTF-8 body size for one request. Worker deployments can impose a lower/higher bounded limit. |
+
+```mermaid
+flowchart LR
+  A[App calls page or track] --> Q[Bounded in-memory queue]
+  Q -->|20 events or 5 seconds| W[POST /v1/collect/batch]
+  Q -->|pagehide| B[Best-effort sendBeacon]
+  W --> V[Worker validates project key and event data]
+  B --> V
+  V --> T[One database transaction]
+  T --> D[Duplicate event IDs are counted]
+  T --> S[Visitors, sessions, page views, events, DAU]
+```
+
+Batching reduces HTTP requests and request overhead; it does not discard accepted events or reduce the number of event rows stored. A successful batch is persisted transactionally. Retries reuse event IDs so the backend can count duplicate deliveries rather than recording a second event.
+
+The queue is in memory and is lost on reload or process termination. `sendBeacon` is best effort and has no response body; a browser accepting the beacon does not prove that the Worker committed the batch. `optOut()` stops collection and clears the queue; call `optIn()` only after consent. `close()` removes the timer and page-hide listener and flushes by default. Page paths are reduced to pathnames, dropping query strings and fragments. Do not send secrets, credentials, contact details, raw IPs, or form contents.
+
+See [VNTEZ Analytics](/docs/cloud/vntez-analytics) for the collection contract, IAM behavior, route list, and current implementation status.
+
+## Local JWT verification for APIs
+
+Use the server-only verifier for an API that should check access-token signatures locally instead of calling IAM for every request:
+
+> **Current IAM limitation:** the deployed VNTEZ issuer currently returns an empty JWKS and issues HS256 tokens. This verifier accepts RS256 only, so it cannot verify today's issued tokens until IAM publishes usable RS256 public keys (or you configure a trusted public JWKS snapshot for RS256 tokens). Do not copy IAM's HS256 signing secret into this verifier or an application service. The Analytics Worker currently delegates HS256 validation to IAM `/oauth/userinfo`.
+
+```ts
+import { createVntezJwtVerifier } from '@vntez/sdk/verify';
+
+const verifier = createVntezJwtVerifier({
+  issuer: 'https://vntez-iam.vercel.app',
+  audience: process.env.VNTEZ_CLIENT_ID!,
+  // Defaults to `${issuer}/.well-known/jwks.json`.
+  // jwks: JSON.parse(process.env.VNTEZ_IAM_JWKS!), // optional public JWKS snapshot
+});
+
+export async function handle(request: Request) {
+  const claims = await verifier.verifyRequest(request);
+  return Response.json({ userId: claims.sub, appId: claims.app_id });
+}
+```
+
+The verifier accepts RS256 only. It checks the signature, issuer, exact audience, `app_id === aud`, subject, issue time, not-before, and expiry. Remote JWKS are cached for five minutes by default; a fetch times out after three seconds by default (`jwksTimeoutMs`). A recent cached or configured public-key snapshot can continue verifying unexpired tokens during an IAM/JWKS outage. A cold instance without a snapshot still needs to fetch JWKS once. This validates token integrity and app audience; it does not fetch current roles or permissions. For sensitive operations, check current authorization through the appropriate server-side IAM contract.
+
+```mermaid
+sequenceDiagram
+  participant Client
+  participant IAM
+  participant API
+  participant Keys as Local JWKS cache
+  Client->>IAM: Login or refresh
+  IAM-->>Client: RS256 access token
+  Client->>API: Authorization: Bearer token
+  API->>Keys: Load cached or pinned public key
+  API->>API: Verify signature, issuer, audience, and expiry
+  Note over API,IAM: No IAM call is needed for each token verification
+```
+
+## RBAC helpers
+
+`hasPermission`, `hasAnyPermission`, `hasAllPermissions`, `hasRole`, `hasAnyRole`, and `isGlobalAdmin` are available from `@vntez/sdk` and `@vntez/sdk/server`. Permission helpers support `*`, `*:*`, resource wildcards such as `storage:*`, and action wildcards such as `*:read`. A client-side check is a UI convenience; repeat authorization on the server.
+
+## Low-level server OAuth API
+
+`@vntez/sdk/server` exports `createPkce`, `createAuthorizationUrl`, `exchangeCode`, `refreshToken`, `revokeToken`, `getUserInfo`, `normalizeUserInfo`, `createLogoutUrl`, `sealSession`, `unsealSession`, `parseCookies`, and `serializeCookie`.
+
+- Confidential server clients use `{ clientType: 'confidential', clientId, clientSecret, iamUrl }`.
+- Public clients use `{ clientType: 'public', clientId, iamUrl }` and omit `clientSecret`.
+- Never ship `clientSecret` or `sessionSecret` in a browser bundle.
