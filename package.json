@@ -27,6 +27,6 @@
     "packages/*"
   ],
   "dependencies": {
-    "@vntez/sdk": "file:../../lib/vntez-sdk"
+    "@vntez/sdk": "github:vntez-labs/vntez-sdk-ts#v0.3.1"
   }
 }

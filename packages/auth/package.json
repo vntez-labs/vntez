@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@vntez/sdk": "file:../../../../lib/vntez-sdk",
+    "@vntez/sdk": "github:vntez-labs/vntez-sdk-ts#v0.3.1",
     "zustand": "^5.0.3"
   },
   "peerDependencies": {
