@@ -39,6 +39,7 @@ Bảng điều khiển quản trị đám mây tập trung (Cloud Management Con
 - **`/audit-logs`**: Trang nhật ký kiểm toán hệ thống (dùng component `UnderConstructionView`).
 - **`/settings`**: Kiểm tra thông tin phiên làm việc, trạng thái token và nút đăng xuất.
 - **`/login` & `/api/auth/[...vntez]`**: Luồng xác thực VNTEZ IAM do `@vntez/sdk/next` quản lý. Đăng ký callback `/api/auth/callback` trong VNTEZ IAM.
+- **VNTEZ Analytics**: `AnalyticsRouteTracker` gửi `page_view` khi route Console đổi. Cấu hình `NEXT_PUBLIC_VNTEZ_ANALYTICS_KEY` bằng public project key của app Console; nếu để trống, tracker không khởi tạo.
 - **`app/error.tsx` & `app/not-found.tsx`**: Trang bắt lỗi ErrorBoundary và trang 404 tích hợp từ `@workspace/ui`.
 
 ---

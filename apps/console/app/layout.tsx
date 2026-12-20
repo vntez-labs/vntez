@@ -9,6 +9,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { TopProgressBar } from "@workspace/ui/components/top-progress-bar"
 import { Toaster } from "@workspace/ui/components/toaster"
 import { QueryProvider } from "@/components/query-provider"
+import { AnalyticsRouteTracker } from "@/components/analytics-route-tracker"
 
 const inter = Inter({
   subsets: ["latin", "vietnamese"],
@@ -100,7 +101,10 @@ export default function RootLayout({
           <QueryProvider>
             <TopProgressBar />
             <Toaster />
-            <AuthProvider profilePath="/api/profile">{children}</AuthProvider>
+            <AuthProvider profilePath="/api/profile">
+              <AnalyticsRouteTracker />
+              {children}
+            </AuthProvider>
           </QueryProvider>
         </ThemeProvider>
       </body>
