@@ -7,6 +7,7 @@ import {
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { source } from "@/lib/source";
+import { createDocsPageMetadata } from "@/lib/seo";
 import { getMDXComponents } from "@/mdx-components";
 
 export default async function Page({
@@ -44,8 +45,11 @@ export async function generateMetadata({
   const page = source.getPage(slug, lang);
   if (!page) notFound();
 
-  return {
+  const slugPath = slug?.length ? `/${slug.map(encodeURIComponent).join("/")}` : "";
+  return createDocsPageMetadata({
     title: page.data.title,
-    description: page.data.description,
-  };
+    description: page.data.description ?? "",
+    lang,
+    path: `/${lang}/docs${slugPath}`,
+  });
 }

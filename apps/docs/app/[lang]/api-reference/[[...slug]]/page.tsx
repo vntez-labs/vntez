@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Download } from "lucide-react";
+import type { Metadata } from "next";
 import {
   DocsBody,
   DocsDescription,
@@ -10,7 +11,57 @@ import { notFound } from "next/navigation";
 import { APIPage } from "@/components/api-reference/ApiPage";
 import { withLocale } from "@/lib/i18n";
 import { getApiSource, openapi } from "@/lib/openapi";
+import { createDocsPageMetadata } from "@/lib/seo";
 import { getApiProducts } from "@/lib/registry/products";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string; slug?: string[] }>;
+}): Promise<Metadata> {
+  const { lang: rawLang, slug } = await params;
+  const lang = rawLang === "vi" ? "vi" : "en";
+  const apiSource = await getApiSource();
+  const page = slug?.length ? apiSource.getPage(slug) : undefined;
+
+  if (page) {
+    const slugPath = slug!.map(encodeURIComponent).join("/");
+    return createDocsPageMetadata({
+      title: page.data.title,
+      description: page.data.description ?? "",
+      lang,
+      path: `/${lang}/api-reference/${slugPath}`,
+    });
+  }
+
+  const selectedService = slug?.length === 1 ? slug[0] : undefined;
+  const service = selectedService
+    ? getApiProducts().find((product) => product.openApi?.serviceId === selectedService)
+    : undefined;
+  if (selectedService && !service) notFound();
+
+  const title = service
+    ? `${service.name} API Reference`
+    : lang === "vi"
+      ? "Tài liệu API (OpenAPI)"
+      : "API Reference";
+  const description = service
+    ? lang === "vi"
+      ? `Đặc tả OpenAPI tương tác cho ${service.name}, gồm endpoint, schema và ví dụ request/response.`
+      : `Interactive OpenAPI reference for ${service.name}, with endpoints, schemas, and request/response examples.`
+    : lang === "vi"
+      ? "Đặc tả OpenAPI tương tác với schema, mã mẫu và trình thử request trực tiếp."
+      : "Interactive OpenAPI specifications with schemas, code examples, and a live request playground.";
+  const routePath = slug?.length ? `/${slug.map(encodeURIComponent).join("/")}` : "";
+
+  return createDocsPageMetadata({
+    title,
+    description,
+    lang,
+    path: `/${lang}/api-reference${routePath}`,
+    type: "website",
+  });
+}
 
 export default async function ApiReferencePage({
   params,

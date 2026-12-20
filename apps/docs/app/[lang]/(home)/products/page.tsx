@@ -1,6 +1,24 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { withLocale } from "@/lib/i18n";
+import { createDocsPageMetadata } from "@/lib/seo";
 import { getProductsByCategory } from "@/lib/registry/products";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang: rawLang } = await params;
+  const lang = rawLang === "vi" ? "vi" : "en";
+  const title = lang === "vi" ? "Tài liệu sản phẩm VNTEZ" : "VNTEZ Product Documentation";
+  const description =
+    lang === "vi"
+      ? "Hướng dẫn sử dụng, quy trình làm việc và thiết lập cho các ứng dụng VNTEZ."
+      : "User guides, workflows, and setup documentation for VNTEZ applications.";
+
+  return createDocsPageMetadata({ title, description, lang, path: `/${lang}/products` });
+}
 
 export default async function ProductsHubPage({
   params,

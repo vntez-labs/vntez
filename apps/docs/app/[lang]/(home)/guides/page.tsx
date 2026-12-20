@@ -1,5 +1,24 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { withLocale } from "@/lib/i18n";
+import { createDocsPageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang: rawLang } = await params;
+  const lang = rawLang === "vi" ? "vi" : "en";
+  const title =
+    lang === "vi" ? "Hướng dẫn tích hợp & kiến trúc" : "Integration Guides & Architecture";
+  const description =
+    lang === "vi"
+      ? "Hướng dẫn theo tác vụ cho OAuth 2.0, VNTEZ Cloud và kiến trúc hệ sinh thái."
+      : "Task-based guides for OAuth 2.0, VNTEZ Cloud, and ecosystem architecture.";
+
+  return createDocsPageMetadata({ title, description, lang, path: `/${lang}/guides` });
+}
 
 export default async function GuidesHubPage({
   params,
