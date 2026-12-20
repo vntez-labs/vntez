@@ -13,7 +13,7 @@
   "dependencies": {
     "@workspace/design-system": "workspace:*",
     "@workspace/langs": "workspace:*",
-    "@tabler/icons-react": "^3.50.0",
+    "@workspace/ui": "workspace:*",
     "fumadocs-core": "16.20.5",
     "fumadocs-mdx": "16.1.6",
     "fumadocs-openapi": "12.4.2",
