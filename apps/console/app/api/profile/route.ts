@@ -10,32 +10,32 @@ export async function GET() {
 
   try {
     const supabase = getSupabaseAdminClient();
-    const [authResult, rolesResult] = await Promise.all([
-      supabase.auth.admin.getUserById(session.user.sub),
-      supabase.from("iam_user_roles")
-        .select("role_id")
-        .eq("user_id", session.user.sub)
-        .is("app_id", null),
-    ]);
+    const rolesResult = await supabase.from("iam_user_roles")
+      .select("role_id")
+      .eq("user_id", session.user.sub)
+      .is("app_id", null);
     if (rolesResult.error) throw rolesResult.error;
 
     const roleIds = rolesResult.data.map((row) => row.role_id);
     const roles = roleIds.length > 0 ? roleIds : ["viewer"];
-    const permissionResult = roles.length
-      ? await supabase.from("iam_role_permissions").select("permission").in("role_id", roles)
-      : { data: [], error: null };
-    if (permissionResult.error) throw permissionResult.error;
+    let permissions = session.user.permissions || [];
+    if (roles.length > 0) {
+      const permissionResult = await supabase.from("iam_role_permissions")
+        .select("permission")
+        .in("role_id", roles);
+      if (permissionResult.error) {
+        console.error("Unable to load Console IAM permissions", permissionResult.error);
+      } else {
+        permissions = [...new Set(permissionResult.data.map((row) => row.permission))];
+      }
+    }
 
-    const metadata = authResult.data.user?.user_metadata || {};
     const user: VntezUser = {
       ...session.user,
-      name: metadata.full_name || metadata.name || session.user.name,
-      avatar: metadata.avatar_url || metadata.picture || session.user.avatar,
-      phone: authResult.data.user?.phone || session.user.phone,
       app_id: null,
       role: roles.includes("admin") ? "admin" : roles[0],
       roles,
-      permissions: [...new Set(permissionResult.data.map((row) => row.permission))],
+      permissions,
     };
 
     return NextResponse.json({ user });
