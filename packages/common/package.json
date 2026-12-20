@@ -5,6 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./date": "./src/date.ts"
+    "./date": "./src/date.ts",
+    "./env": "./src/env.ts",
+    "./public-config": "./src/public-config.ts"
   }
 }

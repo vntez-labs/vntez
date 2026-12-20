@@ -1,6 +1,7 @@
 import type { RoleDefinition } from "./types";
+import { PUBLIC_CONFIG } from "@workspace/common/public-config";
 
-export const IAM_API_URL = process.env.NEXT_PUBLIC_IAM_API_URL || "https://iam.hnamhocit.workers.dev";
+export const IAM_API_URL = PUBLIC_CONFIG.urls.iamApi;
 
 export const STANDARD_RESOURCES = [
   "apps",

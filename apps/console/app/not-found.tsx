@@ -1,16 +1,14 @@
 import { NotFoundView } from "@workspace/ui/components/not-found-view";
-
-const DOCS_URL =
-  process.env.NEXT_PUBLIC_DOCS_URL || "https://vntez-docs.vercel.app";
+import { PUBLIC_CONFIG } from "@workspace/common/public-config";
 
 export default function NotFound() {
   return (
     <NotFoundView
       appName="VNTEZ Console"
       homeHref="/"
-      docsHref={DOCS_URL}
+      docsHref={PUBLIC_CONFIG.urls.docs}
       consoleHref="/"
-      idHref="https://iam.vntez.cloud"
+      idHref={PUBLIC_CONFIG.urls.iamIssuer}
     />
   );
 }

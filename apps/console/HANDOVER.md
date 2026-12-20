@@ -8,6 +8,8 @@ Keep domain state and mutations in the related feature store/lib instead of movi
 
 Dashboard and reusable permission matrix modules are under `features/dashboard` and `features/permissions`. The shared shell is grouped below `components/console/{access,account,appearance,command,nav,page-header,shell,sidebar,status,tooltip}`. Providers, editors, and analytics live in matching `components/providers`, `components/editors`, and `components/analytics` folders. Route-specific feature UI stays colocated below `app/<feature>`; keep route entry files thin and move shared domain behavior into the matching `features/<feature>/{ui,model,data,server}` slice.
 
+Analytics setup is under `features/analytics`. It uses the Analytics Worker project/key management API through authenticated Console route handlers. The Worker scopes one project to the IAM application's `app_id`; its public project key is returned only once and the setup page builds a Next.js snippet with public `clientId`/project-key constants and modular `@vntez/sdk/app`, `/auth`, and `/analytics` imports. The snippet targets SDK 0.4.0 and is not usable from npm until that version is published.
+
 ## Shared code boundaries
 
 - Shared UI and tokens: `packages/ui` and `packages/design-system`.
@@ -21,13 +23,13 @@ Dashboard and reusable permission matrix modules are under `features/dashboard` 
 - Start: `bun run --cwd apps/console dev` (port 3001).
 - Check: `bun run --cwd apps/console typecheck`.
 - Build: `bun run --cwd apps/console build`.
-- Environment reference: `apps/console/.env.example`.
+- Environment reference: `apps/console/.env.example`; stable public endpoints and browser-safe Supabase settings are in `@workspace/common/public-config`.
 - Register the deployed `/api/auth/callback` route with IAM.
 - Root share preview: `app/opengraph-image.tsx`; keep its product copy aligned with the root metadata in `app/layout.tsx`. Console routes remain `noindex`.
 
 ## Runtime variables
 
-IAM client and session values, Supabase keys, encrypted metadata key, R2 credentials and upload worker URL, portal/docs links, optional analytics key, and Telebot API URL. See `apps/console/README.md` for details. The encryption key must be a base64-encoded 32-byte value.
+IAM client and session values, server-only `SUPABASE_SECRET_KEY`, encrypted metadata key, R2 credentials/bucket, and the optional per-deployment Analytics project key. Public URLs, Worker endpoints, and browser-safe Supabase config are in `@workspace/common/public-config`. `APP_METADATA_ENCRYPTION_KEY` is 32 bytes encoded as 64 hexadecimal characters. See `apps/console/README.md` for details.
 
 ## Constraints
 

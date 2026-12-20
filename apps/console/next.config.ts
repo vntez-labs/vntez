@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
+import { PUBLIC_CONFIG } from "@workspace/common/public-config";
 
-const PORTAL_URL =
-  process.env.NEXT_PUBLIC_PORTAL_URL ||
-  process.env.NEXT_PUBLIC_WEB_URL ||
-  "https://vntez.vercel.app";
+const PORTAL_URL = process.env.NODE_ENV === "development"
+  ? "http://localhost:3000"
+  : PUBLIC_CONFIG.urls.portal;
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@workspace/ui", "@workspace/auth"],

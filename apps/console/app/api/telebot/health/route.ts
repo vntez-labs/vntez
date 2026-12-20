@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
+import { PUBLIC_CONFIG } from "@workspace/common/public-config";
 import { verifyAdminSession } from "@/lib/admin-guard";
 
-const TELEBOT_API_URL =
-  process.env.NEXT_PUBLIC_TELEBOT_API_URL ||
-  "https://telebot.hnamhocit.workers.dev";
+const TELEBOT_API_URL = PUBLIC_CONFIG.urls.telebotApi;
 
 export async function GET() {
   const authCheck = await verifyAdminSession();

@@ -1,9 +1,10 @@
 import { create } from "zustand";
 import { api } from "@workspace/ui/lib/api-client";
 import { toast } from "@workspace/ui/components/toaster";
+import { PUBLIC_CONFIG } from "@workspace/common/public-config";
 import type { TelegramSubscriber, WorkerHealth } from "./types";
 
-const TELEBOT_API_URL = process.env.NEXT_PUBLIC_TELEBOT_API_URL || "https://telebot.hnamhocit.workers.dev";
+const TELEBOT_API_URL = PUBLIC_CONFIG.urls.telebotApi;
 const TELEBOT_HEALTH_ENDPOINT = `${TELEBOT_API_URL.replace(/\/+$/, "")}/health`;
 
 interface TelebotState {
