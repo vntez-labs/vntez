@@ -10,11 +10,11 @@ VNTEZ Analytics collects page views and custom events that your application expl
 <Mermaid
   caption="Collection and management use separate request paths"
   chart={`flowchart LR
-  App[Your application] -->|page / track| SDK[@vntez/sdk analytics]
-  SDK -->|bounded batch + public project key| Worker[Analytics Worker]
+  App["Your application"] -->|page / track| SDK["@vntez/sdk analytics"]
+  SDK -->|bounded batch + public project key| Worker["Analytics Worker"]
   Worker -->|validate key + ingest RPC| DB[(Supabase Analytics DB)]
-  Console[Server or Console] -->|IAM Bearer token| Worker
-  Worker -->|verify subject and app permissions| IAM[VNTEZ IAM userinfo]
+  Console["Server or Console"] -->|IAM Bearer token| Worker
+  Worker -->|verify subject and app permissions| IAM["VNTEZ IAM userinfo"]
   IAM -->|verified identity + permissions| Worker
 `}
 />

@@ -32,6 +32,33 @@ vntez.analytics.track('checkout_completed', { plan: 'pro' });
 
 Project key được thiết kế để dùng công khai. Không đưa Supabase secret hoặc IAM management token vào browser.
 
+## “Visitor” ở đây nghĩa là gì?
+
+SDK **không** đọc IAM user ID, băm account ID, fingerprint thiết bị hoặc kiểm tra người dùng đã đăng nhập chưa. SDK tạo UUID ngẫu nhiên cho mỗi Analytics project và lưu trong `localStorage` của origin trình duyệt hiện tại.
+
+<Mermaid
+  caption="SDK tạo visitor ID và session ID như thế nào"
+  chart={`flowchart TD
+  start["Khởi tạo Analytics module cho project"] --> visitorStored{"localStorage đọc được có visitor ID của project này?"}
+  visitorStored -->|Có| visitorReuse["Dùng lại UUID đã lưu"]
+  visitorStored -->|Không| visitorNew["Tạo UUID ngẫu nhiên và thử lưu"]
+  visitorReuse --> eventCall["App gọi page(path) hoặc track(name, properties)"]
+  visitorNew --> eventCall
+  eventCall --> sessionStored{"sessionStorage đọc được có session ID chưa idle đủ 30 phút?"}
+  sessionStored -->|Có| sessionReuse["Dùng lại và cập nhật thời điểm hoạt động"]
+  sessionStored -->|Không| sessionNew["Tạo UUID mới cho session của tab này"]
+  sessionReuse --> event["Tạo event kèm event ID, visitor ID, session ID"]
+  sessionNew --> event
+`}
+/>
+
+- **Visitor ID:** tạo bằng `crypto.randomUUID()` khi trình duyệt hỗ trợ, sau đó lưu trong `localStorage` với key riêng theo project key. ID sống qua reload trong cùng browser profile và origin. Xóa site data, đổi browser/profile hoặc origin sẽ tạo visitor khác. Đây là browser storage instance, không phải một người.
+- **Session ID:** lưu trong `sessionStorage` của tab hiện tại. Event dùng lại ID nếu hoạt động gần nhất chưa quá 30 phút; sau đó SDK tạo ID mới. Tab khác có session storage riêng.
+- **Storage bị chặn:** nếu không đọc/ghi được `localStorage`, module giữ visitor ID trong memory nên ID không sống qua reload. Nếu `sessionStorage` không dùng được, SDK tạo session ID mới cho từng event.
+- **Đã đăng nhập:** trạng thái đăng nhập không thay đổi việc thu thập. Browser chưa đăng nhập vẫn có thể gửi event. SDK không gắn event với `AuthUser.id`.
+
+Vì vậy, “unique visitors” nếu được tính sau này sẽ là số `visitor_id` khác nhau trong một khoảng thời gian. Số này gần đúng số browser profile, không phải số người đã xác minh hoặc IAM user. API Analytics chưa có route truy vấn con số đó.
+
 ## Cấu hình batch
 
 | Tùy chọn | Bắt buộc | Mặc định | Ý nghĩa |
@@ -66,3 +93,25 @@ Project key được thiết kế để dùng công khai. Không đưa Supabase 
 Batching giảm overhead HTTP; mỗi event được chấp nhận vẫn được lưu. Queue chỉ nằm trong memory nên mất khi reload hoặc process kết thúc. Khi `fetch` thất bại, SDK retry bằng event ID cũ để server loại bản ghi trùng. `pagehide` dùng `sendBeacon` best effort và không có xác nhận.
 
 Dùng `optOut()` khi người dùng rút consent; chỉ gọi lại `optIn()` sau khi có consent. Xem [payload và quy tắc riêng tư](/vi/docs/cloud/vntez-analytics/data-model).
+
+## Khi nào event không được ghi
+
+| Tình huống | SDK xử lý | Kết quả |
+|---|---|---|
+| Đã gọi `optOut()` | Dừng thu thập và xóa queue trong memory. Lời gọi trả `null` cho đến `optIn()`. | Không gửi event. |
+| Tên event sai hoặc `properties` không phải object | `track()` ném lỗi trước khi enqueue. Tên phải bắt đầu bằng chữ cái; tối đa 100 chữ cái, số, `_`, `.`, `:` hoặc `-`. | Sửa lời gọi; SDK không retry. |
+| Event quá lớn hoặc queue đã chạm `maxQueueSize` | `track()` / `page()` trả `null`; event không vào queue. | Giảm properties hoặc lưu lượng gửi. |
+| Mất mạng hoặc Worker trả bất kỳ status không phải 2xx | Giữ batch trong memory và retry với cùng event ID. Bắt đầu sau 1 giây, tăng gấp đôi đến 30 giây; không giới hạn số lần retry. | Lỗi 4xx vĩnh viễn như key bị thu hồi cũng tiếp tục retry tới khi đóng trang, xóa queue hoặc gửi thành công. |
+| Reload trước khi `fetch` thành công | Queue mất vì không được lưu bền. | Event đang chờ có thể mất. |
+| `pagehide` xảy ra | Thử `sendBeacon`; nếu browser nhận request, SDK xóa batch mà không có xác nhận. | Best effort; database có thể chưa ghi xong. |
+
+## Ví dụ event thực tế
+
+```ts
+vntez.analytics.page('/pricing');
+vntez.analytics.track('checkout_started', { plan: 'pro' });
+vntez.analytics.track('checkout_completed', { plan: 'pro' });
+vntez.analytics.track('report_exported', { format: 'csv' });
+```
+
+Lời gọi đầu tạo `page_view`; các lời gọi sau chỉ ghi các hành động có tên. Sau này có thể dùng event này để làm báo cáo lượt xem, tỷ lệ hoàn tất checkout hoặc mức dùng tính năng. API báo cáo/truy vấn đó chưa được triển khai; SDK cũng không tự ghi click, form hay lỗi.

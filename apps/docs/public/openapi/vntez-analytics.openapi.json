@@ -310,12 +310,20 @@
         "required": ["id", "visitor_id", "session_id", "event_name", "occurred_at", "sequence", "path", "properties"],
         "properties": {
           "id": { "type": "string", "format": "uuid", "description": "Stable event ID used to deduplicate retries." },
-          "visitor_id": { "type": "string", "format": "uuid" },
-          "session_id": { "type": "string", "format": "uuid" },
+          "visitor_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "SDK-generated random UUID stored in localStorage per project and site origin. It is not an authenticated user ID."
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "SDK-generated random UUID stored for the current tab session and reused until 30 minutes of inactivity."
+          },
           "event_name": { "type": "string" },
           "occurred_at": { "type": "string", "format": "date-time" },
           "sequence": { "type": "integer" },
-          "path": { "type": "string", "description": "Path only; the Worker strips query strings and fragments." },
+          "path": { "type": ["string", "null"], "description": "Path only when available; the Worker strips query strings and fragments." },
           "properties": { "type": "object", "additionalProperties": true, "description": "Custom properties, at most 8 KiB per event. Do not include personal or secret values." }
         }
       },

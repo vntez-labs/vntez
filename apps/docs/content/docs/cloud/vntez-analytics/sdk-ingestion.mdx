@@ -32,6 +32,33 @@ vntez.analytics.track('checkout_completed', { plan: 'pro' });
 
 The project key is designed to be public. Never put a Supabase secret or IAM management token in browser code.
 
+## What does “visitor” mean here?
+
+The SDK does **not** read an IAM user ID, hash an account ID, fingerprint a device, or check whether someone is signed in. It creates a random UUID for each Analytics project and stores it in the current browser origin's `localStorage`.
+
+<Mermaid
+  caption="How this SDK assigns visitor and session IDs"
+  chart={`flowchart TD
+  start["Create Analytics module for a project"] --> visitorStored{"Readable localStorage has this project's visitor ID?"}
+  visitorStored -->|Yes| visitorReuse["Reuse the stored random UUID"]
+  visitorStored -->|No| visitorNew["Create a random UUID and try to save it"]
+  visitorReuse --> eventCall["App calls page(path) or track(name, properties)"]
+  visitorNew --> eventCall
+  eventCall --> sessionStored{"Readable sessionStorage has a session ID less than 30 minutes idle?"}
+  sessionStored -->|Yes| sessionReuse["Reuse it and refresh its last-activity time"]
+  sessionStored -->|No| sessionNew["Create a new random UUID for this tab session"]
+  sessionReuse --> event["Create event with event, visitor, and session IDs"]
+  sessionNew --> event
+`}
+/>
+
+- **Visitor ID:** generated with `crypto.randomUUID()` when available, then kept in `localStorage` under a key scoped to the project key. It survives reloads in that browser profile and origin. Clearing site data, using another browser/profile, or another origin creates a different visitor. It identifies a browser storage instance, not a person.
+- **Session ID:** stored in `sessionStorage` for the current tab. An event reuses it while the last activity was less than 30 minutes ago; after that it creates a new one. Another tab has its own session storage.
+- **Storage blocked:** if `localStorage` cannot be read or written, the module uses an in-memory visitor ID, so it will not survive reload. If `sessionStorage` is unavailable, the SDK falls back to a new session ID for each event.
+- **Signed-in users:** login state does not change collection. A signed-out browser can send events too. This SDK does not join events to `AuthUser.id`.
+
+So a future “unique visitors” count would mean distinct `visitor_id` values in a selected period. That approximates browser profiles; it does not count verified human or IAM users. The Analytics API does not yet expose a route to query that count.
+
 ## Batch settings
 
 | Option | Required | Default | Meaning |
@@ -66,3 +93,25 @@ Keep `flushAt` and `maxBatchBytes` within the Worker's configured `MAX_BATCH_EVE
 Batching reduces HTTP request overhead; every accepted event is still stored. The queue is only in memory and is lost on reload or process exit. Failed `fetch` requests retry with the same event IDs so the server can deduplicate them. `pagehide` uses best-effort `sendBeacon`, which has no acknowledgement.
 
 Use `optOut()` when a user withdraws consent, and call `optIn()` only after consent is available. See [the event contract and privacy rules](/docs/cloud/vntez-analytics/data-model).
+
+## When an event is not recorded
+
+| Case | SDK behavior | What it means |
+|---|---|---|
+| `optOut()` was called | Stops collection and discards the in-memory queue. Calls return `null` until `optIn()`. | No event is sent. |
+| Invalid event name or non-object `properties` | `track()` throws before enqueueing. Names must start with a letter and contain at most 100 letters, digits, `_`, `.`, `:`, or `-`. | Fix the call; it will not retry. |
+| Event is too large or queue has reached `maxQueueSize` | `track()` / `page()` returns `null`; the item is not queued. | The application should avoid oversized properties or reduce traffic. |
+| Network failure or any non-2xx Worker response | Keeps the batch in memory and retries with the same event IDs. Delay starts at 1 second, doubles up to 30 seconds, and has no retry-count limit. | A permanent 4xx such as a revoked key also keeps retrying until the page closes, queue is discarded, or delivery succeeds. |
+| Page reloads before a successful `fetch` | The queue is lost because it is not persisted. | Pending events can be lost. |
+| `pagehide` fires | Tries `sendBeacon`; if the browser accepts it, the SDK removes that batch without an acknowledgement. | Delivery is best effort; the database may not have committed it. |
+
+## Practical event examples
+
+```ts
+vntez.analytics.page('/pricing');
+vntez.analytics.track('checkout_started', { plan: 'pro' });
+vntez.analytics.track('checkout_completed', { plan: 'pro' });
+vntez.analytics.track('report_exported', { format: 'csv' });
+```
+
+The first call creates a `page_view`; the others record only the named actions. These events can later support visit counts, checkout conversion, or feature adoption reports. Those report/query APIs are not implemented yet, and the SDK does not capture clicks, forms, or errors automatically.

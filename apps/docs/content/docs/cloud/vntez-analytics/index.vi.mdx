@@ -10,11 +10,11 @@ VNTEZ Analytics nhận page view và event tùy chỉnh do ứng dụng chủ đ
 <Mermaid
   caption="Đường thu thập và đường quản lý tách biệt"
   chart={`flowchart LR
-  App[Ứng dụng] -->|page / track| SDK[@vntez/sdk analytics]
-  SDK -->|batch giới hạn + public project key| Worker[Analytics Worker]
+  App["Ứng dụng"] -->|page / track| SDK["@vntez/sdk analytics"]
+  SDK -->|batch giới hạn + public project key| Worker["Analytics Worker"]
   Worker -->|kiểm tra key + gọi RPC ingest| DB[(Supabase Analytics DB)]
-  Console[Server hoặc Console] -->|IAM Bearer token| Worker
-  Worker -->|xác minh subject và quyền app| IAM[VNTEZ IAM userinfo]
+  Console["Server hoặc Console"] -->|IAM Bearer token| Worker
+  Worker -->|xác minh subject và quyền app| IAM["VNTEZ IAM userinfo"]
   IAM -->|identity và quyền đã xác minh| Worker
 `}
 />

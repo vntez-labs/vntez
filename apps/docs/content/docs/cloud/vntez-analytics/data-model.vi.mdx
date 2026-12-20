@@ -12,14 +12,54 @@ Browser gửi event record. Transaction ingest cũng cập nhật các dữ li�
 | Bản ghi | Được tạo như thế nào | Ý nghĩa |
 |---|---|---|
 | Event | Mỗi item được chấp nhận trong `events[]` | Tên hành động, thời điểm, path và properties do app gửi. `id` giúp loại retry trùng. |
-| Visitor | `visitor_id` trong event | Gom các event mang cùng SDK visitor identifier. |
-| Session | `session_id` trong event | Gom các event mang cùng SDK session identifier. |
+| Visitor | `visitor_id` trong event | ID browser ngẫu nhiên theo project, lưu trong `localStorage`; xem [cách SDK gán ID](/vi/docs/cloud/vntez-analytics/sdk-ingestion#visitor-o-day-nghia-la-gi). |
+| Session | `session_id` trong event | ID ngẫu nhiên trong `sessionStorage` của tab hiện tại, dùng lại đến khi idle 30 phút. |
 | Page view | Event do `page(path)` gửi | Lượt truy cập một path. Query string và fragment bị bỏ trước khi lưu. |
-| Daily active user | Tính trong lúc ingest event | Tổng hợp hoạt động theo ngày. API contract hiện có chưa ghi rõ field dùng để tính. |
+| Daily active user | Tính trong lúc ingest event | Có ghi dữ liệu hoạt động theo ngày. API contract hiện có chưa định nghĩa quy tắc identity hoặc cách cắt ngày. |
 | Project | Tạo qua route quản lý | Cấu hình thuộc app, gồm tên/timezone và trạng thái collection. |
 | Public key metadata | Tạo/thu hồi qua route key | Prefix/hash và metadata quản lý; chỉ lần tạo mới trả key đầy đủ. |
 
 Các dữ liệu này được ghi cùng transaction với batch event. API hiện **chưa có route đọc/truy vấn event, visitor, session, page view hay số liệu theo ngày**. Dashboard Analytics cũng chưa có.
+
+## Use case thực tế
+
+| Câu hỏi | App gửi gì | Có thể đếm như thế nào |
+|---|---|---|
+| Người dùng xem trang nào? | `page('/pricing')` | Đếm event `page_view` theo `path`. API truy vấn chưa có. |
+| Người dùng rời checkout ở bước nào? | `checkout_started`, rồi `checkout_completed` | So sánh event hoặc visitor duy nhất giữa hai tên event. API funnel chưa có. |
+| Một tính năng có được dùng không? | `report_exported` kèm `{ "format": "csv" }` | Đếm event theo properties an toàn như format. API report chưa có. |
+| Có bao nhiêu visitor quay lại? | SDK gửi cùng `visitor_id` cho project trong cùng browser storage profile. | Đếm `visitor_id` khác nhau qua các mốc thời gian. Đây là hành vi ở cấp browser, không phải người đã xác minh. API truy vấn chưa có. |
+
+SDK không tự phát hiện các tương tác trên. App phải gọi `page()` hoặc `track()` tại chỗ hành động xảy ra. SDK cũng không tự thu lỗi, click hay field form.
+
+## Visitor không đồng nghĩa với user đã đăng nhập
+
+Visitor ID của SDK là UUID ngẫu nhiên nằm trong `localStorage`, theo Analytics project và origin của website. Nó **không phải** `AuthUser.id` và không được tạo bằng SHA-256. Một người dùng nhiều browser/profile/origin có thể có nhiều visitor ID; nhiều người dùng chung một browser profile có thể dùng cùng ID.
+
+Luồng trong ảnh—khôi phục/đăng nhập, yêu cầu user đã xác thực, tạo ID từ `AuthUser.id`, kiểm tra marker theo ngày Việt Nam rồi ghi `analytics_users/{id}` vào Firestore—là thiết kế **hoạt động hằng ngày theo user đã đăng nhập** riêng cho một app. SDK hiện tại không làm vậy: không kiểm tra trạng thái login, không ghi Firestore và không cam kết mỗi user chỉ ghi database một lần mỗi ngày.
+
+Sơ đồ dưới đây mô tả pattern Firestore riêng đó bằng nhãn tiếng Việt. Đây chỉ là ví dụ, không phải đường dữ liệu của Analytics hiện tại.
+
+<Mermaid
+  caption="Ví dụ: mỗi user đã đăng nhập chỉ ghi hoạt động một lần mỗi ngày"
+  chart={`flowchart TD
+  start["Khôi phục phiên hoặc đăng nhập"] --> authenticated{"Đã xác thực?"}
+  authenticated -->|Không| skipTrack["Bỏ qua tracking user đã đăng nhập"]
+  authenticated -->|Có| authId["Lấy AuthUser.id ổn định"]
+  authId --> hashId["Tạo ID giả danh bằng SHA-256"]
+  hashId --> day["Tính ngày hiện tại theo Asia/Ho_Chi_Minh"]
+  day --> marked{"Đã ghi hôm nay trong memory hoặc localStorage?"}
+  marked -->|Có| skipWrite["Bỏ qua ghi Firestore"]
+  marked -->|Không| write["Ghi analytics_users/{id} với lastActiveAt server timestamp"]
+  write --> committed{"Firestore commit thành công?"}
+  committed -->|Có| cacheMarker["Lưu marker theo user và ngày"]
+  committed -->|Không| retryLater["Không lưu marker; thử lại lần sau"]
+`}
+/>
+
+Contract ingest nói Worker ghi record daily active user, nhưng repo này không có source Worker. Chưa thể xác nhận identity key, timezone cắt ngày và quy tắc loại trùng chính xác. Project có cấu hình IANA timezone, nhưng contract hiện có không nói timezone này có điều khiển daily aggregate hay không. Không nên hiểu DAU đã ghi là metric user đã đăng nhập trong ảnh khi chưa kiểm tra Worker.
+
+Nếu app triển khai riêng luồng trong ảnh, SHA-256 thuần của account ID ổn định vẫn là định danh giả danh có thể liên kết, không phải dữ liệu ẩn danh. Kiểm tra login/ngày và chỉ lưu marker sau khi Firestore commit thuộc implementation riêng của app, không phải SDK Analytics VNTEZ.
 
 ## Payload event
 
