@@ -1,0 +1,53 @@
+---
+title: Cấu hình Worker và hành vi IAM
+description: Binding Cloudflare cần có, quyền theo app, ranh giới xác minh token và trạng thái production hiện tại.
+---
+
+## Quyền project
+
+Route quản lý project cần `Authorization: Bearer <VNTEZ access token>` và quyền theo ứng dụng:
+
+| Quyền | Route |
+|---|---|
+| `analytics:read` | Đọc project của app hiện tại và metadata public key. |
+| `analytics:write` | Tạo/sửa project, tắt collection, tạo hoặc thu hồi key. |
+
+Worker giới hạn truy vấn theo `app_id` trong token đã xác minh. Request không thể gửi app ID để chọn tenant khác. Mỗi IAM application chỉ có một project. Database lưu SHA-256 hash và prefix ngắn của public key; key đầy đủ chỉ trả về tại thời điểm tạo.
+
+## Phụ thuộc IAM
+
+- Ingest event chỉ cần public project key còn hiệu lực và không gọi IAM.
+- IAM issuer production hiện công bố JWKS rỗng và phát hành token HS256. Analytics không giữ signing secret của IAM, vì vậy gọi IAM `/oauth/userinfo?app_id=...` để kiểm tra token quản lý và lấy subject cùng quyền theo app.
+- Worker cache kết quả xác minh trong từng isolate tối đa 60 giây và không vượt quá hạn token. Cache miss cần IAM. Nếu IAM ngừng hoạt động, route quản lý fail closed với `503`; token bị IAM từ chối nhận `401`.
+- Có thể thêm xác minh RS256 cục bộ nếu IAM công bố JWKS public hợp lệ. Khi cache quyền trống, vẫn cần IAM userinfo để kiểm tra permission hiện hành. JWKS snapshot chỉ chứa public key.
+- Đăng nhập và refresh token luôn cần IAM. Xác minh chữ ký không thể tự cấp token hoặc xác định quyền hiện tại.
+
+## Binding Cloudflare Worker
+
+| Binding | Loại | Tác dụng |
+|---|---|---|
+| `SUPABASE_URL` | Text | REST endpoint của Supabase project. |
+| `SUPABASE_SECRET_KEY` | Secret | Supabase key chỉ dành cho server. Không đưa vào browser. |
+| `VNTEZ_IAM_ISSUER` | Text | JWT issuer được chấp nhận. |
+| `VNTEZ_IAM_JWKS_URL` | Text | Public JWKS URL tùy chọn; mặc định `<issuer>/.well-known/jwks.json`. |
+| `VNTEZ_IAM_JWKS` | Text | JSON snapshot public JWKS tùy chọn; không chứa signing secret. |
+| `MAX_BATCH_EVENTS` | Text | Giới hạn tùy chọn từ 1 đến 100; mặc định 50. |
+| `MAX_BATCH_BYTES` | Text | Giới hạn tùy chọn từ 1.024 đến 96.000 byte; mặc định 48.000. |
+
+Production database đã áp dụng migration bổ sung `supabase/migrations/20261217000100_ingest_event_batch.sql`. `/ready` kiểm tra kết nối bảng, không gọi thử RPC.
+
+## Kiểm tra production hiện tại
+
+Worker được deploy tại `https://analytics.hnamhocit.workers.dev`. Response production hiện tại:
+
+```json
+GET /health
+{"status":"ok","service":"analytics"}
+```
+
+```json
+GET /ready
+{"status":"ready","database":"connected"}
+```
+
+Batch sai định dạng bị từ chối trước khi ghi; token quản lý không hợp lệ bị IAM từ chối. Chưa xác minh end-to-end việc ingest thành công bằng public key hợp lệ và quản lý project/key bằng token có quyền.

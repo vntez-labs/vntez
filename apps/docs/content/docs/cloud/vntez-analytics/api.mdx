@@ -1,0 +1,64 @@
+---
+title: API routes and responses
+description: Implemented Analytics routes, access rules, request requirements, and the success response shapes verified from the current contract.
+---
+
+The complete route list is available in the [interactive OpenAPI Reference](/api-reference/vntez-analytics). The Worker origin is `https://analytics.hnamhocit.workers.dev`.
+
+## Public routes
+
+| Method | Path | Request | Successful response |
+|---|---|---|---|
+| `GET` | `/health` | No auth | `200` — `{"status":"ok","service":"analytics"}`. Worker liveness only. |
+| `GET` | `/ready` | No auth | `200` — `{"status":"ready","database":"connected"}`. Checks bindings and a read from `projects`; does not probe the ingest RPC. |
+| `POST` | `/v1/collect/batch` | JSON body with a public `project_key` and an `events` array | `202` — `{"accepted":1,"duplicates":0,"request_id":"<uuid>"}`. Counts are for this request. |
+
+### Collection request example
+
+```bash
+curl -X POST https://analytics.hnamhocit.workers.dev/v1/collect/batch \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "project_key": "vntez_pk_0123abcd.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "events": [{
+      "id": "8c9a20ea-12c1-4ad2-a6f4-67cf64e56f67",
+      "visitor_id": "ca8c8d47-cae8-49e6-9bcb-d50bc90d6a02",
+      "session_id": "a9c8935c-29f4-4e88-a5f8-2844b915ba56",
+      "event_name": "page_view",
+      "occurred_at": "2026-12-17T03:00:00.000Z",
+      "sequence": 1,
+      "path": "/pricing",
+      "properties": { "source": "navigation" }
+    }]
+  }'
+```
+
+The Worker validates the key, UUIDs, event name, timestamp, path, and properties, then calls `ingest_event_batch`. A repeated event `id` is counted in `duplicates`. Event data is committed before `202` is returned.
+
+## Project and key management
+
+All management routes require `Authorization: Bearer <VNTEZ access token>`. The verified token determines the app scope; a request cannot choose another app's tenant. Assign these app-scoped IAM permissions:
+
+| Permission | Access |
+|---|---|
+| `analytics:read` | Read the current app's project and key metadata. |
+| `analytics:write` | Create or update a project, disable collection, create a key, or revoke one. |
+
+| Method | Path | Effect |
+|---|---|---|
+| `GET` | `/v1/projects` | Return the current app's project if it exists. |
+| `POST` | `/v1/projects` | Create the one allowed project for the app. |
+| `GET` | `/v1/projects/:projectId` | Read a project owned by the verified app. |
+| `PATCH` | `/v1/projects/:projectId` | Update the project name and/or IANA timezone. |
+| `DELETE` | `/v1/projects/:projectId` | Disable collection; existing records remain. |
+| `GET` | `/v1/projects/:projectId/keys` | List key metadata. Key values are not returned. |
+| `POST` | `/v1/projects/:projectId/keys` | Create a public collection key. Full value is returned once. |
+| `DELETE` | `/v1/projects/:projectId/keys/:keyId` | Revoke a public key. |
+
+The project/key management response field names and exact request bodies are not defined in the source contract available to this docs app. They are marked as unspecified in OpenAPI instead of showing guessed JSON. The full successful response schema for `POST /v1/collect/batch` is documented above.
+
+## Errors and unavailable APIs
+
+Ingestion validation failures use `400`, `413`, or `422`; database/ingestion failures use sanitized `503` responses. Management token rejection is `401`; a token without the required permission is `403`. A cold IAM permission-cache miss can also fail with `503` when IAM is unavailable.
+
+There are no implemented routes to query event rows, visitors, sessions, page views, daily active users, or reports. Analytics overview, realtime, funnels, retention, performance, and error-query routes are not part of the current API.

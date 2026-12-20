@@ -1,0 +1,53 @@
+---
+title: Worker setup and IAM behavior
+description: Required Cloudflare bindings, app-scoped permissions, token validation boundaries, and current production checks.
+---
+
+## Project permissions
+
+Project management routes require `Authorization: Bearer <VNTEZ access token>` and an application-scoped permission:
+
+| Permission | Routes |
+|---|---|
+| `analytics:read` | Read the current app project and public-key metadata. |
+| `analytics:write` | Create/update a project, disable collection, create a key, or revoke a key. |
+
+The Worker scopes project queries to the verified token's `app_id`. It does not accept an app ID in the body to select another tenant. One project is allowed per IAM application. The database stores the SHA-256 hash and short prefix of a public key; the complete key is returned only when it is created.
+
+## IAM dependency
+
+- Event ingestion uses a valid active public project key and does not call IAM.
+- The current production IAM issuer publishes an empty JWKS and issues HS256 tokens. Analytics does not have IAM's signing secret, so it asks IAM `/oauth/userinfo?app_id=...` to verify management tokens and return the subject plus app permissions.
+- The Worker caches verified results per isolate for up to 60 seconds, never beyond token expiry. A cold cache miss needs IAM. If IAM is down, management fails closed with `503`; a token IAM rejects gets `401`.
+- Local RS256 verification can be added if IAM publishes usable public JWKS. Permission checks still need a current IAM userinfo response on a cold permission-cache miss. A JWKS snapshot contains public keys only.
+- Login and token refresh always depend on IAM. Signature verification cannot mint tokens or determine current permissions.
+
+## Cloudflare Worker bindings
+
+| Binding | Kind | Purpose |
+|---|---|---|
+| `SUPABASE_URL` | Text | Supabase project REST endpoint. |
+| `SUPABASE_SECRET_KEY` | Secret | Server-only Supabase key. Never expose it to browser code. |
+| `VNTEZ_IAM_ISSUER` | Text | Expected JWT issuer. |
+| `VNTEZ_IAM_JWKS_URL` | Text | Optional public JWKS URL; defaults to `<issuer>/.well-known/jwks.json`. |
+| `VNTEZ_IAM_JWKS` | Text | Optional JSON snapshot of public JWKS keys. It contains no signing secret. |
+| `MAX_BATCH_EVENTS` | Text | Optional limit from 1 to 100; default 50. |
+| `MAX_BATCH_BYTES` | Text | Optional limit from 1,024 to 96,000 bytes; default 48,000. |
+
+The production database has the additive migration `supabase/migrations/20261217000100_ingest_event_batch.sql`. `/ready` checks database table connectivity, not the RPC itself.
+
+## Current production checks
+
+The Worker is deployed at `https://analytics.hnamhocit.workers.dev`. The current production responses are:
+
+```json
+GET /health
+{"status":"ok","service":"analytics"}
+```
+
+```json
+GET /ready
+{"status":"ready","database":"connected"}
+```
+
+Malformed event batches are rejected before writes, and invalid management tokens are rejected by IAM. Successful collection with a valid public key and successful project/key management with an authorized token have not yet been verified end to end.

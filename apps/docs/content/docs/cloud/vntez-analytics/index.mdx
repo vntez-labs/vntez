@@ -1,147 +1,36 @@
 ---
 title: VNTEZ Analytics
-description: Analytics Worker setup, project permissions, event privacy, batch ingestion, and implemented API routes.
+description: What Analytics collects today, how the Worker is separated from IAM, and where to find the SDK and API contracts.
 ---
 
-VNTEZ Analytics is a separate Hono service running on Cloudflare Workers. The browser SDK sends only explicitly selected events using a public project key. The Worker validates and batches writes into Supabase; IAM is used to manage a project, but is not called for every collected event.
+VNTEZ Analytics collects page views and custom events that your application explicitly sends through `@vntez/sdk`. It does not record every click or form automatically. A public project key lets the browser submit events; it does not let the browser read analytics data or manage the project.
 
-## Service boundaries and IAM availability
+## What is running
 
-```mermaid
-flowchart LR
-  Browser[Your application] -->|page or track| SDK[@vntez/sdk analytics module]
-  SDK -->|bounded POST batch, public project key| Worker[Analytics Cloudflare Worker]
-  Worker -->|hash key, check project, call RPC| DB[(Supabase Analytics DB)]
-  Console[Your server or console] -->|Bearer access token| Worker
-  Worker -->|current HS256 token validation| IAM[VNTEZ IAM userinfo]
-  IAM -->|verified subject and app permissions| Worker
-  Worker -->|management CRUD| DB
-```
+<Mermaid
+  caption="Collection and management use separate request paths"
+  chart={`flowchart LR
+  App[Your application] -->|page / track| SDK[@vntez/sdk analytics]
+  SDK -->|bounded batch + public project key| Worker[Analytics Worker]
+  Worker -->|validate key + ingest RPC| DB[(Supabase Analytics DB)]
+  Console[Server or Console] -->|IAM Bearer token| Worker
+  Worker -->|verify subject and app permissions| IAM[VNTEZ IAM userinfo]
+  IAM -->|verified identity + permissions| Worker
+`}
+/>
 
-### What happens when IAM is unavailable?
+- **Collection:** the SDK sends a bounded `POST /v1/collect/batch`. The Worker validates the public key and event payload, then commits the batch through a Supabase RPC. It does not call IAM.
+- **Management:** project and key routes require a VNTEZ IAM access token and `analytics:read` or `analytics:write`. With the current HS256 issuer, a cold token-cache miss requires an IAM userinfo call.
+- **Storage:** accepted events are stored, and the ingestion transaction also records visitor, session, page-view, and daily-active-user data.
 
-- **Browser event collection:** it does not call IAM. A valid, active public project key is enough to collect events, so IAM downtime does not stop ingestion.
-- **Current production token validation:** the configured IAM issuer currently publishes an empty JWKS and issues HS256 tokens. Analytics does not have IAM's signing secret, so it sends management tokens to IAM `/oauth/userinfo?app_id=...`; IAM validates the signature and returns the verified subject and app-scoped permissions. The Worker caches that result in each isolate for up to 60 seconds and never past token expiry. A cold cache miss needs IAM; if IAM is unavailable, the Worker fails closed with `503`. An IAM-rejected token returns `401`.
-- **Future RS256 support:** when IAM publishes usable public JWKS, the Worker can validate RS256 signatures locally from a cached or configured public JWKS. Permission checks still need a current IAM userinfo response on a cold permission-cache miss. A configured public key snapshot does not contain a signing secret.
-- **Login and token refresh:** these depend on IAM. Local signature verification cannot mint tokens or discover current user permissions.
+## Current scope
 
-Event ingestion is independent of IAM. Management authorization currently depends on IAM for a token cache miss; the per-isolate cache only reduces repeat calls for a short time.
+The service currently supports event ingestion, one project per IAM application, project settings, and public-key lifecycle. It does not expose APIs to query events or the derived records. Overview, realtime, pages, funnels, retention, performance, error queries, and dashboards are not implemented. Sending events therefore does not mean a dashboard is available.
 
-## Configure a project
+## Continue
 
-Project management routes require `Authorization: Bearer <VNTEZ access token>` and the following application-scoped IAM permissions:
-
-| Permission | Routes |
-|---|---|
-| `analytics:read` | Read the current app project and its public keys. |
-| `analytics:write` | Create or update a project, disable collection, create a public key, or revoke a key. |
-
-Add these permission strings to the appropriate IAM role for the registered application. The Worker scopes each project query to the verified token's `app_id`; it does not accept an app ID from a request body to select another tenant.
-
-One project is allowed per IAM application. The API returns a public project key only when creating the key. The database stores its SHA-256 hash and short prefix; copy the complete key into the app's environment/configuration at creation time. It is safe to expose this **public collection key** to a browser. It cannot read analytics, list users, or manage keys. Revoke it if it is exposed where it should not be used.
-
-## Use the SDK
-
-The `v0.3.1` SDK release includes the `Vntez` root and Analytics module. Install that built GitHub tag with `bun add github:vntez-labs/vntez-sdk-ts#v0.3.1`; the npm registry still serves the older `0.2.0` package.
-
-```ts
-import { Vntez } from '@vntez/sdk';
-
-export const vntez = new Vntez({
-  analytics: {
-    endpoint: 'https://analytics.example.com',
-    projectKey: process.env.NEXT_PUBLIC_VNTEZ_ANALYTICS_KEY!,
-  },
-});
-
-// Call this from a client-side route-change hook.
-vntez.analytics.page('/pricing');
-
-// Call only for product events your application intends to measure.
-vntez.analytics.track('checkout_completed', { plan: 'pro' });
-```
-
-The SDK sends a batch at 20 queued events or every 5 seconds by default. It caps the queue at 500 events and the request body at 48,000 UTF-8 bytes. `flushAt`, `flushIntervalMs`, `maxQueueSize`, and `maxBatchBytes` can be changed in the `analytics` config. The Worker independently enforces limits; defaults are 50 events and 48,000 bytes per request.
-
-```mermaid
-sequenceDiagram
-  participant App as App code
-  participant SDK as SDK memory queue
-  participant Worker
-  participant DB as Supabase transaction
-  App->>SDK: page('/pricing') / track(name, properties)
-  Note over SDK: No click or form autocapture
-  SDK->>SDK: Wait for threshold or interval
-  SDK->>Worker: POST /v1/collect/batch
-  Worker->>Worker: Validate IDs, event time, properties and public key
-  Worker->>DB: ingest_event_batch(project_id, events)
-  DB->>DB: Insert visitor/session/page view/event/DAU atomically
-  DB-->>Worker: accepted_count, duplicate_count
-  Worker-->>SDK: 202 accepted, duplicates
-```
-
-Batching reduces network requests and request overhead. Every accepted event is still stored as an event record. Repeated event IDs are counted as duplicates so retries do not create another event. Failed browser `fetch` requests retry with the same IDs; `pagehide` uses best-effort `sendBeacon`, which has no acknowledgement. The SDK queue is in memory and is not restored after a reload.
-
-## Event contract
-
-`POST /v1/collect/batch` requires `Content-Type: application/json`:
-
-```json
-{
-  "project_key": "vntez_pk_0123abcd.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
-  "events": [
-    {
-      "id": "8c9a20ea-12c1-4ad2-a6f4-67cf64e56f67",
-      "visitor_id": "ca8c8d47-cae8-49e6-9bcb-d50bc90d6a02",
-      "session_id": "a9c8935c-29f4-4e88-a5f8-2844b915ba56",
-      "event_name": "page_view",
-      "occurred_at": "2026-12-17T03:00:00.000Z",
-      "sequence": 1,
-      "path": "/pricing",
-      "properties": { "source": "navigation" }
-    }
-  ]
-}
-```
-
-The Worker bounds the JSON body and event count, checks UUIDs/event names/timestamps, limits each `properties` object to 8 KiB, strips query strings and fragments from paths, and rejects property keys that look like passwords, secrets, tokens, cookies, authorization values, email, phone, or raw IP. Do not send sensitive or directly identifying data. The browser SDK does not automatically collect DOM events.
-
-Success returns HTTP `202` with `{ "accepted": number, "duplicates": number, "request_id": string }`. `202` means the transaction succeeded and reports its counts. Validation errors use `400`, `413`, or `422`; an invalid/expired key is rejected; database or ingestion failures return a sanitized `503` response.
-
-## API routes currently implemented
-
-| Method | Path | Access | Result |
-|---|---|---|---|
-| `GET` | `/health` | Public | Worker liveness. Does not prove the database is ready. |
-| `GET` | `/ready` | Public | Checks required bindings and a read against the `projects` table. |
-| `POST` | `/v1/collect/batch` | Public key in JSON body | Validate and transactionally ingest a bounded batch. No IAM call. |
-| `GET` | `/v1/projects` | Bearer token + `analytics:read` | Get the current application's project, if it exists. |
-| `POST` | `/v1/projects` | Bearer token + `analytics:write` | Create the application's project (one per app). |
-| `GET` | `/v1/projects/:projectId` | Bearer token + `analytics:read` | Get a project owned by the token's app. |
-| `PATCH` | `/v1/projects/:projectId` | Bearer token + `analytics:write` | Update name and/or IANA timezone. |
-| `DELETE` | `/v1/projects/:projectId` | Bearer token + `analytics:write` | Disable collection. Existing data is retained. |
-| `GET` | `/v1/projects/:projectId/keys` | Bearer token + `analytics:read` | List key metadata; key values are never returned. |
-| `POST` | `/v1/projects/:projectId/keys` | Bearer token + `analytics:write` | Create a public collection key; full value is returned once. |
-| `DELETE` | `/v1/projects/:projectId/keys/:keyId` | Bearer token + `analytics:write` | Revoke a public key. |
-
-Overview, realtime, pages, journeys, audience, retention, funnels, performance, and error-query endpoints are not implemented yet. The event pipeline is foundational data collection; it does not imply that dashboards or those query APIs already exist.
-
-## Worker operations
-
-Required Cloudflare bindings:
-
-| Binding | Kind | Purpose |
-|---|---|---|
-| `SUPABASE_URL` | Text | Supabase project REST endpoint. |
-| `SUPABASE_SECRET_KEY` | Secret | Server-only Supabase key used by the Worker. Never use it in the browser. |
-| `VNTEZ_IAM_ISSUER` | Text | Expected JWT issuer. |
-| `VNTEZ_IAM_JWKS_URL` | Text | Optional explicit public JWKS URL; otherwise defaults to `<issuer>/.well-known/jwks.json`. |
-| `VNTEZ_IAM_JWKS` | Text | Optional JSON snapshot of public JWKS keys for cold-start verification during IAM outages. Contains public keys, not the private signing key. |
-| `MAX_BATCH_EVENTS` | Text | Optional event limit, from 1 to 100; defaults to 50. |
-| `MAX_BATCH_BYTES` | Text | Optional body limit, from 1,024 to 96,000 bytes; defaults to 48,000. |
-
-The additive migration `supabase/migrations/20261217000100_ingest_event_batch.sql` is applied to the Analytics production database. `/ready` checks Supabase table connectivity but does not probe this RPC. The production RPC has been reached with an invalid empty-batch probe and returned its validation error; a successful event insert and duplicate retry still need a valid project key.
-
-## Production status
-
-The Worker is deployed at `https://analytics.hnamhocit.workers.dev`. Production `/health` and `/ready` return `200`, malformed batches are rejected before writes, and invalid management tokens are rejected by IAM. A successful batch write and management CRUD call using a real authorized token have not yet been verified end-to-end. See the [SDK reference](/docs/cloud/vntez-iam/sdk) for module and token-verifier details.
+- [Install and use the SDK](/docs/cloud/vntez-analytics/sdk-ingestion)
+- [Understand the collected records and limits](/docs/cloud/vntez-analytics/data-model)
+- [Inspect routes and verified responses](/docs/cloud/vntez-analytics/api)
+- [Open the interactive API Reference](/api-reference/vntez-analytics)
+- [Worker setup and IAM behavior](/docs/cloud/vntez-analytics/operations)

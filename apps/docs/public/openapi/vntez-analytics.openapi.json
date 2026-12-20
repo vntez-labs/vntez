@@ -1,0 +1,371 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "VNTEZ Analytics API",
+    "version": "1.0.0",
+    "description": "Public event ingestion and application-scoped project/key management for VNTEZ Analytics. The exact success body schemas for management routes are not available in the source contract used to generate this specification; those operations describe their verified behavior without inventing response fields."
+  },
+  "servers": [
+    {
+      "url": "https://analytics.hnamhocit.workers.dev",
+      "description": "Production Analytics Worker"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Service",
+      "description": "Liveness and readiness probes"
+    },
+    {
+      "name": "Collection",
+      "description": "Public, bounded browser event ingestion"
+    },
+    {
+      "name": "Projects",
+      "description": "Manage the Analytics project scoped to the verified IAM application"
+    },
+    {
+      "name": "Keys",
+      "description": "Create, inspect, and revoke public collection keys"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getAnalyticsHealth",
+        "tags": ["Service"],
+        "summary": "Health check",
+        "description": "Checks whether the Worker is responding. It does not check database connectivity.",
+        "responses": {
+          "200": {
+            "description": "Worker is alive.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HealthResponse" },
+                "example": { "status": "ok", "service": "analytics" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "operationId": "getAnalyticsReadiness",
+        "tags": ["Service"],
+        "summary": "Readiness check",
+        "description": "Checks required bindings and reads the projects table. It does not probe the ingestion RPC.",
+        "responses": {
+          "200": {
+            "description": "Required bindings and database connectivity are available.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReadyResponse" },
+                "example": { "status": "ready", "database": "connected" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/collect/batch": {
+      "post": {
+        "operationId": "collectEventBatch",
+        "tags": ["Collection"],
+        "summary": "Ingest an event batch",
+        "description": "Accepts a bounded batch using an active public project key. This route does not call IAM. A successful response means the database transaction completed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BatchRequest" },
+              "example": {
+                "project_key": "vntez_pk_0123abcd.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "events": [
+                  {
+                    "id": "8c9a20ea-12c1-4ad2-a6f4-67cf64e56f67",
+                    "visitor_id": "ca8c8d47-cae8-49e6-9bcb-d50bc90d6a02",
+                    "session_id": "a9c8935c-29f4-4e88-a5f8-2844b915ba56",
+                    "event_name": "page_view",
+                    "occurred_at": "2026-12-17T03:00:00.000Z",
+                    "sequence": 1,
+                    "path": "/pricing",
+                    "properties": { "source": "navigation" }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Batch transaction committed. Repeated event IDs are counted as duplicates.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BatchResponse" },
+                "example": {
+                  "accepted": 1,
+                  "duplicates": 0,
+                  "request_id": "d95a4154-f017-48dc-b8f4-61889511a128"
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "413": { "$ref": "#/components/responses/TooLarge" },
+          "422": { "$ref": "#/components/responses/InvalidEvent" },
+          "503": { "$ref": "#/components/responses/IngestionUnavailable" }
+        }
+      }
+    },
+    "/v1/projects": {
+      "get": {
+        "operationId": "getCurrentAnalyticsProject",
+        "tags": ["Projects"],
+        "summary": "Get this application's project",
+        "description": "Returns the Analytics project for the verified token's app, if one exists. The available source contract does not specify the success JSON field names.",
+        "security": [{ "iamBearer": [] }],
+        "responses": {
+          "default": { "$ref": "#/components/responses/ManagementSuccessUnspecified" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "503": { "$ref": "#/components/responses/IamUnavailable" }
+        }
+      },
+      "post": {
+        "operationId": "createCurrentAnalyticsProject",
+        "tags": ["Projects"],
+        "summary": "Create this application's project",
+        "description": "Creates the single allowed Analytics project for the verified token's app. The request and success JSON field names are not specified by the available source contract.",
+        "security": [{ "iamBearer": [] }],
+        "responses": {
+          "default": { "$ref": "#/components/responses/ManagementSuccessUnspecified" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "503": { "$ref": "#/components/responses/IamUnavailable" }
+        }
+      }
+    },
+    "/v1/projects/{projectId}": {
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" },
+          "description": "Project ID owned by the verified token's app."
+        }
+      ],
+      "get": {
+        "operationId": "getAnalyticsProject",
+        "tags": ["Projects"],
+        "summary": "Get a project",
+        "security": [{ "iamBearer": [] }],
+        "responses": {
+          "default": { "$ref": "#/components/responses/ManagementSuccessUnspecified" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "503": { "$ref": "#/components/responses/IamUnavailable" }
+        }
+      },
+      "patch": {
+        "operationId": "updateAnalyticsProject",
+        "tags": ["Projects"],
+        "summary": "Update project name or timezone",
+        "description": "The documented mutable fields are the project name and IANA timezone. The exact request encoding and success JSON are not present in the available source contract.",
+        "security": [{ "iamBearer": [] }],
+        "responses": {
+          "default": { "$ref": "#/components/responses/ManagementSuccessUnspecified" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "503": { "$ref": "#/components/responses/IamUnavailable" }
+        }
+      },
+      "delete": {
+        "operationId": "disableAnalyticsProject",
+        "tags": ["Projects"],
+        "summary": "Disable event collection",
+        "description": "Disables collection for the project. Existing data is retained.",
+        "security": [{ "iamBearer": [] }],
+        "responses": {
+          "default": { "$ref": "#/components/responses/ManagementSuccessUnspecified" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "503": { "$ref": "#/components/responses/IamUnavailable" }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/keys": {
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" }
+        }
+      ],
+      "get": {
+        "operationId": "listAnalyticsProjectKeys",
+        "tags": ["Keys"],
+        "summary": "List key metadata",
+        "description": "Returns key metadata only. Key values are never returned by this route. Exact response fields are not specified by the available source contract.",
+        "security": [{ "iamBearer": [] }],
+        "responses": {
+          "default": { "$ref": "#/components/responses/ManagementSuccessUnspecified" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "503": { "$ref": "#/components/responses/IamUnavailable" }
+        }
+      },
+      "post": {
+        "operationId": "createAnalyticsProjectKey",
+        "tags": ["Keys"],
+        "summary": "Create a public collection key",
+        "description": "Creates a key whose full value is returned once. The exact request and response field names are not specified by the available source contract.",
+        "security": [{ "iamBearer": [] }],
+        "responses": {
+          "default": { "$ref": "#/components/responses/ManagementSuccessUnspecified" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "503": { "$ref": "#/components/responses/IamUnavailable" }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/keys/{keyId}": {
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        {
+          "name": "keyId",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" }
+        }
+      ],
+      "delete": {
+        "operationId": "revokeAnalyticsProjectKey",
+        "tags": ["Keys"],
+        "summary": "Revoke a public collection key",
+        "security": [{ "iamBearer": [] }],
+        "responses": {
+          "default": { "$ref": "#/components/responses/ManagementSuccessUnspecified" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "503": { "$ref": "#/components/responses/IamUnavailable" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "iamBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "VNTEZ IAM access token. Management routes also require the analytics:read or analytics:write permission for the token's app."
+      }
+    },
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "required": ["status", "service"],
+        "properties": {
+          "status": { "const": "ok" },
+          "service": { "const": "analytics" }
+        }
+      },
+      "ReadyResponse": {
+        "type": "object",
+        "required": ["status", "database"],
+        "properties": {
+          "status": { "const": "ready" },
+          "database": { "const": "connected" }
+        }
+      },
+      "BatchRequest": {
+        "type": "object",
+        "required": ["project_key", "events"],
+        "properties": {
+          "project_key": {
+            "type": "string",
+            "description": "Public collection key. It can be embedded in a browser app; it cannot read data or manage the project.",
+            "example": "vntez_pk_0123abcd.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          },
+          "events": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AnalyticsEvent" },
+            "description": "Bounded event batch. Worker default maximum is 50 events and 48,000 request bytes."
+          }
+        }
+      },
+      "AnalyticsEvent": {
+        "type": "object",
+        "required": ["id", "visitor_id", "session_id", "event_name", "occurred_at", "sequence", "path", "properties"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "Stable event ID used to deduplicate retries." },
+          "visitor_id": { "type": "string", "format": "uuid" },
+          "session_id": { "type": "string", "format": "uuid" },
+          "event_name": { "type": "string" },
+          "occurred_at": { "type": "string", "format": "date-time" },
+          "sequence": { "type": "integer" },
+          "path": { "type": "string", "description": "Path only; the Worker strips query strings and fragments." },
+          "properties": { "type": "object", "additionalProperties": true, "description": "Custom properties, at most 8 KiB per event. Do not include personal or secret values." }
+        }
+      },
+      "BatchResponse": {
+        "type": "object",
+        "required": ["accepted", "duplicates", "request_id"],
+        "properties": {
+          "accepted": { "type": "integer", "minimum": 0 },
+          "duplicates": { "type": "integer", "minimum": 0 },
+          "request_id": { "type": "string", "format": "uuid" }
+        }
+      },
+      "SanitizedError": {
+        "type": "object",
+        "description": "Sanitized error response. The exact field names are not defined in the available source contract.",
+        "additionalProperties": true
+      }
+    },
+    "responses": {
+      "ManagementSuccessUnspecified": {
+        "description": "Successful management operation. The exact JSON schema is not defined in the available source contract."
+      },
+      "BadRequest": {
+        "description": "Malformed JSON or invalid request.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SanitizedError" } } }
+      },
+      "TooLarge": {
+        "description": "Request body exceeds the configured byte limit.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SanitizedError" } } }
+      },
+      "InvalidEvent": {
+        "description": "Event contract validation failed.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SanitizedError" } } }
+      },
+      "IngestionUnavailable": {
+        "description": "Database or ingestion RPC failure. The Worker returns a sanitized error.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SanitizedError" } } }
+      },
+      "Unauthorized": {
+        "description": "Missing, invalid, or IAM-rejected access token.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SanitizedError" } } }
+      },
+      "Forbidden": {
+        "description": "Token does not have the required app-scoped analytics permission.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SanitizedError" } } }
+      },
+      "IamUnavailable": {
+        "description": "IAM could not verify a management token on a permission-cache miss.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SanitizedError" } } }
+      }
+    }
+  }
+}

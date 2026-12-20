@@ -1,0 +1,68 @@
+---
+title: SDK and event delivery
+description: Install the Analytics module, configure batching, and understand retries and browser delivery limits.
+---
+
+The `v0.3.1` SDK release includes the `Vntez` root and Analytics module. Install the built GitHub tag with:
+
+```bash
+bun add github:vntez-labs/vntez-sdk-ts#v0.3.1
+```
+
+The npm registry still serves the older `0.2.0` package.
+
+## Initialize Analytics
+
+```ts
+import { Vntez } from '@vntez/sdk';
+
+export const vntez = new Vntez({
+  analytics: {
+    endpoint: 'https://analytics.hnamhocit.workers.dev',
+    projectKey: process.env.NEXT_PUBLIC_VNTEZ_ANALYTICS_KEY!,
+  },
+});
+
+// Call this from a client-side route-change hook.
+vntez.analytics.page('/pricing');
+
+// Track only product events your application intends to measure.
+vntez.analytics.track('checkout_completed', { plan: 'pro' });
+```
+
+The project key is designed to be public. Never put a Supabase secret or IAM management token in browser code.
+
+## Batch settings
+
+| Option | Required | Default | Meaning |
+|---|---:|---:|---|
+| `endpoint` | Yes | — | Worker origin. SDK appends `/v1/collect/batch`. |
+| `projectKey` | Yes | — | Public key for one Analytics project. |
+| `flushAt` | No | `20` | Send after this many queued events. Worker default is 50 events per request. |
+| `flushIntervalMs` | No | `5000` | Background flush interval; minimum 1000 ms. |
+| `maxQueueSize` | No | `500` | In-memory queue cap. New events are dropped when full. |
+| `maxBatchBytes` | No | `48000` | Maximum request body size in bytes. |
+
+Keep `flushAt` and `maxBatchBytes` within the Worker's configured `MAX_BATCH_EVENTS` and `MAX_BATCH_BYTES` limits; Worker defaults are 50 events and 48,000 bytes.
+
+<Mermaid
+  caption="One SDK batch can contain multiple event records"
+  chart={`sequenceDiagram
+  participant App as App code
+  participant SDK as In-memory queue
+  participant Worker as Analytics Worker
+  participant DB as Supabase transaction
+  App->>SDK: page(path) / track(name, properties)
+  Note over SDK: No click or form autocapture
+  SDK->>SDK: Wait for threshold or timer
+  SDK->>Worker: POST /v1/collect/batch
+  Worker->>Worker: Validate key, IDs, time and properties
+  Worker->>DB: ingest_event_batch(project_id, events)
+  DB-->>Worker: accepted_count, duplicate_count
+  Worker-->>SDK: 202 accepted, duplicates, request_id
+`}
+/>
+
+Batching reduces HTTP request overhead; every accepted event is still stored. The queue is only in memory and is lost on reload or process exit. Failed `fetch` requests retry with the same event IDs so the server can deduplicate them. `pagehide` uses best-effort `sendBeacon`, which has no acknowledgement.
+
+Use `optOut()` when a user withdraws consent, and call `optIn()` only after consent is available. See [the event contract and privacy rules](/docs/cloud/vntez-analytics/data-model).

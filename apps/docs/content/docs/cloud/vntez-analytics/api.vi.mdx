@@ -1,0 +1,64 @@
+---
+title: API và response
+description: Các route Analytics đang triển khai, quyền truy cập, request cần gửi và response thành công đã xác minh.
+---
+
+Danh sách route đầy đủ có tại [API Reference tương tác](/vi/api-reference/vntez-analytics). Worker origin là `https://analytics.hnamhocit.workers.dev`.
+
+## Route công khai
+
+| Method | Path | Request | Response thành công |
+|---|---|---|---|
+| `GET` | `/health` | Không cần auth | `200` — `{"status":"ok","service":"analytics"}`. Chỉ kiểm tra Worker còn phản hồi. |
+| `GET` | `/ready` | Không cần auth | `200` — `{"status":"ready","database":"connected"}`. Kiểm tra binding và đọc bảng `projects`; không probe RPC ingest. |
+| `POST` | `/v1/collect/batch` | JSON body gồm public `project_key` và mảng `events` | `202` — `{"accepted":1,"duplicates":0,"request_id":"<uuid>"}`. Số đếm thuộc request này. |
+
+### Ví dụ request gửi event
+
+```bash
+curl -X POST https://analytics.hnamhocit.workers.dev/v1/collect/batch \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "project_key": "vntez_pk_0123abcd.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "events": [{
+      "id": "8c9a20ea-12c1-4ad2-a6f4-67cf64e56f67",
+      "visitor_id": "ca8c8d47-cae8-49e6-9bcb-d50bc90d6a02",
+      "session_id": "a9c8935c-29f4-4e88-a5f8-2844b915ba56",
+      "event_name": "page_view",
+      "occurred_at": "2026-12-17T03:00:00.000Z",
+      "sequence": 1,
+      "path": "/pricing",
+      "properties": { "source": "navigation" }
+    }]
+  }'
+```
+
+Worker kiểm tra key, UUID, tên event, thời điểm, path và properties, rồi gọi `ingest_event_batch`. `id` event lặp được cộng vào `duplicates`. Event phải commit trước khi Worker trả `202`.
+
+## Quản lý project và key
+
+Mọi route quản lý cần `Authorization: Bearer <VNTEZ access token>`. App scope lấy từ token đã xác minh; request không thể tự chọn tenant của app khác. Gán quyền IAM theo app:
+
+| Quyền | Cho phép |
+|---|---|
+| `analytics:read` | Đọc project của app hiện tại và metadata key. |
+| `analytics:write` | Tạo/sửa project, tắt collection, tạo key hoặc thu hồi key. |
+
+| Method | Path | Tác dụng |
+|---|---|---|
+| `GET` | `/v1/projects` | Trả project của app hiện tại nếu đã có. |
+| `POST` | `/v1/projects` | Tạo project duy nhất được phép cho app. |
+| `GET` | `/v1/projects/:projectId` | Đọc project thuộc app đã xác minh. |
+| `PATCH` | `/v1/projects/:projectId` | Sửa tên project và/hoặc IANA timezone. |
+| `DELETE` | `/v1/projects/:projectId` | Tắt collection, giữ các record đã có. |
+| `GET` | `/v1/projects/:projectId/keys` | Liệt kê metadata key; không trả lại key value. |
+| `POST` | `/v1/projects/:projectId/keys` | Tạo public collection key; chỉ trả key đầy đủ một lần. |
+| `DELETE` | `/v1/projects/:projectId/keys/:keyId` | Thu hồi public key. |
+
+Tên field response quản lý và body chính xác của các request chưa được định nghĩa trong source contract có trong docs app. OpenAPI đánh dấu phần này là chưa xác định, không đưa JSON phỏng đoán. Schema response đầy đủ của `POST /v1/collect/batch` đã được ghi ở trên.
+
+## Lỗi và API chưa có
+
+Validation ingest trả `400`, `413` hoặc `422`; lỗi database/ingest trả `503` đã được làm sạch. Token quản lý bị từ chối nhận `401`; thiếu permission nhận `403`. Cache quyền IAM trống cũng có thể trả `503` khi IAM không truy cập được.
+
+Hiện không có route đọc event, visitor, session, page view, daily active user hoặc report. API overview, realtime, funnels, retention, performance và truy vấn lỗi chưa nằm trong API hiện tại.

@@ -1,0 +1,68 @@
+---
+title: SDK và gửi event
+description: Cài Analytics module, cấu hình batch, retry và giới hạn gửi từ trình duyệt.
+---
+
+Bản SDK `v0.3.1` có API `Vntez` root và Analytics module. Cài tag GitHub đã build:
+
+```bash
+bun add github:vntez-labs/vntez-sdk-ts#v0.3.1
+```
+
+npm registry hiện vẫn cung cấp package cũ `0.2.0`.
+
+## Khởi tạo Analytics
+
+```ts
+import { Vntez } from '@vntez/sdk';
+
+export const vntez = new Vntez({
+  analytics: {
+    endpoint: 'https://analytics.hnamhocit.workers.dev',
+    projectKey: process.env.NEXT_PUBLIC_VNTEZ_ANALYTICS_KEY!,
+  },
+});
+
+// Gọi trong client-side hook sau mỗi lần route đổi.
+vntez.analytics.page('/pricing');
+
+// Chỉ gửi event sản phẩm mà ứng dụng muốn đo.
+vntez.analytics.track('checkout_completed', { plan: 'pro' });
+```
+
+Project key được thiết kế để dùng công khai. Không đưa Supabase secret hoặc IAM management token vào browser.
+
+## Cấu hình batch
+
+| Tùy chọn | Bắt buộc | Mặc định | Ý nghĩa |
+|---|---:|---:|---|
+| `endpoint` | Có | — | Origin của Worker. SDK tự thêm `/v1/collect/batch`. |
+| `projectKey` | Có | — | Public key của một Analytics project. |
+| `flushAt` | Không | `20` | Gửi khi queue đủ event. Worker mặc định nhận 50 event mỗi request. |
+| `flushIntervalMs` | Không | `5000` | Chu kỳ flush nền; tối thiểu 1000 ms. |
+| `maxQueueSize` | Không | `500` | Giới hạn queue trong memory. Event mới bị bỏ nếu queue đầy. |
+| `maxBatchBytes` | Không | `48000` | Kích thước tối đa của request body, tính bằng byte. |
+
+Đặt `flushAt` và `maxBatchBytes` không vượt `MAX_BATCH_EVENTS` và `MAX_BATCH_BYTES` của Worker; mặc định Worker là 50 event và 48.000 byte.
+
+<Mermaid
+  caption="Một batch SDK có thể gồm nhiều event"
+  chart={`sequenceDiagram
+  participant App as Mã ứng dụng
+  participant SDK as Queue trong memory
+  participant Worker as Analytics Worker
+  participant DB as Transaction Supabase
+  App->>SDK: page(path) / track(name, properties)
+  Note over SDK: Không tự thu click hoặc form
+  SDK->>SDK: Chờ ngưỡng hoặc timer
+  SDK->>Worker: POST /v1/collect/batch
+  Worker->>Worker: Kiểm tra key, ID, thời gian, properties
+  Worker->>DB: ingest_event_batch(project_id, events)
+  DB-->>Worker: accepted_count, duplicate_count
+  Worker-->>SDK: 202 accepted, duplicates, request_id
+`}
+/>
+
+Batching giảm overhead HTTP; mỗi event được chấp nhận vẫn được lưu. Queue chỉ nằm trong memory nên mất khi reload hoặc process kết thúc. Khi `fetch` thất bại, SDK retry bằng event ID cũ để server loại bản ghi trùng. `pagehide` dùng `sendBeacon` best effort và không có xác nhận.
+
+Dùng `optOut()` khi người dùng rút consent; chỉ gọi lại `optIn()` sau khi có consent. Xem [payload và quy tắc riêng tư](/vi/docs/cloud/vntez-analytics/data-model).

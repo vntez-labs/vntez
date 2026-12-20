@@ -72,6 +72,28 @@ export const PRODUCT_REGISTRY: readonly ProductRegistryItem[] = [
     },
   },
   {
+    id: "vntez-analytics",
+    name: "VNTEZ Analytics",
+    category: "cloud",
+    status: "beta",
+    icon: "activity",
+    description: {
+      en: "Explicit browser event collection, project and key management, and a documented ingestion API.",
+      vi: "Thu thập event do ứng dụng chủ động chọn, quản lý project/key và API ingest.",
+    },
+    docsPath: "/docs/cloud/vntez-analytics",
+    supportedLocales: ["en", "vi"],
+    openApi: {
+      serviceId: "vntez-analytics",
+      specPath: "./public/openapi/vntez-analytics.openapi.json",
+      publicSpecUrl: "/openapi/vntez-analytics.openapi.json",
+      apiRefPath: "/api-reference/vntez-analytics",
+      openApiVersion: "3.1.0",
+      apiVersion: "1",
+      baseUrl: "https://analytics.hnamhocit.workers.dev",
+    },
+  },
+  {
     id: "workers-hub",
     name: "Workers Hub",
     category: "cloud",
