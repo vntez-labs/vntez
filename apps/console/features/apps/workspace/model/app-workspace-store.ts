@@ -20,8 +20,11 @@ export function normalizeAppForComparison(app: AppItem | null): unknown {
     name: (app.name || "").trim(),
     description: (app.description || "").trim(),
     category: (app.category || "").trim(),
+    releaseDate: app.releaseDate || "",
     url: normalizeNullableString(app.url),
     avatarUrl: normalizeNullableString(app.avatarUrl),
+    contactEmail: normalizeNullableString(app.contactEmail),
+    clientType: app.clientType || null,
     color: app.color || "#E5484D",
     status: app.status || "active",
     platforms: app.platforms || [],
@@ -161,9 +164,14 @@ export const useAppWorkspaceStore = create<WorkspaceState>((set, get) => ({
       const data = await api.post<{ success: boolean; clientSecret: string; secretPrefix: string }>(
         `/api/apps/${encodeURIComponent(app.id)}/rotate-secret`
       )
-      const nextDraft = { ...get().app!, clientSecret: data.clientSecret, secretPrefix: data.secretPrefix }
+      const nextDraft = {
+        ...get().app!,
+        clientType: "confidential" as const,
+        clientSecret: data.clientSecret,
+        secretPrefix: data.secretPrefix,
+      }
       const nextPersisted = persistedApp
-        ? { ...persistedApp, secretPrefix: data.secretPrefix }
+        ? { ...persistedApp, clientType: "confidential" as const, secretPrefix: data.secretPrefix }
         : persistedApp
       set({
         app: nextDraft,

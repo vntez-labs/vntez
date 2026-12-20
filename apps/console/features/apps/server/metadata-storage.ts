@@ -38,9 +38,12 @@ function sanitizeMetadata(value: unknown): Record<string, AppMetadata> {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return [];
     const row = raw as Record<string, unknown>;
     return [[appId, {
-      clientId: typeof row.clientId === "string" ? row.clientId : `vntez_${appId}`,
+      clientId: appId,
       redirectUris: Array.isArray(row.redirectUris) ? row.redirectUris.filter((uri): uri is string => typeof uri === "string") : [],
       isInternal: typeof row.isInternal === "boolean" ? row.isInternal : true,
+      color: typeof row.color === "string" ? row.color : "#E5484D",
+      platforms: Array.isArray(row.platforms) ? row.platforms.filter((item): item is string => typeof item === "string") : [],
+      ctaLink: typeof row.ctaLink === "string" ? row.ctaLink : `/docs/${appId}`,
       docsPages: Array.isArray(row.docsPages) ? row.docsPages as AppMetadata["docsPages"] : [],
       legalDocuments: Array.isArray(row.legalDocuments) ? row.legalDocuments as AppMetadata["legalDocuments"] : [],
       remoteConfig: row.remoteConfig && typeof row.remoteConfig === "object" && !Array.isArray(row.remoteConfig)

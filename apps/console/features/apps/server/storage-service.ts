@@ -20,14 +20,14 @@ export async function getFullAppWorkspace(id: string): Promise<AppItem | null> {
   let secretPrefix: string | null = null;
   let ownerId: string | null = null;
   let contactEmail: string | null = null;
-  const { data: secretData } = await supabase
+  const { data: clientData } = await supabase
     .from("apps")
-    .select("secret_prefix, owner_id, contact_email, redirect_uris")
+    .select("secret_prefix, owner_id, contact_email, redirect_uris, client_type, created_at, updated_at")
     .eq("id", id)
     .maybeSingle();
-  secretPrefix = secretData?.secret_prefix || null;
-  ownerId = secretData?.owner_id || null;
-  contactEmail = secretData?.contact_email || null;
+  secretPrefix = clientData?.secret_prefix || null;
+  ownerId = clientData?.owner_id || null;
+  contactEmail = clientData?.contact_email || null;
 
   // 1. Fetch Real Remote Config from Supabase
   let remoteConfig = defaultMeta.remoteConfig;
@@ -133,11 +133,17 @@ export async function getFullAppWorkspace(id: string): Promise<AppItem | null> {
 
   return {
     ...app,
+    clientId: id,
+    clientType: clientData?.client_type || null,
+    createdAt: clientData?.created_at || null,
+    updatedAt: clientData?.updated_at || app.updatedAt,
+    color: defaultMeta.color,
+    platforms: defaultMeta.platforms,
+    ctaLink: defaultMeta.ctaLink,
     ownerId,
     contactEmail,
-    clientId: defaultMeta.clientId,
-    redirectUris: Array.isArray(secretData?.redirect_uris) && secretData.redirect_uris.length
-      ? secretData.redirect_uris
+    redirectUris: Array.isArray(clientData?.redirect_uris) && clientData.redirect_uris.length
+      ? clientData.redirect_uris
       : defaultMeta.redirectUris,
     isInternal: defaultMeta.isInternal,
     secretPrefix,

@@ -35,14 +35,18 @@ export interface AppMetadata {
   clientId: string;
   redirectUris: string[];
   isInternal: boolean;
+  color: string;
+  platforms: string[];
+  ctaLink: string;
   docsPages: AppDocPage[];
   legalDocuments: AppLegalDocument[];
   remoteConfig: Record<string, unknown>;
 }
 
 export function generateAppClientId(appId: string): string {
-  const clean = appId.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
-  return `vntez_${clean}`;
+  // IAM uses apps.id as the OAuth client_id. Keep this alias for callers,
+  // but never invent a second identifier that is absent from the DB row.
+  return appId;
 }
 
 export function generateAppSecret(): string {
@@ -50,7 +54,7 @@ export function generateAppSecret(): string {
 }
 
 export function hashAppSecret(secret: string): string {
-  return crypto.createHash("sha256").update(secret).digest("hex");
+  return `sha256:v1:${crypto.createHash("sha256").update(secret).digest("hex")}`;
 }
 
 export function getAppSecretPrefix(secret: string): string {
@@ -109,10 +113,10 @@ export function getDefaultAppPermissions(appId: string) {
 }
 
 export function getDefaultMetadata(app: AppItem): AppMetadata {
-  const clientId = app.clientId || generateAppClientId(app.id);
+  const clientId = app.id;
   const redirectUris = app.redirectUris || [
-    `https://${app.id}.vntez.net/auth/callback`,
-    "http://localhost:3000/auth/callback",
+    `https://${app.id}.vntez.net/api/auth/callback`,
+    "http://localhost:3000/api/auth/callback",
   ];
   const isInternal = app.isInternal !== undefined ? app.isInternal : true;
   const docsPages: AppDocPage[] = [
@@ -161,9 +165,12 @@ export function getDefaultMetadata(app: AppItem): AppMetadata {
   };
 
   return {
-    clientId: app.clientId || generateAppClientId(app.id),
+    clientId: app.id,
     redirectUris,
     isInternal,
+    color: app.color || "#E5484D",
+    platforms: app.platforms || [],
+    ctaLink: app.ctaLink || `/docs/${app.id}`,
     docsPages,
     legalDocuments,
     remoteConfig,

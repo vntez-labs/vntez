@@ -26,27 +26,39 @@ const createAppSchema = z.object({
   avatarUrl: z.string().nullable().optional(),
   illustrationKey: z.enum(["storage", "security", "offline", "supply-chain", "telemetry", "ecosystem", "iam", "sdk"]).optional(),
   status: z.enum(["active", "draft"]).optional(),
-  clientId: z.string().optional(),
+  clientType: z.enum(["public", "confidential"]).optional(),
   redirectUris: z.array(z.string()).optional(),
   isInternal: z.boolean().optional(),
   releaseDate: z.string().optional(),
+  contactEmail: z.union([z.string().trim().email(), z.literal("")]).nullable().optional(),
 });
 
 export async function GET() {
   const auth = await verifyAdminSession();
   if (!auth.authorized) return NextResponse.json({ error: auth.error }, { status: auth.status });
-  const [apps, metaMap] = await Promise.all([
+  const [apps, metaMap, clientsResult] = await Promise.all([
     getStoredApps(true),
     fetchAppMetadataMap().catch(() => ({} as Awaited<ReturnType<typeof fetchAppMetadataMap>>)),
+    getSupabaseAdminClient().from("apps")
+      .select("id, client_type, redirect_uris, is_internal, owner_id, contact_email, created_at, updated_at"),
   ]);
+  const clients = new Map((clientsResult.data || []).map((item) => [item.id, item]));
 
   const enriched = apps.map((a) => {
     const meta = metaMap[a.id];
-    return toPublicApp(a, {
-      clientId: meta?.clientId || a.clientId || generateAppClientId(a.id),
-      redirectUris: meta?.redirectUris || a.redirectUris || [`https://${a.id}.vntez.net/auth/callback`],
-      isInternal: meta?.isInternal ?? a.isInternal ?? true,
-    });
+    const client = clients.get(a.id);
+    return {
+      ...toPublicApp(a, {
+      clientId: a.id,
+        redirectUris: client?.redirect_uris || meta?.redirectUris || a.redirectUris || [],
+        isInternal: client?.is_internal ?? meta?.isInternal ?? a.isInternal ?? true,
+      }),
+      clientType: client?.client_type || a.clientType || null,
+      ownerId: client?.owner_id || null,
+      contactEmail: client?.contact_email || null,
+      createdAt: client?.created_at || null,
+      updatedAt: client?.updated_at || a.updatedAt,
+    };
   });
 
   return NextResponse.json({ success: true, apps: enriched });
@@ -80,8 +92,9 @@ export async function POST(req: Request) {
       .from("apps").select("id").eq("id", id).maybeSingle();
     if (lookupError) throw lookupError;
     if (existing) return NextResponse.json({ error: "Application identifier already exists" }, { status: 409 });
-    const clientId = body.clientId || generateAppClientId(id);
-    const clientSecret = generateAppSecret();
+    const clientId = generateAppClientId(id);
+    const clientType = body.clientType || "public";
+    const clientSecret = clientType === "confidential" ? generateAppSecret() : null;
 
     const homepageUrl = body.homepage_url !== undefined ? body.homepage_url : body.url;
     const resolvedUrl = homepageUrl !== undefined
@@ -102,10 +115,13 @@ export async function POST(req: Request) {
       illustrationKey: illustrationKey || "ecosystem",
       status: status || "active",
       clientId,
+      clientType,
       secretPrefix: clientSecret ? getAppSecretPrefix(clientSecret) : null,
+      ownerId: authCheck.user.sub,
+      contactEmail: body.contactEmail?.trim().toLowerCase() || null,
       redirectUris: body.redirectUris && body.redirectUris.length > 0
         ? body.redirectUris
-        : [`https://${id}.vntez.net/auth/callback`, "http://localhost:3000/auth/callback"],
+        : [`https://${id}.vntez.net/api/auth/callback`, "http://localhost:3000/api/auth/callback"],
       isInternal: body.isInternal !== undefined ? Boolean(body.isInternal) : true,
       updatedAt: new Date().toISOString(),
     };
@@ -118,7 +134,6 @@ export async function POST(req: Request) {
         .from("apps").update({
           app_secret: hashAppSecret(clientSecret),
           secret_prefix: newApp.secretPrefix,
-          client_type: "confidential",
         })
         .eq("id", id);
       if (error) throw error;

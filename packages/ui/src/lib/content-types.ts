@@ -44,9 +44,11 @@ export interface AppItem {
   illustrationKey?: "storage" | "security" | "offline" | "supply-chain" | "telemetry" | "ecosystem" | "iam" | "sdk";
   status: "pending" | "active" | "rejected" | "draft";
   updatedAt: string;
+  createdAt?: string | null;
   ownerId?: string | null;
   contactEmail?: string | null;
   secretPrefix?: string | null;
+  clientType?: "public" | "confidential" | null;
 
   // Consolidated OAuth 2.0 Credentials & Scopes
   clientId?: string;

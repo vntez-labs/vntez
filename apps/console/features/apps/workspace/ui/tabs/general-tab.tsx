@@ -13,6 +13,7 @@ import {
 import { api } from "@workspace/ui/lib/api-client"
 import { toast } from "@workspace/ui/components/toaster"
 import { useAppWorkspaceStore } from "../../model/app-workspace-store"
+import { DatabaseMetadata } from "./database-metadata"
 
 const STATUS_OPTIONS: CustomSelectOption[] = [
   {
@@ -112,6 +113,28 @@ export function GeneralTab() {
               className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs leading-relaxed text-foreground outline-none focus:border-primary"
             />
           </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-foreground">Contact Email</label>
+            <Input
+              type="email"
+              value={app.contactEmail || ""}
+              onChange={(e) => updateAppField({ contactEmail: e.target.value })}
+              placeholder="team@example.com"
+              className="h-9 text-xs"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-foreground">Release Date</label>
+            <Input
+              type="text"
+              value={app.releaseDate || ""}
+              onChange={(e) => updateAppField({ releaseDate: e.target.value })}
+              placeholder="2026-12"
+              className="h-9 font-mono text-xs"
+            />
+          </div>
         </div>
       </section>
 
@@ -189,6 +212,8 @@ export function GeneralTab() {
           </div>
         </div>
       </section>
+
+      <DatabaseMetadata ownerId={app.ownerId} createdAt={app.createdAt} updatedAt={app.updatedAt} />
 
       {/* Danger Zone */}
       <section className="grid grid-cols-1 items-center gap-4 py-6 lg:grid-cols-12">

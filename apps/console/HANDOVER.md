@@ -10,6 +10,8 @@ Dashboard and reusable permission matrix modules are under `features/dashboard` 
 
 Analytics setup is under `features/analytics`. It uses the Analytics Worker project/key management API through authenticated Console route handlers. The Worker scopes one project to the IAM application's `app_id`; its public project key is returned only once and the setup page builds a Next.js snippet with public `clientId`/project-key constants and modular `@vntez/sdk/app`, `/auth`, and `/analytics` imports. The snippet targets SDK 0.4.0 and is not usable from npm until that version is published.
 
+Every application also has an IAM snippet in the OAuth tab and immediately after creation. The canonical OAuth client ID is `apps.id`; do not use a generated alias from the older encrypted R2 metadata. `client_type`, `redirect_uris`, `is_internal`, owner, contact email, and timestamps are read from the `apps` row. Updating OAuth settings writes those columns directly. Confidential app secrets must be stored as `sha256:v1:<sha256-hex>` and are only revealed at creation/rotation; the browser receives the one-time raw value only in that explicit response. Accent color, supported platforms, and CTA link are non-column metadata stored in the encrypted R2 app metadata map.
+
 ## Shared code boundaries
 
 - Shared UI and tokens: `packages/ui` and `packages/design-system`.

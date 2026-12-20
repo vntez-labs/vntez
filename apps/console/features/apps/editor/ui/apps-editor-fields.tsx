@@ -20,6 +20,10 @@ const STATUS_OPTIONS = [
   { value: "active", label: "Active (Public)" },
   { value: "draft", label: "Draft (Hidden)" },
 ]
+const CLIENT_TYPE_OPTIONS = [
+  { value: "public", label: "Public · PKCE · no client secret" },
+  { value: "confidential", label: "Confidential · server-side only" },
+]
 
 interface AppsEditorFieldsProps {
   id: string
@@ -35,6 +39,8 @@ interface AppsEditorFieldsProps {
   setIllustrationKey: (val: AppItem["illustrationKey"]) => void
   status: "active" | "draft"
   setStatus: (val: "active" | "draft") => void
+  clientType: "public" | "confidential"
+  setClientType: (val: "public" | "confidential") => void
 }
 
 export function AppsEditorFields({
@@ -51,6 +57,8 @@ export function AppsEditorFields({
   setIllustrationKey,
   status,
   setStatus,
+  clientType,
+  setClientType,
 }: AppsEditorFieldsProps) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -105,6 +113,22 @@ export function AppsEditorFields({
           variant="outline"
           className="w-full"
         />
+      </div>
+
+      <div className="space-y-1.5 sm:col-span-2">
+        <label className="block text-xs font-medium text-foreground">
+          OAuth Client Type
+        </label>
+        <CustomSelect
+          value={clientType}
+          onChange={(val) => setClientType(val as "public" | "confidential")}
+          options={CLIENT_TYPE_OPTIONS}
+          variant="outline"
+          className="w-full"
+        />
+        <p className="text-[11px] text-muted-foreground">
+          Public is recommended for browser and mobile apps. Confidential clients keep their secret on the server.
+        </p>
       </div>
 
       <div className="space-y-1.5">

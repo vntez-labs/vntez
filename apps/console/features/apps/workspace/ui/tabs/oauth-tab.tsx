@@ -5,8 +5,16 @@ import { IconCopy as Copy, IconCheck as Check, IconRefresh as RefreshCw, IconInf
 import { Input } from "@workspace/ui/components/input"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
+import { CustomSelect } from "@workspace/ui/components/custom-select"
 import { AutoResizeTextarea } from "@workspace/ui/components/auto-resize-textarea"
 import { useAppWorkspaceStore } from "../../model/app-workspace-store"
+import { AppIntegrationSnippet } from "../../../ui/app-integration-snippet"
+
+const CLIENT_TYPE_OPTIONS = [
+  { value: "unset", label: "Select client type" },
+  { value: "public", label: "Public · PKCE · no client secret" },
+  { value: "confidential", label: "Confidential · server-side only" },
+]
 
 function validateRedirectUri(uri: string): string | null {
   if (!uri) return null
@@ -57,11 +65,8 @@ export function OAuthTab() {
 
   if (!app) return null
 
-  const clientType =
-    (app as typeof app & { clientType?: string; client_type?: string })
-      .clientType ??
-    (app as typeof app & { client_type?: string }).client_type
-  const isConfigured = Boolean(app.clientId)
+  const clientType = app.clientType || null
+  const isConfigured = Boolean(clientType)
   const isConfidential = clientType === "confidential"
   const isPublic = clientType === "public"
   const hasNewlyRotatedSecret = Boolean(app.clientSecret)
@@ -106,6 +111,21 @@ export function OAuthTab() {
         </div>
 
         <div className="space-y-4 lg:col-span-8">
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-foreground">Client Type</label>
+            <CustomSelect
+              value={clientType || "unset"}
+              onChange={(value) => updateAppField({
+                clientType: value === "unset" ? null : value as "public" | "confidential",
+              })}
+              options={CLIENT_TYPE_OPTIONS}
+              variant="outline"
+              className="w-full"
+            />
+            <p className="text-xs text-muted-foreground">
+              Public clients use PKCE and have no secret. Confidential clients are for server-side integrations.
+            </p>
+          </div>
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-foreground">
               Client ID
@@ -222,7 +242,7 @@ export function OAuthTab() {
             minRows={3}
             value={redirectUrisText}
             onChange={(e) => handleRedirectsChange(e.target.value)}
-            placeholder={"https://app.vntez.net/auth/callback\nhttp://localhost:3000/auth/callback"}
+            placeholder={"https://app.example.com/api/auth/callback\nhttp://localhost:3000/api/auth/callback"}
             className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs leading-relaxed text-foreground outline-none focus:border-primary"
           />
 
@@ -259,6 +279,16 @@ export function OAuthTab() {
           </span>
         </div>
       </section>
+
+      {clientType && (
+        <section className="py-6">
+          <AppIntegrationSnippet
+            appId={app.id}
+            clientType={clientType}
+            active={app.status === "active"}
+          />
+        </section>
+      )}
     </div>
   )
 }

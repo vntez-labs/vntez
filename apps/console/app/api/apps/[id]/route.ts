@@ -66,9 +66,10 @@ const updateAppSchema = z.object({
     .optional(),
   status: z.enum(["active", "draft", "pending", "rejected"]).optional(),
   releaseDate: z.string().optional(),
-  clientId: z.string().optional(),
+  clientType: z.enum(["public", "confidential"]).nullable().optional(),
   redirectUris: z.array(z.string()).optional(),
   isInternal: z.boolean().optional(),
+  contactEmail: z.union([z.string().trim().email(), z.literal("")]).nullable().optional(),
   roles: z.array(appRoleSchema).optional(),
   resources: z.array(z.string()).optional(),
   rolePermissions: z.record(z.string(), z.array(permissionSchema)).optional(),
@@ -129,16 +130,25 @@ export async function PUT(req: Request, { params }: RouteParams) {
 
     const db = getSupabaseAdminClient()
     const { data: credentials, error: credentialsError } = await db.from("apps")
-      .select("app_secret, secret_prefix").eq("id", id).maybeSingle()
+      .select("app_secret, secret_prefix, client_type").eq("id", id).maybeSingle()
     if (credentialsError) throw credentialsError
-    const nextSecret = body.status === "active" && !credentials?.app_secret ? generateAppSecret() : null
+    const currentClientType = credentials?.client_type || current.clientType || null
+    const nextClientType = body.clientType === undefined ? currentClientType : body.clientType
+    const secretNeedsReplacement = !/^sha256:v1:[0-9a-f]{64}$/.test(credentials?.app_secret || "")
+    const nextSecret = nextClientType === "confidential" && (
+      currentClientType !== "confidential" || secretNeedsReplacement
+    ) ? generateAppSecret() : null
     const updated: AppItem = {
       ...current,
       ...body,
       id,
+      clientId: id,
+      clientType: nextClientType,
       secretPrefix: nextSecret ? getAppSecretPrefix(nextSecret) : credentials?.secret_prefix || current.secretPrefix,
       updatedAt: new Date().toISOString(),
     }
+    if (nextClientType === "public") updated.secretPrefix = null
+    if (body.contactEmail !== undefined) updated.contactEmail = body.contactEmail?.trim().toLowerCase() || null
 
     const saved = await saveFullAppWorkspace(
       updated,
@@ -150,12 +160,12 @@ export async function PUT(req: Request, { params }: RouteParams) {
       const { error } = await db.from("apps").update({
         app_secret: hashAppSecret(nextSecret),
         secret_prefix: updated.secretPrefix,
-        client_type: "confidential",
       })
         .eq("id", id)
       if (error) throw error
     }
-    if (body.status && body.status !== "active" && current.status === "active") {
+    if ((body.status && body.status !== "active" && current.status === "active") ||
+      (body.clientType !== undefined && body.clientType !== currentClientType)) {
       await revokeOAuthRefreshTokens({ clientId: id })
     }
 

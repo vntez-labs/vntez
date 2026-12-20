@@ -2,13 +2,13 @@ import type { AppItem } from "./content-types.js";
 
 export const APP_PUBLIC_COLUMNS = [
   "id", "name", "description", "homepage_url", "app_type", "release_date",
-  "avatar_url", "illustration_key", "status",
+  "avatar_url", "illustration_key", "status", "client_type",
 ].join(",");
 
 export type PublicApp = Pick<AppItem,
   "id" | "name" | "description" | "url" | "category" | "releaseDate" |
   "platforms" | "color" | "ctaLink" | "avatarUrl" | "illustrationKey" |
-  "status" | "updatedAt" | "clientId" | "redirectUris" | "isInternal"
+  "status" | "updatedAt" | "clientId" | "clientType" | "redirectUris" | "isInternal"
 >;
 
 const text = (value: unknown): string | undefined =>
@@ -38,8 +38,13 @@ export function toPublicApp(value: unknown, oauth?: Record<string, unknown>): Pu
       ? illustration as AppItem["illustrationKey"] : "ecosystem",
     status: row.status === "pending" || row.status === "rejected" || row.status === "draft"
       ? row.status
-      : "active",
+      : row.status === "inactive" ? "draft" : "active",
     updatedAt: text(row.updatedAt ?? row.updated_at) ?? new Date().toISOString(),
+    clientType: row.clientType === "public" || row.clientType === "confidential"
+      ? row.clientType
+      : row.client_type === "public" || row.client_type === "confidential"
+        ? row.client_type
+        : null,
     clientId: text(metadata.clientId),
     redirectUris: metadata.redirectUris === undefined ? undefined : strings(metadata.redirectUris),
     isInternal: typeof metadata.isInternal === "boolean" ? metadata.isInternal : undefined,

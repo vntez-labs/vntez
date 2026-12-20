@@ -1,4 +1,4 @@
-export type AppDatabaseStatus = "pending" | "active" | "rejected" | "draft";
+export type AppDatabaseStatus = "pending" | "active" | "inactive" | "rejected" | "draft";
 
 export interface AppDatabaseRow {
   id: string;

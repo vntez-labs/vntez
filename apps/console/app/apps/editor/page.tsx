@@ -5,8 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
 import { AuthGuard } from "@workspace/auth/guard"
 import { ConsoleShell } from "@/components/console/shell/shell"
-import { Input } from "@workspace/ui/components/input"
-import { AutoResizeTextarea } from "@workspace/ui/components/auto-resize-textarea"
 import { api } from "@workspace/ui/lib/api-client"
 import { toast } from "@workspace/ui/components/toaster"
 import type { AppItem } from "@workspace/ui/lib/content-types"
@@ -14,22 +12,8 @@ import { useDirtyDraft } from "@/lib/dirty-state"
 import { useSaveShortcut, useUnsavedChangesGuard } from "@/lib/keyboard-utils"
 import { queryKeys } from "@/lib/query-keys"
 import { AppsEditorHeader } from "../../../features/apps/editor/ui/apps-editor-header"
-import { AppsEditorFields } from "../../../features/apps/editor/ui/apps-editor-fields"
+import { AppsEditorForm, type AppEditorDraft } from "../../../features/apps/editor/ui/apps-editor-form"
 import { CreatedSecretDialog } from "../../../features/apps/editor/ui/created-secret-dialog"
-import { AppBrandingSection } from "../../../features/apps/editor/ui/app-branding-section"
-
-interface AppEditorDraft {
-  id: string
-  name: string
-  category: string
-  description: string
-  color: string
-  platforms: string[]
-  url: string
-  status: "active" | "draft"
-  illustrationKey: AppItem["illustrationKey"]
-  avatarUrl: string
-}
 
 const EMPTY_DRAFT: AppEditorDraft = {
   id: "",
@@ -40,8 +24,10 @@ const EMPTY_DRAFT: AppEditorDraft = {
   platforms: ["Web"],
   url: "",
   status: "active",
+  clientType: "public",
   illustrationKey: "ecosystem",
   avatarUrl: "",
+  contactEmail: "",
 }
 
 export default function AppsEditorPage() {
@@ -71,8 +57,11 @@ function AppsEditorContent() {
   const [isLoading, setIsLoading] = useState(Boolean(editId))
   const [isUploading, setIsUploading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [createdSecret, setCreatedSecret] = useState<string | null>(null)
-  const [createdSecretPrefix, setCreatedSecretPrefix] = useState<string | undefined>()
+  const [createdApplication, setCreatedApplication] = useState<{
+    id: string
+    clientType: "public" | "confidential"
+    secret?: string
+  } | null>(null)
 
   const { draft, isDirty, isSaving, updateDraft, syncSnapshot, save } =
     useDirtyDraft<AppEditorDraft>({ initialValue: EMPTY_DRAFT })
@@ -98,8 +87,10 @@ function AppsEditorContent() {
               platforms: a.platforms?.length ? a.platforms : ["Web"],
               url: a.url || "",
               status: a.status === "draft" ? "draft" : "active",
+              clientType: a.clientType || "public",
               illustrationKey: a.illustrationKey || "ecosystem",
               avatarUrl: a.avatarUrl || "",
+              contactEmail: a.contactEmail || "",
             },
             true
           )
@@ -149,8 +140,11 @@ function AppsEditorContent() {
       return
     }
     setErrorMessage(null)
-    let oneTimeSecret: string | undefined
-    let oneTimePrefix: string | undefined
+    let integrationResult: {
+      id: string
+      clientType: "public" | "confidential"
+      secret?: string
+    } | null = null
     const ok = await save(async (submitted) => {
       const payload = {
         id:
@@ -163,29 +157,38 @@ function AppsEditorContent() {
         platforms: submitted.platforms,
         url: submitted.url.trim() || null,
         status: submitted.status,
+        clientType: submitted.clientType,
+        contactEmail: submitted.contactEmail.trim(),
         illustrationKey: submitted.illustrationKey,
         avatarUrl: submitted.avatarUrl.trim() || null,
       }
       if (editId) {
         const result = await api.put<{ clientSecret?: string; app?: AppItem }>(`/api/apps/${encodeURIComponent(editId)}`, payload)
-        oneTimeSecret = result.clientSecret
-        oneTimePrefix = result.app?.secretPrefix || undefined
+        if (result.clientSecret && result.app) {
+          integrationResult = {
+            id: result.app.id,
+            clientType: result.app.clientType || submitted.clientType,
+            secret: result.clientSecret,
+          }
+        }
       } else {
-        const result = await api.post<{ clientSecret?: string; secretPrefix?: string }>("/api/apps", payload)
-        oneTimeSecret = result.clientSecret
-        oneTimePrefix = result.secretPrefix
+        const result = await api.post<{ app: AppItem; clientSecret?: string; secretPrefix?: string }>("/api/apps", payload)
+        integrationResult = {
+          id: result.app.id,
+          clientType: result.app.clientType || submitted.clientType,
+          secret: result.clientSecret,
+        }
       }
       return submitted
     })
     if (ok) {
       await queryClient.invalidateQueries({ queryKey: queryKeys.apps.list })
       toast.success(editId ? "Application updated" : "Application created")
-      if (oneTimeSecret) {
-        setCreatedSecret(oneTimeSecret)
-        setCreatedSecretPrefix(oneTimePrefix)
+      if (integrationResult) {
+        setCreatedApplication(integrationResult)
         return
       }
-      router.push("/apps")
+      router.push(editId ? `/apps/${encodeURIComponent(editId)}?tab=oauth` : "/apps")
     }
   }
 
@@ -214,81 +217,23 @@ function AppsEditorContent() {
         </p>
       )}
 
-      {createdSecret && <CreatedSecretDialog secret={createdSecret} prefix={createdSecretPrefix} onDone={() => router.push("/apps")} />}
-
-      <div className="divide-y divide-border border-t border-border">
-        <section className="grid grid-cols-1 gap-6 py-6 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <h2 className="text-sm font-semibold text-foreground">
-              Application Identity
-            </h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Name, slug identifier, category, and public description.
-            </p>
-          </div>
-          <div className="space-y-4 lg:col-span-8">
-            <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-foreground">
-                Application Name *
-              </label>
-              <Input
-                type="text"
-                placeholder="Enter application name..."
-                value={draft.name}
-                onChange={(e) => handleNameChange(e.target.value)}
-                className="h-9 text-sm font-medium"
-              />
-            </div>
-
-            <AppsEditorFields
-              id={draft.id}
-              setId={(id) => updateDraft((p) => ({ ...p, id }))}
-              isEdit={Boolean(editId)}
-              category={draft.category}
-              setCategory={(category) => updateDraft((p) => ({ ...p, category }))}
-              color={draft.color}
-              setColor={(color) => updateDraft((p) => ({ ...p, color }))}
-              url={draft.url}
-              setUrl={(url) => updateDraft((p) => ({ ...p, url }))}
-              illustrationKey={draft.illustrationKey}
-              setIllustrationKey={(illustrationKey) =>
-                updateDraft((p) => ({ ...p, illustrationKey }))
-              }
-              status={draft.status}
-              setStatus={(status) => updateDraft((p) => ({ ...p, status }))}
-            />
-
-            <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-foreground">
-                Description *
-              </label>
-              <AutoResizeTextarea
-                minRows={3}
-                placeholder="Describe what this application does..."
-                value={draft.description}
-                onChange={(e) =>
-                  updateDraft((p) => ({ ...p, description: e.target.value }))
-                }
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs leading-relaxed text-foreground outline-none focus:border-primary"
-              />
-            </div>
-          </div>
-        </section>
-
-        <AppBrandingSection
-          avatarUrl={draft.avatarUrl}
-          color={draft.color}
-          platforms={draft.platforms}
-          isUploading={isUploading}
-          onAvatarChange={(avatarUrl) => updateDraft((p) => ({ ...p, avatarUrl }))}
-          onFileUpload={handleFileUpload}
-          onRemove={() => updateDraft((p) => ({ ...p, avatarUrl: "" }))}
-          setPlatforms={(next) => updateDraft((p) => ({
-            ...p,
-            platforms: typeof next === "function" ? next(p.platforms) : next,
-          }))}
+      {createdApplication && (
+        <CreatedSecretDialog
+          appId={createdApplication.id}
+          clientType={createdApplication.clientType}
+          secret={createdApplication.secret}
+          onDone={() => router.push(`/apps/${encodeURIComponent(createdApplication.id)}?tab=oauth`)}
         />
-      </div>
+      )}
+
+      <AppsEditorForm
+        draft={draft}
+        isEdit={Boolean(editId)}
+        isUploading={isUploading}
+        updateDraft={updateDraft}
+        onNameChange={handleNameChange}
+        onFileUpload={handleFileUpload}
+      />
     </div>
   )
 }

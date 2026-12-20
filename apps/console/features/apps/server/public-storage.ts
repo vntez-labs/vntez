@@ -52,7 +52,16 @@ export async function saveAppsDatabase(apps: AppItem[]): Promise<void> {
       const { data: existing, error: lookupError } = await admin.from("apps").select("id").eq("id", record.id).maybeSingle();
       if (lookupError) throw new Error("Application database lookup failed");
       const result = existing
-        ? await admin.from("apps").update(record).eq("id", record.id)
+        ? await admin.from("apps").update({
+            ...record,
+            redirect_uris: app.redirectUris || [],
+            is_internal: Boolean(app.isInternal),
+            owner_id: app.ownerId || null,
+            contact_email: app.contactEmail?.trim().toLowerCase() || null,
+            secret_prefix: app.clientType === "public" ? null : app.secretPrefix || null,
+            client_type: app.clientType || null,
+            ...(app.clientType === "public" ? { app_secret: null } : {}),
+          }).eq("id", record.id)
         : await admin.from("apps").insert({
             ...record,
             redirect_uris: app.redirectUris || [],
@@ -60,7 +69,8 @@ export async function saveAppsDatabase(apps: AppItem[]): Promise<void> {
             owner_id: app.ownerId || null,
             contact_email: app.contactEmail?.trim().toLowerCase() || null,
             secret_prefix: app.secretPrefix || null,
-            client_type: app.secretPrefix ? "confidential" : null,
+            app_secret: null,
+            client_type: app.clientType || null,
           });
       if (result.error && isUniqueViolation(result.error)) throw new DatabaseConflictError("Application identifier already exists");
       if (result.error) throw new Error("Application database save failed; no R2 snapshot was published");

@@ -124,9 +124,12 @@ export async function saveFullAppWorkspace(app: AppItem, actorId?: string | null
   const supabase = getSupabaseAdminClient();
   const metaMap = await fetchAppMetadataMap();
   metaMap[app.id] = {
-    clientId: app.clientId || `vntez_${app.id.replace(/-/g, "_")}`,
+    clientId: app.id,
     redirectUris: app.redirectUris || [],
     isInternal: Boolean(app.isInternal),
+    color: app.color || "#E5484D",
+    platforms: app.platforms || [],
+    ctaLink: app.ctaLink || `/docs/${app.id}`,
     docsPages: app.docsPages || [],
     legalDocuments: app.legalDocuments || [],
     remoteConfig: app.remoteConfig || {},
