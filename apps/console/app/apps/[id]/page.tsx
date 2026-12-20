@@ -2,18 +2,18 @@
 
 import React, { useEffect } from "react"
 import { useParams } from "next/navigation"
-import { AlertCircle } from "lucide-react"
+import { IconAlertCircle as AlertCircle } from "@workspace/ui/icons"
 import { AuthGuard } from "@workspace/auth/guard"
-import { ConsoleShell } from "@/components/console-shell"
+import { ConsoleShell } from "@/components/console/shell/shell"
 import { useSaveShortcut, useUnsavedChangesGuard } from "@/lib/keyboard-utils"
-import { useAppWorkspaceStore } from "./app-workspace-store"
-import { WorkspaceHeader } from "./components/workspace-tabs-nav"
-import { GeneralTab } from "./components/tabs/general-tab"
-import { OAuthTab } from "./components/tabs/oauth-tab"
-import { PermissionsTab } from "./components/tabs/permissions-tab"
-import { DocsTab } from "./components/tabs/docs-tab"
-import { LegalTab } from "./components/tabs/legal-tab"
-import { RemoteConfigTab } from "./components/tabs/remote-config-tab"
+import { useAppWorkspaceStore } from "../../../features/apps/workspace/model/app-workspace-store"
+import { WorkspaceHeader } from "../../../features/apps/workspace/ui/workspace-tabs-nav"
+import { GeneralTab } from "../../../features/apps/workspace/ui/tabs/general-tab"
+import { OAuthTab } from "../../../features/apps/workspace/ui/tabs/oauth-tab"
+import { PermissionsTab } from "../../../features/apps/workspace/ui/tabs/permissions-tab"
+import { DocsTab } from "../../../features/apps/workspace/ui/tabs/docs-tab"
+import { LegalTab } from "../../../features/apps/workspace/ui/tabs/legal-tab"
+import { RemoteConfigTab } from "../../../features/apps/workspace/ui/tabs/remote-config-tab"
 
 export default function AppWorkspacePage() {
   const params = useParams()

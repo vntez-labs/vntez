@@ -2,13 +2,13 @@
 
 import React, { useEffect } from "react";
 import { AuthGuard } from "@workspace/auth/guard";
-import { ConsoleShell } from "@/components/console-shell";
-import { useUsersStore } from "./users-store";
-import { UsersTableHeader } from "./components/users-table-header";
-import { UsersTable } from "./components/users-table";
-import { UserDetailDrawer } from "./components/user-detail-drawer";
-import { UsersModals } from "./components/users-modals";
-import { UserEditModal } from "./components/user-edit-modal";
+import { ConsoleShell } from "@/components/console/shell/shell";
+import { useUsersStore } from "../../features/users/model/users-store";
+import { UsersTableHeader } from "../../features/users/ui/users-table-header";
+import { UsersTable } from "../../features/users/ui/users-table";
+import { UserDetailDrawer } from "../../features/users/ui/user-detail-drawer";
+import { UsersModals } from "../../features/users/ui/users-modals";
+import { UserEditModal } from "../../features/users/ui/user-edit-modal";
 
 export default function UsersPage() {
   return (

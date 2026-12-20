@@ -3,7 +3,7 @@
 
 import { Input } from "@workspace/ui/components/input"
 import React, { useState, useRef, useEffect } from "react";
-import { ChevronDown, Check, Search } from "lucide-react";
+import { IconChevronDown as ChevronDown, IconCheck as Check, IconSearch as Search } from "@workspace/ui/icons"
 
 export interface CustomSelectOption {
   value: string;

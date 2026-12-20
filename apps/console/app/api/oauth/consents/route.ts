@@ -7,7 +7,7 @@ import {
   revokeOAuthConsent,
   revokeOAuthRefreshTokens,
 } from "@/lib/oauth-storage";
-import { logAudit } from "@/lib/audit-log";
+import { logAudit } from "@/features/audit-logs/server/audit-log";
 
 const consentSchema = z.object({ client_id: z.string().min(1), scope: z.string().min(1) });
 const revokeSchema = z.object({ client_id: z.string().min(1) });

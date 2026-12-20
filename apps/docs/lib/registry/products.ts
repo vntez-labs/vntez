@@ -1,3 +1,5 @@
+import { LOCALES, type Locale } from "@workspace/langs";
+
 export type ProductCategory = "cloud" | "product";
 export type ProductStatus = "available" | "beta" | "in_development" | "planned";
 
@@ -7,12 +9,8 @@ export interface ProductRegistryItem {
   category: ProductCategory;
   status: ProductStatus;
   icon: "shield" | "hard-drive" | "activity" | "store" | "keyboard" | "book-open" | "git-branch";
-  description: {
-    en: string;
-    vi: string;
-  };
   docsPath: string;
-  supportedLocales: readonly ("en" | "vi")[];
+  supportedLocales: readonly Locale[];
   openApi?: {
     serviceId: string;
     specPath: string;
@@ -32,12 +30,8 @@ export const PRODUCT_REGISTRY: readonly ProductRegistryItem[] = [
     category: "cloud",
     status: "available",
     icon: "shield",
-    description: {
-      en: "OAuth 2.0 PKCE (S256) authentication, OpenID Connect discovery, session logout, and application-scoped RBAC.",
-      vi: "Xác thực OAuth 2.0 PKCE (S256), khám phá OpenID Connect, đăng xuất tập trung và phân quyền RBAC theo ứng dụng.",
-    },
     docsPath: "/docs/cloud/vntez-iam",
-    supportedLocales: ["en", "vi"],
+    supportedLocales: LOCALES,
     openApi: {
       serviceId: "vntez-iam",
       specPath: "./public/openapi/vntez-iam.openapi.json",
@@ -55,12 +49,8 @@ export const PRODUCT_REGISTRY: readonly ProductRegistryItem[] = [
     category: "cloud",
     status: "available",
     icon: "hard-drive",
-    description: {
-      en: "S3-compatible single binary, multipart/form-data, and 4-step chunked upload service backed by Cloudflare R2.",
-      vi: "Dịch vụ lưu trữ chuẩn S3 trên Cloudflare R2 hỗ trợ tải tệp đơn, multipart/form-data và tải lên phân mảnh 4 bước.",
-    },
     docsPath: "/docs/cloud/edge-storage",
-    supportedLocales: ["en", "vi"],
+    supportedLocales: LOCALES,
     openApi: {
       serviceId: "edge-storage",
       specPath: "./public/openapi/edge-storage.openapi.json",
@@ -77,12 +67,8 @@ export const PRODUCT_REGISTRY: readonly ProductRegistryItem[] = [
     category: "cloud",
     status: "beta",
     icon: "activity",
-    description: {
-      en: "Explicit browser event collection, project and key management, and a documented ingestion API.",
-      vi: "Thu thập event do ứng dụng chủ động chọn, quản lý project/key và API ingest.",
-    },
     docsPath: "/docs/cloud/vntez-analytics",
-    supportedLocales: ["en", "vi"],
+    supportedLocales: LOCALES,
     openApi: {
       serviceId: "vntez-analytics",
       specPath: "./public/openapi/vntez-analytics.openapi.json",
@@ -99,12 +85,8 @@ export const PRODUCT_REGISTRY: readonly ProductRegistryItem[] = [
     category: "cloud",
     status: "beta",
     icon: "activity",
-    description: {
-      en: "Edge request dispatch, cache invalidation workflows, and runtime telemetry architecture for Cloudflare Workers.",
-      vi: "Tài liệu vận hành dispatcher biên, quy trình xóa cache và kiến trúc telemetry cho Cloudflare Workers.",
-    },
     docsPath: "/docs/cloud/workers-hub",
-    supportedLocales: ["en", "vi"],
+    supportedLocales: LOCALES,
   },
   {
     id: "bman-pos",
@@ -112,12 +94,8 @@ export const PRODUCT_REGISTRY: readonly ProductRegistryItem[] = [
     category: "product",
     status: "in_development",
     icon: "store",
-    description: {
-      en: "Offline-first retail point of sale, local checkout continuity, and store operations.",
-      vi: "Hệ thống bán lẻ offline-first, duy trì thanh toán khi mất mạng và vận hành cửa hàng.",
-    },
     docsPath: "/docs/products/bman-pos",
-    supportedLocales: ["en", "vi"],
+    supportedLocales: LOCALES,
     externalUrl: "https://vntez.vercel.app/solutions",
   },
   {
@@ -126,12 +104,8 @@ export const PRODUCT_REGISTRY: readonly ProductRegistryItem[] = [
     category: "product",
     status: "available",
     icon: "keyboard",
-    description: {
-      en: "Touch-typing practice workflows, programming language modes, and VNTEZ IAM profile synchronization.",
-      vi: "Hướng dẫn luyện gõ phím, chế độ lập trình và đồng bộ hồ sơ người dùng qua VNTEZ IAM.",
-    },
     docsPath: "/docs/products/solotype",
-    supportedLocales: ["en", "vi"],
+    supportedLocales: LOCALES,
   },
   {
     id: "bonsai-reader",
@@ -139,12 +113,8 @@ export const PRODUCT_REGISTRY: readonly ProductRegistryItem[] = [
     category: "product",
     status: "available",
     icon: "book-open",
-    description: {
-      en: "Supported e-book formats, editorial typography controls, and distraction-free reading workflows.",
-      vi: "Định dạng sách số hỗ trợ, tùy chỉnh kiểu chữ và không gian đọc tập trung.",
-    },
     docsPath: "/docs/products/bonsai-reader",
-    supportedLocales: ["en", "vi"],
+    supportedLocales: LOCALES,
   },
   {
     id: "gitvn",
@@ -152,12 +122,8 @@ export const PRODUCT_REGISTRY: readonly ProductRegistryItem[] = [
     category: "product",
     status: "available",
     icon: "git-branch",
-    description: {
-      en: "Kanban delivery boards, engineering wiki documentation, and team collaboration practices.",
-      vi: "Quy trình bảng Kanban, tài liệu Wiki kỹ thuật và cộng tác nhóm.",
-    },
     docsPath: "/docs/products/gitvn",
-    supportedLocales: ["en", "vi"],
+    supportedLocales: LOCALES,
   },
 ] as const;
 

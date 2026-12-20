@@ -1,8 +1,9 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
-import { withLocale } from "@/lib/i18n";
+import { docsMessagesByLocale } from "@workspace/langs/docs";
+import { getLocale, withLocale } from "@/lib/i18n";
 
 export function baseOptions(locale: string): BaseLayoutProps {
-  const isVi = locale === "vi";
+  const labels = docsMessagesByLocale[getLocale(locale)].nav;
 
   return {
     i18n: true,
@@ -25,22 +26,22 @@ export function baseOptions(locale: string): BaseLayoutProps {
     githubUrl: "https://github.com/hnamhocit",
     links: [
       {
-        text: isVi ? "Cloud" : "Cloud",
+        text: labels.cloud,
         url: withLocale("/cloud", locale),
         active: "nested-url",
       },
       {
-        text: isVi ? "Sản phẩm" : "Products",
+        text: labels.products,
         url: withLocale("/products", locale),
         active: "nested-url",
       },
       {
-        text: isVi ? "Hướng dẫn" : "Guides",
+        text: labels.guides,
         url: withLocale("/guides", locale),
         active: "nested-url",
       },
       {
-        text: isVi ? "Tài liệu API" : "API Reference",
+        text: labels.api,
         url: withLocale("/api-reference", locale),
         active: "nested-url",
       },

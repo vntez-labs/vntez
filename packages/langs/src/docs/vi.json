@@ -1,0 +1,141 @@
+{
+  "ui": {
+    "displayName": "Tiếng Việt",
+    "search": "Tìm kiếm tài liệu",
+    "searchNoResult": "Không tìm thấy kết quả phù hợp",
+    "toc": "Trong trang này",
+    "tocNoHeadings": "Không có mục lục",
+    "lastUpdate": "Cập nhật lần cuối",
+    "chooseLanguage": "Chọn ngôn ngữ",
+    "nextPage": "Trang tiếp theo",
+    "previousPage": "Trang trước",
+    "chooseTheme": "Giao diện",
+    "editOnGithub": "Chỉnh sửa trên GitHub"
+  },
+  "nav": {
+    "cloud": "Cloud",
+    "products": "Sản phẩm",
+    "guides": "Hướng dẫn",
+    "api": "Tài liệu API"
+  },
+  "metadata": {
+    "title": "Tài liệu VNTEZ",
+    "description": "Tài liệu tích hợp, API và SDK cho hạ tầng Cloud và sản phẩm số VNTEZ.",
+    "previewLabel": "TÀI LIỆU NHÀ PHÁT TRIỂN",
+    "previewFooter": "API · HƯỚNG DẪN · SDK"
+  },
+  "home": {
+    "heroTitle": "Xây dựng những điều thực sự có giá trị.",
+    "heroDescription": "Tích hợp định danh, lưu trữ và dịch vụ số vào ứng dụng của bạn trên nền tảng VNTEZ.",
+    "search": "Tìm kiếm tài liệu, endpoint, hướng dẫn...",
+    "getStarted": "Bắt đầu ngay",
+    "apiReference": "Tài liệu API",
+    "taskHeading": "Bạn đang xây dựng gì?",
+    "taskDescription": "Chọn đúng lộ trình kỹ thuật theo tác vụ thực tế của bạn.",
+    "allGuides": "Xem tất cả hướng dẫn →",
+    "integrateHeading": "Tích hợp bằng HTTP tiêu chuẩn.",
+    "integrateDescription": "VNTEZ IAM và Edge Storage sử dụng chuẩn OAuth 2.0 PKCE (S256) và REST/OpenAPI thuần túy. Bạn có thể dùng trực tiếp fetch, cURL, Python requests hoặc Go net/http mà không cần cài đặt SDK nội bộ.",
+    "quickstart": "Đọc hướng dẫn Quickstart →",
+    "playground": "Thử trên Playground →",
+    "cloudHeading": "Hạ tầng Cloud",
+    "cloudDescription": "Các dịch vụ lõi kèm tài liệu tích hợp và đặc tả OpenAPI tải về trực tiếp.",
+    "cloudOverview": "Tổng quan Cloud →",
+    "readGuides": "Tài liệu →",
+    "productsHeading": "Tài liệu Sản phẩm",
+    "productsDescription": "Hướng dẫn sử dụng và quy trình làm việc cho từng ứng dụng độc lập.",
+    "allProducts": "Tất cả sản phẩm →",
+    "tasks": [
+      {
+        "title": "Xác thực người dùng",
+        "description": "Triển khai OAuth 2.0 PKCE (S256) và lấy phân quyền RBAC theo ứng dụng."
+      },
+      {
+        "title": "Tải lên và quản lý tệp",
+        "description": "Gửi tệp đơn nhị phân/multipart hoặc tải phân mảnh 4 bước lên Cloudflare R2."
+      },
+      {
+        "title": "Tích hợp ứng dụng Web",
+        "description": "Cấu hình redirect URI, kiểm tra state và bảo vệ phiên người dùng."
+      },
+      {
+        "title": "Hiểu kiến trúc nền tảng",
+        "description": "Ranh giới giữa dịch vụ công khai, quản trị nội bộ và các ứng dụng."
+      },
+      {
+        "title": "Khám phá API & Playground",
+        "description": "Duyệt đặc tả OpenAPI 3.1/3.0, schema và thử gửi yêu cầu trực tiếp."
+      },
+      {
+        "title": "Giám sát vận hành Workers",
+        "description": "Kiến trúc điều phối yêu cầu biên, xóa cache và telemetry."
+      }
+    ],
+    "cloudPage": {
+      "eyebrow": "VNTEZ Cloud",
+      "title": "Tài liệu Hạ tầng Cloud",
+      "description": "Định danh tập trung, lưu trữ đối tượng S3/R2 và vận hành biên cho ứng dụng của bạn.",
+      "open": "Mở tài liệu"
+    },
+    "guidesPage": {
+      "eyebrow": "Hướng dẫn thực hành",
+      "title": "Hướng dẫn tích hợp & Kiến trúc",
+      "description": "Các bài hướng dẫn theo mục tiêu cụ thể, sử dụng HTTP tiêu chuẩn và hợp đồng đã kiểm chứng.",
+      "items": [
+        {
+          "title": "Bắt đầu với VNTEZ",
+          "description": "Tổng quan lộ trình kết nối các dịch vụ Cloud bằng HTTP tiêu chuẩn."
+        },
+        {
+          "title": "Kiến trúc hệ sinh thái",
+          "description": "Sơ đồ ranh giới dịch vụ giữa ứng dụng, VNTEZ IAM và Edge Storage."
+        },
+        {
+          "title": "Xác thực cho ứng dụng Web",
+          "description": "Tích hợp đầy đủ OAuth 2.0 PKCE (S256) và lấy phân quyền RBAC."
+        },
+        {
+          "title": "Tải tệp lên Edge Storage",
+          "description": "Tải tệp trực tiếp hoặc tải phân mảnh 4 bước lên Cloudflare R2."
+        }
+      ]
+    },
+    "productsPage": {
+      "eyebrow": "Sản phẩm",
+      "title": "Tài liệu sản phẩm VNTEZ",
+      "description": "Hướng dẫn sử dụng, quy trình làm việc và thiết lập cho các ứng dụng VNTEZ.",
+      "open": "Xem tài liệu"
+    },
+    "productDescriptions": {
+      "vntez-iam": "Xác thực OAuth 2.0 PKCE (S256), khám phá OpenID Connect, đăng xuất tập trung và phân quyền RBAC theo ứng dụng.",
+      "edge-storage": "Dịch vụ lưu trữ chuẩn S3 trên Cloudflare R2 hỗ trợ tải tệp đơn, multipart/form-data và tải lên phân mảnh 4 bước.",
+      "vntez-analytics": "Thu thập event do ứng dụng chủ động chọn, quản lý project/key và API ingest.",
+      "workers-hub": "Tài liệu vận hành dispatcher biên, quy trình xóa cache và kiến trúc telemetry cho Cloudflare Workers.",
+      "bman-pos": "Hệ thống bán lẻ offline-first, duy trì thanh toán khi mất mạng và vận hành cửa hàng.",
+      "solotype": "Hướng dẫn luyện gõ phím, chế độ lập trình và đồng bộ hồ sơ người dùng qua VNTEZ IAM.",
+      "bonsai-reader": "Định dạng sách số hỗ trợ, tùy chỉnh kiểu chữ và không gian đọc tập trung.",
+      "gitvn": "Quy trình bảng Kanban, tài liệu Wiki kỹ thuật và cộng tác nhóm."
+    },
+    "footer": {
+      "apiTitle": "API & Đặc tả",
+      "interactiveApi": "Tài liệu API tương tác",
+      "guidesTitle": "Hướng dẫn & Kiến trúc",
+      "architecture": "Kiến trúc hệ sinh thái",
+      "authentication": "Hướng dẫn xác thực Web",
+      "troubleshooting": "Xử lý sự cố",
+      "supportTitle": "Hệ sinh thái & Hỗ trợ"
+    },
+    "fallback": "Bản dịch tiếng Việt cho trang này chưa có sẵn. Đang hiển thị bản gốc tiếng Anh.",
+    "statusLabels": {
+      "available": "Khả dụng",
+      "beta": "Beta",
+      "in_development": "Đang phát triển",
+      "planned": "Theo kế hoạch"
+    }
+  },
+  "apiPage": {
+    "title": "Tài liệu API (OpenAPI)",
+    "description": "Đặc tả OpenAPI tương tác với schema, mã mẫu và trình thử request trực tiếp.",
+    "serviceDescription": "Đặc tả OpenAPI tương tác cho {name}, gồm endpoint, schema và ví dụ request/response.",
+    "download": "Tải openapi.json"
+  }
+}

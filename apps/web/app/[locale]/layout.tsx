@@ -7,30 +7,31 @@ import "@workspace/ui/globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { AuthProvider } from "@workspace/auth/provider"
 import { cn } from "@workspace/ui/lib/utils"
-import { Header } from "@/components/landing/header"
-import { Footer } from "@/components/landing/footer"
-import { FloatingContact } from "@/components/landing/floating-contact"
+import { Header } from "@/features/marketing/ui/header"
+import { Footer } from "@/features/marketing/ui/footer"
+import { FloatingContact } from "@/features/contact/ui/floating-contact"
 import { TopProgressBar } from "@workspace/ui/components/top-progress-bar"
 import { Toaster } from "@workspace/ui/components/toaster"
 import { routing } from "@/i18n/routing"
+import { createWebPageMetadata } from "@/lib/seo"
 
 const inter = Inter({
   subsets: ["latin", "vietnamese"],
-  variable: "--font-sans",
+  variable: "--font-inter",
   display: "swap",
 })
 
 const manrope = Manrope({
   weight: ["500", "600", "700", "800"],
   subsets: ["latin", "vietnamese"],
-  variable: "--font-display",
+  variable: "--font-manrope",
   display: "swap",
 })
 
 const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500", "600", "700"],
   subsets: ["latin", "vietnamese"],
-  variable: "--font-mono",
+  variable: "--font-jetbrains-mono",
   display: "swap",
 })
 
@@ -54,14 +55,19 @@ export async function generateMetadata({
   const { locale } = await params
   const safeLocale = hasLocale(routing.locales, locale) ? locale : routing.defaultLocale
   const t = await getTranslations({ locale: safeLocale, namespace: "Metadata" })
+  const pageMetadata = createWebPageMetadata({
+    locale: safeLocale,
+    path: "/",
+    title: t("title"),
+    description: t("description"),
+  })
 
   return {
-    metadataBase: new URL("https://vntez.net"),
+    ...pageMetadata,
     title: {
       default: t("title"),
       template: "%s | VNTEZ",
     },
-    description: t("description"),
     keywords: [
       "VNTEZ",
       "vntez.net",
@@ -87,20 +93,7 @@ export async function generateMetadata({
       apple: [{ url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" }],
     },
     manifest: "/manifest.webmanifest",
-    openGraph: {
-      type: "website",
-      locale: safeLocale === "en" ? "en_US" : "vi_VN",
-      url: `https://vntez.net/${safeLocale}`,
-      siteName: "VNTEZ",
-      title: t("title"),
-      description: t("description"),
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: t("title"),
-      description: t("description"),
-      creator: "@hnamhocit",
-    },
+    twitter: { ...pageMetadata.twitter, creator: "@hnamhocit" },
     robots: {
       index: true,
       follow: true,
@@ -110,14 +103,6 @@ export async function generateMetadata({
         "max-video-preview": -1,
         "max-image-preview": "large",
         "max-snippet": -1,
-      },
-    },
-    alternates: {
-      canonical: `https://vntez.net/${safeLocale}`,
-      languages: {
-        vi: "https://vntez.net/vi",
-        en: "https://vntez.net/en",
-        "x-default": "https://vntez.net/vi",
       },
     },
   }

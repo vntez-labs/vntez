@@ -2,14 +2,14 @@ import type { Metadata, Viewport } from "next"
 import { Inter, JetBrains_Mono, Manrope } from "next/font/google"
 import "@workspace/ui/globals.css"
 import "./console.css"
-import { ThemeProvider } from "@/components/theme-provider"
+import { ThemeProvider } from "@/components/providers/theme-provider"
 import { AuthProvider } from "@workspace/auth/provider"
 import { sidebarPreferenceScript } from "@/lib/sidebar-preference"
 import { cn } from "@workspace/ui/lib/utils"
 import { TopProgressBar } from "@workspace/ui/components/top-progress-bar"
 import { Toaster } from "@workspace/ui/components/toaster"
-import { QueryProvider } from "@/components/query-provider"
-import { AnalyticsRouteTracker } from "@/components/analytics-route-tracker"
+import { QueryProvider } from "@/components/providers/query-provider"
+import { AnalyticsRouteTracker } from "@/components/analytics/route-tracker"
 
 const inter = Inter({
   subsets: ["latin", "vietnamese"],
@@ -32,11 +32,11 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://vntez-console.vercel.app"),
   title: {
-    default: "VNTEZ Console — Infrastructure Control Plane",
+    default: "VNTEZ Console — Infrastructure, under control.",
     template: "%s — VNTEZ Console",
   },
   description:
-    "Centralized operations and administration console protected by VNTEZ IAM OAuth 2.0 PKCE.",
+    "Manage VNTEZ applications, identity, cloud storage, and platform operations from one secure workspace.",
   icons: {
     icon: [{ url: "/favicon.png?v=3", type: "image/png", sizes: "32x32" }],
     shortcut: "/favicon.ico?v=3",
@@ -49,15 +49,24 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://vntez-console.vercel.app",
     siteName: "VNTEZ Console",
-    title: "VNTEZ Console — Infrastructure Control Plane",
+    title: "VNTEZ Console — Infrastructure, under control.",
     description:
-      "Centralized administration console for Edge S3 NVMe storage, OAuth 2.0 PKCE identity, and system telemetry.",
+      "Manage VNTEZ applications, identity, cloud storage, and platform operations from one secure workspace.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "VNTEZ Console — Infrastructure Control Plane",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "VNTEZ Console — Infrastructure Control Plane",
+    title: "VNTEZ Console — Infrastructure, under control.",
     description:
-      "Centralized administration console for Edge S3 NVMe storage, OAuth 2.0 PKCE identity, and system telemetry.",
+      "Manage VNTEZ applications, identity, cloud storage, and platform operations from one secure workspace.",
+    images: ["/opengraph-image"],
   },
   robots: {
     index: false,

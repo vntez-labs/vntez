@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { verifyAdminSession } from "@/lib/admin-guard";
 import { getVerifiedIamSession } from "@/lib/iam-session";
-import { createClientRequest, getAllClientRequests } from "@/lib/client-requests";
-import { DatabaseConflictError } from "@/lib/database-errors";
+import { createClientRequest, getAllClientRequests } from "@/features/apps/server/client-requests";
+import { DatabaseConflictError } from "@/features/database/model/errors";
 
 const submissionSchema = z.object({
   name: z.string().trim().min(2).max(80),

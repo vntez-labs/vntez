@@ -1,0 +1,117 @@
+diff --git a/dist/ui/operation/index.js b/dist/ui/operation/index.js
+index 7e895084f0fc3f76453b6cb55f74c5d714769043..036961732e0d71444e2437840f714382a56b6662 100644
+--- a/dist/ui/operation/index.js
++++ b/dist/ui/operation/index.js
+@@ -18,7 +18,7 @@ import PlaygroundClient from "../playground/client.js";
+ import { Fragment, useState } from "react";
+ import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
+ import { useTranslations } from "@fuma-translate/react";
+-import { Check, ChevronRight, Copy, Plus, X } from "lucide-react";
++import { IconCheck as Check, IconChevronRight as ChevronRight, IconCopy as Copy, IconPlus as Plus, IconX as X } from "@tabler/icons-react";
+ import { buttonVariants } from "fumadocs-ui/components/ui/button";
+ import { useCopyButton } from "fumadocs-ui/utils/use-copy-button";
+ import { Dialog } from "@base-ui/react/dialog";
+diff --git a/dist/ui/playground/client.js b/dist/ui/playground/client.js
+index 89a22eba938da2edcce3a551b46cdf865070f592..ff6a53da889404e4a925803bf7a20a0c4fb3dc93 100644
+--- a/dist/ui/playground/client.js
++++ b/dist/ui/playground/client.js
+@@ -18,7 +18,7 @@ import { jsx, jsxs } from "react/jsx-runtime";
+ import { StfProvider, useFieldValue } from "@fumari/stf";
+ import { useTranslations } from "@fuma-translate/react";
+ import { useOnChange } from "fumadocs-core/utils/use-on-change";
+-import { Play, X } from "lucide-react";
++import { IconPlayerPlay as Play, IconX as X } from "@tabler/icons-react";
+ import { buttonVariants } from "fumadocs-ui/components/ui/button";
+ import { Dialog } from "@base-ui/react/dialog";
+ //#region src/ui/playground/client.tsx
+diff --git a/dist/ui/playground/components/fields.js b/dist/ui/playground/components/fields.js
+index 66eb6f5ff2ef9e11c9fe1d61aa278a0eca84d2cb..cebdf4f8bd12e954b24efb7dffddaed5dec6602e 100644
+--- a/dist/ui/playground/components/fields.js
++++ b/dist/ui/playground/components/fields.js
+@@ -9,7 +9,7 @@ import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
+ import { useArray, useDataEngine, useFieldValue, useObject } from "@fumari/stf";
+ import { isPlainObject, stringifyFieldKey } from "@fumari/stf/lib/utils";
+ import { useTranslations } from "@fuma-translate/react";
+-import { Check, ChevronRight, ChevronsUpDown, Copy, Info, Plus, Trash2, Upload, X } from "lucide-react";
++import { IconCheck as Check, IconChevronRight as ChevronRight, IconSelector as ChevronsUpDown, IconCopy as Copy, IconInfoCircle as Info, IconPlus as Plus, IconTrash as Trash2, IconUpload as Upload, IconX as X } from "@tabler/icons-react";
+ import { Select } from "@base-ui/react/select";
+ import { buttonVariants } from "fumadocs-ui/components/ui/button";
+ import { useCopyButton } from "fumadocs-ui/utils/use-copy-button";
+diff --git a/dist/ui/playground/components/request-panel.js b/dist/ui/playground/components/request-panel.js
+index 70ecb92853c88e2dd8eb55a91245f47cca2a01e8..1d9bcaf160d85adc4bf7659241980d8ee20637dd 100644
+--- a/dist/ui/playground/components/request-panel.js
++++ b/dist/ui/playground/components/request-panel.js
+@@ -10,7 +10,7 @@ import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
+ import { useDataEngine, useFieldValue } from "@fumari/stf";
+ import { stringifyFieldKey } from "@fumari/stf/lib/utils";
+ import { useTranslations } from "@fuma-translate/react";
+-import { ArrowLeft, Braces, ChevronRight, Cookie, KeyRound, PlusIcon, Route, Rows3, SlidersHorizontal } from "lucide-react";
++import { IconArrowLeft as ArrowLeft, IconBraces as Braces, IconChevronRight as ChevronRight, IconCookie as Cookie, IconKey as KeyRound, IconPlus as PlusIcon, IconRoute as Route, IconLayoutRows as Rows3, IconAdjustmentsHorizontal as SlidersHorizontal } from "@tabler/icons-react";
+ import { buttonVariants } from "fumadocs-ui/components/ui/button";
+ //#region src/ui/playground/components/request-panel.tsx
+ const sectionIcons = {
+diff --git a/dist/ui/playground/components/response-panel.js b/dist/ui/playground/components/response-panel.js
+index de8fd55e976385cbf27a7d8062f98d3e4216c987..fd6b98abc6627f96c3537baf0a6a7ca37236df89 100644
+--- a/dist/ui/playground/components/response-panel.js
++++ b/dist/ui/playground/components/response-panel.js
+@@ -10,7 +10,7 @@ import { Spinner } from "../../../packages/shared-api/dist/components/spinner.js
+ import { useState } from "react";
+ import { jsx, jsxs } from "react/jsx-runtime";
+ import { useTranslations } from "@fuma-translate/react";
+-import { SendHorizontal } from "lucide-react";
++import { IconSend as SendHorizontal } from "@tabler/icons-react";
+ import { CodeBlockTab, CodeBlockTabs, CodeBlockTabsList, CodeBlockTabsTrigger } from "fumadocs-ui/components/codeblock";
+ //#region src/ui/playground/components/response-panel.tsx
+ /** the code usages of the request, above its response or the documented examples */
+diff --git a/dist/ui/playground/components/result-display.js b/dist/ui/playground/components/result-display.js
+index 0533bacdb4ab9c8252bd3084b5ee1c1428272792..bc3f65634d3f6866442692c08dde4ad5d5a84a6e 100644
+--- a/dist/ui/playground/components/result-display.js
++++ b/dist/ui/playground/components/result-display.js
+@@ -6,7 +6,7 @@ import { Segmented, SegmentedList, SegmentedPanel } from "../../components/segme
+ import { Fragment, useCallback, useMemo, useState } from "react";
+ import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
+ import { useTranslations } from "@fuma-translate/react";
+-import { DownloadIcon, FileIcon, X } from "lucide-react";
++import { IconDownload as DownloadIcon, IconFile as FileIcon, IconX as X } from "@tabler/icons-react";
+ import { buttonVariants } from "fumadocs-ui/components/ui/button";
+ //#region src/ui/playground/components/result-display.tsx
+ const iconButtonClassName = cn(buttonVariants({
+diff --git a/dist/ui/playground/components/server-select.js b/dist/ui/playground/components/server-select.js
+index 416446b8b8e7821c76aca1c772fb97fc3b720144..a87076a19e32dd6153a0b3598c0437a9148d5d38 100644
+--- a/dist/ui/playground/components/server-select.js
++++ b/dist/ui/playground/components/server-select.js
+@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
+ import { jsx, jsxs } from "react/jsx-runtime";
+ import { StfProvider, useFieldValue, useListener, useStf } from "@fumari/stf";
+ import { useTranslations } from "@fuma-translate/react";
+-import { Check, ChevronDown } from "lucide-react";
++import { IconCheck as Check, IconChevronDown as ChevronDown } from "@tabler/icons-react";
+ import { Popover } from "@base-ui/react/popover";
+ //#region src/ui/playground/components/server-select.tsx
+ /** the base URL of requests, selects the server and edits its variables */
+diff --git a/dist/ui/playground/components/url-bar.js b/dist/ui/playground/components/url-bar.js
+index d2d03f34f71e48b89b8373f401f0f62a278a0fdb..7978a31a4252bf13093ab16cf204a5ca0da4b88d 100644
+--- a/dist/ui/playground/components/url-bar.js
++++ b/dist/ui/playground/components/url-bar.js
+@@ -7,7 +7,7 @@ import ServerSelect from "./server-select.js";
+ import { jsx, jsxs } from "react/jsx-runtime";
+ import { useFieldValue } from "@fumari/stf";
+ import { useTranslations } from "@fuma-translate/react";
+-import { SendHorizontal } from "lucide-react";
++import { IconSend as SendHorizontal } from "@tabler/icons-react";
+ import { buttonVariants } from "fumadocs-ui/components/ui/button";
+ //#region src/ui/playground/components/url-bar.tsx
+ function UrlBar({ method, route, parameters, deprecated = false, loading }) {
+diff --git a/package.json b/package.json
+index fdd7311eac07d660f20503ff87f8679dde9dd4fb..1fe3be389999c67fcceaf8e3f2b8142512c92ce1 100644
+--- a/package.json
++++ b/package.json
+@@ -64,7 +64,7 @@
+     "cn": "^0.4.0",
+     "github-slugger": "^2.0.0",
+     "hast-util-to-jsx-runtime": "^2.3.6",
+-    "lucide-react": "^1.50.0",
++    "@tabler/icons-react": "^3.50.0",
+     "remark": "^15.0.1",
+     "remark-rehype": "^11.1.2",
+     "shiki": "^4.5.0",

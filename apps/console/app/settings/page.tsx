@@ -3,11 +3,11 @@
 import React from "react"
 import { AuthGuard } from "@workspace/auth/guard"
 import { useAuthStore } from "@workspace/auth/store"
-import { ConsoleShell } from "@/components/console-shell"
-import { ConsolePageHeader } from "@/components/console-page-header"
+import { ConsoleShell } from "@/components/console/shell/shell"
+import { ConsolePageHeader } from "@/components/console/page-header/page-header"
 import { Button } from "@workspace/ui/components/button"
-import { LogOut, RefreshCw } from "lucide-react"
-import { ProfileEditCard } from "./components/profile-edit-card"
+import { IconLogout as LogOut, IconRefresh as RefreshCw } from "@workspace/ui/icons"
+import { ProfileEditCard } from "../../features/settings/ui/profile-edit-card"
 
 export default function SettingsPage() {
   return (

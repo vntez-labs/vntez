@@ -8,11 +8,12 @@
     "lint": "turbo lint",
     "test": "bun test --isolate --max-concurrency=1",
     "format": "turbo format",
-    "typecheck": "turbo typecheck"
+    "typecheck": "turbo typecheck",
+    "check:locales": "node scripts/check-locales.mjs"
   },
   "devDependencies": {
-    "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
+    "eslint": "^10",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "turbo": "^2.11.10",
@@ -28,5 +29,8 @@
   ],
   "dependencies": {
     "@vntez/sdk": "0.3.1"
+  },
+  "patchedDependencies": {
+    "fumadocs-openapi@12.4.2": "patches/fumadocs-openapi@12.4.2.patch"
   }
 }

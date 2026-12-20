@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { getSupabaseAdminClient } from "@/lib/supabase";
-import type { OAuthRefreshTokenRow } from "@/lib/database-types";
+import type { OAuthRefreshTokenRow } from "@/features/database/model/row-types";
 
 function scopes(value: string) {
   return new Set(value.split(/\s+/).map((scope) => scope.trim()).filter(Boolean));

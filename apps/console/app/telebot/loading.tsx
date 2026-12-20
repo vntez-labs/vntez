@@ -1,4 +1,4 @@
-import { ConsoleShell } from "@/components/console-shell";
+import { ConsoleShell } from "@/components/console/shell/shell";
 import { Skeleton, CardSkeleton, TableSkeleton } from "@workspace/ui/components/skeleton";
 
 export default function Loading() {

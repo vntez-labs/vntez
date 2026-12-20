@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getVerifiedIamSession } from "@/lib/iam-session";
-import { checkUserClientStatus } from "@/lib/client-requests";
+import { checkUserClientStatus } from "@/features/apps/server/client-requests";
 
 // GET /api/user-status - Kiểm tra xem user hiện tại đã có Client nào được duyệt chưa
 export async function GET() {

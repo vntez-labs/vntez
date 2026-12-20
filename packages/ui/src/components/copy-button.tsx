@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
+import { IconCheck as Check, IconCopy as Copy } from "@workspace/ui/icons"
 import { useClipboard } from "@workspace/ui/hooks/use-clipboard";
 import { cn } from "@workspace/ui/lib/utils";
 

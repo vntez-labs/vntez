@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, Mail, Phone } from "lucide-react";
-import { HomeSearchButton } from "@/components/HomeSearchButton";
-import { TrustHeroVisual } from "@/components/TrustHeroVisual";
-import { withLocale } from "@/lib/i18n";
+import { IconArrowRight as ArrowRight, IconMail as Mail, IconPhone as Phone } from "@workspace/ui/icons"
+import { getTrustMessages } from "@workspace/langs/trust";
+import { HomeSearchButton } from "@/features/search/ui/HomeSearchButton";
+import { TrustHeroVisual } from "@/features/home/ui/TrustHeroVisual";
+import { getLocale, withLocale } from "@/lib/i18n";
 import { TRUST_PRODUCT_REGISTRY } from "@/lib/registry/legal-products";
 import { getTrustHomeContent } from "@/lib/home-content";
 
@@ -12,11 +13,10 @@ export default async function TrustCenterHome({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  const locale = lang === "vi" ? "vi" : "en";
-  const isVi = locale === "vi";
-
-  const { platformPolicies, securityLinks, commitmentLinks } =
-    getTrustHomeContent(locale, isVi)
+  const locale = getLocale(lang);
+  const messages = await getTrustMessages(locale);
+  const copy = messages.home;
+  const { platformPolicies, securityLinks, commitmentLinks } = getTrustHomeContent(locale, messages.policies);
 
   return (
     <main className="w-full pb-24">
@@ -25,27 +25,21 @@ export default async function TrustCenterHome({
         <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12 py-14 sm:py-16 lg:min-h-[460px] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-5">
             <h1 className="text-[clamp(2.5rem,4.5vw,4rem)] font-bold tracking-tight text-white leading-[1.06]">
-              {isVi ? "Niềm tin được xây dựng từ gốc." : "Trust is built in."}
+              {copy.heroTitle}
             </h1>
             <p className="text-base sm:text-lg text-zinc-300 max-w-xl leading-relaxed">
-              {isVi
-                ? "Minh bạch trong cách chúng tôi vận hành. Rõ ràng trong cách chúng tôi xử lý dữ liệu của bạn."
-                : "Transparency in how we operate. Clarity in how we handle your data."}
+              {copy.heroDescription}
             </p>
             <div className="pt-2">
               <HomeSearchButton
                 variant="dark-hero"
-                label={
-                  isVi
-                    ? "Tìm kiếm chính sách, điều khoản, bảo mật..."
-                    : "Search policies, terms, security..."
-                }
+                label={copy.search}
               />
             </div>
           </div>
 
           <div className="lg:col-span-6 min-w-0">
-            <TrustHeroVisual locale={locale} />
+            <TrustHeroVisual copy={messages.heroVisual} />
           </div>
         </div>
       </section>
@@ -55,12 +49,10 @@ export default async function TrustCenterHome({
         <section className="py-14 border-b border-fd-border">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-fd-foreground">
-              {isVi ? "Chính sách Nền tảng" : "Platform policies"}
+              {copy.platformTitle}
             </h2>
             <p className="mt-1.5 text-sm text-fd-secondary-foreground">
-              {isVi
-                ? "Các chính sách chung áp dụng xuyên suốt nền tảng, trừ khi có điều khoản riêng theo sản phẩm."
-                : "Foundational policies governing the VNTEZ ecosystem unless superseded by product-specific terms."}
+              {copy.platformDescription}
             </p>
           </div>
 
@@ -89,12 +81,10 @@ export default async function TrustCenterHome({
         <section className="py-14 border-b border-fd-border">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-fd-foreground">
-              {isVi ? "Chính sách theo Sản phẩm" : "Policies by product"}
+              {copy.productsTitle}
             </h2>
             <p className="mt-1.5 text-sm text-fd-secondary-foreground">
-              {isVi
-                ? "Điều khoản và thông tin xử lý dữ liệu riêng cho từng sản phẩm trong hệ sinh thái."
-                : "Product-specific terms and data handling disclosures for registered VNTEZ products."}
+              {copy.productsDescription}
             </p>
           </div>
 
@@ -107,7 +97,7 @@ export default async function TrustCenterHome({
                 <div>
                   <h3 className="font-semibold text-fd-foreground">{prod.name}</h3>
                   <p className="mt-1.5 text-sm text-fd-secondary-foreground leading-relaxed">
-                    {prod.description[locale]}
+                    {messages.products[prod.id as keyof typeof messages.products]}
                   </p>
                 </div>
                 <div className="flex items-center gap-4 text-[13px] font-medium pt-1">
@@ -115,13 +105,13 @@ export default async function TrustCenterHome({
                     href={withLocale(prod.termsPath, locale)}
                     className="text-fd-primary hover:underline"
                   >
-                    {isVi ? "Điều khoản" : "Terms"}
+                    {copy.terms}
                   </Link>
                   <Link
                     href={withLocale(prod.privacyPath, locale)}
                     className="text-fd-secondary-foreground hover:text-fd-foreground transition-colors"
                   >
-                    {isVi ? "Bảo mật" : "Privacy"}
+                    {copy.privacy}
                   </Link>
                 </div>
               </div>
@@ -133,7 +123,7 @@ export default async function TrustCenterHome({
         <section className="py-14 border-b border-fd-border grid grid-cols-1 lg:grid-cols-2 gap-12">
           <div>
             <h2 className="text-2xl font-bold text-fd-foreground mb-6">
-              {isVi ? "Bảo mật & Quyền riêng tư" : "Security and privacy"}
+              {copy.securityTitle}
             </h2>
             <div className="space-y-1">
               {securityLinks.map((item) => (
@@ -156,7 +146,7 @@ export default async function TrustCenterHome({
 
           <div>
             <h2 className="text-2xl font-bold text-fd-foreground mb-6">
-              {isVi ? "Cam kết Dịch vụ" : "Service commitments"}
+              {copy.commitmentsTitle}
             </h2>
             <div className="space-y-1">
               {commitmentLinks.map((item) => (
@@ -182,37 +172,33 @@ export default async function TrustCenterHome({
         <section className="py-14 grid grid-cols-1 lg:grid-cols-2 gap-12">
           <div>
             <h2 className="text-xl font-bold text-fd-foreground mb-3">
-              {isVi ? "Cập nhật chính sách gần đây" : "Recent policy updates"}
+              {copy.updatesTitle}
             </h2>
             <p className="text-sm text-fd-secondary-foreground leading-relaxed mb-4">
-              {isVi
-                ? "2026-12-15 — Hợp nhất Trung tâm Tin cậy VNTEZ (v2.0-draft), gỡ bỏ các cam kết chưa kiểm chứng và bổ sung trang chính sách riêng cho từng sản phẩm."
-                : "2026-12-15 — Consolidated VNTEZ Trust Center (v2.0-draft), removed unverified uptime/certification claims, and added product-specific disclosures."}
+              {copy.updates}
             </p>
             <div className="flex flex-wrap items-center gap-5 text-sm font-medium">
               <Link
                 href={withLocale("/changelog", locale)}
                 className="text-fd-primary hover:underline"
               >
-                {isVi ? "Nhật ký thay đổi →" : "Policy changelog →"}
+                {copy.changelog}
               </Link>
               <Link
                 href={withLocale("/docs/transparency/historical-versions", locale)}
                 className="text-fd-secondary-foreground hover:text-fd-foreground transition-colors"
               >
-                {isVi ? "Phiên bản lịch sử →" : "Historical versions →"}
+                {copy.history}
               </Link>
             </div>
           </div>
 
           <div>
             <h2 className="text-xl font-bold text-fd-foreground mb-3">
-              {isVi ? "Liên hệ Pháp lý & Quyền riêng tư" : "Legal and privacy contact"}
+              {copy.contactTitle}
             </h2>
             <p className="text-sm text-fd-secondary-foreground leading-relaxed mb-4">
-              {isVi
-                ? "Vận hành bởi VNTEZ / Hoàng Nam. Liên hệ trực tiếp cho các yêu cầu dữ liệu cá nhân, pháp lý hoặc báo cáo bảo mật."
-                : "Operated by VNTEZ / Hoàng Nam. Contact us directly for privacy requests, legal inquiries, or security disclosures."}
+              {copy.contactDescription}
             </p>
             <div className="flex flex-wrap items-center gap-6 text-sm text-fd-foreground">
               <a

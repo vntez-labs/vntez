@@ -1,5 +1,7 @@
 import { createElement, type CSSProperties, type ReactNode } from "react";
 import { ImageResponse } from "next/og";
+import { getLocale } from "@workspace/langs";
+import { getDocsMessages } from "@workspace/langs/docs";
 
 function cleanText(value: string | null, fallback: string, limit: number) {
   return (value ?? fallback).replace(/[\u0000-\u001f\s]+/g, " ").trim().slice(0, limit);
@@ -11,15 +13,10 @@ function box(style: CSSProperties, children?: ReactNode) {
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const lang = searchParams.get("lang") === "vi" ? "vi" : "en";
-  const title = cleanText(searchParams.get("title"), "VNTEZ Docs", 120);
-  const description = cleanText(
-    searchParams.get("description"),
-    lang === "vi"
-      ? "Tài liệu kỹ thuật, API và SDK của VNTEZ."
-      : "Developer documentation, APIs, and SDKs from VNTEZ.",
-    200,
-  );
+  const lang = getLocale(searchParams.get("lang") ?? "en", "en");
+  const { metadata } = await getDocsMessages(lang);
+  const title = cleanText(searchParams.get("title"), metadata.title, 120);
+  const description = cleanText(searchParams.get("description"), metadata.description, 200);
   const headingSize = title.length > 72 ? 48 : title.length > 44 ? 58 : 70;
 
   const brandStyle: CSSProperties = {
@@ -96,7 +93,7 @@ export async function GET(request: Request) {
             fontSize: 14,
             letterSpacing: "0.06em",
           },
-          lang === "vi" ? "TÀI LIỆU KỸ THUẬT" : "DEVELOPER DOCUMENTATION",
+          metadata.previewLabel,
         ),
       ]),
       box(
@@ -122,7 +119,7 @@ export async function GET(request: Request) {
         },
         [
           box({}, "vntez-docs.vercel.app"),
-          box({ color: "#F46A74", fontWeight: 600 }, "API  ·  GUIDES  ·  SDKs"),
+          box({ color: "#F46A74", fontWeight: 600 }, metadata.previewFooter),
         ],
       ),
     ],

@@ -1,11 +1,11 @@
-import { Hero } from "@/components/landing/hero"
-import { ShowcaseCloud } from "@/components/landing/showcase-cloud"
-import { ShowcaseBusiness } from "@/components/landing/showcase-business"
-import { ShowcaseProducts } from "@/components/landing/showcase-products"
-import { ShowcaseServices } from "@/components/landing/showcase-services"
-import { CredibilityStrip } from "@/components/landing/credibility-strip"
-import { AboutSection } from "@/components/landing/about-section"
-import { PreFooterCta } from "@/components/landing/pre-footer-cta"
+import { Hero } from "@/features/marketing/ui/hero"
+import { ShowcaseCloud } from "@/features/marketing/ui/showcase-cloud"
+import { ShowcaseBusiness } from "@/features/marketing/ui/showcase-business"
+import { ShowcaseProducts } from "@/features/marketing/ui/showcase-products"
+import { ShowcaseServices } from "@/features/marketing/ui/showcase-services"
+import { CredibilityStrip } from "@/features/marketing/ui/credibility-strip"
+import { AboutSection } from "@/features/marketing/ui/about-section"
+import { PreFooterCta } from "@/features/marketing/ui/pre-footer-cta"
 
 export default function Page() {
   return (

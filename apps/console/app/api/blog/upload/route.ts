@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyAdminSession } from "@/lib/admin-guard";
-import { uploadAssetFile } from "@/lib/storage-content";
+import { uploadAssetFile } from "@/features/storage/server/storage-content";
 
 export async function POST(req: Request) {
   const auth = await verifyAdminSession();

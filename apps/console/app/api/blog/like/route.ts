@@ -1,6 +1,6 @@
 import { verifyAdminSession } from "@/lib/admin-guard";
 import { NextResponse } from "next/server";
-import { getStoredBlogPosts, saveStoredBlogPosts } from "@/lib/storage-content";
+import { getStoredBlogPosts, saveStoredBlogPosts } from "@/features/storage/server/storage-content";
 
 export async function POST(req: Request) {
   const auth = await verifyAdminSession();

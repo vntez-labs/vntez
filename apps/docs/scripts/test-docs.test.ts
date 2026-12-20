@@ -24,7 +24,7 @@ describe("Fumadocs product registry", () => {
   test("resolves IAM API and product documentation metadata", () => {
     const iam = getProductById("vntez-iam");
     expect(iam?.openApi?.serviceId).toBe("vntez-iam");
-    expect(iam?.supportedLocales).toEqual(["en", "vi"]);
+    expect(iam?.supportedLocales).toEqual(["en", "vi", "zh", "ja"]);
     expect(PRODUCT_REGISTRY.every((product) => product.docsPath.startsWith("/docs/"))).toBe(true);
   });
 });

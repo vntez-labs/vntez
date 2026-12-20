@@ -1,16 +1,26 @@
 import { defineI18n } from "fumadocs-core/i18n";
+import {
+  getLocale as resolveLocale,
+  LOCALES,
+  localizedValue,
+  withLocale as addLocale,
+  type Locale,
+} from "@workspace/langs";
 
 export const i18n = defineI18n({
   defaultLanguage: "en",
-  languages: ["en", "vi"],
+  languages: [...LOCALES],
   hideLocale: "never",
   parser: "dot",
 });
 
-export type Locale = "en" | "vi";
+export { LOCALES, localizedValue };
+export type { Locale };
+
+export function getLocale(value: string): Locale {
+  return resolveLocale(value, "en");
+}
 
 export function withLocale(path: string, locale: string): string {
-  const clean = path.startsWith("/") ? path : `/${path}`;
-  const stripped = clean.replace(/^\/(en|vi)(?=\/|$)/, "") || "/";
-  return stripped === "/" ? `/${locale}` : `/${locale}${stripped}`;
+  return addLocale(path, getLocale(locale));
 }

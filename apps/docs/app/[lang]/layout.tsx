@@ -4,7 +4,8 @@ import { defineI18nUI } from "fumadocs-ui/i18n";
 import { Inter, JetBrains_Mono, Manrope } from "next/font/google";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { i18n } from "@/lib/i18n";
+import { docsUiTranslations, getDocsMessages } from "@workspace/langs/docs";
+import { getLocale, i18n, LOCALES } from "@/lib/i18n";
 import { createDocsPageMetadata, DOCS_SITE_URL } from "@/lib/seo";
 
 const inter = Inter({
@@ -22,24 +23,7 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
 });
 
-const { provider } = defineI18nUI(i18n, {
-  en: {
-    displayName: "English",
-  },
-  vi: {
-    displayName: "Tiếng Việt",
-    search: "Tìm kiếm tài liệu",
-    searchNoResult: "Không tìm thấy kết quả phù hợp",
-    toc: "Trong trang này",
-    tocNoHeadings: "Không có mục lục",
-    lastUpdate: "Cập nhật lần cuối",
-    chooseLanguage: "Chọn ngôn ngữ",
-    nextPage: "Trang tiếp theo",
-    previousPage: "Trang trước",
-    chooseTheme: "Giao diện",
-    editOnGithub: "Chỉnh sửa trên GitHub",
-  },
-});
+const { provider } = defineI18nUI(i18n, docsUiTranslations);
 
 export async function generateMetadata({
   params,
@@ -47,12 +31,9 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const { lang: rawLang } = await params;
-  const lang = rawLang === "vi" ? "vi" : "en";
-  const title = lang === "vi" ? "Tài liệu VNTEZ" : "VNTEZ Docs";
-  const description =
-    lang === "vi"
-      ? "Tài liệu tích hợp, API và SDK cho hạ tầng Cloud và sản phẩm số VNTEZ."
-      : "Integration guides, APIs, and SDKs for VNTEZ Cloud infrastructure and digital products.";
+  const lang = getLocale(rawLang);
+  const { metadata } = await getDocsMessages(lang);
+  const { title, description } = metadata;
 
   return {
     ...createDocsPageMetadata({ title, description, lang, path: `/${lang}`, type: "website" }),
@@ -75,6 +56,10 @@ export async function generateMetadata({
   };
 }
 
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
+
 export default async function RootLayout({
   params,
   children,
@@ -82,7 +67,7 @@ export default async function RootLayout({
   params: Promise<{ lang: string }>;
   children: ReactNode;
 }) {
-  const { lang } = await params;
+  const lang = getLocale((await params).lang);
 
   return (
     <html

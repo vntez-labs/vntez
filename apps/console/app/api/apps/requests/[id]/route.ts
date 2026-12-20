@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { verifyAdminSession } from "@/lib/admin-guard";
-import { approveClientRequest, declineClientRequest } from "@/lib/client-requests";
-import { DatabaseConflictError } from "@/lib/database-errors";
+import { approveClientRequest, declineClientRequest } from "@/features/apps/server/client-requests";
+import { DatabaseConflictError } from "@/features/database/model/errors";
 
 interface RouteParams {
   params: Promise<{ id: string }>;

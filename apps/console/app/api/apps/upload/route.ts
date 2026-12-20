@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server"
 import { verifyAdminSession } from "@/lib/admin-guard"
-import { uploadAssetFile } from "@/lib/storage-content"
-import { deleteR2AssetByUrl } from "@/lib/r2-gc"
+import { uploadAssetFile } from "@/features/storage/server/storage-content"
+import { deleteR2AssetByUrl } from "@/features/storage/server/r2-gc"
 import {
   sanitizeEntityId,
   validateImageUploadFile,
-} from "@/lib/asset-validation"
+} from "@/features/apps/model/asset-validation"
 
 export async function POST(req: Request) {
   const auth = await verifyAdminSession()

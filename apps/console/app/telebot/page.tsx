@@ -1,18 +1,18 @@
 "use client"
 
 import React, { useEffect } from "react"
-import { Send, UserPlus, RefreshCw } from "lucide-react"
+import { IconSend as Send, IconUserPlus as UserPlus, IconRefresh as RefreshCw } from "@workspace/ui/icons"
 import { AuthGuard } from "@workspace/auth/guard"
 import { Button } from "@workspace/ui/components/button"
-import { ConsoleShell } from "@/components/console-shell"
-import { ConsolePageHeader } from "@/components/console-page-header"
-import { ConsoleStatus, type ConsoleStatusTone } from "@/components/console-status"
-import { useTelebotStore } from "./telebot-store"
-import { TelegramConnectCard } from "./components/telegram-connect-card"
-import { SubscribersTable } from "./components/subscribers-table"
-import { BroadcastModal } from "./components/broadcast-modal"
-import { AddSubscriberModal } from "./components/add-subscriber-modal"
-import type { WorkerHealthStatus } from "./telebot-types"
+import { ConsoleShell } from "@/components/console/shell/shell"
+import { ConsolePageHeader } from "@/components/console/page-header/page-header"
+import { ConsoleStatus, type ConsoleStatusTone } from "@/components/console/status/status"
+import { useTelebotStore } from "../../features/telebot/model/telebot-store"
+import { TelegramConnectCard } from "../../features/telebot/ui/telegram-connect-card"
+import { SubscribersTable } from "../../features/telebot/ui/subscribers-table"
+import { BroadcastModal } from "../../features/telebot/ui/broadcast-modal"
+import { AddSubscriberModal } from "../../features/telebot/ui/add-subscriber-modal"
+import type { WorkerHealthStatus } from "../../features/telebot/model/types"
 
 const statusMap: Record<WorkerHealthStatus, { label: string; tone: ConsoleStatusTone }> = {
   loading: { label: "Checking bot...", tone: "neutral" },

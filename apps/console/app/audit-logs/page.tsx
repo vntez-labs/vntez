@@ -1,7 +1,7 @@
 "use client";
 
 import { AuthGuard } from "@workspace/auth/guard";
-import { ConsoleShell } from "@/components/console-shell";
+import { ConsoleShell } from "@/components/console/shell/shell";
 import { UnderConstructionView } from "@workspace/ui/components/under-construction-view";
 
 export default function AuditLogsPage() {

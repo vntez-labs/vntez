@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSupabaseAdminClient } from "@/lib/supabase";
 import { verifyAdminSession } from "@/lib/admin-guard";
-import { logAudit } from "@/lib/audit-log";
-import { DatabaseConflictError, isUniqueViolation } from "@/lib/database-errors";
+import { logAudit } from "@/features/audit-logs/server/audit-log";
+import { DatabaseConflictError, isUniqueViolation } from "@/features/database/model/errors";
 
 const updateUserSchema = z.object({
   userId: z.string().min(1, "Thiếu userId hợp lệ"),

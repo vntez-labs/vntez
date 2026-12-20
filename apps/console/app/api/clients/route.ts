@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { verifyAdminSession } from "@/lib/admin-guard";
 import { getSupabaseAdminClient } from "@/lib/supabase";
-import { logAudit } from "@/lib/audit-log";
+import { logAudit } from "@/features/audit-logs/server/audit-log";
 import { revokeOAuthRefreshTokens } from "@/lib/oauth-storage";
-import { isUniqueViolation } from "@/lib/database-errors";
+import { isUniqueViolation } from "@/features/database/model/errors";
 
 export interface OAuthClientRecord {
   client_id: string;

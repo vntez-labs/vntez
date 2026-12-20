@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { verifyAdminSession } from "@/lib/admin-guard";
-import { generateAppSecret, getAppSecretPrefix, hashAppSecret } from "@/lib/apps-repository";
+import { generateAppSecret, getAppSecretPrefix, hashAppSecret } from "@/features/apps/server/repository";
 import { getSupabaseAdminClient } from "@/lib/supabase";
-import { logAudit } from "@/lib/audit-log";
+import { logAudit } from "@/features/audit-logs/server/audit-log";
 import { revokeOAuthRefreshTokens } from "@/lib/oauth-storage";
 
 interface RouteParams { params: Promise<{ id: string }> }

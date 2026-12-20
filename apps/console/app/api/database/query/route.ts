@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { executeSqlQuery } from "@/lib/sql-executor";
+import { executeSqlQuery } from "@/features/database/server/sql-executor";
 import { verifyAdminSession } from "@/lib/admin-guard";
 
 export async function POST(req: NextRequest) {

@@ -4,8 +4,8 @@ import { verifyAdminSession } from "@/lib/admin-guard";
 import {
   getFullAppWorkspace,
   saveFullAppWorkspace,
-} from "@/lib/apps-storage-service";
-import { logAudit } from "@/lib/audit-log";
+} from "@/features/apps/server/storage-service";
+import { logAudit } from "@/features/audit-logs/server/audit-log";
 
 interface RouteParams {
   params: Promise<{ id: string }>;

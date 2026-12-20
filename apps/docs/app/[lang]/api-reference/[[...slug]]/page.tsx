@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { IconDownload as Download } from "@workspace/ui/icons"
 import type { Metadata } from "next";
 import {
   DocsBody,
@@ -8,8 +8,10 @@ import {
   DocsTitle,
 } from "fumadocs-ui/page";
 import { notFound } from "next/navigation";
-import { APIPage } from "@/components/api-reference/ApiPage";
-import { withLocale } from "@/lib/i18n";
+import { getDocsMessages } from "@workspace/langs/docs";
+import { APIPage } from "@/features/api-reference/ui/ApiPage";
+import { SourceLanguageNotice } from "@/components/SourceLanguageNotice";
+import { getLocale, withLocale } from "@/lib/i18n";
 import { getApiSource, openapi } from "@/lib/openapi";
 import { createDocsPageMetadata } from "@/lib/seo";
 import { getApiProducts } from "@/lib/registry/products";
@@ -20,7 +22,8 @@ export async function generateMetadata({
   params: Promise<{ lang: string; slug?: string[] }>;
 }): Promise<Metadata> {
   const { lang: rawLang, slug } = await params;
-  const lang = rawLang === "vi" ? "vi" : "en";
+  const lang = getLocale(rawLang);
+  const { apiPage } = await getDocsMessages(lang);
   const apiSource = await getApiSource();
   const page = slug?.length ? apiSource.getPage(slug) : undefined;
 
@@ -40,18 +43,10 @@ export async function generateMetadata({
     : undefined;
   if (selectedService && !service) notFound();
 
-  const title = service
-    ? `${service.name} API Reference`
-    : lang === "vi"
-      ? "Tài liệu API (OpenAPI)"
-      : "API Reference";
+  const title = service ? `${service.name} — ${apiPage.title}` : apiPage.title;
   const description = service
-    ? lang === "vi"
-      ? `Đặc tả OpenAPI tương tác cho ${service.name}, gồm endpoint, schema và ví dụ request/response.`
-      : `Interactive OpenAPI reference for ${service.name}, with endpoints, schemas, and request/response examples.`
-    : lang === "vi"
-      ? "Đặc tả OpenAPI tương tác với schema, mã mẫu và trình thử request trực tiếp."
-      : "Interactive OpenAPI specifications with schemas, code examples, and a live request playground.";
+    ? apiPage.serviceDescription.replace("{name}", service.name)
+    : apiPage.description;
   const routePath = slug?.length ? `/${slug.map(encodeURIComponent).join("/")}` : "";
 
   return createDocsPageMetadata({
@@ -69,8 +64,9 @@ export default async function ApiReferencePage({
   params: Promise<{ lang: string; slug?: string[] }>;
 }) {
   const { lang, slug } = await params;
-  const locale = lang === "vi" ? "vi" : "en";
-  const isVi = locale === "vi";
+  const locale = getLocale(lang);
+  const messages = await getDocsMessages(locale);
+  const { apiPage } = messages;
   const apiSource = await getApiSource();
 
   // Root /api-reference or service root (/api-reference/vntez-iam) landing view
@@ -89,17 +85,14 @@ export default async function ApiReferencePage({
 
     return (
       <DocsPage full>
+        <SourceLanguageNotice locale={locale} copy={messages.home} />
         <DocsTitle>
           {selectedService
-            ? `${visibleProducts[0].name} API Reference`
-            : isVi
-              ? "Tài liệu API (OpenAPI)"
-              : "API Reference"}
+            ? `${visibleProducts[0].name} — ${apiPage.title}`
+            : apiPage.title}
         </DocsTitle>
         <DocsDescription>
-          {isVi
-            ? "Đặc tả OpenAPI tương tác với mã mẫu và trình thử nghiệm yêu cầu trực tiếp."
-            : "OpenAPI-generated endpoint reference with schema explorer, code generators, and interactive playground."}
+          {apiPage.description}
         </DocsDescription>
         <DocsBody>
           <div className="not-prose space-y-8">
@@ -128,7 +121,7 @@ export default async function ApiReferencePage({
                         </span>
                       </div>
                       <p className="mt-1 text-sm text-fd-muted-foreground">
-                        {prod.description[locale]}
+                        {apiPage.serviceDescription.replace("{name}", prod.name)}
                       </p>
                     </div>
                     <a
@@ -137,7 +130,7 @@ export default async function ApiReferencePage({
                       className="inline-flex items-center gap-1.5 rounded-lg bg-fd-primary px-3.5 py-2 text-xs font-medium text-fd-primary-foreground hover:opacity-90 shrink-0"
                     >
                       <Download className="h-3.5 w-3.5" />
-                      <span>Download openapi.json</span>
+                      <span>{apiPage.download}</span>
                     </a>
                   </div>
 
@@ -175,6 +168,7 @@ export default async function ApiReferencePage({
 
   return (
     <DocsPage toc={page.data.toc} full>
+      <SourceLanguageNotice locale={locale} copy={messages.home} />
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
       <DocsBody>
@@ -185,7 +179,6 @@ export default async function ApiReferencePage({
             docs: {
               ...preloaded.preloaded.docs,
               [schema.id]: schema.bundled,
-              [apiProps.document]: schema.bundled,
             },
           }}
         />

@@ -1,12 +1,14 @@
 import type { Metadata } from "next"
-import { Mail, Phone } from "lucide-react"
+import { getServerWebCopy } from "@/i18n/copy-server"
+import { IconMail as Mail, IconPhone as Phone } from "@workspace/ui/icons"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import {
   CONTACT_DETAILS,
   getConfiguredContactChannels,
-} from "@/lib/contact-config"
-import { FacebookBrandLogo, ZaloBrandLogo } from "@/components/landing/brand-icons"
-import { ProjectInquiryForm } from "@/components/landing/project-inquiry-form"
+} from "@/features/contact/data/contact-config"
+import { FacebookBrandLogo, ZaloBrandLogo } from "@/features/marketing/ui/brand-icons"
+import { ProjectInquiryForm } from "@/features/services/ui/project-inquiry-form"
+import { createWebPageMetadata } from "@/lib/seo"
 
 export async function generateMetadata({
   params,
@@ -15,10 +17,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: "Contact" })
-  return {
-    title: t("title"),
-    description: t("subtitle"),
-  }
+  return createWebPageMetadata({ locale, path: "/contact", title: t("title"), description: t("subtitle") })
 }
 
 export default async function ContactPage({
@@ -27,9 +26,9 @@ export default async function ContactPage({
   params: Promise<{ locale: string }>
 }) {
   const { locale } = await params
+  const { copy } = await getServerWebCopy(locale)
   setRequestLocale(locale)
   const t = await getTranslations({ locale, namespace: "Contact" })
-  const isEn = locale === "en"
   const channels = getConfiguredContactChannels()
   const topics = t.raw("topics") as string[]
 
@@ -66,7 +65,7 @@ export default async function ContactPage({
             </div>
             <div className="space-y-1 min-w-0">
               <div className="font-display text-base font-semibold text-foreground">
-                {ch.id === "phone" && !isEn ? "Điện thoại" : ch.label}
+                {ch.id === "phone" ? copy("Phone") : ch.label}
               </div>
               <div className="text-sm text-muted-foreground truncate">
                 {ch.description}

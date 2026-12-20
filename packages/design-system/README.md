@@ -1,17 +1,15 @@
-# @workspace/design-system
+# `@workspace/design-system`
 
-Centralized design tokens and framework adapters for the VNTEZ ecosystem.
+Shared visual foundations for the VNTEZ apps. Keep palette, semantic colors, typography, content widths, gutters, radii, shadows, and layer values here so apps do not grow separate token sets.
 
-## Token Layers
+## Files
 
-1. **Primitives (`--vntez-palette-*`, `--vntez-space-*`, `--vntez-radius-*`)**: Raw color scales, spacing (`4px`–`96px`), radii, and motion timings in `src/tokens.css`.
-2. **Semantic Tokens (`--vntez-background`, `--vntez-foreground`, `--vntez-primary`, `--vntez-sidebar`, etc.)**: Light (`#FFFFFF` / `#0078D4`) and Dark (`#0D1117` / `#60A5FA`) theme mappings.
-3. **Framework Adapters**:
-   - `tailwind.css`: Imports `tokens.css` and exposes `@theme` utilities.
-   - `fumadocs.css`: Maps Fumadocs `--color-fd-*` variables to `--vntez-*`, eliminating `fumadocs-ui/css/neutral.css` washed-out gray backgrounds.
+- `src/tokens.css`: primitive and light/dark semantic tokens, including CJK font fallback and responsive hero/container values.
+- `src/tailwind.css`: imports the tokens and exposes font and color theme variables to Tailwind CSS 4.
+- `src/fumadocs.css`: maps Fumadocs UI colors to the same semantic tokens.
 
-## Onboarding a New Application
+## Use
 
-1. Add `"@workspace/design-system": "workspace:*"` to `package.json`.
-2. Import `@workspace/design-system/tailwind.css` in your app's `global.css` (and `@workspace/design-system/fumadocs.css` after Fumadocs CSS presets if using Fumadocs).
-3. Consume semantic tokens (`var(--vntez-background)`, `var(--vntez-primary)`, etc.) rather than hardcoded hex values.
+For a standard app, import `@workspace/design-system/tailwind.css` in its global stylesheet. For `packages/ui`, the shared stylesheet imports `tokens.css` and maps the semantic values to the component theme. For Fumadocs, import its CSS preset first, then `@workspace/design-system/tailwind.css` and `@workspace/design-system/fumadocs.css`.
+
+Add new visual values here when more than one app needs them. Keep feature-specific visuals in the owning app.

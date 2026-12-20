@@ -1,65 +1,41 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  IconArrowLeft,
-  IconCalendar,
-  IconUser,
-  IconClock,
-} from "@tabler/icons-react";
+import { IconArrowLeft, IconCalendar, IconUser, IconClock } from "@workspace/ui/icons"
+import { formatIsoDate } from "@workspace/common"
+import { getLocale } from "@workspace/langs"
+import { Link } from "@/i18n/navigation"
+import { getServerWebCopy } from "@/i18n/copy-server"
 import { fetchLiveBlogPostBySlug } from "@workspace/ui/lib/content-service";
-import { BlogInteractions } from "./components/blog-interactions";
-import { BlogCommentsSection } from "./components/blog-comments-section";
-import { BlogMarkdownReader } from "./components/blog-markdown-reader";
+import { BlogInteractions } from "../../../../features/blog/ui/post/blog-interactions";
+import { BlogCommentsSection } from "../../../../features/blog/ui/post/blog-comments-section";
+import { BlogMarkdownReader } from "../../../../features/blog/ui/post/blog-markdown-reader";
+import { BlogSourceLanguageNotice } from "@/features/blog/ui/blog-source-language-notice";
+import { createWebPageMetadata } from "@/lib/seo";
 
 interface BlogPostPageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const { locale: rawLocale, slug } = await params;
+  const locale = getLocale(rawLocale);
+  const { copy } = await getServerWebCopy(locale);
   const post = await fetchLiveBlogPostBySlug(slug);
   if (!post) {
-    return { title: "Không tìm thấy bài viết — vntez" };
+    return createWebPageMetadata({ locale, path: `/blog/${encodeURIComponent(slug)}`, title: copy("Blog post not found — VNTEZ"), description: copy("This blog post is not available.") });
   }
 
   const title = `${post.title} — vntez Engineering Blog`;
   const description = post.excerpt;
-  const url = `https://vntez.net/blog/${slug}`;
-  const images = post.thumbnailUrl
-    ? [{ url: post.thumbnailUrl, width: 1200, height: 630, alt: post.title }]
-    : [{ url: "https://vntez.net/logo.png", width: 800, height: 800, alt: "vntez" }];
-
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: url,
-    },
-    openGraph: {
-      type: "article",
-      locale: "vi_VN",
-      url,
-      siteName: "vntez Engineering Blog",
-      title,
-      description,
-      publishedTime: post.date,
-      authors: [post.author],
-      images,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: post.thumbnailUrl ? [post.thumbnailUrl] : ["https://vntez.net/logo.png"],
-    },
-  };
+  return createWebPageMetadata({ locale, path: `/blog/${encodeURIComponent(slug)}`, title, description, type: "article", imageUrl: post.thumbnailUrl ?? undefined });
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
-  const { slug } = await params;
+  const { locale: rawLocale, slug } = await params;
+  const locale = getLocale(rawLocale);
+  const { copy } = await getServerWebCopy(locale);
   const post = await fetchLiveBlogPostBySlug(slug);
 
   if (!post) {
@@ -88,7 +64,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     image: post.thumbnailUrl || "https://vntez.net/logo.png",
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://vntez.net/blog/${slug}`,
+      "@id": `https://vntez.net/${locale}/blog/${slug}`,
     },
   };
 
@@ -106,7 +82,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors"
         >
           <IconArrowLeft className="size-4" />
-          <span>Quay lại Blog</span>
+          <span>{copy("Back to Blog")}</span>
         </Link>
       </div>
 
@@ -121,7 +97,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </span>
           <span className="text-xs text-zinc-400 font-mono flex items-center gap-1">
             <IconClock className="size-3.5" />
-            <span>{post.readTime}</span>
+            <span>{copy("{minutes} min read").replace("{minutes}", String(Number(/\d+/.exec(post.readTime)?.[0] ?? 5)))}</span>
           </span>
         </div>
 
@@ -137,10 +113,14 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <span>•</span>
           <div className="flex items-center gap-1.5 font-mono">
             <IconCalendar className="size-4 opacity-60" />
-            <span>{post.date}</span>
+            <span>{formatIsoDate(post.date, locale)}</span>
           </div>
         </div>
       </header>
+
+      <div className="mt-6">
+        <BlogSourceLanguageNotice copy={copy} />
+      </div>
 
       {/* Banner / Thumbnail if present */}
       {post.thumbnailUrl && (

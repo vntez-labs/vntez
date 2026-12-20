@@ -2,13 +2,13 @@
 
 import React, { useEffect, useState } from "react"
 import { AuthGuard } from "@workspace/auth/guard"
-import { ConsoleShell } from "@/components/console-shell"
+import { ConsoleShell } from "@/components/console/shell/shell"
 import { api } from "@workspace/ui/lib/api-client"
-import type { DashboardStats } from "@/components/dashboard/dashboard-types"
-import { DashboardHeader } from "@/components/dashboard/dashboard-header"
-import { DashboardKpis } from "@/components/dashboard/dashboard-kpis"
-import { TrafficTrendChart } from "@/components/dashboard/traffic-trend-chart"
-import { RecentActivityCard } from "@/components/dashboard/recent-activity-card"
+import type { DashboardStats } from "@/features/dashboard/ui/dashboard-types"
+import { DashboardHeader } from "@/features/dashboard/ui/dashboard-header"
+import { DashboardKpis } from "@/features/dashboard/ui/dashboard-kpis"
+import { TrafficTrendChart } from "@/features/dashboard/ui/traffic-trend-chart"
+import { RecentActivityCard } from "@/features/dashboard/ui/recent-activity-card"
 
 export default function DashboardPage() {
   return (

@@ -10,7 +10,6 @@ export const openapi = createOpenAPI({
     "edge-storage": edgeStorageSpec as unknown as Record<string, unknown>,
     "vntez-analytics": analyticsSpec as unknown as Record<string, unknown>,
   },
-  includeDocument: true,
   proxyUrl: "/api/proxy",
 });
 

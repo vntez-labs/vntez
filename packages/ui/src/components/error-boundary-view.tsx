@@ -1,19 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  AlertTriangle,
-  RefreshCw,
-  Home,
-  ChevronDown,
-  ChevronUp,
-  Terminal,
-  Copy,
-  Check,
-  ShieldCheck,
-  BookOpen,
-  LayoutDashboard,
-} from "lucide-react";
+import { IconAlertTriangle as AlertTriangle, IconRefresh as RefreshCw, IconHome as Home, IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconTerminal as Terminal, IconCopy as Copy, IconCheck as Check, IconShieldCheck as ShieldCheck, IconBook as BookOpen, IconLayoutDashboard as LayoutDashboard } from "@workspace/ui/icons"
 
 export interface ErrorBoundaryViewProps {
   error: Error & { digest?: string };

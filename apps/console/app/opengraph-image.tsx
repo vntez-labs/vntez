@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { ImageResponse } from "next/og"
 
-export const alt = "VNTEZ Console — Trung tâm Điều hành BaaS & Quản trị Bảo mật"
+export const alt = "VNTEZ Console — Infrastructure Control Plane"
 export const size = {
   width: 1200,
   height: 630,
@@ -47,7 +47,7 @@ export default async function Image() {
             <img src={logoSrc} alt="VNTEZ" width={56} height={56} style={{ objectFit: "contain" }} />
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span style={{ fontSize: "12px", fontFamily: "monospace", letterSpacing: "0.15em", color: "#E5484D", textTransform: "uppercase" }}>
-                Management Console
+                MANAGEMENT CONSOLE
               </span>
               <span style={{ fontSize: "32px", fontWeight: "bold", letterSpacing: "-0.03em", display: "flex", gap: "8px" }}>
                 VNTEZ <span style={{ color: "#E5484D" }}>CONSOLE</span>
@@ -57,28 +57,18 @@ export default async function Image() {
 
           <div
             style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              padding: "8px 18px",
+              padding: "9px 16px",
               borderRadius: "999px",
-              background: "rgba(16, 185, 129, 0.12)",
-              border: "1px solid rgba(16, 185, 129, 0.35)",
-              color: "#10b981",
+              background: "rgba(229, 72, 77, 0.12)",
+              border: "1px solid rgba(229, 72, 77, 0.35)",
+              color: "#F98A8E",
               fontSize: "13px",
               fontFamily: "monospace",
               fontWeight: 600,
+              letterSpacing: "0.04em",
             }}
           >
-            <div
-              style={{
-                width: "8px",
-                height: "8px",
-                borderRadius: "999px",
-                background: "#10b981",
-              }}
-            />
-            <span>v1.4 Production Ready</span>
+            SECURE OPERATIONS
           </div>
         </div>
 
@@ -95,8 +85,8 @@ export default async function Image() {
               margin: 0,
             }}
           >
-            <span>Bảng Điều Khiển Quản Trị</span>
-            <span style={{ color: "#E5484D" }}>Hạ Tầng BaaS & Dịch Vụ Biên.</span>
+            <span>Infrastructure,</span>
+            <span style={{ color: "#E5484D" }}>under control.</span>
           </h1>
           <p
             style={{
@@ -106,7 +96,7 @@ export default async function Image() {
               margin: 0,
             }}
           >
-            Quản trị cụm máy chủ Edge S3 NVMe, điều phối phiên định danh OAuth 2.0 PKCE và theo dõi trạng thái hệ thống theo thời gian thực.
+            Manage applications, identity, cloud storage, and platform operations from one secure workspace.
           </p>
         </div>
 
@@ -121,17 +111,11 @@ export default async function Image() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "28px", fontSize: "14px", color: "#cbd5e1" }}>
-            <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              ⚡ OAuth 2.0 PKCE Gateway
-            </span>
+            <span>APPLICATIONS</span>
             <span>•</span>
-            <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              📦 Cụm NVMe HAN-01 / SGN-02
-            </span>
+            <span>IDENTITY</span>
             <span>•</span>
-            <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              🔄 Real-time Telemetry
-            </span>
+            <span>PLATFORM OPERATIONS</span>
           </div>
 
           <div

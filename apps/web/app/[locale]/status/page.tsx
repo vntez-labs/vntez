@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
+import { getServerWebCopy } from "@/i18n/copy-server"
 import { getTranslations, setRequestLocale } from "next-intl/server"
-import { Activity, AlertCircle, CheckCircle2, HelpCircle } from "lucide-react"
-import { getSystemStatusReport, type ServiceHealthState } from "@/lib/status-service"
+import { IconActivity as Activity, IconAlertCircle as AlertCircle, IconCircleCheck as CheckCircle2, IconHelpCircle as HelpCircle } from "@workspace/ui/icons"
+import { getSystemStatusReport, type ServiceHealthState } from "@/features/status/server/status-service"
+import type { WebCopy } from "@/i18n/copy"
+import { createWebPageMetadata } from "@/lib/seo"
 
 export const dynamic = "force-dynamic"
 
@@ -11,22 +14,17 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>
 }): Promise<Metadata> {
   const { locale } = await params
-  const isEn = locale === "en"
-  return {
-    title: isEn ? "System Status — VNTEZ" : "Trạng thái hệ thống — VNTEZ",
-    description: isEn
-      ? "Transparent operational status and monitoring scope for VNTEZ services."
-      : "Trạng thái vận hành minh bạch và phạm vi giám sát các dịch vụ VNTEZ.",
-  }
+  const { copy } = await getServerWebCopy(locale)
+  return createWebPageMetadata({ locale, path: "/status", title: copy("System Status — VNTEZ"), description: copy("Transparent operational status and monitoring scope for VNTEZ services.") })
 }
 
-function StateBadge({ state, isEn }: { state: ServiceHealthState; isEn: boolean }) {
+function StateBadge({ state, copy }: { state: ServiceHealthState; copy: WebCopy }) {
   switch (state) {
     case "operational":
       return (
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
           <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{isEn ? "Reachable (point-in-time)" : "Phản hồi (kiểm tra tức thời)"}</span>
+          <span>{copy("Reachable (point-in-time)")}</span>
         </span>
       )
     case "degraded":
@@ -34,14 +32,14 @@ function StateBadge({ state, isEn }: { state: ServiceHealthState; isEn: boolean 
       return (
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">
           <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{isEn ? "Degraded / Unreachable" : "Gián đoạn / Không phản hồi"}</span>
+          <span>{copy("Degraded / Unreachable")}</span>
         </span>
       )
     default:
       return (
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
           <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{isEn ? "Monitoring not connected" : "Chưa kết nối giám sát"}</span>
+          <span>{copy("Monitoring not connected")}</span>
         </span>
       )
   }
@@ -53,24 +51,22 @@ export default async function StatusPage({
   params: Promise<{ locale: string }>
 }) {
   const { locale } = await params
+  const { copy } = await getServerWebCopy(locale)
   setRequestLocale(locale)
   await getTranslations({ locale, namespace: "Nav" })
-  const isEn = locale === "en"
   const report = await getSystemStatusReport()
 
   return (
     <main className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-16 pb-28 space-y-14">
       <header className="max-w-3xl space-y-4">
         <p className="text-xs font-medium text-primary">
-          {isEn ? "Operational Transparency" : "Minh bạch vận hành"}
+          {copy("Operational Transparency")}
         </p>
         <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-[-0.025em] text-foreground leading-[1.1]">
-          {isEn ? "System Status" : "Trạng thái hệ thống"}
+          {copy("System Status")}
         </h1>
         <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-          {isEn
-            ? "VNTEZ only publishes verified monitoring results. Historical uptime and incident timelines will appear here once a dedicated monitoring backend is connected."
-            : "VNTEZ chỉ hiển thị kết quả giám sát có căn cứ thực tế. Lịch sử uptime và sự cố sẽ được cập nhật khi hệ thống giám sát chuyên dụng được kết nối."}
+          {copy("VNTEZ only publishes verified monitoring results. Historical uptime and incident timelines will appear here once a dedicated monitoring backend is connected.")}
         </p>
       </header>
 
@@ -79,14 +75,10 @@ export default async function StatusPage({
           <Activity className="h-5 w-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
           <div className="space-y-1 text-sm">
             <div className="font-medium text-foreground">
-              {isEn
-                ? "24/7 Monitoring Backend Not Connected"
-                : "Chưa kết nối hệ thống giám sát 24/7"}
+              {copy("24/7 Monitoring Backend Not Connected")}
             </div>
             <p className="text-muted-foreground leading-relaxed">
-              {isEn
-                ? "Automatic uptime history is currently unavailable. Where configured, live point-in-time endpoint checks are executed on request."
-                : "Dữ liệu lịch sử uptime tự động hiện chưa khả dụng. Các endpoint có cấu hình sẽ được kiểm tra phản hồi tức thời khi bạn tải trang."}
+              {copy("Automatic uptime history is currently unavailable. Where configured, live point-in-time endpoint checks are executed on request.")}
             </p>
           </div>
         </div>
@@ -100,10 +92,10 @@ export default async function StatusPage({
           >
             <div className="space-y-1">
               <h2 className="font-display text-base font-semibold text-foreground">
-                {svc.name}
+                {copy(svc.name)}
               </h2>
               <p className="text-xs text-muted-foreground">
-                {isEn ? svc.note.en : svc.note.vi}
+                {copy(svc.note)}
               </p>
             </div>
             <div className="flex items-center gap-4 shrink-0">
@@ -112,7 +104,7 @@ export default async function StatusPage({
                   {svc.responseTimeMs}ms
                 </span>
               )}
-              <StateBadge state={svc.state} isEn={isEn} />
+              <StateBadge state={svc.state} copy={copy} />
             </div>
           </div>
         ))}
@@ -121,23 +113,19 @@ export default async function StatusPage({
       <section className="max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
         <div className="space-y-2">
           <h2 className="font-display text-lg font-semibold text-foreground">
-            {isEn ? "Incident History" : "Lịch sử sự cố"}
+            {copy("Incident History")}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {isEn
-              ? "No verified incident history is recorded in this environment."
-              : "Chưa có dữ liệu sự cố nào được ghi nhận từ hệ thống giám sát."}
+            {copy("No verified incident history is recorded in this environment.")}
           </p>
         </div>
 
         <div className="space-y-2">
           <h2 className="font-display text-lg font-semibold text-foreground">
-            {isEn ? "Scheduled Maintenance" : "Lịch bảo trì định kỳ"}
+            {copy("Scheduled Maintenance")}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {isEn
-              ? "No scheduled maintenance windows announced."
-              : "Hiện chưa có lịch bảo trì nào được thông báo."}
+            {copy("No scheduled maintenance windows announced.")}
           </p>
         </div>
       </section>

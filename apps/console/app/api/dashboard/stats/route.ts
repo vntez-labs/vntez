@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server"
 import { getSupabaseAdminClient, SUPABASE_URL } from "@/lib/supabase"
 import { verifyAdminSession } from "@/lib/admin-guard"
-import { summarizeOAuthActivity } from "@/lib/dashboard-oauth-activity"
-import { listRootIamUsers, listRootUserRoles } from "@/lib/root-iam-users"
+import { summarizeOAuthActivity } from "@/features/dashboard/data/oauth-activity"
+import { listRootIamUsers, listRootUserRoles } from "@/features/users/server/root-iam-users"
 
 export async function GET() {
   const authCheck = await verifyAdminSession()

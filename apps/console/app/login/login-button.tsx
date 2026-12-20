@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ArrowRight, KeyRound, Loader2 } from "lucide-react"
+import { IconArrowRight as ArrowRight, IconKey as KeyRound, IconLoader2 as Loader2 } from "@workspace/ui/icons"
 
 export function LoginButton() {
   const [isLoading, setIsLoading] = useState(false)

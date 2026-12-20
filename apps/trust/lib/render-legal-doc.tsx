@@ -6,7 +6,9 @@ import {
 } from "fumadocs-ui/page";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { notFound } from "next/navigation";
-import { DocumentMetaBar } from "@/components/DocumentMetaBar";
+import { DocumentMetaBar } from "@/features/legal-documents/ui/DocumentMetaBar";
+import { getLocale } from "@/lib/i18n";
+import { getTrustMessages } from "@workspace/langs/trust";
 import { baseOptions } from "@/lib/layout.shared";
 import { source } from "@/lib/source";
 import { getMDXComponents } from "@/mdx-components";
@@ -16,9 +18,12 @@ export async function renderLegalDoc(lang: string, slug: string[]) {
   if (!page) notFound();
 
   const { body: MDX, toc } = await page.data.load();
-  const locale = lang === "vi" ? "vi" : "en";
+  const locale = getLocale(lang);
+  const messages = await getTrustMessages(locale);
   const isFallbackTranslation =
-    locale === "vi" && !page.path.endsWith(".vi.mdx") && !page.path.endsWith(".vi.md");
+    locale !== "en" &&
+    !page.path.endsWith(`.${locale}.mdx`) &&
+    !page.path.endsWith(`.${locale}.md`);
 
   return (
     <DocsLayout tree={source.getPageTree(lang)} {...baseOptions(lang)}>
@@ -27,6 +32,7 @@ export async function renderLegalDoc(lang: string, slug: string[]) {
         <DocsDescription>{page.data.description}</DocsDescription>
         <DocumentMetaBar
           locale={locale}
+          copy={messages.documentMeta}
           version={page.data.version}
           status={page.data.status}
           effectiveDate={page.data.effectiveDate}

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdminClient } from "@/lib/supabase";
 import { verifyAdminSession } from "@/lib/admin-guard";
-import type { TableMeta, ColumnMeta } from "@/app/database/types";
+import type { TableMeta, ColumnMeta } from "@/features/database/model/types";
 
 export type { TableMeta, ColumnMeta };
 

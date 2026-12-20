@@ -1,6 +1,6 @@
 import { verifyAdminSession } from "@/lib/admin-guard";
 import { NextResponse } from "next/server";
-import { addComment, deleteComment, getLiveBlogPosts } from "@/lib/blog-storage";
+import { addComment, deleteComment, getLiveBlogPosts } from "@/features/blog/server/blog-storage";
 import { getVerifiedIamSession } from "@/lib/iam-session";
 
 export async function GET(req: Request) {

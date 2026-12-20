@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { summarizeOAuthActivity } from "./dashboard-oauth-activity"
+import { summarizeOAuthActivity } from "../features/dashboard/data/oauth-activity"
 
 const now = new Date("2026-12-01T12:00:00Z")
 const since = new Date("2026-11-24T12:00:00Z")

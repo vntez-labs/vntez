@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { listConsoleUsers } from "@/lib/console-users";
+import { listConsoleUsers } from "@/features/users/server/console-users";
 import { getSupabaseAdminClient } from "@/lib/supabase";
 import { verifyAdminSession } from "@/lib/admin-guard";
-import { logAudit } from "@/lib/audit-log";
+import { logAudit } from "@/features/audit-logs/server/audit-log";
 import { revokeOAuthRefreshTokens } from "@/lib/oauth-storage";
 
 // 1. GET /api/users - Lấy danh sách người dùng đầy đủ các cột từ Supabase Auth

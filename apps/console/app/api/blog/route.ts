@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyAdminSession } from "@/lib/admin-guard";
-import { getStoredBlogPosts, saveStoredBlogPosts } from "@/lib/storage-content";
+import { getStoredBlogPosts, saveStoredBlogPosts } from "@/features/storage/server/storage-content";
 import type { BlogPostItem } from "@workspace/ui/lib/content-types";
 
 export async function GET() {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Construction, ArrowLeft, Bell, CheckCircle2, Sparkles, Layers } from "lucide-react";
+import { IconHammer as Construction, IconArrowLeft as ArrowLeft, IconBell as Bell, IconCircleCheck as CheckCircle2, IconSparkles as Sparkles, IconStack as Layers } from "@workspace/ui/icons"
 
 export function UnderConstructionView({
   featureName = "Tính năng này",

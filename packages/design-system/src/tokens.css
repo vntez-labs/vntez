@@ -31,6 +31,25 @@
   --vntez-palette-dark-sidebar: #10151d;
   --vntez-palette-dark-surface: #161c26;
 
+  /* 1b. Shared Typography, Layout, Elevation & Layer Tokens */
+  --vntez-font-cjk: "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --vntez-font-cjk-mono: "Noto Sans Mono CJK SC", "Microsoft YaHei", monospace;
+  --vntez-font-sans: var(--font-inter, "Inter"), var(--vntez-font-cjk), "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+  --vntez-font-display: var(--font-manrope, "Manrope"), var(--vntez-font-cjk), "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+  --vntez-font-mono: var(--font-jetbrains-mono, "JetBrains Mono"), var(--vntez-font-cjk-mono), monospace;
+  --vntez-container-content: 1440px;
+  --vntez-container-wide: 1600px;
+  --vntez-gutter-content: clamp(24px, 5vw, 96px);
+  --vntez-gutter-wide: clamp(16px, 4vw, 64px);
+  --vntez-type-hero: clamp(4rem, 7vw, 6.25rem);
+  --vntez-type-hero-mobile: clamp(2.625rem, 11vw, 4rem);
+  --vntez-leading-hero: 0.98;
+  --vntez-shadow-panel: 0 2px 12px rgba(23, 23, 23, 0.06);
+  --vntez-shadow-floating: 0 12px 32px rgba(23, 23, 23, 0.14);
+  --vntez-z-header: 50;
+  --vntez-z-overlay: 100;
+  --vntez-z-toast: 1000;
+
   /* 2. Primitive Typography, Spacing, Radius & Motion */
   --vntez-space-1: 4px;
   --vntez-space-2: 8px;
@@ -56,6 +75,10 @@
   /* 3. Semantic Tokens (Light Theme) */
   --vntez-background: var(--vntez-palette-white);
   --vntez-foreground: var(--vntez-palette-gray-900);
+  --vntez-card: #f5f5f7;
+  --vntez-card-foreground: #1d1d1f;
+  --vntez-popover: var(--vntez-palette-white);
+  --vntez-popover-foreground: #1d1d1f;
   --vntez-surface: var(--vntez-palette-gray-100);
   --vntez-surface-secondary: var(--vntez-palette-gray-50);
   --vntez-surface-hover: #eef0f4;
@@ -63,19 +86,41 @@
   --vntez-muted-foreground: var(--vntez-palette-gray-500);
   --vntez-primary: var(--vntez-palette-blue-600);
   --vntez-primary-foreground: var(--vntez-palette-white);
+  --vntez-primary-hover: #0077ed;
   --vntez-secondary: var(--vntez-palette-gray-100);
   --vntez-secondary-foreground: var(--vntez-palette-gray-600);
   --vntez-border: var(--vntez-palette-gray-200);
   --vntez-input: var(--vntez-palette-gray-200);
   --vntez-ring: var(--vntez-palette-blue-600);
   --vntez-destructive: #dc2626;
+  --vntez-destructive-foreground: #ffffff;
   --vntez-success: #059669;
+  --vntez-success-foreground: #ffffff;
   --vntez-warning: #d97706;
+  --vntez-warning-foreground: #1d1d1f;
   --vntez-info: var(--vntez-palette-blue-600);
+  --vntez-accent: #e8e8ed;
+  --vntez-accent-foreground: #1d1d1f;
   --vntez-sidebar: var(--vntez-palette-gray-50);
   --vntez-sidebar-foreground: var(--vntez-palette-gray-900);
+  --vntez-sidebar-primary: var(--vntez-primary);
+  --vntez-sidebar-primary-foreground: #ffffff;
+  --vntez-sidebar-accent: var(--vntez-palette-gray-100);
+  --vntez-sidebar-accent-foreground: var(--vntez-palette-gray-900);
+  --vntez-sidebar-border: var(--vntez-border);
+  --vntez-chart-1: #0071e3;
+  --vntez-chart-2: #34c759;
+  --vntez-chart-3: #5ac8fa;
+  --vntez-chart-4: #ff9500;
+  --vntez-chart-5: #af52de;
+  --vntez-radius-base: 12px;
   --vntez-code-background: #f7f8fa;
   --vntez-code-foreground: var(--vntez-palette-gray-900);
+}
+
+html:lang(ja) {
+  --vntez-font-cjk: "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+  --vntez-font-cjk-mono: "Noto Sans Mono CJK JP", "Noto Sans JP", "Yu Gothic", monospace;
 }
 
 .dark {
@@ -83,6 +128,10 @@
 
   --vntez-background: var(--vntez-palette-dark-bg);
   --vntez-foreground: #f4f4f5;
+  --vntez-card: #161617;
+  --vntez-card-foreground: #f5f5f7;
+  --vntez-popover: #1d1d1f;
+  --vntez-popover-foreground: #f5f5f7;
   --vntez-surface: var(--vntez-palette-dark-surface);
   --vntez-surface-secondary: var(--vntez-palette-dark-sidebar);
   --vntez-surface-hover: #1d2532;
@@ -90,17 +139,33 @@
   --vntez-muted-foreground: #a1a1aa;
   --vntez-primary: var(--vntez-palette-blue-400);
   --vntez-primary-foreground: var(--vntez-palette-dark-bg);
+  --vntez-primary-hover: #409cff;
   --vntez-secondary: var(--vntez-palette-dark-surface);
   --vntez-secondary-foreground: #a1a1aa;
   --vntez-border: rgba(255, 255, 255, 0.1);
   --vntez-input: rgba(255, 255, 255, 0.14);
   --vntez-ring: var(--vntez-palette-blue-400);
   --vntez-destructive: #f87171;
+  --vntez-destructive-foreground: #09090b;
   --vntez-success: #34d399;
+  --vntez-success-foreground: #09090b;
   --vntez-warning: #fbbf24;
+  --vntez-warning-foreground: #09090b;
   --vntez-info: var(--vntez-palette-blue-400);
+  --vntez-accent: #2c2c2e;
+  --vntez-accent-foreground: #f5f5f7;
   --vntez-sidebar: var(--vntez-palette-dark-sidebar);
   --vntez-sidebar-foreground: #f4f4f5;
+  --vntez-sidebar-primary: #2997ff;
+  --vntez-sidebar-primary-foreground: #ffffff;
+  --vntez-sidebar-accent: #1d1d1f;
+  --vntez-sidebar-accent-foreground: #f5f5f7;
+  --vntez-sidebar-border: rgba(255, 255, 255, 0.1);
+  --vntez-chart-1: #2997ff;
+  --vntez-chart-2: #30d158;
+  --vntez-chart-3: #64d2ff;
+  --vntez-chart-4: #ff9f0a;
+  --vntez-chart-5: #bf5af2;
   --vntez-code-background: #11161f;
   --vntez-code-foreground: #f4f4f5;
 }

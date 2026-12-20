@@ -1,159 +1,32 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import {
-  IconArrowUpRight,
-  IconMessageCircle,
-  IconHeart,
-  IconEye,
-  IconClock,
-} from "@tabler/icons-react";
-import {
-  IsometricStorageArt,
-  IsometricSecurityArt,
-  IsometricOfflineArt,
-  IsometricSupplyChainArt,
-  IsometricTelemetryArt,
-  IsometricEcosystemArt,
-} from "@/components/landing/card-illustrations";
-import { buttonVariants } from "@workspace/ui/components/button";
-import { fetchLiveBlogPosts } from "@workspace/ui/lib/content-service";
+import type { Metadata } from "next"
+import { setRequestLocale } from "next-intl/server"
+import { getLocale } from "@workspace/langs"
+import { fetchLiveBlogPosts } from "@workspace/ui/lib/content-service"
+import { getServerWebCopy } from "@/i18n/copy-server"
+import { BlogIndexView } from "@/features/blog/ui/blog-index-view"
+import { createWebPageMetadata } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "Blog & Kỹ thuật — vntez Engineering",
-  description:
-    "Chia sẻ kiến trúc hệ thống, nghiên cứu kỹ thuật phân tán, định danh & phân quyền IAM, điện toán Offline-First và cập nhật công nghệ từ đội ngũ vntez.",
-};
+type BlogPageProps = { params: Promise<{ locale: string }> }
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-dynamic"
 
-const ART_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
-  storage: IsometricStorageArt,
-  security: IsometricSecurityArt,
-  offline: IsometricOfflineArt,
-  "supply-chain": IsometricSupplyChainArt,
-  telemetry: IsometricTelemetryArt,
-  ecosystem: IsometricEcosystemArt,
-};
+export async function generateMetadata({ params }: BlogPageProps): Promise<Metadata> {
+  const { locale: rawLocale } = await params
+  const { copy } = await getServerWebCopy(rawLocale)
+  return createWebPageMetadata({ locale: rawLocale, path: "/blog", title: copy("Blog & Engineering — VNTEZ"), description: copy("System architecture, engineering research, identity, offline-first software and product updates from VNTEZ.") })
+}
 
-export default async function BlogPage() {
-  const livePosts = await fetchLiveBlogPosts();
-  const posts = livePosts.filter((p) => p.status !== "draft");
+export default async function BlogPage({ params }: BlogPageProps) {
+  const { locale: rawLocale } = await params
+  const locale = getLocale(rawLocale)
+  const { copy } = await getServerWebCopy(locale)
+  setRequestLocale(locale)
+  const livePosts = await fetchLiveBlogPosts()
+  const posts = livePosts.filter((post) => post.status !== "draft")
 
   return (
-    <div className="mx-auto max-w-6xl px-6 pt-10 sm:pt-14 pb-20 sm:pb-28 space-y-16">
-      {/* Blog Posts Grid */}
-      {posts.length === 0 ? (
-        <div className="py-24 text-center space-y-3 bg-[#F4F4F5]/50 dark:bg-white/[0.02] rounded-3xl border border-dashed border-zinc-200 dark:border-white/[0.06] p-8">
-          <p className="text-base font-bold text-zinc-800 dark:text-zinc-200">Chưa có bài viết nào được xuất bản</p>
-          <p className="text-xs text-muted-foreground max-w-md mx-auto">
-            Các bài viết kỹ thuật và kiến trúc hệ thống sẽ hiển thị tại đây sau khi bạn tạo và xuất bản từ VNTEZ Console.
-          </p>
-          <div className="pt-2">
-            <Link
-              href="https://vntez-console.vercel.app/blog-posts/editor"
-              className={buttonVariants({
-                variant: "default",
-                size: "sm",
-                className: "font-semibold rounded-xl text-xs",
-              })}
-            >
-              Soạn bài viết trong Console
-            </Link>
-          </div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 lg:gap-x-12 gap-y-14 sm:gap-y-18">
-        {posts.map((post) => {
-          const ThumbnailComponent = ART_MAP[post.illustrationKey || "ecosystem"] || IsometricEcosystemArt;
-
-          return (
-            <article key={post.slug} className="group flex flex-col justify-between">
-              <div>
-                {/* Clean Thumbnail Frame with no badge interference */}
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="relative aspect-[16/10] w-full rounded-2xl bg-white dark:bg-[#202023] border border-zinc-200 dark:border-zinc-800 shadow-[0_2px_12px_rgba(24,24,27,0.04)] overflow-hidden block"
-                >
-                  {post.thumbnailUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={post.thumbnailUrl}
-                      alt={post.title}
-                      className="size-full object-cover transition-transform duration-500 group-hover:scale-105 pointer-events-none"
-                    />
-                  ) : (
-                    <div className="relative size-full flex items-center justify-center p-6 sm:p-8 transition-transform duration-500 group-hover:scale-105 pointer-events-none">
-                      <ThumbnailComponent className="size-full object-contain" />
-                    </div>
-                  )}
-                </Link>
-
-                {/* Category & Read Time cleanly separated from image */}
-                <div className="mt-4 flex items-center gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider bg-zinc-100 dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-300">
-                    <span className="size-1.5 rounded-full" style={{ backgroundColor: post.color || "#E5484D" }} />
-                    {post.category}
-                  </span>
-                  <span className="text-zinc-300 dark:text-zinc-700">•</span>
-                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono flex items-center gap-1">
-                    <IconClock className="size-3 opacity-60" />
-                    <span>{post.readTime}</span>
-                  </span>
-                </div>
-
-                {/* Title */}
-                <h2 className="mt-2.5 font-display text-base sm:text-lg font-bold text-zinc-900 dark:text-white group-hover:text-[#E5484D] transition-colors leading-snug line-clamp-2">
-                  <Link href={`/blog/${post.slug}`} className="inline-flex items-baseline gap-1.5">
-                    <span>{post.title}</span>
-                    <IconArrowUpRight className="size-4 shrink-0 opacity-0 -translate-x-1 translate-y-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all text-[#E5484D]" />
-                  </Link>
-                </h2>
-
-                {/* Excerpt */}
-                <p className="mt-2 text-[13px] text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed font-sans">
-                  {post.excerpt}
-                </p>
-              </div>
-
-              {/* Author, Date & Stats footer - Spacious and uncrowded */}
-              <div className="mt-6 pt-3.5 border-t border-zinc-200/60 dark:border-white/[0.06] flex items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="size-7 rounded-full bg-zinc-100 dark:bg-white/[0.08] flex items-center justify-center font-bold text-[11px] text-zinc-700 dark:text-zinc-300 shrink-0">
-                    {post.author ? post.author.slice(0, 1).toUpperCase() : "V"}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 truncate leading-tight">
-                      {post.author}
-                    </p>
-                    <p className="text-[10px] font-mono text-zinc-400 leading-tight">
-                      {post.date}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Metrics Pill Badge */}
-                <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-200/70 dark:border-white/[0.06] font-mono text-[11px] shrink-0 text-zinc-500 dark:text-zinc-400">
-                  <span className="flex items-center gap-1 text-cyan-600 dark:text-cyan-400" title="Lượt xem">
-                    <IconEye className="size-3.5" />
-                    <span>{post.viewsCount || 0}</span>
-                  </span>
-                  <span className="text-zinc-300 dark:text-zinc-700">•</span>
-                  <span className="flex items-center gap-1 text-rose-500" title="Lượt tim">
-                    <IconHeart className="size-3.5 fill-rose-500/20" />
-                    <span>{post.likesCount || 0}</span>
-                  </span>
-                  <span className="text-zinc-300 dark:text-zinc-700">•</span>
-                  <span className="flex items-center gap-1 text-amber-500" title="Bình luận">
-                    <IconMessageCircle className="size-3.5" />
-                    <span>{post.commentsCount || (post.comments?.length || 0)}</span>
-                  </span>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-        </div>
-      )}
-    </div>
-  );
+    <main className="mx-auto max-w-6xl px-6 pt-10 sm:pt-14 pb-20 sm:pb-28">
+      <BlogIndexView posts={posts} copy={copy} locale={locale} />
+    </main>
+  )
 }

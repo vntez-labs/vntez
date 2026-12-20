@@ -1,0 +1,12 @@
+{
+  "name": "@workspace/langs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./web": "./src/web/messages.ts",
+    "./docs": "./src/docs/messages.ts",
+    "./trust": "./src/trust/messages.ts"
+  }
+}

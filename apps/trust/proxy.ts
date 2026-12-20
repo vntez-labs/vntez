@@ -5,6 +5,6 @@ export const proxy = createI18nMiddleware(i18n);
 
 export const config = {
   matcher: [
-    "/((?!api/search|_next/static|_next/image|favicon|logo|apple-touch-icon|og-image|robots.txt|sitemap.xml).*)",
+    "/((?!api/|_next/static|_next/image|favicon|logo|apple-touch-icon|og-image|robots.txt|sitemap.xml).*)",
   ],
 };

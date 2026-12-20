@@ -1,15 +1,7 @@
 import type { Metadata } from "next"
-import {
-  AlertTriangle,
-  AppWindow,
-  BookOpen,
-  Database,
-  ExternalLink,
-  HardDrive,
-  ShieldCheck,
-} from "lucide-react"
+import { IconAlertTriangle as AlertTriangle, IconAppWindow as AppWindow, IconBook as BookOpen, IconDatabase as Database, IconExternalLink as ExternalLink, IconServer as HardDrive, IconShieldCheck as ShieldCheck } from "@workspace/ui/icons"
 import { VntezLogo } from "@workspace/ui/components/vntez-logo"
-import { ThemeToggle } from "@/components/theme-toggle"
+import { ThemeToggle } from "@/components/console/appearance/theme-toggle"
 import { getDocsBaseUrl, getPortalBaseUrl } from "@/lib/portal-url"
 import { LoginButton } from "./login-button"
 

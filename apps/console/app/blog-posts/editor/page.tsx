@@ -3,14 +3,14 @@
 import React, { Suspense, useEffect, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthGuard } from "@workspace/auth/guard";
-import { ConsoleShell } from "@/components/console-shell";
+import { ConsoleShell } from "@/components/console/shell/shell";
 import { api } from "@workspace/ui/lib/api-client";
 import { toast } from "@workspace/ui/components/toaster";
 import type { BlogPostItem } from "@workspace/ui/lib/content-types";
-import { BlogEditorHeader, type EditorViewMode } from "./components/blog-editor-header";
-import { PaperBlogMeta } from "./components/paper-blog-meta";
-import { BlogWorkspacePanes } from "./components/blog-workspace-panes";
-import { BlogCommentsManager } from "../components/blog-comments-manager";
+import { BlogEditorHeader, type EditorViewMode } from "../../../features/blog/editor/ui/blog-editor-header";
+import { PaperBlogMeta } from "../../../features/blog/editor/ui/paper-blog-meta";
+import { BlogWorkspacePanes } from "../../../features/blog/editor/ui/blog-workspace-panes";
+import { BlogCommentsManager } from "../../../features/blog/ui/blog-comments-manager";
 
 function computeReadTime(text: string): string {
   const clean = text.replace(/```[\s\S]*?```/g, "").replace(/[#*`_~>[\]()]/g, "").trim();

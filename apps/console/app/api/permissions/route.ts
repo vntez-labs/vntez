@@ -4,9 +4,9 @@ import { verifyAdminSession } from "@/lib/admin-guard";
 import {
   fetchRootPermissionsMatrix,
   saveRootPermissionsMatrix,
-} from "@/lib/permissions-storage-service";
-import { logAudit } from "@/lib/audit-log";
-import { DatabaseConflictError } from "@/lib/database-errors";
+} from "@/features/permissions/server/storage-service";
+import { logAudit } from "@/features/audit-logs/server/audit-log";
+import { DatabaseConflictError } from "@/features/database/model/errors";
 
 const roleSchema = z.object({
   id: z.string().min(1),

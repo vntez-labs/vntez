@@ -1,0 +1,141 @@
+{
+  "ui": {
+    "displayName": "English",
+    "search": "Search documentation",
+    "searchNoResult": "No matching results",
+    "toc": "On this page",
+    "tocNoHeadings": "No headings",
+    "lastUpdate": "Last updated",
+    "chooseLanguage": "Choose language",
+    "nextPage": "Next page",
+    "previousPage": "Previous page",
+    "chooseTheme": "Theme",
+    "editOnGithub": "Edit on GitHub"
+  },
+  "nav": {
+    "cloud": "Cloud",
+    "products": "Products",
+    "guides": "Guides",
+    "api": "API Reference"
+  },
+  "metadata": {
+    "title": "VNTEZ Docs",
+    "description": "Integration guides, APIs, and SDKs for VNTEZ Cloud infrastructure and digital products.",
+    "previewLabel": "DEVELOPER DOCUMENTATION",
+    "previewFooter": "API · GUIDES · SDKS"
+  },
+  "home": {
+    "heroTitle": "Build something that matters.",
+    "heroDescription": "Integrate identity, storage and digital services into your applications with VNTEZ.",
+    "search": "Search docs, endpoints, guides...",
+    "getStarted": "Get started",
+    "apiReference": "API reference",
+    "taskHeading": "What are you building?",
+    "taskDescription": "Jump straight into task-oriented guides backed by verified services.",
+    "allGuides": "All integration guides →",
+    "integrateHeading": "Integrate with standard HTTP.",
+    "integrateDescription": "VNTEZ IAM and Edge Storage use standard OAuth 2.0 PKCE (S256) and REST contracts. Integrate with native fetch, cURL, Python requests, or Go net/http without proprietary client dependencies.",
+    "quickstart": "Read the Quickstart →",
+    "playground": "Try in Playground →",
+    "cloudHeading": "Cloud infrastructure",
+    "cloudDescription": "Core developer primitives with integrated guides, API references, and downloadable OpenAPI specs.",
+    "cloudOverview": "Cloud overview →",
+    "readGuides": "Read guides →",
+    "productsHeading": "Product documentation",
+    "productsDescription": "User manuals and operational workflows for VNTEZ applications.",
+    "allProducts": "All products →",
+    "tasks": [
+      {
+        "title": "Authenticate users",
+        "description": "Implement OAuth 2.0 PKCE (S256) and resolve app-scoped RBAC roles."
+      },
+      {
+        "title": "Upload and manage files",
+        "description": "Stream single binary uploads or 4-step chunked transfers to Cloudflare R2."
+      },
+      {
+        "title": "Integrate an application",
+        "description": "Configure exact redirect URIs, validate state, and manage sessions."
+      },
+      {
+        "title": "Understand platform architecture",
+        "description": "Service boundaries across client apps, public APIs, and internal namespaces."
+      },
+      {
+        "title": "Explore API endpoints",
+        "description": "Browse OpenAPI 3.1/3.0 schemas and test requests in the interactive playground."
+      },
+      {
+        "title": "Monitor application behavior",
+        "description": "Edge request dispatch, cache invalidation, and operational telemetry."
+      }
+    ],
+    "cloudPage": {
+      "eyebrow": "VNTEZ Cloud",
+      "title": "Cloud infrastructure documentation",
+      "description": "Centralized authentication, S3-compatible object storage, and edge operations.",
+      "open": "Read guides"
+    },
+    "guidesPage": {
+      "eyebrow": "Guides",
+      "title": "Integration guides & architecture",
+      "description": "Task-oriented guides built around standard HTTP clients and verified backend contracts.",
+      "items": [
+        {
+          "title": "Start building with VNTEZ",
+          "description": "Recommended onboarding paths across VNTEZ Cloud services."
+        },
+        {
+          "title": "Ecosystem architecture",
+          "description": "Verified service boundaries across applications, IAM, and Edge Storage."
+        },
+        {
+          "title": "Web application authentication",
+          "description": "End-to-end OAuth 2.0 PKCE (S256) sign-in and app-scoped RBAC resolution."
+        },
+        {
+          "title": "Edge Storage single & multipart uploads",
+          "description": "Upload binary files or large multipart objects to Cloudflare R2."
+        }
+      ]
+    },
+    "productsPage": {
+      "eyebrow": "Products",
+      "title": "VNTEZ Product Documentation",
+      "description": "User guides, workflows, and setup instructions for VNTEZ applications.",
+      "open": "Open documentation"
+    },
+    "productDescriptions": {
+      "vntez-iam": "OAuth 2.0 PKCE (S256) authentication, OpenID Connect discovery, session logout, and application-scoped RBAC.",
+      "edge-storage": "S3-compatible single binary, multipart/form-data, and 4-step chunked upload service backed by Cloudflare R2.",
+      "vntez-analytics": "Explicit browser event collection, project and key management, and a documented ingestion API.",
+      "workers-hub": "Edge request dispatch, cache invalidation workflows, and runtime telemetry architecture for Cloudflare Workers.",
+      "bman-pos": "Offline-first retail point of sale, local checkout continuity, and store operations.",
+      "solotype": "Touch-typing practice workflows, programming language modes, and VNTEZ IAM profile synchronization.",
+      "bonsai-reader": "Supported e-book formats, editorial typography controls, and distraction-free reading workflows.",
+      "gitvn": "Kanban delivery boards, engineering wiki documentation, and team collaboration practices."
+    },
+    "footer": {
+      "apiTitle": "API & Specifications",
+      "interactiveApi": "Interactive API Reference",
+      "guidesTitle": "Guides & Architecture",
+      "architecture": "Ecosystem Architecture",
+      "authentication": "Web Authentication Guide",
+      "troubleshooting": "Troubleshooting",
+      "supportTitle": "Ecosystem & Support"
+    },
+    "fallback": "This page is not yet translated. The English source is shown.",
+    "statusLabels": {
+      "available": "Available",
+      "beta": "Beta",
+      "in_development": "In development",
+      "planned": "Planned"
+    }
+  },
+  "apiPage": {
+    "title": "API Reference",
+    "description": "Interactive OpenAPI specifications with schemas, code examples, and a live request playground.",
+    "serviceDescription": "Interactive OpenAPI reference for {name}, with endpoints, schemas, and request/response examples.",
+    "download": "Download openapi.json"
+  }
+}

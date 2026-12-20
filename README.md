@@ -1,53 +1,53 @@
-# VNTEZ Ecosystem Monorepo
+# VNTEZ ecosystem
 
-Hệ sinh thái hạ tầng đám mây, định danh bảo mật và ứng dụng vận hành VNTEZ (BaaS, Identity, Storage, POS, WMS, Telemetry, SDKs).
+Monorepo managed with Bun workspaces and Turborepo. It contains four Next.js applications and shared packages for UI, design tokens, locale data, authentication, and common utilities.
 
----
+## Applications
 
-## 1. Cấu trúc Monorepo
-Hệ thống sử dụng **Turborepo** và **Bun** để quản lý workspace:
+| App | Purpose | Local port | Guide |
+| --- | --- | ---: | --- |
+| `apps/web` | VNTEZ public portal, product pages, and API explorer | 3000 | [README](apps/web/README.md) |
+| `apps/console` | Authenticated platform and app management console | 3001 | [README](apps/console/README.md) |
+| `apps/docs` | Developer documentation and interactive API reference | 3004 | [README](apps/docs/README.md) |
+| `apps/trust` | Trust Center, policies, and service commitments | 3005 | [README](apps/trust/README.md) |
 
-```text
-.
-├── apps/
-│   ├── web/           # Cổng thông tin chính & Tài liệu API 3 cột chuẩn Redoc/OpenAPI (Next.js 16)
-│   ├── console/       # Bảng điều khiển quản trị hạ tầng & dữ liệu đối tác (Next.js 16)
-│   └── id/
-│       ├── api/       # API định danh & OAuth 2.0 PKCE backend
-│       └── web/       # Cổng định danh VNTEZ IAM & Desktop OS Sandbox ảo (Next.js 16)
-├── packages/
-│   ├── ui/            # Thư viện component dùng chung (@workspace/ui)
-│   ├── auth/          # Quản lý phiên đăng nhập và token (@workspace/auth)
-│   ├── eslint-config/ # Cấu hình ESLint dùng chung
-│   └── typescript-config/ # Cấu hình TypeScript tsconfig dùng chung
-└── AGENTS.md          # Quy tắc và hướng dẫn tối cao dành cho AI Coding Assistant
+## Shared packages
+
+- `packages/common`: reusable date parsing and formatting helpers.
+- `packages/langs`: locale identifiers, URL helpers, and all JSON translation dictionaries for Web, Docs, and Trust (`en`, `vi`, `zh`, `ja`).
+- `packages/design-system`: shared color, type, spacing, and layout tokens with Tailwind and Fumadocs adapters.
+- `packages/ui`: reusable React components and application UI utilities.
+- `packages/auth`: shared VNTEZ IAM session helpers.
+
+Apps import shared code from these packages; translation JSON belongs in `packages/langs`, not in app folders. See [ARCHITECTURE.md](ARCHITECTURE.md) for the feature-first folder contract, dependency direction, and AI handover steps.
+
+## Library reuse
+
+- Tabler is the only icon set. Apps import it through `@workspace/ui/icons`, which keeps the dependency and usage consistent.
+- `next-intl` handles public portal routing; Fumadocs handles Docs/Trust navigation, search, and MDX article rendering.
+- Motion drives existing interface transitions, Three.js renders the portal's custom hero canvas, Prism highlights portal code samples, and Monaco provides Console editors. These libraries serve distinct active features and remain in place.
+- Fumadocs package versions are aligned between Docs and Trust to avoid incompatible UI/core APIs.
+
+## Setup and commands
+
+```bash
+bun install
+bun run dev
+bun run typecheck
+bun run build
 ```
 
----
+Run one app with `bun run --cwd apps/web dev` (replace `web` with `console`, `docs`, or `trust`). Copy that app's `.env.example` to `.env.local` and fill in only the values needed for local services. `apps/trust` has no runtime environment variables at present.
 
-## 2. Tài liệu chi tiết từng ứng dụng
-Trước khi làm việc với bất kỳ ứng dụng nào, **hãy đọc file README tương ứng**:
-- **[`apps/web/README.md`](file:///home/hnamhocit/Workspace/frontend/vntez/apps/web/README.md)**: Hướng dẫn cấu trúc `/docs` 3 cột, PrismJS syntax highlighter, xuất OpenAPI 3.1, và landing page.
-- **[`apps/console/README.md`](file:///home/hnamhocit/Workspace/frontend/vntez/apps/console/README.md)**: Hướng dẫn quản trị Ứng dụng & OAuth, Database SQL Executor, Users, Storage R2, Telebot, Zustand stores, và luồng SSO PKCE.
-- **[`apps/id/web/README.md`](file:///home/hnamhocit/Workspace/frontend/vntez/apps/id/web/README.md)**: Hướng dẫn môi trường Desktop OS Sandbox, hệ thống lưới 2D, Supabase SSR, và OAuth endpoints.
-- **[`packages/ui/README.md`](file:///home/hnamhocit/Workspace/frontend/vntez/packages/ui/README.md)**: Hướng dẫn sử dụng `TopProgressBar`, `ErrorBoundaryView`, `NotFoundView`, và `UnderConstructionView`.
+## Deployment
 
----
+Deploy each app as its own Next.js project with the repository workspace available during installation and build. Set the Vercel Root Directory to the app folder shown above. Add only that app's required variables from its README. Never commit `.env.local` or production secrets.
 
-## 3. Quy tắc cốt lõi dành cho AI trong các phiên làm việc tương lai
-1. **Quy tắc giới hạn file**: **MỌI FILE `.ts`, `.tsx` ĐƯỢC TẠO HOẶC SỬA ĐỀU PHẢI $< 300$ DÒNG**. Khi file chạm ngưỡng 200 dòng, phải chủ động tách ra components, hooks, stores, hoặc helper functions riêng.
-2. **Tiết kiệm Token & Tránh làm lại từ đầu**: Đọc kỹ tài liệu các app trước khi thực hiện để hiểu rõ kiến trúc đã có, tránh xóa đi viết lại các tính năng đã hoàn thiện.
-3. **Kiểm tra chất lượng code**:
-   ```bash
-   # Kiểm tra độ dài file trên toàn bộ dự án (phải trả về 0 kết quả)
-   find apps packages -type f \( -name "*.ts" -o -name "*.tsx" \) ! -path "*/node_modules/*" ! -path "*/.next/*" ! -path "*/dist/*" ! -path "*/.git/*" -exec wc -l {} + | awk '$1 >= 300 && $2 != "total" {print $1, $2}'
+## Engineering references
 
-   # Kiểm tra kiểu dữ liệu
-   cd apps/web && bun run typecheck
-   cd apps/console && bun run typecheck
-   cd apps/id/web && bun run typecheck
-   cd packages/ui && bun run typecheck
-
-   # Kiểm tra biên dịch
-   bun run build
-   ```
+- [Repository operating rules](AGENTS.md)
+- [Current handover index](HANDOVER.md)
+- [Design system](packages/design-system/README.md)
+- [Shared UI](packages/ui/README.md)
+- [Shared language data](packages/langs/README.md)
+- [Common utilities](packages/common/README.md)

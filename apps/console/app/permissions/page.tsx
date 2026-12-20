@@ -2,13 +2,13 @@
 
 import React, { useEffect } from "react"
 import { AuthGuard } from "@workspace/auth/guard"
-import { ConsoleShell } from "@/components/console-shell"
-import { ConsolePageHeader } from "@/components/console-page-header"
-import { usePermissionsStore } from "./permissions-store"
+import { ConsoleShell } from "@/components/console/shell/shell"
+import { ConsolePageHeader } from "@/components/console/page-header/page-header"
+import { usePermissionsStore } from "../../features/permissions/model/permissions-store"
 import { TableSkeleton } from "@workspace/ui/components/skeleton"
-import { RoleSelector } from "./components/role-selector"
-import { MatrixTable } from "./components/matrix-table"
-import { CreateRoleModal } from "./components/create-role-modal"
+import { RoleSelector } from "../../features/permissions/ui/role-selector"
+import { MatrixTable } from "../../features/permissions/ui/matrix-table"
+import { CreateRoleModal } from "../../features/permissions/ui/create-role-modal"
 
 export default function PermissionsPage() {
   return (

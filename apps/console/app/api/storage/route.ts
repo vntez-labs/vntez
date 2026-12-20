@@ -10,7 +10,7 @@ import {
   getR2BucketName,
   getR2SignedDownloadUrl,
 } from "@/lib/r2-client";
-import type { R2FileItem, StorageMetrics } from "@/app/storage/storage-types";
+import type { R2FileItem, StorageMetrics } from "@/features/storage/model/types";
 
 const STORAGE_LIMIT_BYTES = 10 * 1024 * 1024 * 1024; // 10 GB Free Tier
 

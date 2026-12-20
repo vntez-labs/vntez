@@ -1,35 +1,33 @@
-# ==============================================================================
-# VNTEZ ECOSYSTEM — AI AGENT OPERATING DIRECTIVES & GUIDELINES
-# ==============================================================================
-# MỌI PHIÊN LÀM VIỆC CỦA AI (Antigravity, Claude Code, Cursor, Copilot, etc.)
-# BẮT BUỘC PHẢI TUÂN THỦ CÁC QUY TẮC DƯỚI ĐÂY ĐỂ TRÁNH LÃNG PHÍ TOKEN VÀ BẢO TỒN KIẾN TRÚC.
-# ==============================================================================
+# VNTEZ monorepo agent instructions
 
-## 1. QUY TẮC ĐỌC TÀI LIỆU TRƯỚC TIÊN (MANDATORY READ FIRST)
-Trước khi phân tích, viết code, refactor hay trả lời người dùng, AI PHẢI ĐỌC các tài liệu hướng dẫn tương ứng với ứng dụng đang thao tác:
-- Kế hoạch & Trạng thái chuyển giao phiên làm việc: `HANDOVER.md`
-- Root Monorepo: `README.md`
-- Cổng thông tin & Docs 3 cột: `apps/web/README.md`
-- Quản trị Console BaaS: `apps/console/README.md`
-- Virtual Desktop & Identity: `apps/id/web/README.md`
-- Thư viện UI chung: `packages/ui/README.md`
+## Read the current handover first
 
-## 2. QUY TẮC BẢO TOÀN KIẾN TRÚC — TUYỆT ĐỐI KHÔNG LÀM LẠI TỪ ĐẦU
-Dự án đã hoàn thiện nhiều phân hệ cốt lõi. Tuyệt đối không xóa bỏ hay đập đi xây lại:
-1. `apps/web/app/docs`: Kiến trúc 3 cột chuẩn Redoc/Mintlify, chọn ứng dụng theo App Switcher, PrismJS syntax highlight, xuất OpenAPI 3.1 động tại `/docs/openapi/[appId]`.
-2. `apps/console`: Đã có các Zustand store chuẩn (`clients-store`, `deals-store`, `users-store`), flow SSO PKCE.
-3. `apps/id/web`: Đã có Virtual Desktop OS giả lập 2D Grid, kéo thả icon, cửa sổ Modal, thanh Dock, Supabase SSR, Web Audio Synth, Developer Hub.
-4. `packages/ui`: Đã có `TopProgressBar` (đã fix lỗi React 19 concurrent render an toàn), `ErrorBoundaryView`, `NotFoundView`, `UnderConstructionView`.
+Before changing an app, read `ARCHITECTURE.md`, the root `HANDOVER.md` index, that app's `HANDOVER.md`, and its `README.md`. For shared-package work, read the relevant package README as well. Current apps are `web`, `console`, `docs`, and `trust`; there is no `apps/id` in this checkout.
 
-## 3. QUY TẮC GIỚI HẠN DÒNG CODE (< 300 DÒNG/FILE)
-- **MỌI FILE `.ts`, `.tsx` TRONG TOÀN BỘ MONOREPO BẮT BUỘC PHẢI < 300 DÒNG.**
-- Không có bất kỳ ngoại lệ nào. Khi một file chạm 200 dòng, AI phải chủ động tách ra components con, hooks, stores hoặc types riêng biệt.
-- Lệnh kiểm tra bắt buộc:
-  `find apps packages -type f \( -name "*.ts" -o -name "*.tsx" \) ! -path "*/node_modules/*" ! -path "*/.next/*" ! -path "*/dist/*" ! -path "*/.git/*" -exec wc -l {} + | awk '$1 >= 300 && $2 != "total" {print $1, $2}'`
-  (Kết quả phải luôn là 0 dòng).
+## Preserve the existing architecture
 
-## 4. QUY TRÌNH KIỂM THỬ TRƯỚC KHI KẾT THÚC PHIÊN LÀM VIỆC
-AI phải chạy kiểm tra không có lỗi biên dịch:
+- `apps/web/app/(docs)`: preserve the three-column API explorer, app switcher, generated OpenAPI output, and Prism integration.
+- `apps/console`: preserve feature Zustand stores and the `@vntez/sdk` IAM PKCE flow.
+- `apps/docs` and `apps/trust`: preserve Fumadocs loaders and existing MDX content; add locale-suffixed content when translating an article.
+- `packages/ui`: reuse existing shared UI components and hooks.
+- `packages/design-system`, `packages/langs`, and `packages/common`: central sources for shared design tokens, locale data, and reusable utilities. Do not re-create app-local copies of these shared concerns.
+- Keep route files in `app/` as thin Next.js entry points. Put domain UI, model, data, and server behavior in `features/<domain>/` following `ARCHITECTURE.md`.
+- Use Tabler icons through `@workspace/ui/icons`. Do not import another icon package directly.
+- Keep all public-site interface translations in the four JSON locale files under `packages/langs` and run `bun run check:locales` after editing them.
+- Do not create generic `utils.ts` buckets. Put app-specific behavior in its feature and promote only stable cross-app helpers to `packages/common`.
+
+## File size
+
+Every `.ts` and `.tsx` file in `apps` and `packages` must stay below 300 lines. Split files before they reach that limit. Check with:
+
+```bash
+find apps packages -type f \( -name "*.ts" -o -name "*.tsx" \) ! -path "*/node_modules/*" ! -path "*/.next/*" ! -path "*/dist/*" ! -path "*/.git/*" -exec wc -l {} + | awk '$1 >= 300 && $2 != "total" {print $1, $2}'
+```
+
+## Required verification
+
+Run these from the repository root before completing a code change:
+
 ```bash
 bun run typecheck
 bun run build

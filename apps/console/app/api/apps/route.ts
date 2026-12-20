@@ -2,14 +2,14 @@ import { toPublicApp } from "@workspace/ui/lib/public-app";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { verifyAdminSession } from "@/lib/admin-guard";
-import { getStoredApps } from "@/lib/storage-content";
+import { getStoredApps } from "@/features/storage/server/storage-content";
 import {
   fetchAppMetadataMap,
   saveFullAppWorkspace,
-} from "@/lib/apps-storage-service";
-import { generateAppClientId, generateAppSecret, getAppSecretPrefix, hashAppSecret } from "@/lib/apps-repository";
-import { logAudit } from "@/lib/audit-log";
-import { DatabaseConflictError } from "@/lib/database-errors";
+} from "@/features/apps/server/storage-service";
+import { generateAppClientId, generateAppSecret, getAppSecretPrefix, hashAppSecret } from "@/features/apps/server/repository";
+import { logAudit } from "@/features/audit-logs/server/audit-log";
+import { DatabaseConflictError } from "@/features/database/model/errors";
 import { getSupabaseAdminClient } from "@/lib/supabase";
 import type { AppItem } from "@workspace/ui/lib/content-types";
 

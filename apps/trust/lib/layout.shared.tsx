@@ -1,5 +1,6 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
-import { withLocale } from "@/lib/i18n";
+import { trustMessagesByLocale } from "@workspace/langs/trust";
+import { getLocale, withLocale } from "@/lib/i18n";
 
 function trustBrandTitle() {
   return (
@@ -18,7 +19,7 @@ function trustBrandTitle() {
 }
 
 export function homeLayoutOptions(locale: string): BaseLayoutProps {
-  const isVi = locale === "vi";
+  const labels = trustMessagesByLocale[getLocale(locale)].nav;
 
   return {
     i18n: true,
@@ -28,19 +29,19 @@ export function homeLayoutOptions(locale: string): BaseLayoutProps {
     },
     links: [
       {
-        text: isVi ? "Chính sách nền tảng" : "Platform Policies",
+        text: labels.platform,
         url: withLocale("/policies/terms", locale),
       },
       {
-        text: isVi ? "Bảo mật & Quyền riêng tư" : "Security & Privacy",
+        text: labels.security,
         url: withLocale("/security", locale),
       },
       {
-        text: isVi ? "Cam kết dịch vụ" : "Service Commitments",
+        text: labels.commitments,
         url: withLocale("/sla", locale),
       },
       {
-        text: isVi ? "Nhật ký thay đổi" : "Changelog",
+        text: labels.changelog,
         url: withLocale("/changelog", locale),
       },
     ],
@@ -52,7 +53,7 @@ export function homeLayoutOptions(locale: string): BaseLayoutProps {
  * top-level category links in the sidebar.
  */
 export function docsLayoutOptions(locale: string): BaseLayoutProps {
-  const isVi = locale === "vi";
+  const label = trustMessagesByLocale[getLocale(locale)].nav.home;
 
   return {
     i18n: true,
@@ -62,7 +63,7 @@ export function docsLayoutOptions(locale: string): BaseLayoutProps {
     },
     links: [
       {
-        text: isVi ? "Trang chủ Trust Center" : "Trust Center Home",
+        text: label,
         url: withLocale("/", locale),
       },
     ],

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getLocale, getOpenGraphLocale, LOCALES, withLocale } from "@workspace/langs";
 
 export const DOCS_SITE_URL =
   process.env.NEXT_PUBLIC_DOCS_URL ?? "https://vntez-docs.vercel.app";
@@ -15,7 +16,7 @@ export function getDocsPreviewImageUrl({
   const imageUrl = new URL("/api/og/docs", DOCS_SITE_URL);
   imageUrl.searchParams.set("title", title.slice(0, 120));
   imageUrl.searchParams.set("description", description.slice(0, 200));
-  imageUrl.searchParams.set("lang", lang === "vi" ? "vi" : "en");
+  imageUrl.searchParams.set("lang", lang);
   return imageUrl.toString();
 }
 
@@ -32,8 +33,13 @@ export function createDocsPageMetadata({
   path: string;
   type?: "article" | "website";
 }): Metadata {
-  const locale = lang === "vi" ? "vi_VN" : "en_US";
+  const locale = getLocale(lang, "en");
   const canonical = new URL(path, DOCS_SITE_URL).toString();
+  const pathWithoutLocale = path.replace(/^\/(en|vi|zh|ja)(?=\/|$)/, "") || "/";
+  const languages = Object.fromEntries(
+    LOCALES.map((item) => [item, new URL(withLocale(pathWithoutLocale, item), DOCS_SITE_URL).toString()]),
+  );
+  languages["x-default"] = new URL(withLocale(pathWithoutLocale, "en"), DOCS_SITE_URL).toString();
   const imageUrl = getDocsPreviewImageUrl({ title, description, lang });
   const image = {
     url: imageUrl,
@@ -45,10 +51,10 @@ export function createDocsPageMetadata({
   return {
     title,
     description,
-    alternates: { canonical },
+      alternates: { canonical, languages },
     openGraph: {
       type,
-      locale,
+      locale: getOpenGraphLocale(locale),
       url: canonical,
       siteName: "VNTEZ Docs",
       title,

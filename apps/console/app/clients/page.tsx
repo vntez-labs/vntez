@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { AuthGuard } from "@workspace/auth/guard";
-import { ConsoleShell } from "@/components/console-shell";
+import { ConsoleShell } from "@/components/console/shell/shell";
 
 export default function ClientsPage() {
   const router = useRouter();

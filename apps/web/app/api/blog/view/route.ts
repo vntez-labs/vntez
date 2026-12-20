@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { incrementView } from "@/lib/blog-storage";
+import { incrementView } from "@/features/blog/server/blog-storage";
 
 export async function POST(req: Request) {
   try {

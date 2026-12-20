@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Home, BookOpen, LayoutDashboard, ShieldCheck } from "lucide-react";
+import { IconArrowLeft as ArrowLeft, IconHome as Home, IconBook as BookOpen, IconLayoutDashboard as LayoutDashboard, IconShieldCheck as ShieldCheck } from "@workspace/ui/icons"
 
 export function NotFoundView({
   appName = "VNTEZ Ecosystem",

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { toggleLike } from "@/lib/blog-storage";
+import { toggleLike } from "@/features/blog/server/blog-storage";
 
 export async function POST(req: Request) {
   try {

@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
-import { Check, Minus } from "lucide-react"
+import { IconCheck as Check, IconMinus as Minus } from "@workspace/ui/icons"
 import { cn } from "@workspace/ui/lib/utils"
 
 export interface CheckboxProps

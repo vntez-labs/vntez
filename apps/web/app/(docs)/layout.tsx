@@ -6,21 +6,21 @@ import { cn } from "@workspace/ui/lib/utils"
 
 const inter = Inter({
   subsets: ["latin", "vietnamese"],
-  variable: "--font-sans",
+  variable: "--font-inter",
   display: "swap",
 })
 
 const manrope = Manrope({
   weight: ["500", "600", "700", "800"],
   subsets: ["latin", "vietnamese"],
-  variable: "--font-display",
+  variable: "--font-manrope",
   display: "swap",
 })
 
 const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500", "600", "700"],
   subsets: ["latin", "vietnamese"],
-  variable: "--font-mono",
+  variable: "--font-jetbrains-mono",
   display: "swap",
 })
 

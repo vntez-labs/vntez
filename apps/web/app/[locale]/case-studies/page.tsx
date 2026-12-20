@@ -1,9 +1,12 @@
 import type { Metadata } from "next"
+import { getServerWebCopy } from "@/i18n/copy-server"
+import { formatWebCopy } from "@/i18n/copy"
 import Image from "next/image"
-import { ArrowUpRight } from "lucide-react"
+import { IconArrowUpRight as ArrowUpRight } from "@workspace/ui/icons"
 import { setRequestLocale } from "next-intl/server"
 import { Link } from "@/i18n/navigation"
-import { CASE_STUDIES } from "@/lib/case-studies-data"
+import { CASE_STUDIES } from "@/features/case-studies/data/case-studies-data"
+import { createWebPageMetadata } from "@/lib/seo"
 
 export async function generateMetadata({
   params,
@@ -11,13 +14,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>
 }): Promise<Metadata> {
   const { locale } = await params
-  const isEn = locale === "en"
-  return {
-    title: isEn ? "Case Studies & Projects — VNTEZ" : "Dự án & Case Studies — VNTEZ",
-    description: isEn
-      ? "Internal product engineering case studies and technical approaches at VNTEZ."
-      : "Các bài toán kỹ thuật và sản phẩm nội bộ do VNTEZ trực tiếp thiết kế và phát triển.",
-  }
+  const { copy } = await getServerWebCopy(locale)
+  return createWebPageMetadata({ locale, path: "/case-studies", title: copy("Case Studies & Projects — VNTEZ"), description: copy("Internal product engineering case studies and technical approaches at VNTEZ.") })
 }
 
 export default async function CaseStudiesPage({
@@ -26,22 +24,20 @@ export default async function CaseStudiesPage({
   params: Promise<{ locale: string }>
 }) {
   const { locale } = await params
+  const { copy } = await getServerWebCopy(locale)
   setRequestLocale(locale)
-  const isEn = locale === "en"
 
   return (
     <main className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-16 pb-28 space-y-16">
       <header className="max-w-3xl space-y-4">
         <p className="text-xs font-medium text-primary">
-          {isEn ? "Verified Engineering Work" : "Sản phẩm & Dự án thực tế"}
+          {copy("Verified Engineering Work")}
         </p>
         <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-[-0.025em] text-foreground leading-[1.1]">
-          {isEn ? "Case Studies & Portfolio" : "Case Studies & Năng lực triển khai"}
+          {copy("Case Studies & Portfolio")}
         </h1>
         <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-          {isEn
-            ? "VNTEZ clearly separates internal product case studies from external client engagements. Commercial client studies are only published with explicit client permission."
-            : "VNTEZ tách bạch rõ các dự án sản phẩm nội bộ và dự án triển khai cho khách hàng. Hồ sơ khách hàng thương mại chỉ được công bố khi có sự đồng ý chính thức."}
+          {copy("VNTEZ clearly separates internal product case studies from external client engagements. Commercial client studies are only published with explicit client permission.")}
         </p>
       </header>
 
@@ -57,55 +53,51 @@ export default async function CaseStudiesPage({
                 <div className="flex flex-wrap items-center gap-3 text-xs">
                   <span className="font-medium text-primary">
                     {cs.category === "internal"
-                      ? isEn
-                        ? "Internal Product Case Study"
-                        : "Sản phẩm nội bộ VNTEZ"
-                      : isEn
-                        ? "Client Engagement"
-                        : "Dự án khách hàng"}
+                      ? copy("Internal Product Case Study")
+                      : copy("Client Engagement")}
                   </span>
                   <span className="text-muted-foreground">·</span>
                   <span className="text-muted-foreground">{cs.productName}</span>
                 </div>
 
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-foreground">
-                  {isEn ? cs.title.en : cs.title.vi}
+                  {copy(cs.title)}
                 </h2>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
                   <div className="space-y-1.5">
                     <div className="font-semibold text-foreground">
-                      {isEn ? "Problem" : "Bài toán"}
+                      {copy("Problem")}
                     </div>
                     <p className="text-muted-foreground leading-relaxed">
-                      {isEn ? cs.problem.en : cs.problem.vi}
+                      {copy(cs.problem)}
                     </p>
                   </div>
 
                   <div className="space-y-1.5">
                     <div className="font-semibold text-foreground">
-                      {isEn ? "Solution" : "Giải pháp"}
+                      {copy("Solution")}
                     </div>
                     <p className="text-muted-foreground leading-relaxed">
-                      {isEn ? cs.solution.en : cs.solution.vi}
+                      {copy(cs.solution)}
                     </p>
                   </div>
 
                   <div className="space-y-1.5">
                     <div className="font-semibold text-foreground">
-                      {isEn ? "Technical Approach" : "Kiến trúc kỹ thuật"}
+                      {copy("Technical Approach")}
                     </div>
                     <p className="text-muted-foreground leading-relaxed">
-                      {isEn ? cs.technicalApproach.en : cs.technicalApproach.vi}
+                      {copy(cs.technicalApproach)}
                     </p>
                   </div>
 
                   <div className="space-y-1.5">
                     <div className="font-semibold text-foreground">
-                      {isEn ? "Current Status" : "Trạng thái & Kết quả"}
+                      {copy("Current Status")}
                     </div>
                     <p className="text-muted-foreground leading-relaxed">
-                      {isEn ? cs.outcomes.en : cs.outcomes.vi}
+                      {copy(cs.outcomes)}
                     </p>
                   </div>
                 </div>
@@ -118,7 +110,7 @@ export default async function CaseStudiesPage({
                       rel="noreferrer"
                       className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline underline-offset-4"
                     >
-                      <span>{isEn ? `Visit ${cs.productName}` : `Xem ${cs.productName}`}</span>
+                      <span>{formatWebCopy(copy, "Visit {product}", { product: cs.productName })}</span>
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </a>
                   ) : (
@@ -126,7 +118,7 @@ export default async function CaseStudiesPage({
                       href={cs.url}
                       className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline underline-offset-4"
                     >
-                      <span>{isEn ? `Explore ${cs.productName}` : `Tìm hiểu ${cs.productName}`}</span>
+                      <span>{formatWebCopy(copy, "Explore {product}", { product: cs.productName })}</span>
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   )}
@@ -147,13 +139,13 @@ export default async function CaseStudiesPage({
                 ) : (
                   <div className="rounded-2xl bg-background p-6 space-y-3">
                     <div className="text-xs font-medium text-muted-foreground">
-                      {isEn ? "Key Requirements" : "Yêu cầu cốt lõi"}
+                      {copy("Key Requirements")}
                     </div>
                     <ul className="space-y-2 text-sm text-foreground">
-                      {(isEn ? cs.requirements.en : cs.requirements.vi).map((req) => (
+                      {cs.requirements.map((req) => (
                         <li key={req} className="flex items-start gap-2.5">
                           <span className="mt-2 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
-                          <span>{req}</span>
+                          <span>{copy(req)}</span>
                         </li>
                       ))}
                     </ul>

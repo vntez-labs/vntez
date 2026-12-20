@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
+import { getServerWebCopy } from "@/i18n/copy-server"
 import { setRequestLocale } from "next-intl/server"
-import { ProductsPageClient } from "@/components/landing/products-page-client"
+import { ProductsPageClient } from "@/features/products/ui/products-page-client"
+import { createWebPageMetadata } from "@/lib/seo"
 
 export async function generateMetadata({
   params,
@@ -8,15 +10,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>
 }): Promise<Metadata> {
   const { locale } = await params
-  const isEn = locale === "en"
-  return {
-    title: isEn
-      ? "VNTEZ Products — Focused Digital Applications"
-      : "VNTEZ Products — Danh mục sản phẩm số",
-    description: isEn
-      ? "Explore VNTEZ digital applications, business software and cloud tools."
-      : "Khám phá các ứng dụng số, phần mềm doanh nghiệp và công cụ Cloud của VNTEZ.",
-  }
+  const { copy } = await getServerWebCopy(locale)
+  return createWebPageMetadata({ locale, path: "/products", title: copy("VNTEZ Products — Focused Digital Applications"), description: copy("Explore VNTEZ digital applications, business software and cloud tools.") })
 }
 
 export default async function ProductsPage({
@@ -26,5 +21,5 @@ export default async function ProductsPage({
 }) {
   const { locale } = await params
   setRequestLocale(locale)
-  return <ProductsPageClient isEn={locale === "en"} />
+  return <ProductsPageClient />
 }

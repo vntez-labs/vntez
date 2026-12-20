@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
-import { APP_FILTERS, DOC_SECTIONS } from "../../docs-data"
-import { generateOpenApiSpec } from "../../openapi-generator"
+import { APP_FILTERS, DOC_SECTIONS } from "../../../../../features/api-explorer/data/docs-data"
+import { generateOpenApiSpec } from "../../../../../features/api-explorer/model/openapi-generator"
 
 export async function GET(
   _request: Request,

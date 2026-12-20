@@ -4,14 +4,14 @@ import { verifyAdminSession } from "@/lib/admin-guard"
 import {
   getFullAppWorkspace,
   saveFullAppWorkspace,
-} from "@/lib/apps-storage-service"
-import { deleteAppDatabase, saveAppsSnapshot } from "@/lib/apps-public-storage"
-import { getStoredApps } from "@/lib/storage-content"
-import { deleteR2AssetByUrl } from "@/lib/r2-gc"
-import { logAudit } from "@/lib/audit-log"
-import { DatabaseConflictError } from "@/lib/database-errors"
+} from "@/features/apps/server/storage-service"
+import { deleteAppDatabase, saveAppsSnapshot } from "@/features/apps/server/public-storage"
+import { getStoredApps } from "@/features/storage/server/storage-content"
+import { deleteR2AssetByUrl } from "@/features/storage/server/r2-gc"
+import { logAudit } from "@/features/audit-logs/server/audit-log"
+import { DatabaseConflictError } from "@/features/database/model/errors"
 import { getSupabaseAdminClient } from "@/lib/supabase"
-import { generateAppSecret, getAppSecretPrefix, hashAppSecret } from "@/lib/apps-repository"
+import { generateAppSecret, getAppSecretPrefix, hashAppSecret } from "@/features/apps/server/repository"
 import { revokeOAuthRefreshTokens } from "@/lib/oauth-storage"
 import type { AppItem } from "@workspace/ui/lib/content-types"
 

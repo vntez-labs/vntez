@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
+import { getServerWebCopy } from "@/i18n/copy-server"
 import { setRequestLocale } from "next-intl/server"
-import { CHANGELOG_ENTRIES } from "@/lib/changelog-data"
+import { CHANGELOG_ENTRIES } from "@/features/changelog/data/changelog-data"
+import { createWebPageMetadata } from "@/lib/seo"
 
 export async function generateMetadata({
   params,
@@ -8,13 +10,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>
 }): Promise<Metadata> {
   const { locale } = await params
-  const isEn = locale === "en"
-  return {
-    title: isEn ? "Product Changelog — VNTEZ" : "Nhật ký phát hành — VNTEZ",
-    description: isEn
-      ? "Verified release notes, improvements and fixes across VNTEZ products."
-      : "Ghi chú phát hành, cải tiến và sửa lỗi trên các sản phẩm thuộc hệ sinh thái VNTEZ.",
-  }
+  const { copy } = await getServerWebCopy(locale)
+  return createWebPageMetadata({ locale, path: "/changelog", title: copy("Product Changelog — VNTEZ"), description: copy("Verified release notes, improvements and fixes across VNTEZ products.") })
 }
 
 export default async function ChangelogPage({
@@ -23,29 +20,27 @@ export default async function ChangelogPage({
   params: Promise<{ locale: string }>
 }) {
   const { locale } = await params
+  const { copy } = await getServerWebCopy(locale)
   setRequestLocale(locale)
-  const isEn = locale === "en"
 
   return (
     <main className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-16 pb-28 space-y-14">
       <header className="max-w-3xl space-y-4">
-        <p className="text-xs font-medium text-primary">Changelog</p>
+        <p className="text-xs font-medium text-primary">{copy("Changelog")}</p>
         <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-[-0.025em] text-foreground leading-[1.1]">
-          {isEn ? "Product Releases & Updates" : "Nhật ký phát hành sản phẩm"}
+          {copy("Product Releases & Updates")}
         </h1>
         <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-          {isEn
-            ? "Documented releases, new capabilities and fixes across VNTEZ platforms."
-            : "Tổng hợp các phiên bản phát hành, tính năng mới và bản sửa lỗi đã xác thực."}
+          {copy("Documented releases, new capabilities and fixes across VNTEZ platforms.")}
         </p>
       </header>
 
       <section className="max-w-4xl divide-y divide-border/50">
         {CHANGELOG_ENTRIES.map((entry) => {
-          const features = isEn ? entry.features.en : entry.features.vi
-          const improvements = isEn ? entry.improvements.en : entry.improvements.vi
-          const fixes = isEn ? entry.fixes.en : entry.fixes.vi
-          const breaking = isEn ? entry.breaking.en : entry.breaking.vi
+          const features = entry.features.map(copy)
+          const improvements = entry.improvements.map(copy)
+          const fixes = entry.fixes.map(copy)
+          const breaking = entry.breaking.map(copy)
 
           return (
             <article
@@ -68,7 +63,7 @@ export default async function ChangelogPage({
                 {features.length > 0 && (
                   <div className="space-y-2">
                     <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
-                      {isEn ? "New Features" : "Tính năng mới"}
+                      {copy("New Features")}
                     </h2>
                     <ul className="space-y-1.5 text-sm text-muted-foreground list-disc pl-4">
                       {features.map((item) => (
@@ -81,7 +76,7 @@ export default async function ChangelogPage({
                 {improvements.length > 0 && (
                   <div className="space-y-2">
                     <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
-                      {isEn ? "Improvements" : "Cải tiến"}
+                      {copy("Improvements")}
                     </h2>
                     <ul className="space-y-1.5 text-sm text-muted-foreground list-disc pl-4">
                       {improvements.map((item) => (
@@ -94,7 +89,7 @@ export default async function ChangelogPage({
                 {fixes.length > 0 && (
                   <div className="space-y-2">
                     <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
-                      {isEn ? "Bug Fixes" : "Sửa lỗi"}
+                      {copy("Bug Fixes")}
                     </h2>
                     <ul className="space-y-1.5 text-sm text-muted-foreground list-disc pl-4">
                       {fixes.map((item) => (
@@ -107,7 +102,7 @@ export default async function ChangelogPage({
                 {breaking.length > 0 && (
                   <div className="space-y-2">
                     <h2 className="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                      {isEn ? "Breaking Changes" : "Thay đổi tương thích"}
+                      {copy("Breaking Changes")}
                     </h2>
                     <ul className="space-y-1.5 text-sm text-muted-foreground list-disc pl-4">
                       {breaking.map((item) => (
