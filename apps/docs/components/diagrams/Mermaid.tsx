@@ -63,7 +63,7 @@ export function Mermaid({ chart, caption }: MermaidProps) {
         <pre className="text-xs text-red-600 dark:text-red-400">{error}</pre>
       ) : svg ? (
         <div
-          className="flex justify-center [&_svg]:max-w-full [&_svg]:h-auto"
+          className="mermaid-chart flex justify-center [&_svg]:max-w-full [&_svg]:h-auto"
           dangerouslySetInnerHTML={{ __html: svg }}
         />
       ) : (
