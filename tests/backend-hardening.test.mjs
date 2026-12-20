@@ -1,11 +1,10 @@
 import { afterAll, beforeEach, expect, mock, test } from "bun:test";
+import { PUBLIC_CONFIG } from "../packages/common/src/public-config.ts";
 
 // In-memory fixtures only. Never load deployment environment files or contact services.
 const originalEnv = { ...process.env };
 const originalFetch = globalThis.fetch;
-process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.invalid";
-process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "test-public-key";
-process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-key";
+process.env.SUPABASE_SECRET_KEY = "test-service-key";
 process.env.APP_METADATA_ENCRYPTION_KEY = "ab".repeat(32);
 mock.module("server-only", () => ({}));
 const objects = new Map();
@@ -50,7 +49,7 @@ let publicRows;
 const databaseCalls = [];
 let publicRestFallback;
 beforeEach(() => {
-  process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-key";
+  process.env.SUPABASE_SECRET_KEY = "test-service-key";
   process.env.APP_METADATA_ENCRYPTION_KEY = "ab".repeat(32);
   objects.clear(); storageCalls.length = 0; databaseCalls.length = 0;
   failTable = undefined; storageFailure = undefined; authorized = true;
@@ -84,8 +83,8 @@ function expectSafe(value) {
 
 test("both admin factories fail closed, including whitespace configuration", () => {
   for (const key of [undefined, "", "   "]) {
-    if (key === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
-    else process.env.SUPABASE_SERVICE_ROLE_KEY = key;
+    if (key === undefined) delete process.env.SUPABASE_SECRET_KEY;
+    else process.env.SUPABASE_SECRET_KEY = key;
     expect(() => consoleClients.getSupabaseAdminClient()).toThrow("configuration is missing");
     expect(() => webClients.getSupabaseAdminClient()).toThrow("configuration is missing");
   }
@@ -106,7 +105,7 @@ test("DTO removes unexpected and nested fields while preserving public contract"
 test("public database and legacy R2 paths both apply DTOs and projections", async () => {
   const databaseApps = await storage.getStoredApps();
   expectSafe(databaseApps);
-  expect(databaseCalls[0].authorization).toBe("Bearer test-public-key");
+  expect(databaseCalls[0].authorization).toBe(`Bearer ${PUBLIC_CONFIG.supabase.publishableKey}`);
   expect(databaseCalls[0].url).not.toContain("select=*");
   failTable = "apps"; objects.set("apps.json", JSON.stringify([app]));
   const fallbackApps = await storage.getStoredApps();
@@ -123,7 +122,7 @@ test("shared public REST service and R2 fallback never forward service credentia
 });
 
 test("missing admin configuration prevents database and R2 writes", async () => {
-  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  delete process.env.SUPABASE_SECRET_KEY;
   await expect(storage.saveStoredApps([app])).rejects.toThrow("configuration is missing");
   expect(databaseCalls).toHaveLength(0); expect(storageCalls).toHaveLength(0);
 });

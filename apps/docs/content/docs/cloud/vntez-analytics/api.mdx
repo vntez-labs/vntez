@@ -57,8 +57,22 @@ All management routes require `Authorization: Bearer <VNTEZ access token>`. The 
 
 The project/key management response field names and exact request bodies are not defined in the source contract available to this docs app. They are marked as unspecified in OpenAPI instead of showing guessed JSON. The full successful response schema for `POST /v1/collect/batch` is documented above.
 
+## Report queries
+
+These read routes are implemented in the local Worker source and require `analytics:read`. They return the project timezone and use half-open `from` / `to` timestamps (`from` included, `to` excluded). The default range is the previous 30 days; ranges are limited to 90 days. Production does not expose these routes until migration `20261221000100_metrics_read_api.sql` is applied and the Worker is deployed.
+
+| Method | Path | Result |
+|---|---|---|
+| `GET` | `/v1/projects/:projectId/overview` | Unique, new, returning, DAU/WAU/MAU, growth, stickiness, sessions, page views, events, engagement, bounce, and average session duration. Ratios are decimals from `0` to `1`; undefined values are `null`. |
+| `GET` | `/v1/projects/:projectId/timeseries` | One local-timezone row per day with active visitors, sessions, page views, and events. |
+| `GET` | `/v1/projects/:projectId/pages` | Top paths with views, visitors, entry/exit sessions, active time when measured, and 404 views. `limit` is 1–100 (default 20). |
+| `GET` | `/v1/projects/:projectId/events` | Event counts, unique visitors, and latest occurrence by event name. `limit` is 1–100 (default 20). |
+| `GET` | `/v1/projects/:projectId/retention` | Cohort size and exact-day D1/D7/D30 retained counts/rates. Immature cohort cells are `null`. |
+
+All report responses use `{ project_id, timezone, from, to, data }`. Queries are restricted to a verified app-owned project before calling tenant-scoped database functions.
+
 ## Errors and unavailable APIs
 
 Ingestion validation failures use `400`, `413`, or `422`; database/ingestion failures use sanitized `503` responses. Management token rejection is `401`; a token without the required permission is `403`. A cold IAM permission-cache miss can also fail with `503` when IAM is unavailable.
 
-There are no implemented routes to query event rows, visitors, sessions, page views, daily active users, or reports. Analytics overview, realtime, funnels, retention, performance, and error-query routes are not part of the current API.
+The query migration and routes are local changes only. Realtime concurrency, funnels, revenue, Web Vitals/API performance collection, and error reporting still need their own collection contracts and implementation. Revenue will require trusted server-side payment events; a public browser event is not a source of truth.

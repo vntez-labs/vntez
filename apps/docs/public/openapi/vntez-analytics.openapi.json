@@ -3,7 +3,7 @@
   "info": {
     "title": "VNTEZ Analytics API",
     "version": "1.0.0",
-    "description": "Public event ingestion and application-scoped project/key management for VNTEZ Analytics. The exact success body schemas for management routes are not available in the source contract used to generate this specification; those operations describe their verified behavior without inventing response fields."
+    "description": "Public event ingestion and application-scoped project/key management for VNTEZ Analytics. The exact success body schemas for management routes are not available in the source contract used to generate this specification; those operations describe their verified behavior without inventing response fields. Source now includes tenant-scoped overview, daily series, page, event, and retention reads; production availability requires migration 20261221000100_metrics_read_api.sql and a Worker deployment."
   },
   "servers": [
     {
@@ -27,13 +27,19 @@
     {
       "name": "Keys",
       "description": "Create, inspect, and revoke public collection keys"
+    },
+    {
+      "name": "Reports",
+      "description": "Bounded project-scoped metric queries; requires analytics:read."
     }
   ],
   "paths": {
     "/health": {
       "get": {
         "operationId": "getAnalyticsHealth",
-        "tags": ["Service"],
+        "tags": [
+          "Service"
+        ],
         "summary": "Health check",
         "description": "Checks whether the Worker is responding. It does not check database connectivity.",
         "responses": {
@@ -41,8 +47,13 @@
             "description": "Worker is alive.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/HealthResponse" },
-                "example": { "status": "ok", "service": "analytics" }
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                },
+                "example": {
+                  "status": "ok",
+                  "service": "analytics"
+                }
               }
             }
           }
@@ -52,7 +63,9 @@
     "/ready": {
       "get": {
         "operationId": "getAnalyticsReadiness",
-        "tags": ["Service"],
+        "tags": [
+          "Service"
+        ],
         "summary": "Readiness check",
         "description": "Checks required bindings and reads the projects table. It does not probe the ingestion RPC.",
         "responses": {
@@ -60,8 +73,13 @@
             "description": "Required bindings and database connectivity are available.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ReadyResponse" },
-                "example": { "status": "ready", "database": "connected" }
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                },
+                "example": {
+                  "status": "ready",
+                  "database": "connected"
+                }
               }
             }
           }
@@ -71,14 +89,18 @@
     "/v1/collect/batch": {
       "post": {
         "operationId": "collectEventBatch",
-        "tags": ["Collection"],
+        "tags": [
+          "Collection"
+        ],
         "summary": "Ingest an event batch",
         "description": "Accepts a bounded batch using an active public project key. This route does not call IAM. A successful response means the database transaction completed.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/BatchRequest" },
+              "schema": {
+                "$ref": "#/components/schemas/BatchRequest"
+              },
               "example": {
                 "project_key": "vntez_pk_0123abcd.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
                 "events": [
@@ -90,7 +112,9 @@
                     "occurred_at": "2026-12-17T03:00:00.000Z",
                     "sequence": 1,
                     "path": "/pricing",
-                    "properties": { "source": "navigation" }
+                    "properties": {
+                      "source": "navigation"
+                    }
                   }
                 ]
               }
@@ -102,7 +126,9 @@
             "description": "Batch transaction committed. Repeated event IDs are counted as duplicates.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/BatchResponse" },
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponse"
+                },
                 "example": {
                   "accepted": 1,
                   "duplicates": 0,
@@ -111,39 +137,77 @@
               }
             }
           },
-          "400": { "$ref": "#/components/responses/BadRequest" },
-          "413": { "$ref": "#/components/responses/TooLarge" },
-          "422": { "$ref": "#/components/responses/InvalidEvent" },
-          "503": { "$ref": "#/components/responses/IngestionUnavailable" }
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidEvent"
+          },
+          "503": {
+            "$ref": "#/components/responses/IngestionUnavailable"
+          }
         }
       }
     },
     "/v1/projects": {
       "get": {
         "operationId": "getCurrentAnalyticsProject",
-        "tags": ["Projects"],
+        "tags": [
+          "Projects"
+        ],
         "summary": "Get this application's project",
         "description": "Returns the Analytics project for the verified token's app, if one exists. The available source contract does not specify the success JSON field names.",
-        "security": [{ "iamBearer": [] }],
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
         "responses": {
-          "default": { "$ref": "#/components/responses/ManagementSuccessUnspecified" },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/Forbidden" },
-          "503": { "$ref": "#/components/responses/IamUnavailable" }
+          "default": {
+            "$ref": "#/components/responses/ManagementSuccessUnspecified"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
         }
       },
       "post": {
         "operationId": "createCurrentAnalyticsProject",
-        "tags": ["Projects"],
+        "tags": [
+          "Projects"
+        ],
         "summary": "Create this application's project",
         "description": "Creates the single allowed Analytics project for the verified token's app. The request and success JSON field names are not specified by the available source contract.",
-        "security": [{ "iamBearer": [] }],
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
         "responses": {
-          "default": { "$ref": "#/components/responses/ManagementSuccessUnspecified" },
-          "400": { "$ref": "#/components/responses/BadRequest" },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/Forbidden" },
-          "503": { "$ref": "#/components/responses/IamUnavailable" }
+          "default": {
+            "$ref": "#/components/responses/ManagementSuccessUnspecified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
         }
       }
     },
@@ -153,47 +217,94 @@
           "name": "projectId",
           "in": "path",
           "required": true,
-          "schema": { "type": "string", "format": "uuid" },
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
           "description": "Project ID owned by the verified token's app."
         }
       ],
       "get": {
         "operationId": "getAnalyticsProject",
-        "tags": ["Projects"],
+        "tags": [
+          "Projects"
+        ],
         "summary": "Get a project",
-        "security": [{ "iamBearer": [] }],
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
         "responses": {
-          "default": { "$ref": "#/components/responses/ManagementSuccessUnspecified" },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/Forbidden" },
-          "503": { "$ref": "#/components/responses/IamUnavailable" }
+          "default": {
+            "$ref": "#/components/responses/ManagementSuccessUnspecified"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
         }
       },
       "patch": {
         "operationId": "updateAnalyticsProject",
-        "tags": ["Projects"],
+        "tags": [
+          "Projects"
+        ],
         "summary": "Update project name or timezone",
         "description": "The documented mutable fields are the project name and IANA timezone. The exact request encoding and success JSON are not present in the available source contract.",
-        "security": [{ "iamBearer": [] }],
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
         "responses": {
-          "default": { "$ref": "#/components/responses/ManagementSuccessUnspecified" },
-          "400": { "$ref": "#/components/responses/BadRequest" },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/Forbidden" },
-          "503": { "$ref": "#/components/responses/IamUnavailable" }
+          "default": {
+            "$ref": "#/components/responses/ManagementSuccessUnspecified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
         }
       },
       "delete": {
         "operationId": "disableAnalyticsProject",
-        "tags": ["Projects"],
+        "tags": [
+          "Projects"
+        ],
         "summary": "Disable event collection",
         "description": "Disables collection for the project. Existing data is retained.",
-        "security": [{ "iamBearer": [] }],
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
         "responses": {
-          "default": { "$ref": "#/components/responses/ManagementSuccessUnspecified" },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/Forbidden" },
-          "503": { "$ref": "#/components/responses/IamUnavailable" }
+          "default": {
+            "$ref": "#/components/responses/ManagementSuccessUnspecified"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
         }
       }
     },
@@ -203,34 +314,67 @@
           "name": "projectId",
           "in": "path",
           "required": true,
-          "schema": { "type": "string", "format": "uuid" }
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       ],
       "get": {
         "operationId": "listAnalyticsProjectKeys",
-        "tags": ["Keys"],
+        "tags": [
+          "Keys"
+        ],
         "summary": "List key metadata",
         "description": "Returns key metadata only. Key values are never returned by this route. Exact response fields are not specified by the available source contract.",
-        "security": [{ "iamBearer": [] }],
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
         "responses": {
-          "default": { "$ref": "#/components/responses/ManagementSuccessUnspecified" },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/Forbidden" },
-          "503": { "$ref": "#/components/responses/IamUnavailable" }
+          "default": {
+            "$ref": "#/components/responses/ManagementSuccessUnspecified"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
         }
       },
       "post": {
         "operationId": "createAnalyticsProjectKey",
-        "tags": ["Keys"],
+        "tags": [
+          "Keys"
+        ],
         "summary": "Create a public collection key",
         "description": "Creates a key whose full value is returned once. The exact request and response field names are not specified by the available source contract.",
-        "security": [{ "iamBearer": [] }],
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
         "responses": {
-          "default": { "$ref": "#/components/responses/ManagementSuccessUnspecified" },
-          "400": { "$ref": "#/components/responses/BadRequest" },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/Forbidden" },
-          "503": { "$ref": "#/components/responses/IamUnavailable" }
+          "default": {
+            "$ref": "#/components/responses/ManagementSuccessUnspecified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
         }
       }
     },
@@ -240,25 +384,509 @@
           "name": "projectId",
           "in": "path",
           "required": true,
-          "schema": { "type": "string", "format": "uuid" }
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
         },
         {
           "name": "keyId",
           "in": "path",
           "required": true,
-          "schema": { "type": "string", "format": "uuid" }
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       ],
       "delete": {
         "operationId": "revokeAnalyticsProjectKey",
-        "tags": ["Keys"],
+        "tags": [
+          "Keys"
+        ],
         "summary": "Revoke a public collection key",
-        "security": [{ "iamBearer": [] }],
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
         "responses": {
-          "default": { "$ref": "#/components/responses/ManagementSuccessUnspecified" },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/Forbidden" },
-          "503": { "$ref": "#/components/responses/IamUnavailable" }
+          "default": {
+            "$ref": "#/components/responses/ManagementSuccessUnspecified"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/overview": {
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Project owned by the verified token's app."
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Inclusive ISO timestamp. Defaults to 30 days before to."
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Exclusive ISO timestamp. Defaults to now."
+        }
+      ],
+      "get": {
+        "operationId": "getAnalyticsOverview",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Read core activity and engagement metrics",
+        "description": "Requires the app-scoped analytics:read permission. Date range is half-open and limited to 90 days. Response data is scoped to the verified project.",
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report data with project timezone and requested period.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MetricsEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/OverviewMetrics"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Project not found for the verified app."
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/timeseries": {
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Project owned by the verified token's app."
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Inclusive ISO timestamp. Defaults to 30 days before to."
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Exclusive ISO timestamp. Defaults to now."
+        }
+      ],
+      "get": {
+        "operationId": "getAnalyticsDailySeries",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Read daily activity series",
+        "description": "Requires the app-scoped analytics:read permission. Date range is half-open and limited to 90 days. Response data is scoped to the verified project.",
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report data with project timezone and requested period.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MetricsEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/DailyMetric"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Project not found for the verified app."
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/pages": {
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Project owned by the verified token's app."
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Inclusive ISO timestamp. Defaults to 30 days before to."
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Exclusive ISO timestamp. Defaults to now."
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getAnalyticsTopPages",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Read top page paths",
+        "description": "Requires the app-scoped analytics:read permission. Date range is half-open and limited to 90 days. Response data is scoped to the verified project.",
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report data with project timezone and requested period.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MetricsEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PageMetric"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Project not found for the verified app."
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/events": {
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Project owned by the verified token's app."
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Inclusive ISO timestamp. Defaults to 30 days before to."
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Exclusive ISO timestamp. Defaults to now."
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getAnalyticsTopEvents",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Read top event names",
+        "description": "Requires the app-scoped analytics:read permission. Date range is half-open and limited to 90 days. Response data is scoped to the verified project.",
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report data with project timezone and requested period.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MetricsEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/EventMetric"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Project not found for the verified app."
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/retention": {
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Project owned by the verified token's app."
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Inclusive ISO timestamp. Defaults to 30 days before to."
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Exclusive ISO timestamp. Defaults to now."
+        }
+      ],
+      "get": {
+        "operationId": "getAnalyticsRetention",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Read exact-day retention cohorts",
+        "description": "Requires the app-scoped analytics:read permission. Date range is half-open and limited to 90 days. Response data is scoped to the verified project.",
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report data with project timezone and requested period.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MetricsEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/RetentionCohort"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Project not found for the verified app."
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
         }
       }
     }
@@ -275,23 +903,40 @@
     "schemas": {
       "HealthResponse": {
         "type": "object",
-        "required": ["status", "service"],
+        "required": [
+          "status",
+          "service"
+        ],
         "properties": {
-          "status": { "const": "ok" },
-          "service": { "const": "analytics" }
+          "status": {
+            "const": "ok"
+          },
+          "service": {
+            "const": "analytics"
+          }
         }
       },
       "ReadyResponse": {
         "type": "object",
-        "required": ["status", "database"],
+        "required": [
+          "status",
+          "database"
+        ],
         "properties": {
-          "status": { "const": "ready" },
-          "database": { "const": "connected" }
+          "status": {
+            "const": "ready"
+          },
+          "database": {
+            "const": "connected"
+          }
         }
       },
       "BatchRequest": {
         "type": "object",
-        "required": ["project_key", "events"],
+        "required": [
+          "project_key",
+          "events"
+        ],
         "properties": {
           "project_key": {
             "type": "string",
@@ -300,16 +945,31 @@
           },
           "events": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/AnalyticsEvent" },
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsEvent"
+            },
             "description": "Bounded event batch. Worker default maximum is 50 events and 48,000 request bytes."
           }
         }
       },
       "AnalyticsEvent": {
         "type": "object",
-        "required": ["id", "visitor_id", "session_id", "event_name", "occurred_at", "sequence", "path", "properties"],
+        "required": [
+          "id",
+          "visitor_id",
+          "session_id",
+          "event_name",
+          "occurred_at",
+          "sequence",
+          "path",
+          "properties"
+        ],
         "properties": {
-          "id": { "type": "string", "format": "uuid", "description": "Stable event ID used to deduplicate retries." },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Stable event ID used to deduplicate retries."
+          },
           "visitor_id": {
             "type": "string",
             "format": "uuid",
@@ -320,26 +980,327 @@
             "format": "uuid",
             "description": "SDK-generated random UUID stored for the current tab session and reused until 30 minutes of inactivity."
           },
-          "event_name": { "type": "string" },
-          "occurred_at": { "type": "string", "format": "date-time" },
-          "sequence": { "type": "integer" },
-          "path": { "type": ["string", "null"], "description": "Path only when available; the Worker strips query strings and fragments." },
-          "properties": { "type": "object", "additionalProperties": true, "description": "Custom properties, at most 8 KiB per event. Do not include personal or secret values." }
+          "event_name": {
+            "type": "string"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Path only when available; the Worker strips query strings and fragments."
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Custom properties, at most 8 KiB per event. Do not include personal or secret values."
+          }
         }
       },
       "BatchResponse": {
         "type": "object",
-        "required": ["accepted", "duplicates", "request_id"],
+        "required": [
+          "accepted",
+          "duplicates",
+          "request_id"
+        ],
         "properties": {
-          "accepted": { "type": "integer", "minimum": 0 },
-          "duplicates": { "type": "integer", "minimum": 0 },
-          "request_id": { "type": "string", "format": "uuid" }
+          "accepted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duplicates": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       },
       "SanitizedError": {
         "type": "object",
         "description": "Sanitized error response. The exact field names are not defined in the available source contract.",
         "additionalProperties": true
+      },
+      "MetricsEnvelope": {
+        "type": "object",
+        "required": [
+          "project_id",
+          "timezone",
+          "from",
+          "to",
+          "data"
+        ],
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA timezone configured for the project."
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Exclusive boundary."
+          },
+          "data": {}
+        }
+      },
+      "OverviewMetrics": {
+        "type": "object",
+        "properties": {
+          "unique_visitors": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "new_visitors": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "returning_visitors": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dau": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wau": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mau": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "page_views": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "events": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "engaged_sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "average_session_duration_seconds": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "engagement_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "bounce_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pages_per_session": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "stickiness": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "visitor_growth_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "DailyMetric": {
+        "type": "object",
+        "required": [
+          "local_date",
+          "active_visitors",
+          "sessions",
+          "page_views",
+          "events"
+        ],
+        "properties": {
+          "local_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "active_visitors": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "page_views": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "events": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "PageMetric": {
+        "type": "object",
+        "required": [
+          "path",
+          "views",
+          "visitors",
+          "entry_sessions",
+          "exit_sessions",
+          "average_active_ms",
+          "not_found_views"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "views": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "visitors": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "entry_sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "exit_sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "not_found_views": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "average_active_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "EventMetric": {
+        "type": "object",
+        "required": [
+          "event_name",
+          "events",
+          "visitors",
+          "last_seen_at"
+        ],
+        "properties": {
+          "event_name": {
+            "type": "string"
+          },
+          "events": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "visitors": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "last_seen_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "RetentionCohort": {
+        "type": "object",
+        "required": [
+          "cohort_date",
+          "cohort_size",
+          "d1_retained",
+          "d1_rate",
+          "d7_retained",
+          "d7_rate",
+          "d30_retained",
+          "d30_rate"
+        ],
+        "properties": {
+          "cohort_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "cohort_size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "d1_retained": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "d1_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "d7_retained": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "d7_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "d30_retained": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "d30_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
       }
     },
     "responses": {
@@ -348,31 +1309,73 @@
       },
       "BadRequest": {
         "description": "Malformed JSON or invalid request.",
-        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SanitizedError" } } }
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SanitizedError"
+            }
+          }
+        }
       },
       "TooLarge": {
         "description": "Request body exceeds the configured byte limit.",
-        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SanitizedError" } } }
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SanitizedError"
+            }
+          }
+        }
       },
       "InvalidEvent": {
         "description": "Event contract validation failed.",
-        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SanitizedError" } } }
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SanitizedError"
+            }
+          }
+        }
       },
       "IngestionUnavailable": {
         "description": "Database or ingestion RPC failure. The Worker returns a sanitized error.",
-        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SanitizedError" } } }
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SanitizedError"
+            }
+          }
+        }
       },
       "Unauthorized": {
         "description": "Missing, invalid, or IAM-rejected access token.",
-        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SanitizedError" } } }
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SanitizedError"
+            }
+          }
+        }
       },
       "Forbidden": {
         "description": "Token does not have the required app-scoped analytics permission.",
-        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SanitizedError" } } }
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SanitizedError"
+            }
+          }
+        }
       },
       "IamUnavailable": {
         "description": "IAM could not verify a management token on a permission-cache miss.",
-        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SanitizedError" } } }
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SanitizedError"
+            }
+          }
+        }
       }
     }
   }

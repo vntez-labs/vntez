@@ -26,10 +26,8 @@ The site runs on `http://localhost:3004`.
 
 ## Runtime environment
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_DOCS_URL` | Canonical URL and social preview image host. Defaults to the production Docs URL. |
+Docs has no runtime environment variables. Its production origin is a public constant in `@workspace/common/public-config`; local development uses `http://localhost:3004`.
 
 ## Deployment
 
-Deploy as a separate Next.js project with Root Directory `apps/docs`. Configure `NEXT_PUBLIC_DOCS_URL` with the final public origin. No API credentials are required by the Docs app itself.
+Deploy as a separate Next.js project with Root Directory `apps/docs`. No environment variables or API credentials are required by the Docs app.

@@ -33,17 +33,14 @@ Copy `.env.example` to `.env.local`. Optional variables may stay empty when thei
 
 | Variable | Purpose |
 | --- | --- |
-| `VNTEZ_CLIENT_ID`, `VNTEZ_CLIENT_SECRET` | IAM OAuth client credentials for sign-in. |
-| `VNTEZ_IAM_URL` or `VNTEZ_BASE_URL` | IAM issuer/API base URL. |
-| `VNTEZ_SESSION_SECRET` | Signs and protects the server session cookie. |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser-safe Supabase client. |
-| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Server-side Supabase endpoint and public role key. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Optional server-only admin access for legal content. Keep secret. |
-| `NEXT_PUBLIC_DOCS_URL`, `NEXT_PUBLIC_LEGAL_URL` | Links and metadata for Docs and Trust Center. |
-| `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_SUPPORT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE` | Public contact details. |
-| `NEXT_PUBLIC_FACEBOOK_URL`, `NEXT_PUBLIC_ZALO_URL` | Public contact links. |
+| `VNTEZ_CLIENT_ID` | Required IAM OAuth application ID for sign-in. |
+| `VNTEZ_CLIENT_SECRET` | Server-only secret for confidential IAM clients; leave empty for public clients. |
+| `VNTEZ_SESSION_SECRET` | Server-only session encryption secret; at least 16 characters and stable across instances. |
+| `SUPABASE_SECRET_KEY` | Server-only access for blog interactions and admin checks. It bypasses RLS; never expose it. |
 | `VNTEZ_INQUIRY_WEBHOOK_URL` | Optional destination for project inquiry submissions. |
 | `VNTEZ_MONITORING_URL` | Optional monitoring service used by the status page. |
+
+Stable public links, contact details, IAM endpoints, and the Supabase browser URL/publishable key live in `@workspace/common/public-config` or the owning Web feature. They are public browser configuration, not secrets. The Supabase secret key and IAM client/session secrets remain in server environment variables.
 
 ## Deployment
 

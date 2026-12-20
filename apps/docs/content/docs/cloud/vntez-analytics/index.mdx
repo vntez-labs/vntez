@@ -25,7 +25,9 @@ VNTEZ Analytics collects page views and custom events that your application expl
 
 ## Current scope
 
-The service currently supports event ingestion, one project per IAM application, project settings, and public-key lifecycle. It does not expose APIs to query events or the derived records. Overview, realtime, pages, funnels, retention, performance, error queries, and dashboards are not implemented. Sending events therefore does not mean a dashboard is available.
+The service supports event ingestion, one project per IAM application, project settings, and public-key lifecycle. The local Worker source now adds read APIs for overview, daily series, pages, events, and D1/D7/D30 retention. Those APIs need the new SQL migration and a Worker deployment before production callers can use them. Console currently provides project setup and copyable client integration only; metric dashboards are not part of this Console pass.
+
+The first reporting scope covers active/new/returning visitors, DAU/WAU/MAU, growth, stickiness, sessions, page views, engagement, bounce, top pages, custom events, and retention. Revenue metrics require trusted server-side billing events and are not inferred from browser events. Funnels and Web Vitals collection remain follow-up work.
 
 ## Continue
 

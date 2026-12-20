@@ -22,11 +22,11 @@ The home page and shared brand/navigation UI live in `features/marketing`. Cloud
 - Build: `bun run --cwd apps/web build`.
 - Add or edit localized portal strings in all four `packages/langs/src/web/{en,vi,zh,ja}.json` files.
 - Run `bun run check:locales` after translation edits.
-- Environment reference: `apps/web/.env.example`; IAM callback: `/api/auth/callback`.
+- Environment reference: `apps/web/.env.example`; IAM callback: `/api/auth/callback`. Public site endpoints and browser-safe Supabase settings are in `@workspace/common/public-config`.
 
 ## Runtime variables
 
-IAM credentials and session secret; Supabase URL/publishable and server keys; public Docs/Trust URLs and contact channels; optional inquiry webhook and monitoring URL. See the app README table for each variable and its purpose. Keep service-role and client secrets server-only.
+IAM client/session values and server-only `SUPABASE_SECRET_KEY`; optional inquiry webhook and monitoring URL. Stable public URLs, contact channels, and browser-safe Supabase settings are constants. See the app README table for variable purposes. Keep Supabase secret and OAuth client secrets server-only.
 
 ## Constraints
 

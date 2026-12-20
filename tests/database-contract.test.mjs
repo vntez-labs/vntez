@@ -1,9 +1,8 @@
 import { afterAll, beforeEach, expect, mock, test } from "bun:test";
+import { PUBLIC_CONFIG } from "../packages/common/src/public-config.ts";
 mock.module("server-only", () => ({}));
 const prior = { ...process.env }, priorFetch = globalThis.fetch;
-process.env.NEXT_PUBLIC_SUPABASE_URL = "https://fixture.invalid";
-process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "fixture-public";
-process.env.SUPABASE_SERVICE_ROLE_KEY = "fixture-service";
+process.env.SUPABASE_SECRET_KEY = "fixture-service";
 const { APP_PUBLIC_COLUMNS } = await import("../packages/ui/src/lib/public-app.ts");
 const { saveAppsDatabase, getStoredApps } = await import("../apps/console/lib/apps-public-storage.ts");
 const { createClientRequest, updateClientRequest, getAllClientRequests, deleteClientRequest } = await import("../apps/console/lib/client-requests.ts");
@@ -20,7 +19,7 @@ beforeEach(() => {
     calls.push({ url, method, table, body, headers });
     if (method === "GET") {
       const fields = (url.searchParams.get("select") || "").split(",");
-      if (table === "apps" && headers.get("apikey") === "fixture-public") {
+      if (table === "apps" && headers.get("apikey") === PUBLIC_CONFIG.supabase.publishableKey) {
         expect(fields.every(c => allowed.includes(c))).toBe(true);
         expect(url.searchParams.get("order")).toBe("name.asc");
         return Response.json([{ id: "app", name: "App" }]);

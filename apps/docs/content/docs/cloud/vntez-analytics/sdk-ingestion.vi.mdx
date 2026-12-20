@@ -3,34 +3,39 @@ title: SDK và gửi event
 description: Cài Analytics module, cấu hình batch, retry và giới hạn gửi từ trình duyệt.
 ---
 
-Bản SDK `v0.3.1` có API `Vntez` root và Analytics module, hiện đã được publish lên npm:
+Bản SDK `v0.4.0` đang được chuẩn bị các entry point module như ví dụ bên dưới. Đây mới là thay đổi local, chưa publish. Package `v0.3.1` đang public vẫn dùng `Vntez` từ package root.
 
 ```bash
-bun add @vntez/sdk@0.3.1
+bun add @vntez/sdk@0.4.0
 # hoặc
-npm install @vntez/sdk@0.3.1
+npm install @vntez/sdk@0.4.0
 ```
 
 ## Khởi tạo Analytics
 
 ```ts
-import { Vntez } from '@vntez/sdk';
+import { initializeApp } from '@vntez/sdk/app';
+import { getAuth } from '@vntez/sdk/auth';
+import { getAnalytics } from '@vntez/sdk/analytics';
 
-export const vntez = new Vntez({
+const app = initializeApp({
+  clientId: 'your-iam-client-id',
   analytics: {
     endpoint: 'https://analytics.hnamhocit.workers.dev',
-    projectKey: process.env.NEXT_PUBLIC_VNTEZ_ANALYTICS_KEY!,
+    projectKey: 'vntez_pk_public_project_key',
   },
 });
+export const auth = getAuth(app);
+export const analytics = getAnalytics(app);
 
 // Gọi trong client-side hook sau mỗi lần route đổi.
-vntez.analytics.page('/pricing');
+analytics.page('/pricing');
 
 // Chỉ gửi event sản phẩm mà ứng dụng muốn đo.
-vntez.analytics.track('checkout_completed', { plan: 'pro' });
+analytics.track('checkout_completed', { plan: 'pro' });
 ```
 
-Project key được thiết kế để dùng công khai. Không đưa Supabase secret hoặc IAM management token vào browser.
+`clientId` và project key là cấu hình public, có thể nằm trong browser code. Snippet do Console tạo sẽ nhúng cả hai nên không cần biến môi trường Analytics. Không đưa Supabase secret, IAM client secret, session secret hoặc IAM management token vào browser.
 
 ## “Visitor” ở đây nghĩa là gì?
 
@@ -57,7 +62,7 @@ SDK **không** đọc IAM user ID, băm account ID, fingerprint thiết bị ho�
 - **Storage bị chặn:** nếu không đọc/ghi được `localStorage`, module giữ visitor ID trong memory nên ID không sống qua reload. Nếu `sessionStorage` không dùng được, SDK tạo session ID mới cho từng event.
 - **Đã đăng nhập:** trạng thái đăng nhập không thay đổi việc thu thập. Browser chưa đăng nhập vẫn có thể gửi event. SDK không gắn event với `AuthUser.id`.
 
-Vì vậy, “unique visitors” nếu được tính sau này sẽ là số `visitor_id` khác nhau trong một khoảng thời gian. Số này gần đúng số browser profile, không phải số người đã xác minh hoặc IAM user. API Analytics chưa có route truy vấn con số đó.
+Vì vậy, “unique visitors” là số `visitor_id` khác nhau trong một khoảng thời gian. Số này gần đúng số browser profile, không phải số người đã xác minh hoặc IAM user. Source Worker local đã có API truy vấn; production cần áp dụng SQL migration và deploy Worker.
 
 ## Cấu hình batch
 
@@ -108,10 +113,10 @@ Dùng `optOut()` khi người dùng rút consent; chỉ gọi lại `optIn()` sa
 ## Ví dụ event thực tế
 
 ```ts
-vntez.analytics.page('/pricing');
-vntez.analytics.track('checkout_started', { plan: 'pro' });
-vntez.analytics.track('checkout_completed', { plan: 'pro' });
-vntez.analytics.track('report_exported', { format: 'csv' });
+analytics.page('/pricing');
+analytics.track('checkout_started', { plan: 'pro' });
+analytics.track('checkout_completed', { plan: 'pro' });
+analytics.track('report_exported', { format: 'csv' });
 ```
 
-Lời gọi đầu tạo `page_view`; các lời gọi sau chỉ ghi các hành động có tên. Sau này có thể dùng event này để làm báo cáo lượt xem, tỷ lệ hoàn tất checkout hoặc mức dùng tính năng. API báo cáo/truy vấn đó chưa được triển khai; SDK cũng không tự ghi click, form hay lỗi.
+Lời gọi đầu tạo `page_view`; các lời gọi sau chỉ ghi các hành động có tên. API báo cáo local có thể truy vấn lượt xem trang/event, engagement và retention sau khi áp dụng migration Worker. SDK không tự ghi click, form hay lỗi.

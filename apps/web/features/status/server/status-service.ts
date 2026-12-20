@@ -1,3 +1,5 @@
+import { PUBLIC_CONFIG } from "@workspace/common/public-config";
+
 export type ServiceHealthState =
   | "operational"
   | "degraded"
@@ -50,7 +52,7 @@ async function probeUrl(url: string): Promise<{ ok: boolean; ms: number | null }
 export async function getSystemStatusReport(): Promise<SystemStatusReport> {
   const now = new Date().toISOString()
   const monitoringUrl = process.env.VNTEZ_MONITORING_URL?.trim()
-  const iamUrl = process.env.VNTEZ_IAM_URL?.trim()
+  const iamUrl = PUBLIC_CONFIG.urls.iamApi
 
   if (monitoringUrl) {
     try {
@@ -72,7 +74,7 @@ export async function getSystemStatusReport(): Promise<SystemStatusReport> {
     }
   }
 
-  const iamProbe = iamUrl ? await probeUrl(`${iamUrl.replace(/\/$/, "")}/.well-known/jwks.json`) : null
+  const iamProbe = await probeUrl(`${iamUrl.replace(/\/$/, "")}/.well-known/jwks.json`)
 
   return {
     monitoringConfigured: false,
@@ -81,12 +83,10 @@ export async function getSystemStatusReport(): Promise<SystemStatusReport> {
       {
         id: "vntez-iam",
         name: "VNTEZ IAM (OAuth 2.0 / JWKS)",
-        state: iamProbe ? (iamProbe.ok ? "operational" : "degraded") : "unknown",
-        responseTimeMs: iamProbe?.ms ?? null,
-        lastCheckedAt: iamProbe ? now : null,
-        note: iamProbe
-          ? "Live point-in-time JWKS probe on page load; 24/7 historical uptime backend not connected."
-          : "Automated monitoring backend not configured.",
+        state: iamProbe.ok ? "operational" : "degraded",
+        responseTimeMs: iamProbe.ms,
+        lastCheckedAt: now,
+        note: "Live point-in-time JWKS probe on page load; 24/7 historical uptime backend not connected.",
       },
       {
         id: "edge-storage",

@@ -25,7 +25,9 @@ VNTEZ Analytics nhận page view và event tùy chỉnh do ứng dụng chủ đ
 
 ## Phạm vi hiện tại
 
-Dịch vụ hỗ trợ ingest event, một project cho mỗi IAM application, chỉnh cấu hình project và vòng đời public key. Hiện chưa có API đọc event hay dữ liệu phát sinh. Overview, realtime, pages, funnels, retention, performance, truy vấn lỗi và dashboard chưa được triển khai. Gửi event chưa đồng nghĩa đã có dashboard để xem.
+Dịch vụ hỗ trợ ingest event, một project cho mỗi IAM application, chỉnh cấu hình project và vòng đời public key. Source Worker local đã bổ sung API đọc overview, chuỗi theo ngày, pages, events và retention D1/D7/D30. Cần áp dụng SQL migration mới và deploy Worker trước khi production gọi được các API này. Console hiện chỉ có setup project và snippet tích hợp; chưa làm dashboard metric trong Console.
+
+Phạm vi báo cáo đầu tiên gồm visitor hoạt động/mới/quay lại, DAU/WAU/MAU, growth, stickiness, session, page view, engagement, bounce, top page, custom event và retention. Revenue cần event billing đáng tin cậy từ server; không suy ra doanh thu thật từ event trình duyệt. Funnel và thu thập Web Vitals sẽ làm tiếp sau.
 
 ## Đọc tiếp
 

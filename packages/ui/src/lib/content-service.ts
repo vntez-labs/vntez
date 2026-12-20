@@ -1,19 +1,16 @@
 import { commentDTO } from "@workspace/ui/lib/blog-comments";
+import { PUBLIC_CONFIG } from "@workspace/common/public-config";
 import { APP_PUBLIC_COLUMNS, toPublicApp } from "@workspace/ui/lib/public-app";
 import type { AppItem, BlogPostItem } from "./content-types.js";
 
-export const R2_WORKER_BASE =
-  process.env.R2_UPLOAD_WORKER_URL || "https://upload.hnamhocit.workers.dev";
+export const R2_WORKER_BASE = PUBLIC_CONFIG.urls.uploadWorker;
 
-const SUPABASE_REST_URL =
-  process.env.NEXT_PUBLIC_SUPABASE_URL ||
-  process.env.SUPABASE_URL ||
-  "https://stbswcnsitztbusqrdhi.supabase.co";
-
-const SUPABASE_REST_KEY =
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  process.env.SUPABASE_ANON_KEY ||
-  "sb_publishable_Pjw68YY4m28WZaTUgiT17A_LZUhMGLx";
+function getSupabaseRestConfig() {
+  return {
+    url: PUBLIC_CONFIG.supabase.url,
+    key: PUBLIC_CONFIG.supabase.publishableKey,
+  };
+}
 
 async function getR2SignedUrl(key: string): Promise<string | null> {
   try {
@@ -35,10 +32,10 @@ async function getR2SignedUrl(key: string): Promise<string | null> {
 export async function fetchLiveApps(): Promise<AppItem[]> {
   // 1. Fetch real apps directly from Supabase Postgres REST API
   try {
-    const res = await fetch(`${SUPABASE_REST_URL}/rest/v1/apps?select=${APP_PUBLIC_COLUMNS}&order=name.asc`, {
+    const { url, key } = getSupabaseRestConfig();
+    const res = await fetch(`${url}/rest/v1/apps?select=${APP_PUBLIC_COLUMNS}&order=name.asc`, {
       headers: {
-        apikey: SUPABASE_REST_KEY,
-        Authorization: `Bearer ${SUPABASE_REST_KEY}`,
+        apikey: key,
       },
       cache: "no-store",
     });
@@ -73,18 +70,18 @@ export async function fetchLiveApps(): Promise<AppItem[]> {
 export async function fetchLiveBlogPosts(): Promise<BlogPostItem[]> {
   // 1. Fetch real blog posts directly from Supabase Postgres REST API
   try {
-    const res = await fetch(`${SUPABASE_REST_URL}/rest/v1/blog_posts?select=*&order=created_at.desc`, {
+    const { url, key } = getSupabaseRestConfig();
+    const res = await fetch(`${url}/rest/v1/blog_posts?select=*&order=created_at.desc`, {
       headers: {
-        apikey: SUPABASE_REST_KEY,
-        Authorization: `Bearer ${SUPABASE_REST_KEY}`,
+        apikey: key,
       },
       cache: "no-store",
     });
     if (res.ok) {
       const rows = await res.json();
       if (Array.isArray(rows) && rows.length > 0) {
-        const response = await fetch(`${SUPABASE_REST_URL}/rest/v1/blog_comments?select=*&status=eq.approved&order=created_at.desc`, {
-          headers: { apikey: SUPABASE_REST_KEY, Authorization: `Bearer ${SUPABASE_REST_KEY}` }, cache: "no-store",
+        const response = await fetch(`${url}/rest/v1/blog_comments?select=*&status=eq.approved&order=created_at.desc`, {
+          headers: { apikey: key }, cache: "no-store",
         });
         if (!response.ok) throw new Error("Comment lookup unavailable");
         const comments: Record<string, any>[] = await response.json();

@@ -3,34 +3,39 @@ title: SDK and event delivery
 description: Install the Analytics module, configure batching, and understand retries and browser delivery limits.
 ---
 
-The `v0.3.1` SDK release includes the `Vntez` root and Analytics module and is published to npm:
+The new modular entry points below are being prepared in SDK `v0.4.0`. They are local changes and are not published yet. The published `v0.3.1` package still uses `Vntez` from the package root.
 
 ```bash
-bun add @vntez/sdk@0.3.1
+bun add @vntez/sdk@0.4.0
 # or
-npm install @vntez/sdk@0.3.1
+npm install @vntez/sdk@0.4.0
 ```
 
 ## Initialize Analytics
 
 ```ts
-import { Vntez } from '@vntez/sdk';
+import { initializeApp } from '@vntez/sdk/app';
+import { getAuth } from '@vntez/sdk/auth';
+import { getAnalytics } from '@vntez/sdk/analytics';
 
-export const vntez = new Vntez({
+const app = initializeApp({
+  clientId: 'your-iam-client-id',
   analytics: {
     endpoint: 'https://analytics.hnamhocit.workers.dev',
-    projectKey: process.env.NEXT_PUBLIC_VNTEZ_ANALYTICS_KEY!,
+    projectKey: 'vntez_pk_public_project_key',
   },
 });
+export const auth = getAuth(app);
+export const analytics = getAnalytics(app);
 
 // Call this from a client-side route-change hook.
-vntez.analytics.page('/pricing');
+analytics.page('/pricing');
 
 // Track only product events your application intends to measure.
-vntez.analytics.track('checkout_completed', { plan: 'pro' });
+analytics.track('checkout_completed', { plan: 'pro' });
 ```
 
-The project key is designed to be public. Never put a Supabase secret or IAM management token in browser code.
+`clientId` and the project key are public configuration and can be included in browser code. The Console-generated snippet embeds both, so no Analytics environment variable is needed. Never put a Supabase secret, IAM client secret, session secret, or IAM management token in browser code.
 
 ## What does “visitor” mean here?
 
@@ -57,7 +62,7 @@ The SDK does **not** read an IAM user ID, hash an account ID, fingerprint a devi
 - **Storage blocked:** if `localStorage` cannot be read or written, the module uses an in-memory visitor ID, so it will not survive reload. If `sessionStorage` is unavailable, the SDK falls back to a new session ID for each event.
 - **Signed-in users:** login state does not change collection. A signed-out browser can send events too. This SDK does not join events to `AuthUser.id`.
 
-So a future “unique visitors” count would mean distinct `visitor_id` values in a selected period. That approximates browser profiles; it does not count verified human or IAM users. The Analytics API does not yet expose a route to query that count.
+So a “unique visitors” count means distinct `visitor_id` values in a selected period. That approximates browser profiles; it does not count verified human or IAM users. The local Worker source adds the query API; production availability depends on applying its SQL migration and deploying the Worker.
 
 ## Batch settings
 
@@ -108,10 +113,10 @@ Use `optOut()` when a user withdraws consent, and call `optIn()` only after cons
 ## Practical event examples
 
 ```ts
-vntez.analytics.page('/pricing');
-vntez.analytics.track('checkout_started', { plan: 'pro' });
-vntez.analytics.track('checkout_completed', { plan: 'pro' });
-vntez.analytics.track('report_exported', { format: 'csv' });
+analytics.page('/pricing');
+analytics.track('checkout_started', { plan: 'pro' });
+analytics.track('checkout_completed', { plan: 'pro' });
+analytics.track('report_exported', { format: 'csv' });
 ```
 
-The first call creates a `page_view`; the others record only the named actions. These events can later support visit counts, checkout conversion, or feature adoption reports. Those report/query APIs are not implemented yet, and the SDK does not capture clicks, forms, or errors automatically.
+The first call creates a `page_view`; the others record only the named actions. The local report APIs can query page/event totals, engagement, and retention after the Worker migration is applied. The SDK does not capture clicks, forms, or errors automatically.

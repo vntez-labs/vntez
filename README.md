@@ -37,7 +37,7 @@ bun run typecheck
 bun run build
 ```
 
-Run one app with `bun run --cwd apps/web dev` (replace `web` with `console`, `docs`, or `trust`). Copy that app's `.env.example` to `.env.local` and fill in only the values needed for local services. `apps/trust` has no runtime environment variables at present.
+Run one app with `bun run --cwd apps/web dev` (replace `web` with `console`, `docs`, or `trust`). Web and Console use `.env.example` for server credentials and deployment-specific settings; Docs and Trust use checked-in public constants and need no `.env.local` unless you add a local integration.
 
 ## Deployment
 

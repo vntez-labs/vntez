@@ -23,6 +23,6 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) before moving code across features or sh
 - Shared date helpers are in `packages/common`; visual tokens are in `packages/design-system`.
 - Tabler is the only icon set and is imported from `@workspace/ui/icons`.
 - Feature-owned Web, Docs, Trust, and Console code is grouped under each app's `features/` directory where it is shared beyond a route entry point.
-- Workspace SDK dependency is `@vntez/sdk@0.3.1`.
+- The apps currently depend on published `@vntez/sdk@0.3.1`; source for the next modular `0.4.0` release is in the existing `~/Workspace/lib/vntez-sdk` checkout and remains unpublished.
 - Root verification commands: `bun run typecheck` and `bun run build`.
 - Keep `.ts` and `.tsx` files below 300 lines.

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { getLocale, getOpenGraphLocale, LOCALES, withLocale } from "@workspace/langs";
+import { PUBLIC_CONFIG } from "@workspace/common/public-config";
 
-export const DOCS_SITE_URL =
-  process.env.NEXT_PUBLIC_DOCS_URL ?? "https://vntez-docs.vercel.app";
+export const DOCS_SITE_URL = process.env.NODE_ENV === "development"
+  ? "http://localhost:3004"
+  : PUBLIC_CONFIG.urls.docs;
 
 export function getDocsPreviewImageUrl({
   title,

@@ -57,8 +57,22 @@ Mọi route quản lý cần `Authorization: Bearer <VNTEZ access token>`. App s
 
 Tên field response quản lý và body chính xác của các request chưa được định nghĩa trong source contract có trong docs app. OpenAPI đánh dấu phần này là chưa xác định, không đưa JSON phỏng đoán. Schema response đầy đủ của `POST /v1/collect/batch` đã được ghi ở trên.
 
+## API truy vấn báo cáo
+
+Các route đọc này đã có trong Worker source local và cần quyền `analytics:read`. Route trả timezone của project và dùng khoảng thời gian `from` / `to` nửa mở (`from` được tính, `to` không được tính). Mặc định lấy 30 ngày trước; tối đa 90 ngày. Production chưa có các route này cho đến khi áp dụng migration `20261221000100_metrics_read_api.sql` và deploy Worker.
+
+| Method | Path | Kết quả |
+|---|---|---|
+| `GET` | `/v1/projects/:projectId/overview` | Unique, new, returning, DAU/WAU/MAU, growth, stickiness, session, page view, event, engagement, bounce và thời lượng session trung bình. Tỷ lệ là số thập phân `0`–`1`; giá trị chưa xác định là `null`. |
+| `GET` | `/v1/projects/:projectId/timeseries` | Mỗi ngày theo timezone project có active visitor, session, page view và event. |
+| `GET` | `/v1/projects/:projectId/pages` | Path phổ biến cùng view, visitor, entry/exit session, active time nếu có và lượt 404. `limit` từ 1–100, mặc định 20. |
+| `GET` | `/v1/projects/:projectId/events` | Số event, unique visitor và lần gần nhất theo tên event. `limit` từ 1–100, mặc định 20. |
+| `GET` | `/v1/projects/:projectId/retention` | Cohort size và số/tỷ lệ quay lại đúng ngày D1/D7/D30. Cohort chưa đủ tuổi trả `null`. |
+
+Response báo cáo có dạng `{ project_id, timezone, from, to, data }`. Worker xác minh project thuộc app trong token trước khi gọi database function có scope tenant.
+
 ## Lỗi và API chưa có
 
 Validation ingest trả `400`, `413` hoặc `422`; lỗi database/ingest trả `503` đã được làm sạch. Token quản lý bị từ chối nhận `401`; thiếu permission nhận `403`. Cache quyền IAM trống cũng có thể trả `503` khi IAM không truy cập được.
 
-Hiện không có route đọc event, visitor, session, page view, daily active user hoặc report. API overview, realtime, funnels, retention, performance và truy vấn lỗi chưa nằm trong API hiện tại.
+Migration và query routes mới chỉ có trong source local. Realtime concurrency, funnel, revenue, Web Vitals/API performance và báo lỗi cần contract thu thập riêng. Revenue phải lấy từ payment event phía server đã xác minh; event công khai phía browser không phải số liệu doanh thu đáng tin cậy.

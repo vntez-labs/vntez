@@ -1,13 +1,15 @@
 import type { NextConfig } from "next"
 import createNextIntlPlugin from "next-intl/plugin"
+import { PUBLIC_CONFIG } from "@workspace/common/public-config"
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts")
 
-const DOCS_BASE_URL =
-  process.env.NEXT_PUBLIC_DOCS_URL || "https://vntez-docs.vercel.app"
-
-const LEGAL_BASE_URL =
-  process.env.NEXT_PUBLIC_LEGAL_URL || "https://vntez-legal.vercel.app"
+const DOCS_BASE_URL = process.env.NODE_ENV === "development"
+  ? "http://localhost:3004"
+  : PUBLIC_CONFIG.urls.docs
+const LEGAL_BASE_URL = process.env.NODE_ENV === "development"
+  ? "http://localhost:3005"
+  : PUBLIC_CONFIG.urls.trust
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@workspace/ui"],

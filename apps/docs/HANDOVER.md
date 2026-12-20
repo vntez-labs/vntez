@@ -20,7 +20,7 @@ Home UI lives in `features/home`, API rendering in `features/api-reference`, and
 - Start: `bun run --cwd apps/docs dev` (port 3004).
 - Check: `bun run --cwd apps/docs typecheck`.
 - Build: `bun run --cwd apps/docs build`.
-- Runtime variable: `NEXT_PUBLIC_DOCS_URL` for canonical and social preview URLs.
+- Production canonical and preview URLs come from `@workspace/common/public-config`; local development uses `http://localhost:3004`. No `.env.example` is needed.
 
 ## Constraints
 
