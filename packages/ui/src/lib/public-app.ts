@@ -1,8 +1,8 @@
 import type { AppItem } from "./content-types.js";
 
 export const APP_PUBLIC_COLUMNS = [
-  "id", "name", "description", "homepage_url", "app_type", "release_date",
-  "avatar_url", "illustration_key", "status", "client_type",
+  "id", "name", "description", "homepage_url", "release_date",
+  "avatar_url", "status", "client_type",
 ].join(",");
 
 export type PublicApp = Pick<AppItem,

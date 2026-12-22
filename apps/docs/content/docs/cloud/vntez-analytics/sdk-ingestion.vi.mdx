@@ -3,39 +3,90 @@ title: SDK và gửi event
 description: Cài Analytics module, cấu hình batch, retry và giới hạn gửi từ trình duyệt.
 ---
 
-Bản SDK `v0.4.0` đang được chuẩn bị các entry point module như ví dụ bên dưới. Đây mới là thay đổi local, chưa publish. Package `v0.3.1` đang public vẫn dùng `Vntez` từ package root.
+Hướng dẫn này dùng API đã phát hành để bạn có thể cài và chạy ví dụ ngay. Bản npm hiện tại là `@vntez/sdk@0.3.1`; module Analytics trong browser được lấy qua `Vntez` từ package root. Import module `/app` và `/analytics` ở [Tham chiếu SDK](/vi/docs/cloud/vntez-iam/sdk) thuộc source SDK `v0.4.0` local và chưa được publish.
 
 ```bash
-bun add @vntez/sdk@0.4.0
+bun add @vntez/sdk@0.3.1
 # hoặc
-npm install @vntez/sdk@0.4.0
+npm install @vntez/sdk@0.3.1
 ```
 
 ## Khởi tạo Analytics
 
-```ts
-import { initializeApp } from '@vntez/sdk/app';
-import { getAuth } from '@vntez/sdk/auth';
-import { getAnalytics } from '@vntez/sdk/analytics';
+```ts filename="app/lib/analytics-client.ts"
+'use client';
 
-const app = initializeApp({
-  clientId: 'your-iam-client-id',
+import { Vntez } from '@vntez/sdk';
+
+const vntez = new Vntez({
   analytics: {
     endpoint: 'https://analytics.hnamhocit.workers.dev',
     projectKey: 'vntez_pk_public_project_key',
   },
 });
-export const auth = getAuth(app);
-export const analytics = getAnalytics(app);
 
-// Gọi trong client-side hook sau mỗi lần route đổi.
-analytics.page('/pricing');
-
-// Chỉ gửi event sản phẩm mà ứng dụng muốn đo.
-analytics.track('checkout_completed', { plan: 'pro' });
+export function getAnalyticsClient() {
+  return vntez.analytics;
+}
 ```
 
-`clientId` và project key là cấu hình public, có thể nằm trong browser code. Snippet do Console tạo sẽ nhúng cả hai nên không cần biến môi trường Analytics. Không đưa Supabase secret, IAM client secret, session secret hoặc IAM management token vào browser.
+Snippet do Console tạo truyền `analytics.endpoint` và `analytics.projectKey` cho `new Vntez()`. Cả hai đều là chuỗi (`string`). Project key là mã public: nó cho phép ứng dụng gửi event vào một project, nhưng không cho browser đọc báo cáo hoặc quản lý key. SDK chỉ tạo storage và timer trong browser khi lần đầu truy cập `vntez.analytics`, nên function ở trên trì hoãn việc đó đến khi component yêu cầu module. Không đưa IAM client secret, session secret, Supabase secret hoặc management token vào browser.
+
+## Ghi page view và thao tác UI trong Next.js
+
+`usePathname`, click handler và browser storage chạy trong Client Component. Chỉ render tracker sau khi app có consent; gọi `optOut()` khi người dùng rút consent và `optIn()` sau khi consent được cấp lại.
+
+```tsx filename="app/components/analytics-page-view.tsx"
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
+import { getAnalyticsClient } from '@/app/lib/analytics-client';
+
+export function AnalyticsPageView() {
+  const pathname = usePathname();
+  const lastSentPath = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!pathname || pathname === lastSentPath.current) return;
+    lastSentPath.current = pathname;
+    getAnalyticsClient().page(pathname);
+  }, [pathname]);
+
+  return null;
+}
+```
+
+Render `AnalyticsPageView` một lần từ root layout sau khi có consent; component nào gọi Analytics cũng chỉ render sau consent. Page view là một record cho biết path nào vừa được mở. `track()` ghi một hành động mà code của app chủ động báo; nó không tự theo dõi button hay tự biết thao tác có thành công không.
+
+Ví dụ button dưới đây đổi UI state trong app rồi ghi event. Với giỏ hàng thật, chỉ gọi `track()` sau khi API giỏ hàng xác nhận đã thêm sản phẩm:
+
+```tsx filename="app/components/add-to-cart-button.tsx"
+'use client';
+
+import { useState } from 'react';
+import { getAnalyticsClient } from '@/app/lib/analytics-client';
+
+export function AddToCartButton() {
+  const [added, setAdded] = useState(false);
+
+  function handleAddToCart() {
+    setAdded(true);
+    getAnalyticsClient().track('product_added_to_cart', {
+      product_id: 'sku-123',
+      quantity: 1,
+    });
+  }
+
+  return (
+    <button type="button" onClick={handleAddToCart}>
+      {added ? 'Đã thêm vào giỏ' : 'Thêm vào giỏ'}
+    </button>
+  );
+}
+```
+
+Ở đây, `product_added_to_cart` là tên event, cho biết hành động gì đã xảy ra. Object đứng sau là `properties`: vài thông tin giúp phân nhóm event như mã sản phẩm và số lượng. Không đưa tên, email, account ID, credential hoặc nội dung form của một người vào đây.
 
 ## “Visitor” ở đây nghĩa là gì?
 
@@ -66,16 +117,16 @@ Vì vậy, “unique visitors” là số `visitor_id` khác nhau trong một kh
 
 ## Cấu hình batch
 
-| Tùy chọn | Bắt buộc | Mặc định | Ý nghĩa |
-|---|---:|---:|---|
-| `endpoint` | Có | — | Origin của Worker. SDK tự thêm `/v1/collect/batch`. |
-| `projectKey` | Có | — | Public key của một Analytics project. |
-| `flushAt` | Không | `20` | Gửi khi queue đủ event. Worker mặc định nhận 50 event mỗi request. |
-| `flushIntervalMs` | Không | `5000` | Chu kỳ flush nền; tối thiểu 1000 ms. |
-| `maxQueueSize` | Không | `500` | Giới hạn queue trong memory. Event mới bị bỏ nếu queue đầy. |
-| `maxBatchBytes` | Không | `48000` | Kích thước tối đa của request body, tính bằng byte. |
+| Trường | Kiểu | Bắt buộc? | Mặc định và giới hạn | Ý nghĩa |
+|---|---|---:|---|---|
+| `endpoint` | `string` | Có | — | URL gốc của Analytics Worker, ví dụ `https://analytics.example.com`. SDK tự thêm `/v1/collect/batch`; không thêm path đó vào giá trị. |
+| `projectKey` | `string` | Có | — | Public key của một Analytics project. Key chỉ cho phép gửi event. |
+| `flushAt` | `number` | Không | `20`, tối thiểu `1` | Gửi khi có đủ số event đang chờ. Không đặt cao hơn giới hạn event của Worker (mặc định `50`). |
+| `flushIntervalMs` | `number` | Không | `5000`, tối thiểu `1000` | Thời gian giữa các lần thử gửi nền, tính bằng millisecond (`ms`). |
+| `maxQueueSize` | `number` | Không | `500`, tối thiểu `1` | Số event tối đa giữ trong memory của browser. Event mới bị bỏ nếu queue đã đầy. |
+| `maxBatchBytes` | `number` | Không | `48000`, tối thiểu `1024` | Kích thước tối đa của request sau khi encode, tính bằng byte. Không vượt giới hạn Worker (mặc định `48000`). |
 
-Đặt `flushAt` và `maxBatchBytes` không vượt `MAX_BATCH_EVENTS` và `MAX_BATCH_BYTES` của Worker; mặc định Worker là 50 event và 48.000 byte.
+`flushAt` và `maxQueueSize` đếm event; hai giá trị số còn lại dùng đơn vị ms và byte như trong bảng. Giá trị nhỏ hơn mức tối thiểu được SDK nâng lên mức đó. `flush()` nghĩa là “gửi ngay các event đang chờ”; batch là một nhóm event gửi trong cùng HTTP request.
 
 <Mermaid
   caption="Một batch SDK có thể gồm nhiều event"
@@ -103,8 +154,8 @@ Dùng `optOut()` khi người dùng rút consent; chỉ gọi lại `optIn()` sa
 
 | Tình huống | SDK xử lý | Kết quả |
 |---|---|---|
-| Đã gọi `optOut()` | Dừng thu thập và xóa queue trong memory. Lời gọi trả `null` cho đến `optIn()`. | Không gửi event. |
-| Tên event sai hoặc `properties` không phải object | `track()` ném lỗi trước khi enqueue. Tên phải bắt đầu bằng chữ cái; tối đa 100 chữ cái, số, `_`, `.`, `:` hoặc `-`. | Sửa lời gọi; SDK không retry. |
+| Đã gọi `optOut()` | Xóa event đang chờ; lời gọi sau trả `null` cho đến `optIn()`. | Request đã gửi đi có thể vẫn tới Worker; SDK không thể thu hồi request đang chạy. |
+| Tên event sai hoặc `properties` không phải object / là array | `track()` ném lỗi trước khi enqueue. Tên phải bắt đầu bằng chữ cái; tối đa 100 chữ cái, số, `_`, `.`, `:` hoặc `-`. | Sửa lời gọi; SDK không retry. |
 | Event quá lớn hoặc queue đã chạm `maxQueueSize` | `track()` / `page()` trả `null`; event không vào queue. | Giảm properties hoặc lưu lượng gửi. |
 | Mất mạng hoặc Worker trả bất kỳ status không phải 2xx | Giữ batch trong memory và retry với cùng event ID. Bắt đầu sau 1 giây, tăng gấp đôi đến 30 giây; không giới hạn số lần retry. | Lỗi 4xx vĩnh viễn như key bị thu hồi cũng tiếp tục retry tới khi đóng trang, xóa queue hoặc gửi thành công. |
 | Reload trước khi `fetch` thành công | Queue mất vì không được lưu bền. | Event đang chờ có thể mất. |
@@ -113,10 +164,10 @@ Dùng `optOut()` khi người dùng rút consent; chỉ gọi lại `optIn()` sa
 ## Ví dụ event thực tế
 
 ```ts
-analytics.page('/pricing');
-analytics.track('checkout_started', { plan: 'pro' });
-analytics.track('checkout_completed', { plan: 'pro' });
-analytics.track('report_exported', { format: 'csv' });
+getAnalyticsClient().page('/pricing');
+getAnalyticsClient().track('checkout_started', { plan: 'pro' });
+getAnalyticsClient().track('checkout_completed', { plan: 'pro' });
+getAnalyticsClient().track('report_exported', { format: 'csv' });
 ```
 
-Lời gọi đầu tạo `page_view`; các lời gọi sau chỉ ghi các hành động có tên. API báo cáo local có thể truy vấn lượt xem trang/event, engagement và retention sau khi áp dụng migration Worker. SDK không tự ghi click, form hay lỗi.
+Lời gọi đầu tạo `page_view`; các lời gọi sau chỉ ghi hành động đã đặt tên. Ví dụ, gọi `checkout_started` khi bắt đầu checkout và chỉ gọi `checkout_completed` sau khi thanh toán thành công. `track()` thêm event vào queue trong memory của SDK; điều đó chưa có nghĩa Worker đã lưu event. SDK sẽ gửi nhóm event đang chờ, thử lại khi request lỗi, và có thể mất event đang chờ nếu trang đóng trước khi gửi xong. API báo cáo local có thể truy vấn lượt xem trang/event, engagement và retention sau khi áp dụng migration Worker.

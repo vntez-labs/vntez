@@ -1,0 +1,137 @@
+---
+title: SDK 与事件发送
+description: 安装 Analytics SDK、设置批量发送，并了解重试和浏览器发送限制。
+---
+
+本指南使用当前已发布、可以安装运行的 SDK `@vntez/sdk@0.3.1`。浏览器 Analytics 从包根目录的 `Vntez` 对象访问。SDK Reference 中的 `/app` 和 `/analytics` 模块导入属于尚未发布的本地 `v0.4.0`。
+
+```bash
+bun add @vntez/sdk@0.3.1
+# 或
+npm install @vntez/sdk@0.3.1
+```
+
+## 初始化 Analytics
+
+在 Console 创建 Analytics project 和 public key，然后将两项填入 SDK：
+
+```ts
+'use client';
+
+import { Vntez } from '@vntez/sdk';
+
+const vntez = new Vntez({
+  analytics: {
+    endpoint: 'https://analytics.hnamhocit.workers.dev',
+    projectKey: 'vntez_pk_public_project_key',
+  },
+});
+
+export function getAnalyticsClient() {
+  return vntez.analytics;
+}
+```
+
+`endpoint` 和 `projectKey` 都是字符串。project key 是公开值：它只允许向一个项目提交事件，不能读取报表或管理 key。首次访问 `vntez.analytics` 时 SDK 才创建浏览器存储和定时器，因此可以像上例一样延迟创建。IAM client secret、session secret、Supabase secret 和管理 token 都不能放进浏览器代码。
+
+## 页面浏览和按钮操作
+
+`usePathname`、按钮事件和浏览器存储只能在 Client Component 中使用。先取得用户同意再挂载 tracker；用户撤回同意时调用 `optOut()`，同意恢复后才调用 `optIn()`。
+
+```tsx
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
+import { getAnalyticsClient } from '@/app/lib/analytics-client';
+
+export function AnalyticsPageView() {
+  const pathname = usePathname();
+  const lastSentPath = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!pathname || pathname === lastSentPath.current) return;
+    lastSentPath.current = pathname;
+    getAnalyticsClient().page(pathname);
+  }, [pathname]);
+
+  return null;
+}
+```
+
+在取得同意后，从 root layout 渲染一次 `AnalyticsPageView`。一次 page view 表示你的代码报告某个路径已经显示。`track()` 记录代码明确报告的动作；SDK 不会监视按钮，也不会自行判断操作是否成功。
+
+以下按钮示例记录的是本地状态变化。实际购物车中，应等购物车 API 确认商品添加成功后再调用 `track()`：
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+import { getAnalyticsClient } from '@/app/lib/analytics-client';
+
+export function AddToCartButton() {
+  const [added, setAdded] = useState(false);
+
+  function handleAddToCart() {
+    setAdded(true);
+    getAnalyticsClient().track('product_added_to_cart', {
+      product_id: 'sku-123',
+      quantity: 1,
+    });
+  }
+
+  return (
+    <button type="button" onClick={handleAddToCart}>
+      {added ? '已加入购物车' : '加入购物车'}
+    </button>
+  );
+}
+```
+
+`product_added_to_cart` 是事件名，说明发生了什么；后面的对象是 `properties`，用于提供商品 ID、数量等小型附加信息。不要放姓名、邮箱、账号 ID、凭据或表单原文。
+
+## Visitor 与 session 的含义
+
+SDK 不读取 IAM 用户 ID、不哈希账号、不做设备指纹，也不检查登录状态。它为每个 Analytics project 生成随机 UUID，保存在当前网站 origin 的浏览器存储中。
+
+- **Visitor ID：** 优先用 `crypto.randomUUID()` 生成，并写入 `localStorage`。它在同一网站和浏览器 profile 的刷新后保留。清除网站数据、更换 profile 或 origin 会生成新 ID。这标识浏览器存储实例，不是一个人。
+- **Session ID：** 保存在当前标签页的 `sessionStorage`。最近一次事件距离当前不到 30 分钟时复用；超过 30 分钟后生成新的 ID。另一个标签页有自己的 session。
+- **存储被禁用：** 无法访问 `localStorage` 时 visitor ID 只保存在内存，刷新后会变；无法访问 `sessionStorage` 时，每个事件都使用新 session ID。
+- **登录状态：** 登录或退出不会改变收集方式。未登录浏览器也可发送事件；SDK 不会把事件关联到 `AuthUser.id`。
+
+因此，“unique visitors”统计的是时间范围内不同的 `visitor_id`，近似浏览器 profile 数量，不是经过验证的人数或 IAM 账号数。
+
+## 批量发送配置
+
+| 字段 | 类型 | 必填 | 默认值 / 限制 | 含义 |
+|---|---|---:|---|---|
+| `endpoint` | `string` | 是 | — | Analytics Worker 根 URL。SDK 会添加 `/v1/collect/batch`，不要重复添加路径。 |
+| `projectKey` | `string` | 是 | — | 一个项目的公开 key，只授权提交事件。 |
+| `flushAt` | `number` | 否 | `20`，最小 `1` | 队列达到此事件数时发送。应不超过 Worker 默认的 50 条限制。 |
+| `flushIntervalMs` | `number` | 否 | `5000`，最小 `1000` | 后台发送尝试的时间间隔，单位毫秒。 |
+| `maxQueueSize` | `number` | 否 | `500`，最小 `1` | 浏览器内存队列上限；满时新事件会丢弃。 |
+| `maxBatchBytes` | `number` | 否 | `48000`，最小 `1024` | 编码后请求大小上限，应不超过 Worker 默认的 48000 字节。 |
+
+`flushAt`、`maxQueueSize` 是事件数量；`flushIntervalMs` 是毫秒；`maxBatchBytes` 是字节。低于最小值会提升到最小值。`flush()` 的意思是“现在发送队列中的事件”；batch 是放在同一个 HTTP 请求中的事件组。
+
+SDK 在达到阈值或定时器到期时发送一个 batch。Worker 验证 key、ID、时间和属性后，通过一个数据库事务写入事件。打包减少 HTTP 请求数量，但每个事件仍分别保存。队列只在内存中；刷新页面或进程退出会丢失。`fetch` 失败时 SDK 使用相同事件 ID 重试，方便服务器识别重复项。页面关闭时会尝试 `sendBeacon`，但没有送达确认。
+
+## 哪些情况不会记录事件
+
+| 情况 | SDK 行为 | 结果 |
+|---|---|---|
+| 调用 `optOut()` | 清空队列；再次 `optIn()` 前调用返回 `null`。 | 已发出的请求无法撤回。 |
+| 事件名无效或 `properties` 不是对象 | 入队前抛错。事件名须字母开头，最多 100 个字符，只能包含字母、数字、`_`、`.`、`:`、`-`。 | 修正调用；不会重试。 |
+| 事件太大或队列已满 | `track()` / `page()` 返回 `null`，事件不入队。 | 缩小属性或减少事件量。 |
+| 网络失败或 Worker 返回非 2xx | 事件保留在内存并使用相同 ID 重试；延迟从 1 秒开始，逐渐增加到最多 30 秒。 | 撤销的 key 等永久 4xx 也会重试，直到页面关闭或队列被清空。 |
+| 成功发送前刷新页面 | 队列没有持久化。 | 待发送事件可能丢失。 |
+| 触发 `pagehide` | 尝试 `sendBeacon`；浏览器接受后 SDK 会移除该 batch，但没有服务端确认。 | 只能尽力发送，不保证数据库已提交。 |
+
+```ts
+getAnalyticsClient().page('/pricing');
+getAnalyticsClient().track('checkout_started', { plan: 'pro' });
+getAnalyticsClient().track('checkout_completed', { plan: 'pro' });
+getAnalyticsClient().track('report_exported', { format: 'csv' });
+```
+
+首个调用创建 `page_view`，其余只记录命名动作。`checkout_started` 在结账开始时发送；只有付款成功后才发送 `checkout_completed`。调用 `track()` 表示事件进入本地队列，不表示 Worker 已保存。详见[事件字段和隐私规则](/zh/docs/cloud/vntez-analytics/data-model)。

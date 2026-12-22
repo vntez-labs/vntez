@@ -1,24 +1,22 @@
-"use client";
+"use client"
 
-import React from "react";
-import { IconShieldCheck, IconPlus, IconListCheck as IconChecks, IconEye, IconCircleX } from "@workspace/ui/icons"
-import { Button } from "@workspace/ui/components/button";
-import type { AppRole } from "@workspace/ui/lib/content-types";
+import { IconCircleX, IconEye, IconListCheck as IconChecks, IconPlus } from "@workspace/ui/icons"
+import { Button } from "@workspace/ui/components/button"
+import type { AppRole } from "@workspace/ui/lib/content-types"
 
 interface PermissionsToolbarProps {
-  appId: string;
-  roles: AppRole[];
-  currentRole: AppRole;
-  rolePerms: Record<string, string[]>;
-  onSelectRole: (roleId: string) => void;
-  onOpenCreateRole: () => void;
-  onGrantAll: () => void;
-  onGrantReadOnly: () => void;
-  onRevokeAll: () => void;
+  appId: string
+  roles: AppRole[]
+  currentRole: AppRole
+  rolePerms: Record<string, string[]>
+  onSelectRole: (roleId: string) => void
+  onOpenCreateRole: () => void
+  onGrantAll: () => void
+  onGrantReadOnly: () => void
+  onRevokeAll: () => void
 }
 
 export function PermissionsToolbar({
-  appId,
   roles,
   currentRole,
   rolePerms,
@@ -28,101 +26,87 @@ export function PermissionsToolbar({
   onGrantReadOnly,
   onRevokeAll,
 }: PermissionsToolbarProps) {
-  const activeCount = (rolePerms[currentRole.id] || []).length;
+  const activeCount = (rolePerms[currentRole.id] || []).length
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-card border border-zinc-200/80 dark:border-zinc-800 shadow-2xs space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <IconShieldCheck className="h-4 w-4 text-primary" />
-            <h3 className="text-sm font-bold font-display text-foreground uppercase tracking-wider">
-              Role & Permission Configuration
-            </h3>
-          </div>
-          <p className="text-xs text-muted-foreground pt-0.5">
-            Enterprise resource permissions:{" "}
-            <code className="text-primary font-mono text-[11px]">
-              &lt;resource&gt;:&lt;action&gt; (example: docs:write)
-            </code>
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <Button
-            type="button"
-            size="sm"
-            onClick={onOpenCreateRole}
-            className="h-8 px-3 text-xs font-semibold rounded-xl cursor-pointer"
-          >
-            <IconPlus className="h-3.5 w-3.5 mr-1" />
-            New Role
-          </Button>
-        </div>
-      </div>
-
-      {/* Roles Pill Tabs */}
-      <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/60">
-        {roles.map((r) => {
-          const isSelected = r.id === currentRole.id;
-          const count = (rolePerms[r.id] || []).length;
-          return (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => onSelectRole(r.id)}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-                isSelected
-                  ? "bg-primary text-white font-semibold shadow-xs"
-                  : "bg-zinc-100 dark:bg-zinc-800/80 text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <span>{r.name}</span>
-              <span
-                className={`text-[10px] font-mono px-1.5 py-0.2 rounded-md ${
-                  isSelected ? "bg-white/20 text-white" : "bg-zinc-200 dark:bg-zinc-700 text-foreground"
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Application roles">
+          {roles.map((r) => {
+            const isSelected = r.id === currentRole.id
+            const count = (rolePerms[r.id] || []).length
+            return (
+              <button
+                key={r.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => onSelectRole(r.id)}
+                className={`inline-flex h-8.5 cursor-pointer items-center gap-2 rounded-lg px-3 text-xs font-medium transition-colors ${
+                  isSelected
+                    ? "!bg-primary font-semibold !text-white shadow-xs"
+                    : "bg-[#f1f5f9] text-slate-700 hover:bg-slate-200 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]"
                 }`}
               >
-                {count}
-              </span>
-            </button>
-          );
-        })}
+                <span>{r.name}</span>
+                <span
+                  className={`rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                    isSelected
+                      ? "bg-white/25 text-white"
+                      : "bg-white text-slate-600 dark:bg-white/10 dark:text-slate-300"
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        <Button
+          type="button"
+          size="sm"
+          onClick={onOpenCreateRole}
+          className="h-8.5 shrink-0 cursor-pointer gap-1.5 !border-0 px-3 text-xs font-semibold"
+        >
+          <IconPlus className="size-3.5" aria-hidden="true" />
+          New Role
+        </Button>
       </div>
 
-      {/* Batch buttons for current role */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-        <div className="text-muted-foreground text-xs">
-          Configuring: <strong className="text-foreground">{currentRole.name}</strong> ({activeCount} active {activeCount === 1 ? "permission" : "permissions"})
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="text-muted-foreground">
+          <strong className="font-semibold text-foreground">{currentRole.name}</strong> · {activeCount}{" "}
+          {activeCount === 1 ? "permission" : "permissions"}
+        </span>
 
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={onGrantAll}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[11px] font-medium text-foreground hover:bg-zinc-200 cursor-pointer"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-[#f1f5f9] px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-200 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]"
           >
-            <IconChecks className="h-3 w-3 text-primary" />
-            <span>Grant All</span>
+            <IconChecks className="size-3.5 text-primary" aria-hidden="true" />
+            Grant All
           </button>
           <button
             type="button"
             onClick={onGrantReadOnly}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[11px] font-medium text-foreground hover:bg-zinc-200 cursor-pointer"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-[#f1f5f9] px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-200 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]"
           >
-            <IconEye className="h-3 w-3 text-cyan-500" />
-            <span>Read Only</span>
+            <IconEye className="size-3.5 text-sky-600" aria-hidden="true" />
+            Read Only
           </button>
           <button
             type="button"
             onClick={onRevokeAll}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[11px] font-medium text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-red-50 px-2.5 text-xs font-medium text-destructive transition-colors hover:bg-red-100 dark:bg-destructive/15 dark:hover:bg-destructive/25"
           >
-            <IconCircleX className="h-3 w-3" />
-            <span>Revoke All</span>
+            <IconCircleX className="size-3.5" aria-hidden="true" />
+            Revoke All
           </button>
         </div>
       </div>
     </div>
-  );
+  )
 }

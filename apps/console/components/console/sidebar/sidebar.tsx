@@ -81,7 +81,7 @@ function AppSwitcher({
       </button>
 
       {open && (
-        <div className={`absolute z-50 rounded-lg border border-border bg-popover p-1.5 shadow-xl ${collapsed ? "top-2 left-[calc(100%+8px)] w-64" : "top-full left-2.5 right-2.5 mt-1"}`}>
+        <div className={`animate-in fade-in-0 zoom-in-95 absolute z-50 origin-top rounded-xl border border-border bg-popover p-1.5 shadow-xl duration-150 ${collapsed ? "top-2 left-[calc(100%+8px)] w-64" : "top-full left-2.5 right-2.5 mt-1"}`}>
           <p className="px-2.5 py-1 text-xs font-semibold text-muted-foreground">
             Applications ({applications.length})
           </p>
@@ -119,6 +119,16 @@ function AppSwitcher({
           ) : (
             <p className="px-2.5 py-2 text-[13px] text-secondary-foreground">No applications available.</p>
           )}
+          <div className="mt-1 border-t border-border pt-1">
+            <Link
+              href="/apps"
+              onClick={() => { setOpen(false); onClose() }}
+              className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <span aria-hidden="true">←</span>
+              <span>All applications</span>
+            </Link>
+          </div>
         </div>
       )}
     </div>
@@ -195,11 +205,9 @@ export function ConsoleSidebar({
 
         {appId ? (
           <>
-            <Link href="/apps" onClick={onClose} className={`mx-2.5 mt-3 inline-flex min-h-9 items-center gap-2 rounded-md px-2.5 text-[13px] font-medium text-secondary-foreground hover:bg-accent hover:text-foreground ${compact ? "justify-center px-0" : ""}`}>
-              <span aria-hidden="true">←</span>
-              <span className={compact ? "sr-only" : ""}>Back to Applications</span>
-            </Link>
-            <AppSwitcher appId={appId} app={app ?? undefined} collapsed={compact} onClose={onClose} />
+            <div className="pt-2">
+              <AppSwitcher appId={appId} app={app ?? undefined} collapsed={compact} onClose={onClose} />
+            </div>
             <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 pb-4">
               {APP_NAV_GROUPS.map((group) => (
                 <div key={group.label}>
@@ -220,7 +228,7 @@ export function ConsoleSidebar({
                             aria-current={active ? "page" : undefined}
                             className={`console-nav-link relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-medium ${active ? "" : "text-secondary-foreground hover:bg-accent/70 hover:text-foreground"}`}
                           >
-                            <Icon size={18} strokeWidth={active ? 2 : 1.75} className="shrink-0" />
+                            <Icon size={18} strokeWidth={active ? 2.1 : 1.65} className={active ? "shrink-0 fill-primary/20 text-primary" : "shrink-0"} />
                             <span className="console-sidebar-label">{item.label}</span>
                           </button>
                         </ConsoleTooltip>
@@ -243,7 +251,7 @@ export function ConsoleSidebar({
                     return (
                       <ConsoleTooltip key={item.href} label={item.label} enabled={compact}>
                         <Link href={item.href} onClick={onClose} aria-label={item.label} aria-current={active ? "page" : undefined} className={`console-nav-link relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium ${active ? "" : "text-secondary-foreground hover:bg-accent/70 hover:text-foreground"}`}>
-                          <Icon size={18} strokeWidth={active ? 2 : 1.75} className="shrink-0" />
+                          <Icon size={18} strokeWidth={active ? 2.1 : 1.65} className={active ? "shrink-0 fill-primary/20 text-primary" : "shrink-0"} />
                           <span className="console-sidebar-label">{item.label}</span>
                         </Link>
                       </ConsoleTooltip>

@@ -1,5 +1,5 @@
 {
   "title": "Cloud",
   "root": true,
-  "pages": ["vntez-iam", "vntez-analytics", "edge-storage", "workers-hub"]
+  "pages": ["vntez-iam", "vntez-analytics", "edge-storage"]
 }

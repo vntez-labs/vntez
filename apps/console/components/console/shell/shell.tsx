@@ -14,11 +14,13 @@ import { ConsoleAccessDenied } from "@/components/console/access/denied"
 import { ConsoleCommandMenu } from "@/components/console/command/menu"
 import { getDocsBaseUrl } from "@/lib/portal-url"
 import { getApplicationIdFromPathname } from "@/lib/navigation-context"
+import { APP_WORKSPACE_TABS } from "@/features/apps/workspace/model/app-navigation"
+import { useAppWorkspaceStore } from "@/features/apps/workspace/model/app-workspace-store"
 import { isGlobalAdmin } from "@vntez/sdk"
 
 function resolveBreadcrumb(pathname: string): { parent?: { label: string; href: string }; current: string } {
   if (pathname.includes("/apps/editor")) {
-    return { parent: { label: "Applications", href: "/apps" }, current: "Application Editor" }
+    return { parent: { label: "Applications", href: "/apps" }, current: "Create Application" }
   }
   if (pathname.includes("/blog-posts/editor")) {
     return { parent: { label: "Blog Posts", href: "/blog-posts" }, current: "Post Editor" }
@@ -34,7 +36,10 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
   const [commandOpen, setCommandOpen] = useState(false)
   const closeMobile = useCallback(() => setMobileOpen(false), [])
   const { user, logout, isLoading } = useAuthStore()
-  const isApplicationContext = Boolean(getApplicationIdFromPathname(pathname))
+  const appId = getApplicationIdFromPathname(pathname)
+  const isApplicationContext = Boolean(appId)
+  const { app: workspaceApp, activeTab } = useAppWorkspaceStore()
+  const activeWorkspaceTab = APP_WORKSPACE_TABS.find((item) => item.id === activeTab)
 
   const isAdmin = isGlobalAdmin(user)
 
@@ -52,7 +57,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
         onClose={closeMobile}
       />
       <div className="console-content flex w-full min-w-0 flex-1 flex-col">
-        <header className="console-navbar sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border px-4 sm:px-6">
+        <header className="console-navbar sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border/80 px-4 backdrop-blur-sm sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
@@ -76,43 +81,62 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
             >
               <PanelLeftClose size={17} />
             </button>
-            {!isApplicationContext && <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
-              <Link
-                href="/"
-                className="text-secondary-foreground hover:text-foreground"
-              >
-                Console
-              </Link>
-              {crumb.parent && (
-                <>
-                  <span className="text-muted-foreground">/</span>
-                  <Link
-                    href={crumb.parent.href}
-                    className="hidden text-secondary-foreground hover:text-foreground sm:inline"
-                  >
-                    {crumb.parent.label}
-                  </Link>
-                </>
-              )}
-              <span className="text-muted-foreground">/</span>
-              <span className="truncate font-semibold text-foreground">
-                {crumb.current}
-              </span>
-            </nav>}
+            {isApplicationContext && appId ? (
+              <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
+                <Link
+                  href="/apps"
+                  className="hidden text-muted-foreground transition-colors hover:text-foreground sm:inline"
+                >
+                  Apps
+                </Link>
+                <span className="hidden text-muted-foreground/60 sm:inline">/</span>
+                <span className="max-w-[160px] truncate font-medium text-foreground sm:max-w-[220px]">
+                  {workspaceApp?.id === appId ? workspaceApp.name : appId}
+                </span>
+                <span className="hidden text-muted-foreground/60 md:inline">/</span>
+                <span className="hidden truncate font-semibold text-foreground md:inline">
+                  {activeWorkspaceTab?.label ?? "General"}
+                </span>
+              </nav>
+            ) : (
+              <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
+                <Link
+                  href="/"
+                  className="text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  Console
+                </Link>
+                {crumb.parent && (
+                  <>
+                    <span className="text-muted-foreground/60">/</span>
+                    <Link
+                      href={crumb.parent.href}
+                      className="hidden text-muted-foreground transition-colors hover:text-foreground sm:inline"
+                    >
+                      {crumb.parent.label}
+                    </Link>
+                  </>
+                )}
+                <span className="text-muted-foreground/60">/</span>
+                <span className="truncate font-semibold text-foreground">
+                  {crumb.current}
+                </span>
+              </nav>
+            )}
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
               aria-label="Open command search"
-              className="flex h-8.5 cursor-pointer items-center gap-2 rounded-lg border border-input bg-background px-2.5 text-[13px] text-secondary-foreground hover:border-muted-foreground hover:text-foreground sm:w-56 sm:justify-between"
+              className="flex h-8.5 cursor-pointer items-center gap-2 rounded-lg border border-border/80 bg-secondary/40 px-2.5 text-[13px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:w-48 sm:justify-between"
             >
               <span className="flex items-center gap-2">
                 <Search className="size-3.5" />
-                <span className="hidden sm:inline">Search console...</span>
+                <span className="hidden sm:inline">Search...</span>
               </span>
-              <kbd className="hidden rounded border border-input bg-card px-1.5 py-0.5 font-mono text-[11px] text-secondary-foreground sm:inline">
+              <kbd className="hidden rounded border border-border/70 bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline">
                 ⌘K
               </kbd>
             </button>
@@ -121,7 +145,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
               href={getDocsBaseUrl()}
               target="_blank"
               rel="noreferrer"
-              className="hidden h-8.5 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-secondary-foreground hover:bg-accent hover:text-foreground sm:inline-flex"
+              className="hidden h-8.5 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-secondary-foreground transition-colors hover:bg-accent hover:text-foreground sm:inline-flex"
               title="View VNTEZ Technical Documentation"
             >
               <BookOpen className="size-4 text-primary" />

@@ -1,0 +1,9 @@
+{
+  "title": "Edge Storage",
+  "pages": [
+    "index",
+    "single-upload",
+    "multipart-upload",
+    "[Interactive API Reference](/ja/api-reference/edge-storage)"
+  ]
+}

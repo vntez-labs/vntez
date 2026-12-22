@@ -1,0 +1,30 @@
+---
+title: Multipart Upload
+description: 大きなファイルを分割して Edge Storage に送る手順。
+---
+
+大きな file は [Edge Storage API Reference](/ja/api-reference/edge-storage) の endpoint を順に呼び出します。`uploadId` は進行中の upload session、`key` は保存先 object 名です。
+
+<Steps>
+
+<Step>
+### Upload session を作成
+
+file 情報を付けて `POST /upload/multipart/create` を呼びます。response の `uploadId` と `key` を保存し、後続 request で使います。
+</Step>
+
+<Step>
+### 各 part を送信
+
+file を chunk に分割し、`PUT /upload/multipart/upload-part` で送信します。`uploadId`、`key`、part 番号を送り、response の `etag` と `partNumber` を保存します。
+</Step>
+
+<Step>
+### 完了または中止
+
+すべての part を送ったら `POST /upload/multipart/complete` に `partNumber` と `etag` の一覧を順番どおり渡します。中止する場合は `POST /upload/multipart/abort` を呼び、未完了の session と一時データを解放します。
+</Step>
+
+</Steps>
+
+各 endpoint に `Authorization: Bearer ...` で IAM access token を送ります。`uploadId` と `key` 自体は認証情報ではなく、アクセス許可は token で決まります。

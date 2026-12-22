@@ -1,0 +1,41 @@
+---
+title: トラブルシューティング
+description: VNTEZ IAM の client、callback、token、upstream service に関する一般的なエラー。
+---
+
+## よくある error response
+
+| Error | HTTP | 意味 | 確認すること |
+|---|---:|---|---|
+| `invalid_client` | `401` | IAM が登録 app を認証できない。 | Console の Application ID が正しいか確認。Confidential app は server に最新 client secret があるか確認。Public app は secret を送信しません。 |
+| `invalid_grant` | `400` | authorization grant または refresh token を使えない。 | authorization code は一度だけ使え、期限があります。`code_verifier` が同じ login のものか、token request の `redirect_uri` が登録値と一致するか確認。旧 refresh token の再利用でも発生します。 |
+| `invalid_token` | `401` | Bearer token が request に対して有効でない。 | 再 login または refresh。`X-App-Id` と `?app_id=` を両方送る場合は一致させます。Bearer 値は refresh token ではなく access token です。 |
+| `temporarily_unavailable` | `503` | IAM が upstream identity service に接続できない。 | idempotent request は待ち時間を延ばして再試行します。一度だけ使える authorization code を無条件に再送しないでください。交換結果が不明なら login を最初からやり直します。 |
+
+## Callback が redirect URI 無効と表示
+
+code の callback URL は Console に保存した redirect URI の1つと完全一致する必要があります。`http` / `https`、host、port、path、末尾 slash を比較します。次の URL は別の値です。
+
+```text
+http://localhost:3000/api/auth/callback
+https://localhost:3000/api/auth/callback
+http://localhost:3000/api/auth/callback/
+```
+
+開発用 localhost と production 用 HTTPS URL をそれぞれ登録します。両方を wildcard でまとめないでください。
+
+## State error または login が完了しない
+
+`state` はブラウザーが app から離れる前に保存する random value です。callback で同じ値を受け取る必要があります。一致しない場合は code を受け取らず、login をやり直します。Next.js では SDK handler を登録済み callback route に mount し、state と PKCE cookie の管理を任せてください。
+
+ブラウザーが callback cookie を送ること、すべての server instance が同じ `VNTEZ_SESSION_SECRET` を使うこと、callback URL が登録値と一致することも確認します。`VNTEZ_SESSION_SECRET` は app の一時 login / session cookie を保護するもので、IAM client secret とは別です。
+
+## Refresh token が使えなくなった
+
+成功した refresh ごとに IAM は refresh token を入れ替えます。新 token を保存し旧 token を破棄する処理を1回の更新で行います。2つの request が同じ token を同時に refresh すると reuse detection になる場合があります。1 session につき refresh request を1つに調整してください。再利用による `invalid_grant` の後は再 login が必要です。
+
+## Permission check が `403`
+
+`403` は認証済みですが、この app で必要な権限がない状態です。token request と同じ app ID に role / permission が付いているか確認します。別 app の権限は引き継がれません。UI で button を隠しても server API は保護されません。
+
+parameter と response schema は [IAM API Reference](/ja/api-reference/vntez-iam)、session の設定は [Quickstart](/ja/docs/cloud/vntez-iam/quickstart) を参照してください。

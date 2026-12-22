@@ -34,7 +34,7 @@ export function DocsTabToolbar({
         type="text"
         value={title}
         onChange={(event) => onTitleChange(event.target.value)}
-        className="min-w-0 flex-1 border-0 bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground"
+        className="min-w-0 flex-1 !border-0 !bg-transparent !shadow-none !ring-0 text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground focus:!ring-0"
         placeholder="Document title..."
       />
 

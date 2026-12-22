@@ -1,0 +1,137 @@
+---
+title: SDK とイベント送信
+description: Analytics SDK の導入、batch 設定、retry とブラウザー配信の制約。
+---
+
+このガイドは、現在 npm から install して実行できる `@vntez/sdk@0.3.1` を使います。browser Analytics は package root から import した `Vntez` 経由で利用します。SDK Reference の `/app` と `/analytics` は未公開のローカル `v0.4.0` 用です。
+
+```bash
+bun add @vntez/sdk@0.3.1
+# または
+npm install @vntez/sdk@0.3.1
+```
+
+## Analytics を初期化
+
+Console で Analytics project と public key を作り、SDK 設定に入れます。
+
+```ts
+'use client';
+
+import { Vntez } from '@vntez/sdk';
+
+const vntez = new Vntez({
+  analytics: {
+    endpoint: 'https://analytics.hnamhocit.workers.dev',
+    projectKey: 'vntez_pk_public_project_key',
+  },
+});
+
+export function getAnalyticsClient() {
+  return vntez.analytics;
+}
+```
+
+`endpoint` と `projectKey` はどちらも `string` です。project key は公開値で、このアプリから1つの project に event を送る権限だけを持ちます。report の読み取りや key 管理はできません。`vntez.analytics` を最初に参照したときに browser storage と timer が作られるため、上例のように必要になった時点で初期化できます。IAM client secret、session secret、Supabase secret、management token は browser code に含めないでください。
+
+## page view とボタン操作を記録
+
+`usePathname`、button handler、browser storage は Client Component で動きます。同意を得てから tracker を mount してください。同意が取り消されたら `optOut()`、再同意後だけ `optIn()` を呼びます。
+
+```tsx
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
+import { getAnalyticsClient } from '@/app/lib/analytics-client';
+
+export function AnalyticsPageView() {
+  const pathname = usePathname();
+  const lastSentPath = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!pathname || pathname === lastSentPath.current) return;
+    lastSentPath.current = pathname;
+    getAnalyticsClient().page(pathname);
+  }, [pathname]);
+
+  return null;
+}
+```
+
+同意後に root layout から `AnalyticsPageView` を一度 render します。page view は「この path が表示された」とアプリが記録する1件です。`track()` はコードが明示した action を記録します。SDK はボタンを監視せず、操作の成功も自動判定しません。
+
+以下はローカルの state を更新してから記録する例です。実際の cart API を使う場合は商品追加が成功した後に `track()` を呼んでください。
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+import { getAnalyticsClient } from '@/app/lib/analytics-client';
+
+export function AddToCartButton() {
+  const [added, setAdded] = useState(false);
+
+  function handleAddToCart() {
+    setAdded(true);
+    getAnalyticsClient().track('product_added_to_cart', {
+      product_id: 'sku-123',
+      quantity: 1,
+    });
+  }
+
+  return (
+    <button type="button" onClick={handleAddToCart}>
+      {added ? 'カートに追加済み' : 'カートに追加'}
+    </button>
+  );
+}
+```
+
+`product_added_to_cart` は何が起きたかを示す event 名です。後ろの object は `properties` で、商品 ID や数量などの短い補足情報です。氏名、email、account ID、認証情報、フォーム本文を入れないでください。
+
+## Visitor と session の意味
+
+SDK は IAM user ID を読み取らず、account ID を hash せず、端末 fingerprint を作らず、ログイン状態も確認しません。project ごとにランダム UUID を作り、現在の website origin の browser storage に保存します。
+
+- **Visitor ID：** 利用可能なら `crypto.randomUUID()` で作り、project key ごとの `localStorage` に保存します。同じ browser profile / origin では再読み込み後も通常維持されます。site data の削除、別 profile、別 origin では別 ID になります。人ではなく storage profile の識別子です。
+- **Session ID：** 現在の tab の `sessionStorage` に保存します。直近の event から30分未満なら再利用し、それ以上経過したら新しくします。別 tab は別 session です。
+- **Storage が使えない場合：** `localStorage` が使えないと visitor ID は memory のみで、reload 後は維持されません。`sessionStorage` が使えないと event ごとに新しい session ID を使います。
+- **サインイン状態：** login の有無で収集は変わりません。未ログインでも送信できます。SDK は event を `AuthUser.id` に結び付けません。
+
+したがって “unique visitors” は期間内の異なる `visitor_id` を数えます。browser profile の概算であり、本人確認済みの人数や IAM account 数ではありません。
+
+## Batch 設定
+
+| Option | 型 | 必須 | 既定値 / 制限 | 意味 |
+|---|---|---:|---|---|
+| `endpoint` | `string` | はい | — | Analytics Worker の base URL。SDK が `/v1/collect/batch` を付加するので path は付けません。 |
+| `projectKey` | `string` | はい | — | 1つの Analytics project 用公開 key。event 送信だけを許可します。 |
+| `flushAt` | `number` | いいえ | `20`、最小 `1` | queue がこの件数に達すると送信。Worker の既定上限50以下にします。 |
+| `flushIntervalMs` | `number` | いいえ | `5000`、最小 `1000` | 定期送信間隔、単位はミリ秒。 |
+| `maxQueueSize` | `number` | いいえ | `500`、最小 `1` | browser memory queue の上限。満杯時の新 event は破棄されます。 |
+| `maxBatchBytes` | `number` | いいえ | `48000`、最小 `1024` | encode 済み request の byte 上限。Worker の既定 48000 bytes 以内にします。 |
+
+`flushAt` と `maxQueueSize` は件数、`flushIntervalMs` はミリ秒、`maxBatchBytes` は byte です。最小値未満は最小値に引き上げられます。`flush()` は「今 queue にある event を送る」という意味です。
+
+SDK は件数 threshold または timer 到達時に batch を送信します。Worker は key、ID、時間、properties を検証し、DB transaction で保存します。batch は HTTP request 数を減らしますが、各 event はそれぞれ保存されます。queue は memory のみなので reload や process 終了で失われます。`fetch` 失敗時は同じ event ID で retry し、server が重複を識別できるようにします。pagehide では応答確認のない best-effort `sendBeacon` を試します。
+
+## 記録されない場合
+
+| 状況 | SDK の動作 | 結果 |
+|---|---|---|
+| `optOut()` を呼んだ | queue を破棄し、`optIn()` まで後続呼び出しは `null`。 | 送信中の request は取り消せません。 |
+| event 名が無効、または `properties` が object でない | enqueue 前に `track()` が error を投げます。event 名は英字で始まり、最大100文字。英数字、`_`、`.`、`:`、`-` のみ許可。 | 呼び出しを修正します。retry はしません。 |
+| event が大きすぎる、または queue が満杯 | `track()` / `page()` は `null` を返し、queue に追加しません。 | properties を小さくするか送信数を減らします。 |
+| network error または Worker の non-2xx | batch を memory に残し、同じ event ID で retry。1秒から始まり、最大30秒まで延長します。 | revoke 済み key のような恒久 4xx も page 終了まで再試行します。 |
+| 正常送信前に reload | queue は永続化されません。 | 未送信 event を失う可能性があります。 |
+| `pagehide` | `sendBeacon` を試します。browser が受理すると SDK は確認なしで batch を queue から外します。 | best effort であり、DB commit を保証しません。 |
+
+```ts
+getAnalyticsClient().page('/pricing');
+getAnalyticsClient().track('checkout_started', { plan: 'pro' });
+getAnalyticsClient().track('checkout_completed', { plan: 'pro' });
+getAnalyticsClient().track('report_exported', { format: 'csv' });
+```
+
+最初の呼び出しは `page_view`、残りは名前を付けた action です。checkout 開始時に `checkout_started`、支払い成功後だけ `checkout_completed` を送ります。`track()` は local queue への追加で、Worker への保存完了ではありません。詳細は[イベント形式とプライバシー](/ja/docs/cloud/vntez-analytics/data-model)を参照してください。

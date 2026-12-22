@@ -1,0 +1,120 @@
+---
+title: Quickstart
+description: VNTEZ Console でアプリを作成し、SDK コードをコピーして VNTEZ IAM ログインを設定します。
+---
+
+<Steps>
+
+<Step>
+### VNTEZ Console でアプリを登録
+
+[VNTEZ Console](https://vntez-console.vercel.app) にログインし、**Applications** から **New application** を選びます。登録は **App details**、**Authentication**、**Add SDK** の 3 段階です。
+
+**App details** でアプリ名と Application ID を入力します。ID は OAuth の `client_id` で、パスワードではありません。アプリのロゴは登録に必須で、短い説明は任意です。ID の入力後、**This ID is available** が表示されるまで待ちます。使用済みの場合は別の ID に変更してください。
+
+**Authentication** では OAuth クライアント種別を選びます。
+
+| 種別 | 選ぶケース | Secret |
+|---|---|---|
+| **Public (PKCE)** | サインインコードがブラウザー、モバイル、デスクトップに配布され、利用者が確認できる。 | client secret なし。PKCE がログインごとの一時値で callback を元の要求に結び付けます。 |
+| **Confidential** | Next.js route handler など、自分で管理するサーバーがサインインを処理する。 | Console が client secret を発行します。サーバー環境変数だけに保存し、ブラウザーやモバイルアプリに含めないでください。 |
+
+SPA（ブラウザーで動く単一ページアプリ）とネイティブモバイルアプリは **Public (PKCE)** を選びます。client secret をサーバーに保管できる場合だけ **Confidential** を選んでください。
+
+**Redirect URIs** には IAM から戻る完全な callback URL を1行ずつ登録します。コード中の値と完全一致が必要です。
+
+| 用途 | callback URL の例 |
+|---|---|
+| Next.js ローカル | `http://localhost:3000/api/auth/callback` |
+| Next.js 本番 | `https://yourapp.example/api/auth/callback` |
+| ブラウザーアプリ | `https://yourapp.example/callback` |
+| 公開モバイルアプリ | `vntez-myapp://auth/callback` |
+
+公開サイトでは HTTPS を使います。**Register app & continue** を選ぶとアプリが登録され、**Add SDK** が開きます。
+</Step>
+
+<Step>
+### Add SDK からコードをコピー
+
+実装する機能のタブを選び、**Copy code** を押します。
+
+| タブ | コピーする内容 |
+|---|---|
+| **Auth SDK** | ブラウザーまたはモバイルの PKCE ログイン。 |
+| **Next.js** | `app/api/auth/[...vntez]/route.ts` のサーバールート。 |
+| **JWT Verify** | 任意。サーバーで VNTEZ access token を検証するコード。JWT は署名付き JSON token です。 |
+| **.env.local** | Next.js サーバールート用環境変数。サーバー専用値をブラウザーコードに入れないでください。 |
+
+コード上部で bun、npm、pnpm を選び、**Copy** でインストールコマンドをコピーします。Confidential client はこの画面を離れる前に **One-time client secret** をコピーしてください。同じ値は後から表示できません。離れた後は **Applications → 対象アプリ → OAuth & Credentials** からコードと環境値を確認できます。secret を失くしたら **Rotate Secret** を使い、新しい値をサーバー環境へ設定します。
+</Step>
+
+<Step>
+### 公開済み SDK をインストール
+
+```bash
+bun add @vntez/sdk@0.3.1
+# または
+npm install @vntez/sdk@0.3.1
+```
+
+`v0.3.1` は npm で公開済みです。Console の **Auth SDK** はこの版の root import を使い、**Next.js** と **JWT Verify** も公開済みの `/next`、`/verify` を使います。SDK Reference にある `@vntez/sdk/app`、`/auth`、`/analytics` は未公開のローカル `v0.4.0` の import です。上の npm install と一緒には使えません。
+</Step>
+
+<Step>
+### Next.js 認証ルートを作成
+
+`app/api/auth/[...vntez]/route.ts` を1つ作成します。catch-all route は同じファイルで login、callback、logout など複数のパスを処理します。
+
+```ts
+import { createVntezAuthHandler } from '@vntez/sdk/next';
+
+export const auth = createVntezAuthHandler({
+  clientId: process.env.VNTEZ_CLIENT_ID!,
+  clientSecret: process.env.VNTEZ_CLIENT_SECRET, // Public client は省略
+  iamUrl: process.env.VNTEZ_IAM_URL || 'https://vntez-iam.vercel.app',
+  sessionSecret: process.env.VNTEZ_SESSION_SECRET!, // 16文字以上
+  basePath: '/api/auth',
+  defaultRedirect: '/',
+  postLogoutPath: '/login',
+});
+
+export const { GET, POST } = auth;
+```
+
+| 設定 | 必須 | 意味 |
+|---|---:|---|
+| `clientId` | はい | Console の Application ID。OAuth の `client_id` であり秘密ではありません。 |
+| `clientSecret` | いいえ | Confidential server client のみ。Public client では省略します。 |
+| `iamUrl` | いいえ | IAM issuer。既定値は `https://vntez-iam.vercel.app`。 |
+| `sessionSecret` | はい | アプリ独自のランダムな暗号化キー。16文字以上でサーバーだけに保存します。IAM には送信されません。 |
+| `basePath` | いいえ | route の接頭辞。既定は `/api/auth`。callback は `<origin><basePath>/callback` で、Console に完全一致で登録します。 |
+| `defaultRedirect` | いいえ | ログイン後の同一サイト内既定パス。既定は `/`。 |
+| `postLogoutPath` | いいえ | SSO logout 後に開く同一サイト内ページ。既定は `/login`。IAM の許可 URL に追加します。 |
+| `cookiePrefix` | いいえ | session / login cookie 名の接頭辞。既定は `vntez`。 |
+
+常に必須なのは `clientId` と `sessionSecret` です。`clientSecret` はクライアント種別によって必要です。`clientSecret` は IAM に Confidential client と証明する値、`sessionSecret` はアプリ内 cookie の暗号化キーです。
+
+この route は `GET /api/auth/login`、`GET /api/auth/callback`、`GET /api/auth/me`、`POST /api/auth/refresh`、`POST /api/auth/logout` を提供します。logout は必ずローカル HttpOnly cookie を削除します。IAM が token revoke を確認できない場合、response の `revoked` は `false` です。
+</Step>
+
+<Step>
+### サーバー route で権限を確認
+
+RBAC（ロールベースアクセス制御）は、ログインユーザーに必要な権限があるかサーバーで確認する方法です。ここでは `apps:write` がアプリデータを書き込む権限を表します。
+
+```ts
+import { auth } from '@/app/api/auth/[...vntez]/route';
+
+export async function POST(request: Request) {
+  const result = await auth.requirePermission(request, 'apps:write');
+  if (!result.authorized) {
+    return Response.json({ error: result.error }, { status: result.status });
+  }
+  return Response.json({ userId: result.user.id });
+}
+```
+</Step>
+
+</Steps>
+
+その他の設定は [SDK Reference](/ja/docs/cloud/vntez-iam/sdk)、OAuth endpoint は[セッションと Token](/ja/docs/cloud/vntez-iam/sessions-tokens)を参照してください。

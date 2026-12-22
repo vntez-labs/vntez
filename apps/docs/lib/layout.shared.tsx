@@ -31,11 +31,6 @@ export function baseOptions(locale: string): BaseLayoutProps {
         active: "nested-url",
       },
       {
-        text: labels.products,
-        url: withLocale("/products", locale),
-        active: "nested-url",
-      },
-      {
         text: labels.guides,
         url: withLocale("/guides", locale),
         active: "nested-url",

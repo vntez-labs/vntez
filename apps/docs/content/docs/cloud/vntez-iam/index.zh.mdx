@@ -1,0 +1,30 @@
+---
+title: VNTEZ IAM 简介
+description: 使用 OAuth 2.0 PKCE、OpenID Connect 和按应用隔离的 RBAC 进行身份验证与授权。
+---
+
+VNTEZ IAM 为 VNTEZ 生态中的应用提供统一登录和独立授权。应用通过标准 OAuth 2.0 Authorization Code + **PKCE (`S256`)** 接入。PKCE 会把一次性授权码绑定到发起登录的请求，降低浏览器或移动应用中的授权码被截获后滥用的风险。
+
+## 登录过程
+
+<Mermaid
+  caption="OAuth 2.0 Authorization Code + PKCE (S256)"
+  chart={`sequenceDiagram
+  autonumber
+  participant App as 应用 / 浏览器
+  participant IAM as VNTEZ IAM
+  participant UI as VNTEZ 登录界面
+  Note over App: 生成 code_verifier 和<br/>code_challenge = BASE64URL(SHA256)
+  App->>IAM: GET /oauth/authorize?client_id&code_challenge&code_challenge_method=S256
+  IAM-->>UI: 302 重定向到登录与授权
+  UI-->>App: 返回 redirect_uri?code=AUTH_CODE&state=...
+  App->>IAM: POST /oauth/token (code + code_verifier)
+  IAM-->>App: access_token + refresh_token
+  App->>IAM: GET /oauth/userinfo (Bearer + X-App-Id)
+  IAM-->>App: 用户资料、roles、permissions
+`}
+/>
+
+首次集成建议从 [Quickstart](/zh/docs/cloud/vntez-iam/quickstart) 开始：在 VNTEZ Console 注册应用，选择 OAuth 客户端类型，然后复制 SDK 代码。浏览器和移动应用使用 **Public (PKCE)**，不配置客户端密钥；能够安全保存凭据的服务器端应用可以使用 **Confidential**。
+
+每个应用的角色和权限互相隔离。参阅[角色与权限](/zh/docs/cloud/vntez-iam/roles-permissions)，或在 [IAM API Reference](/zh/api-reference/vntez-iam) 查看实际请求与响应。

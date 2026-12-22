@@ -1,0 +1,41 @@
+---
+title: 故障排查
+description: 排查 VNTEZ IAM 常见的客户端、callback、token 和上游服务错误。
+---
+
+## 常见错误
+
+| 错误 | HTTP | 含义 | 检查项 |
+|---|---:|---|---|
+| `invalid_client` | `401` | IAM 无法验证已注册的应用。 | 从 Console 复制准确的 Application ID。Confidential client 检查服务器上的最新 client secret；Public client 不应发送 secret。 |
+| `invalid_grant` | `400` | 授权码或 refresh token 不能使用。 | 授权码只能用一次且会过期；检查 `code_verifier` 是否属于这次登录，并确认 token 请求中的 `redirect_uri` 与注册值一致。重用旧 refresh token 也会触发此错误。 |
+| `invalid_token` | `401` | Bearer token 无法通过校验。 | 重新登录或续期。如果同时传 `X-App-Id` 和 `?app_id=`，两者必须相同。Bearer 值应为 access token，不能是 refresh token。 |
+| `temporarily_unavailable` | `503` | IAM 暂时无法访问上游身份服务。 | 对幂等请求采用逐渐增加等待时间的重试。不要盲目重复使用一次性授权码；若无法确认换码结果，请重新开始登录。 |
+
+## Callback 提示 redirect URI 无效
+
+代码中的 callback URL 必须与 Console 保存的一个 redirect URI 完全一致。逐项比较 `http` / `https`、主机名、端口、路径和末尾斜杠：
+
+```text
+http://localhost:3000/api/auth/callback
+https://localhost:3000/api/auth/callback
+http://localhost:3000/api/auth/callback/
+```
+
+开发环境注册 localhost 地址，生产环境注册 HTTPS 地址。不要用通配符代替两个明确地址。
+
+## State 错误或登录流程无法完成
+
+`state` 是浏览器离开应用前生成并保存的随机值，callback 必须收到相同值。不匹配时应重新开始登录，而不是接收授权码。Next.js 项目应把 SDK handler 挂在已注册的 callback route 上，让 handler 管理 state 与 PKCE cookie。
+
+确认浏览器会发送 callback cookie、所有服务器实例使用同一个 `VNTEZ_SESSION_SECRET`，并且 callback URL 精确匹配注册值。`VNTEZ_SESSION_SECRET` 用于加密应用自己的登录事务和 session cookie，与 IAM client secret 不同。
+
+## Refresh token 不再有效
+
+每次续期成功后 IAM 都会更换 refresh token。请在同一次更新中保存新值并删除旧值。两个请求同时使用同一旧值时，可能触发重用检测；应确保一个 session 同时只有一个续期请求。因重用检测收到 `invalid_grant` 后，需要用户重新登录。
+
+## 权限检查返回 `403`
+
+`403` 表示用户身份有效，但在当前应用中没有所需权限。检查权限或角色是否分配给 token 请求使用的同一 app ID。其他应用中的权限不会自动生效。仅在界面隐藏按钮不能保护服务器 API。
+
+查看 [IAM API Reference](/zh/api-reference/vntez-iam) 获取参数与 response schema，或按 [Quickstart](/zh/docs/cloud/vntez-iam/quickstart) 配置本地 session。

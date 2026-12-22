@@ -1,0 +1,26 @@
+---
+title: Kiến trúc hệ sinh thái
+description: Ranh giới giữa các ứng dụng VNTEZ, IAM tập trung và Edge Storage tương thích S3.
+---
+
+VNTEZ tách định danh, lưu trữ object và workload ứng dụng thành các dịch vụ độc lập. Các dịch vụ công khai hợp đồng OpenAPI để ứng dụng biết endpoint, request và response.
+
+<Mermaid
+  caption="Ranh giới giữa các dịch vụ VNTEZ"
+  chart={`flowchart LR
+  Apps["Ứng dụng<br/>SoloType · Bonsai · GitVN · BMAN POS"]
+  IAM["VNTEZ IAM<br/>OAuth 2.0 PKCE · RBAC theo app"]
+  Storage["Edge Storage<br/>Cloudflare R2 single và multipart"]
+
+  Apps -->|OAuth 2.0 PKCE| IAM
+  Apps -->|Bearer iamToken| Storage
+  IAM -.->|xác minh token| Storage
+`}
+/>
+
+## API công khai và API quản trị nội bộ
+
+- **API công khai** của VNTEZ IAM và Edge Storage được mô tả trong OpenAPI có thể tải xuống và API Reference tương tác.
+- **API quản trị nội bộ** như `/api/clients`, `/api/apps`, `/api/iam/*` và Worker thông báo nội bộ cần thông tin quản trị viên; chúng không nằm trong đặc tả công khai.
+
+Không đưa thông tin quản trị vào trình duyệt. Xem [Quickstart IAM](/vi/docs/cloud/vntez-iam/quickstart) và [tải file đơn](/vi/docs/cloud/edge-storage/single-upload) để xem cách ứng dụng thường gọi các API công khai.

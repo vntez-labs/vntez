@@ -5,7 +5,7 @@ export interface AppDatabaseRow {
   name: string;
   description: string;
   homepage_url: string | null;
-  app_type: string | null;
+  category: string | null;
   release_date: string | null;
   avatar_url: string | null;
   owner_id: string | null;

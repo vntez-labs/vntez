@@ -14,13 +14,12 @@
   },
   "nav": {
     "cloud": "Cloud",
-    "products": "Products",
     "guides": "Guides",
     "api": "API Reference"
   },
   "metadata": {
     "title": "VNTEZ Docs",
-    "description": "Integration guides, APIs, and SDKs for VNTEZ Cloud infrastructure and digital products.",
+    "description": "Integration guides, APIs, and SDKs for VNTEZ Cloud services.",
     "previewLabel": "DEVELOPER DOCUMENTATION",
     "previewFooter": "API · GUIDES · SDKS"
   },
@@ -41,9 +40,6 @@
     "cloudDescription": "Core developer primitives with integrated guides, API references, and downloadable OpenAPI specs.",
     "cloudOverview": "Cloud overview →",
     "readGuides": "Read guides →",
-    "productsHeading": "Product documentation",
-    "productsDescription": "User manuals and operational workflows for VNTEZ applications.",
-    "allProducts": "All products →",
     "tasks": [
       {
         "title": "Authenticate users",
@@ -64,16 +60,12 @@
       {
         "title": "Explore API endpoints",
         "description": "Browse OpenAPI 3.1/3.0 schemas and test requests in the interactive playground."
-      },
-      {
-        "title": "Monitor application behavior",
-        "description": "Edge request dispatch, cache invalidation, and operational telemetry."
       }
     ],
     "cloudPage": {
       "eyebrow": "VNTEZ Cloud",
       "title": "Cloud infrastructure documentation",
-      "description": "Centralized authentication, S3-compatible object storage, and edge operations.",
+      "description": "Centralized authentication, S3-compatible object storage, and event collection APIs.",
       "open": "Read guides"
     },
     "guidesPage": {
@@ -99,22 +91,6 @@
         }
       ]
     },
-    "productsPage": {
-      "eyebrow": "Products",
-      "title": "VNTEZ Product Documentation",
-      "description": "User guides, workflows, and setup instructions for VNTEZ applications.",
-      "open": "Open documentation"
-    },
-    "productDescriptions": {
-      "vntez-iam": "OAuth 2.0 PKCE (S256) authentication, OpenID Connect discovery, session logout, and application-scoped RBAC.",
-      "edge-storage": "S3-compatible single binary, multipart/form-data, and 4-step chunked upload service backed by Cloudflare R2.",
-      "vntez-analytics": "Explicit browser event collection, project and key management, and a documented ingestion API.",
-      "workers-hub": "Edge request dispatch, cache invalidation workflows, and runtime telemetry architecture for Cloudflare Workers.",
-      "bman-pos": "Offline-first retail point of sale, local checkout continuity, and store operations.",
-      "solotype": "Touch-typing practice workflows, programming language modes, and VNTEZ IAM profile synchronization.",
-      "bonsai-reader": "Supported e-book formats, editorial typography controls, and distraction-free reading workflows.",
-      "gitvn": "Kanban delivery boards, engineering wiki documentation, and team collaboration practices."
-    },
     "footer": {
       "apiTitle": "API & Specifications",
       "interactiveApi": "Interactive API Reference",
@@ -127,9 +103,12 @@
     "fallback": "This page is not yet translated. The English source is shown.",
     "statusLabels": {
       "available": "Available",
-      "beta": "Beta",
-      "in_development": "In development",
-      "planned": "Planned"
+      "beta": "Beta"
+    },
+    "serviceDescriptions": {
+      "vntez-iam": "OAuth 2.0 PKCE (S256) authentication, OpenID Connect discovery, session logout, and application-scoped RBAC.",
+      "edge-storage": "S3-compatible single binary, multipart/form-data, and 4-step chunked upload service backed by Cloudflare R2.",
+      "vntez-analytics": "Explicit browser event collection, project and key management, and a documented ingestion API."
     }
   },
   "apiPage": {

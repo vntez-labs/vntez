@@ -1,0 +1,36 @@
+---
+title: Tải file đơn
+description: Tải trực tiếp file bằng multipart/form-data hoặc application/octet-stream.
+---
+
+`POST /upload/single` nhận một trong hai kiểu nội dung:
+
+1. `multipart/form-data` có trường `file` bắt buộc.
+2. Body binary thô `application/octet-stream`, kèm header `X-Filename`.
+
+Lấy IAM access token theo [Quickstart](/vi/docs/cloud/vntez-iam/quickstart). Gửi token trong header `Authorization`; không gửi token ở URL.
+
+<Tabs items={["cURL (multipart)", "TypeScript"]}>
+<Tab value="cURL (multipart)">
+```bash
+curl -X POST https://upload.hnamhocit.workers.dev/upload/single \
+  -H "Authorization: Bearer YOUR_IAM_TOKEN" \
+  -F "file=@./document.pdf"
+```
+</Tab>
+<Tab value="TypeScript">
+```typescript
+const form = new FormData();
+form.append("file", fileBlob, "document.pdf");
+
+const res = await fetch("https://upload.hnamhocit.workers.dev/upload/single", {
+  method: "POST",
+  headers: { Authorization: `Bearer ${iamToken}` },
+  body: form,
+});
+const result = await res.json();
+```
+</Tab>
+</Tabs>
+
+`fileBlob` là `File` hoặc `Blob` lấy từ bộ chọn file; `iamToken` là access token còn hạn. Khi gửi `FormData`, để trình duyệt tự đặt `Content-Type` cùng boundary.

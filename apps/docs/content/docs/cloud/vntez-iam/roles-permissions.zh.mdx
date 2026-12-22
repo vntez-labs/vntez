@@ -1,0 +1,58 @@
+---
+title: 角色与权限
+description: 通过 VNTEZ IAM 与 @vntez/sdk 获取和检查按应用隔离的角色与权限。
+---
+
+VNTEZ IAM 为每个已注册应用分别保存角色和权限。**角色**是名称分组，例如 `member` 或 `admin`；**权限**表示一项操作，例如 `storage:upload`。用户在一个应用中的角色不会自动授予另一个应用的权限。
+
+## 查询当前用户的权限
+
+将用户的 access token 发送到 `GET /oauth/userinfo`。用 `X-App-Id` 指定要查询的应用。OAuth issuer 是 `https://vntez-iam.vercel.app`；API 请求地址可在 [IAM API Reference](/zh/api-reference/vntez-iam) 查看。
+
+```bash
+curl 'https://iam.hnamhocit.workers.dev/oauth/userinfo' \
+  -H 'Authorization: Bearer YOUR_ACCESS_TOKEN' \
+  -H 'X-App-Id: your-app-id'
+```
+
+若同时发送 `?app_id=...`，其值必须与 `X-App-Id` 相同，否则返回 `401 invalid_token`。access token 是登录后获得的令牌，不是 Application ID 或 client secret。
+
+响应中的 `roles`、`permissions` 属于 `app_id` 指定的应用。不要接受浏览器自行声明的角色；读取或修改受保护数据前，应在服务器端检查权限。
+
+## 使用 SDK 检查
+
+`hasPermission(user, permission)` 检查一项权限，`hasAnyPermission(user, permissions)` 检查是否至少匹配一项，`hasRole(user, role)` 检查角色名称。权限支持 `apps:*` 或 `*` 这类通配符。
+
+```ts
+import { hasPermission, hasAnyPermission, hasRole } from '@vntez/sdk';
+
+if (hasPermission(user, 'apps:write')) {
+  // 允许写入应用数据。
+}
+
+if (hasAnyPermission(user, ['apps:read', 'apps:write'])) {
+  // 拥有任一权限即可进入。
+}
+
+if (hasRole(user, 'admin')) {
+  // 可显示管理控制项；服务器 API 仍须检查权限。
+}
+```
+
+隐藏按钮只是界面处理，不是安全措施。服务器执行受保护操作时必须再次检查。
+
+## 保护 Next.js 服务器路由
+
+```ts
+import { auth } from '@/app/api/auth/[...vntez]/route';
+
+export async function POST(request: Request) {
+  const result = await auth.requirePermission(request, 'apps:write');
+  if (!result.authorized) {
+    return Response.json({ error: result.error }, { status: result.status });
+  }
+  return Response.json({ userId: result.user.id });
+}
+```
+
+用户必须已在这个应用中获得 `apps:write`。在前端代码里写入权限字符串不会授予权限；IAM 管理员需要在该应用的访问配置中分配对应角色或权限。

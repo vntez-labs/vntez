@@ -3,26 +3,30 @@ title: Web Application Authentication
 description: End-to-end guide for integrating VNTEZ IAM OAuth 2.0 PKCE into a web application.
 ---
 
-This guide walks through a complete browser sign-in flow using standard Web Crypto and `fetch` APIs.
+For the recommended implementation, use the [IAM Quickstart](/docs/cloud/vntez-iam/quickstart): the published SDK creates and checks PKCE values, validates `state`, exchanges the code, and stores the server session. This page explains the underlying HTTP flow for teams that need to implement those steps themselves.
 
 <Steps>
 
 <Step>
 ### Start the authorization redirect
 
-Store the generated `code_verifier` and random `state` in short-lived `sessionStorage` or an `HttpOnly` cookie, then redirect the browser to `https://iam.hnamhocit.workers.dev/oauth/authorize` with `response_type=code`, `client_id`, `redirect_uri`, `code_challenge`, `code_challenge_method=S256`, and `state`.
+Create a cryptographically random `code_verifier` and a different random `state`. A `code_verifier` is a one-use secret kept by the app until callback. Calculate `code_challenge = BASE64URL(SHA256(code_verifier))`; `BASE64URL` uses URL-safe Base64 without padding. Save both values for this login attempt. A browser-only public client may keep them in short-lived `sessionStorage`; a server app should keep them in a short-lived `HttpOnly` transaction cookie.
+
+Redirect the browser to `https://vntez-iam.vercel.app/oauth/authorize` with `response_type=code`, `client_id`, the exact registered `redirect_uri`, `code_challenge`, `code_challenge_method=S256`, `scope=openid profile email`, and `state`. `client_id` is the Application ID from Console. The redirect URI must match a saved URL character for character.
 </Step>
 
 <Step>
 ### Validate state and exchange code
 
-On your callback route, verify that the returned `state` matches the stored value, then exchange `code` + `code_verifier` at `POST /oauth/token`.
+On the registered callback route, compare the returned `state` with the saved value before using the code. If they differ or the saved transaction is missing, stop and restart sign-in. Send `grant_type=authorization_code`, the one-use `code`, `client_id`, the same `redirect_uri`, and the saved `code_verifier` to `POST https://vntez-iam.vercel.app/oauth/token`. A confidential server client also authenticates with its client secret; a public client does not have a secret. The response contains an `access_token`, `refresh_token`, `token_type`, and `expires_in`.
 </Step>
 
 <Step>
 ### Fetch profile and app-scoped roles
 
-Call `GET /oauth/userinfo` with `Authorization: Bearer <access_token>` and `X-App-Id: <your-app-id>` to resolve the user's profile and application-specific permissions.
+Call `GET https://iam.hnamhocit.workers.dev/oauth/userinfo` with `Authorization: Bearer <access_token>` and `X-App-Id: <your-app-id>` to read the profile and permissions for that app. The Worker URL is the API Reference server; `https://vntez-iam.vercel.app` is the OAuth issuer used for authorize, token, and logout. Keep the refresh token on a trusted server, rotate it when used, and never put either token in a URL.
 </Step>
 
 </Steps>
+
+`state` helps detect a forged callback; PKCE protects the code exchange. They solve different problems, so validate both. For the recommended cookie-based Next.js session and built-in token refresh, follow the [IAM Quickstart](/docs/cloud/vntez-iam/quickstart).

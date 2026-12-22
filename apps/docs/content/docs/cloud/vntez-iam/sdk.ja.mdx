@@ -1,0 +1,159 @@
+---
+title: "@vntez/sdk リファレンス"
+description: VNTEZ SDK の import、初期設定、Next.js session、Analytics 収集、JWT 検証。
+---
+
+このページはローカルの `@vntez/sdk` `v0.4.0` を説明します。この版は npm 未公開で、npm の現行版は `v0.3.1` です。Console が生成するコードは公開済み版の root `Vntez` API を使い、`/next` と `/verify` も `v0.3.1` に含まれます。以下の `/app`、`/auth`、`/analytics` は未公開のローカルソース用です。このページの新しい modular API では `clientId` を使いますが、`v0.3.1` の root `Vntez` では互換フィールド `appId` を使います。npm で現在動く例は [Quickstart](/ja/docs/cloud/vntez-iam/quickstart) と [Analytics SDK ガイド](/ja/docs/cloud/vntez-analytics/sdk-ingestion) を参照してください。
+
+## Import path
+
+Package の import path はコードの `from` に指定する値です。entry point ごとに機能を分け、ブラウザーのコードがサーバー専用機能を読み込まないようにします。
+
+| Import | 実行環境 | 主な機能 |
+|---|---|---|
+| `@vntez/sdk` | Browser / 共通 | 互換 root `Vntez`、Auth、Config、Upload、Analytics、RBAC helper。 |
+| `@vntez/sdk/app` | Browser / 共通 | `initializeApp`、`getApp`、`getApps`。アプリ設定のみ。 |
+| `@vntez/sdk/auth` | Browser / 共通 | `getAuth(app)` と Auth module。 |
+| `@vntez/sdk/analytics` | Browser / 共通 | `getAnalytics(app)` と Analytics module。 |
+| `@vntez/sdk/next` | Server | Next.js 認証 route と request 単位の権限チェック。 |
+| `@vntez/sdk/server` | Server | OAuth request、暗号化 cookie、RBAC、token helper。 |
+| `@vntez/sdk/verify` | Server | Web Crypto による RS256 access token 検証。 |
+
+## アプリ設定を初期化
+
+```ts
+import { initializeApp } from '@vntez/sdk/app';
+import { getAnalytics } from '@vntez/sdk/analytics';
+
+const app = initializeApp({
+  analytics: {
+    endpoint: 'https://analytics.hnamhocit.workers.dev',
+    projectKey: 'vntez_pk_public_project_key',
+  },
+});
+
+const analytics = getAnalytics(app);
+```
+
+`initializeApp` は設定を登録します。`getAnalytics` は初回に browser tracker を作り、2回目以降は同じ instance を返します。
+
+| 設定 | 型 | 必須 | 説明 |
+|---|---|---:|---|
+| `clientId` | `string` | Auth、Remote Config、Upload を使う場合 | IAM Application ID。公開値なのでブラウザーコードに含められます。 |
+| `appId` | `string` | いいえ | 旧名。互換性のため維持しています。新規コードでは `clientId` を使用します。 |
+| `iamUrl` | `string` | いいえ | IAM URL。既定値は `https://vntez-iam.vercel.app`。 |
+| `uploadUrl` | `string` | いいえ | Upload service URL。既定値は `https://upload.vntez.com`。 |
+| `analytics` | `VntezAnalyticsConfig` | Analytics を使う場合 | `endpoint` と `projectKey` が必須。下表の数値設定は任意です。 |
+
+Analytics だけを使う場合、`clientId` は不要です。Auth、Remote Config、Upload は `clientId` を必要とします。
+
+| Analytics 設定 | 型 | 既定値 | 役割・制限 |
+|---|---|---:|---|
+| `endpoint` | `string` | なし、必須 | Worker の origin。SDK が `/v1/collect/batch` を追加します。 |
+| `projectKey` | `string` | なし、必須 | Console で一度だけ表示される公開 collection key。読み取りや管理権限はありません。 |
+| `flushAt` | `number` | `20` | このイベント数までキューが増えると送信。最小 `1`。 |
+| `flushIntervalMs` | `number` | `5000` | 定期送信間隔（ms）。最小 `1000`。 |
+| `maxQueueSize` | `number` | `500` | メモリー内キューの最大件数。満杯時は新イベントを追加しません。最小 `1`。 |
+| `maxBatchBytes` | `number` | `48000` | 1 batch の JSON UTF-8 bytes 上限。最小 `1024`。 |
+
+同じ名前・同じ設定で再初期化すると既存 app を返します。同じ名前で異なる設定を指定すると例外になります。
+
+## Next.js 認証 route
+
+`app/api/auth/[...vntez]/route.ts` に catch-all route を1つ作成します。
+
+```ts
+import { createVntezAuthHandler } from '@vntez/sdk/next';
+
+export const auth = createVntezAuthHandler({
+  clientId: process.env.VNTEZ_CLIENT_ID!,
+  clientSecret: process.env.VNTEZ_CLIENT_SECRET,
+  iamUrl: process.env.VNTEZ_IAM_URL,
+  sessionSecret: process.env.VNTEZ_SESSION_SECRET!,
+  basePath: '/api/auth',
+  defaultRedirect: '/',
+  postLogoutPath: '/login',
+});
+
+export const { GET, POST } = auth;
+```
+
+| `VntezAuthHandlerConfig` | 型 | 必須 | 既定値 / 条件 | 役割 |
+|---|---|---:|---|---|
+| `clientId` | `string` | はい | — | Console の OAuth Application ID。secret ではありません。 |
+| `clientSecret` | `string` | いいえ | — | Confidential server client 用。Public client では省略し、browser code に含めません。 |
+| `iamUrl` | `string` | いいえ | `https://vntez-iam.vercel.app` | IAM issuer の base URL。 |
+| `sessionSecret` | `string` | はい | 16文字以上 | session と一時 login cookie を暗号化する server-only random secret。`clientSecret` とは別の値です。 |
+| `basePath` | `string` | いいえ | `/api/auth` | route prefix。callback URL は `<origin><basePath>/callback` なので Console に登録します。 |
+| `defaultRedirect` | `string` | いいえ | `/` | ログイン後の同一サイト内 fallback path。 |
+| `postLogoutPath` | `string` | いいえ | `/login` | IAM logout 後に開くページ。IAM の許可 return URL に含めます。 |
+| `cookiePrefix` | `string` | いいえ | `vntez` | session / login cookie 名の prefix。 |
+
+常に必須なのは `clientId` と `sessionSecret` です。`clientSecret` は OAuth client type に応じて設定します。
+
+| Route | 動作 |
+|---|---|
+| `GET /api/auth/login` | S256 PKCE transaction を作り、暗号化 HttpOnly cookie に保存して IAM へ redirect。`prompt=login`、`select_account`、`consent` を受け付けます。 |
+| `GET /api/auth/callback` | state と callback URL を検証し、code を交換して userinfo を取得。暗号化 session cookie を設定してローカル path へ戻ります。 |
+| `GET /api/auth/me` | `{ authenticated, user }` を返し、access token の期限が近い場合は refresh token を自動ローテーションします。 |
+| `POST /api/auth/refresh` | session を明示的に更新し、必要なら token を更新します。 |
+| `POST /api/auth/logout` | same-origin を確認し、refresh token revoke を試み、ローカル cookie は常に削除します。 |
+
+### Server permission guard
+
+```ts
+import { auth } from '@/app/api/auth/[...vntez]/route';
+
+export async function POST(request: Request) {
+  const result = await auth.requirePermission(request, 'apps:write');
+  if (!result.authorized) {
+    return Response.json({ error: result.error }, { status: result.status });
+  }
+  return Response.json({ userId: result.user.id });
+}
+```
+
+`requireAuth`、`requirePermission`、`requireRole` はサーバー session を読みます。ブラウザーの `auth.can()` は UI の表示制御専用で、サーバー認可の代わりにはなりません。
+
+## Browser Auth
+
+```ts
+import { Vntez } from '@vntez/sdk';
+
+const vntez = new Vntez({ clientId: 'your-registered-client-id' });
+await vntez.auth.signIn({ redirectUri: '/callback', prompt: 'select_account' });
+const { accessToken, user } = await vntez.auth.handleCallback();
+await vntez.auth.refresh();
+vntez.auth.can('apps:write');
+vntez.auth.hasRole('admin');
+vntez.auth.signOut('/login');
+```
+
+`signIn` は PKCE transaction を保存して IAM に移動します。`handleCallback` は URL から code を読み、token と user を取得して session を保存します。`refresh` は token を更新し、`signOut` は local session を消して IAM logout に移動します。Auth method は browser 内で実行します。server route では `/next` guard を使ってください。
+
+## Analytics：明示的なイベント収集
+
+SDK はクリック、フォーム値、DOM を自動収集しません。`page()` はページ表示、`track()` はアプリが明示的に報告する機能イベントです。処理が成功したタイミングで handler から呼び出します。
+
+```tsx
+async function onCheckout() {
+  const order = await createOrder();
+  analytics.track('checkout_completed', { plan: order.plan });
+}
+```
+
+この例は注文が成功した後に `checkout_completed` を記録し、注文の `plan` を追加情報として渡します。ボタンを押しただけではなく、実際の処理が成功した時点で呼びます。
+
+| API | 引数 | 戻り値 / 動作 |
+|---|---|---|
+| `track(eventName, properties?)` | `string` と任意の JSON object | queue に入れば event ID、disabled / oversized / full なら `null`。不正な event 名は例外。 |
+| `page(path?, properties?)` | 任意の path と properties | `page_view` を作成。path の既定値は現在の pathname。 |
+| `flush()` | なし | `Promise<boolean>`。失敗時は `false` で、event は retry 用に queue に残ります。 |
+| `optOut()` / `optIn()` | なし | `optOut` は queue を消して収集停止。利用者の同意後にだけ再開します。 |
+| `close(flush?)` | `boolean`、既定 `true` | 任意で flush し、timer と pagehide listener を解除します。 |
+
+キューは `flushAt` 件または timer 到達時に batch 送信されます。キューはメモリーにだけあり、ページ再読み込み後は残りません。`sendBeacon` は best effort で、受信確認はありません。パスワード、連絡先、raw IP、フォーム本文を送らないでください。
+
+## Remote Config、Upload、サーバー検証
+
+互換 root `Vntez` は `vntez.config.get<T>()`、`vntez.upload.single(file, name?)`、multipart upload、`upload.delete(key)`、`upload.getInfo(key)` に対応します。低レベル OAuth / cookie helper は browser bundle から分離された `@vntez/sdk/server` から import します。`@vntez/sdk/verify` の `createVntezJwtVerifier({ issuer, audience, jwksUrl?, jwks?, ... })` は RS256 token のみ検証します。既定では `<issuer>/.well-known/jwks.json` を取得し、署名、issuer、audience、有効期限を確認します。公開 JWKS が必要で、token の発行や更新は行いません。

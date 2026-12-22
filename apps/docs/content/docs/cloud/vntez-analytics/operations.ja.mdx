@@ -1,0 +1,53 @@
+---
+title: Worker 設定と IAM の動作
+description: Cloudflare binding、app 単位の権限、token 検証の境界、現在の production 確認。
+---
+
+## Project 権限
+
+project management route は `Authorization: Bearer <VNTEZ access token>` と app-scoped permission が必要です。
+
+| Permission | Route でできること |
+|---|---|
+| `analytics:read` | 現在の app の project と public key metadata を読む。 |
+| `analytics:write` | project の作成・更新、collection 停止、key 作成・revoke。 |
+
+Worker は検証済み token の `app_id` に project query を限定します。body から別 tenant の app ID を指定できません。IAM app ごとに project は1つです。DB は public key の SHA-256 hash と短い prefix を保存し、完全な key は作成時だけ返します。
+
+## IAM への依存
+
+- event ingestion は有効な public project key を使い、IAM を呼びません。
+- 現行 production IAM issuer は空の JWKS を公開し、HS256 token を発行します。Analytics は IAM signing secret を持たないため、management token の検証と subject / app permission の取得に IAM `/oauth/userinfo?app_id=...` を呼びます。
+- Worker は検証済み結果を isolate ごとに最大60秒 cache し、token の expiry を超えて保持しません。cold cache miss では IAM が必要です。IAM 停止時は管理を fail closed にして `503`、IAM が拒否した token は `401` です。
+- IAM が利用可能な public JWKS を公開すれば local RS256 検証を追加できます。permission cache が cold の場合、最新権限取得には引き続き userinfo が必要です。JWKS snapshot は公開 key だけを含みます。
+- login と token refresh は常に IAM を必要とします。signature verification だけでは token 発行や現在の権限判定はできません。
+
+## Cloudflare Worker bindings
+
+| Binding | 種類 | 用途 |
+|---|---|---|
+| `SUPABASE_URL` | Text | Supabase project REST endpoint。 |
+| `SUPABASE_SECRET_KEY` | Secret | server-only Supabase key。browser code に公開しません。 |
+| `VNTEZ_IAM_ISSUER` | Text | 期待する JWT issuer。 |
+| `VNTEZ_IAM_JWKS_URL` | Text | 任意の public JWKS URL。既定は `<issuer>/.well-known/jwks.json`。 |
+| `VNTEZ_IAM_JWKS` | Text | 任意の public JWKS JSON snapshot。署名 secret は含みません。 |
+| `MAX_BATCH_EVENTS` | Text | 任意の上限1〜100。既定50。 |
+| `MAX_BATCH_BYTES` | Text | 任意の上限1,024〜96,000 bytes。既定48,000。 |
+
+production DB には additive migration `supabase/migrations/20261217000100_ingest_event_batch.sql` が適用済みです。`/ready` は DB table への接続を確認しますが、RPC 自体は実行しません。
+
+## 現在の production 確認
+
+Worker は `https://analytics.hnamhocit.workers.dev` に deploy 済みです。現在の response：
+
+```json
+GET /health
+{"status":"ok","service":"analytics"}
+```
+
+```json
+GET /ready
+{"status":"ready","database":"connected"}
+```
+
+不正 event batch は書き込み前に拒否され、無効な management token は IAM に拒否されます。有効な public key での収集成功と、権限を持つ IAM user による project/key 管理成功はまだ end-to-end で確認されていません。

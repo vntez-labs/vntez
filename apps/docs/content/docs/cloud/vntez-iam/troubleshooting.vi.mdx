@@ -1,0 +1,41 @@
+---
+title: Xử lý sự cố
+description: Tìm nguyên nhân các lỗi client, callback, token và dịch vụ upstream thường gặp ở VNTEZ IAM.
+---
+
+## Lỗi trả về từ IAM
+
+| Lỗi | HTTP | Ý nghĩa | Cần kiểm tra |
+|---|---:|---|---|
+| `invalid_client` | `401` | IAM không xác thực được ứng dụng đã đăng ký. | Sao chép đúng Application ID từ Console. Với client confidential, kiểm tra server có client secret hiện tại. Client public không được gửi secret. |
+| `invalid_grant` | `400` | Mã ủy quyền hoặc refresh token không thể dùng. | Mã ủy quyền chỉ dùng một lần và có thời hạn; kiểm tra `code_verifier` thuộc lần đăng nhập đó và `redirect_uri` trùng URL đã đăng ký. Dùng lại refresh token cũ cũng gây lỗi này. |
+| `invalid_token` | `401` | Bearer token không được chấp nhận cho yêu cầu. | Đăng nhập hoặc refresh lại; nếu gửi cả `X-App-Id` và `?app_id=`, hai giá trị phải trùng. Bearer phải là access token, không phải refresh token. |
+| `temporarily_unavailable` | `503` | IAM không kết nối được dịch vụ định danh upstream. | Thử lại yêu cầu không làm thay đổi dữ liệu với thời gian chờ tăng dần. Không gửi lại mù quáng mã ủy quyền dùng một lần; nếu IAM không xác nhận được lần đổi mã, hãy bắt đầu đăng nhập mới. |
+
+## Callback báo redirect URI không hợp lệ
+
+URL callback trong mã phải trùng một redirect URI lưu trong Console. So sánh toàn bộ chuỗi: `http` hay `https`, hostname, port, đường dẫn và dấu `/` cuối. Ví dụ, ba URL sau khác nhau:
+
+```text
+http://localhost:3000/api/auth/callback
+https://localhost:3000/api/auth/callback
+http://localhost:3000/api/auth/callback/
+```
+
+Đăng ký URL localhost để phát triển và URL HTTPS đã deploy để chạy thật. Không dùng wildcard để gộp cả hai.
+
+## Callback báo state không hợp lệ hoặc không hoàn tất đăng nhập
+
+`state` là giá trị ngẫu nhiên được lưu trước khi trình duyệt rời ứng dụng. Callback phải nhận lại đúng giá trị đó. Nếu khác, hãy bắt đầu lại đăng nhập thay vì nhận mã. Với Next.js, mount handler SDK tại route tạo ra callback URL đã đăng ký và để handler tự quản lý cookie state cùng PKCE.
+
+Kiểm tra trình duyệt có gửi được cookie callback không, mọi server instance có cùng `VNTEZ_SESSION_SECRET` không, và callback có đúng URL đã đăng ký không. `VNTEZ_SESSION_SECRET` bảo vệ cookie đăng nhập tạm thời và cookie phiên của app; nó tách biệt với client secret của IAM.
+
+## Refresh token đột nhiên không dùng được
+
+IAM thay refresh token sau mỗi lần refresh thành công. Lưu token mới và bỏ token cũ trong cùng một lần cập nhật. Nếu hai request cùng refresh một token, một request có thể dùng lại giá trị cũ và kích hoạt phát hiện reuse. Hãy điều phối để mỗi phiên chỉ có một request refresh tại một thời điểm. Nếu reuse làm phát sinh `invalid_grant`, người dùng cần đăng nhập lại.
+
+## Kiểm tra quyền trả về `403`
+
+`403` nghĩa là người dùng đã xác thực nhưng thiếu quyền trong ứng dụng này. Kiểm tra vai trò hoặc quyền được gán cho đúng app ID dùng trong token request. Quyền của app khác không được chuyển sang. Ẩn nút ở giao diện không cấp quyền cho server.
+
+Dùng [IAM API Reference](/vi/api-reference/vntez-iam) để xem tham số và schema response. Làm theo [Quickstart](/vi/docs/cloud/vntez-iam/quickstart) để cấu hình phiên cục bộ.

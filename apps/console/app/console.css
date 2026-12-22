@@ -6,36 +6,39 @@
   --font-display: var(--font-manrope), var(--font-inter), sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --console-canvas: var(--vntez-palette-white);
-  --console-content: var(--vntez-palette-white);
-  --console-sidebar-surface: var(--vntez-palette-neutral-50);
-  --console-navbar-surface: var(--vntez-palette-neutral-100);
-  --console-elevated-surface: var(--vntez-palette-white);
-  --console-table-header: var(--vntez-palette-neutral-100);
-  --console-hover-surface: var(--vntez-palette-neutral-100);
-  --console-active-navigation: #e8f3fc;
-  --console-active-navigation-foreground: #005a9e;
-  --console-functional-border: var(--vntez-palette-neutral-300);
-  --console-subtle-separator: var(--vntez-palette-neutral-200);
+  --console-canvas: #ffffff;
+  --console-content: #ffffff;
+  --console-sidebar-surface: #f8fafc;
+  --console-navbar-surface: #ffffff;
+  --console-elevated-surface: #ffffff;
+  --console-table-header: #f8fafc;
+  --console-hover-surface: #f1f5f9;
+  --console-active-navigation: #e8f0fe;
+  --console-active-navigation-foreground: #1d4ed8;
+  --console-functional-border: #cbd5e1;
+  --console-subtle-separator: #e2e8f0;
+  --console-input-surface: #ffffff;
+  --console-input-edge: rgba(15, 23, 42, 0.18);
+  --console-input-hover: rgba(15, 23, 42, 0.34);
 
   --background: var(--console-canvas);
-  --foreground: var(--vntez-palette-neutral-900);
+  --foreground: #0f172a;
   --card: var(--console-content);
   --card-foreground: var(--vntez-palette-neutral-900);
   --popover: var(--console-elevated-surface);
   --popover-foreground: var(--vntez-palette-neutral-900);
 
-  --primary: #0067b8;
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
-  --primary-hover: #005a9e;
-  --console-brand-solid: var(--vntez-palette-blue-600);
+  --primary-hover: #1d4ed8;
+  --console-brand-solid: #2563eb;
 
-  --secondary: var(--vntez-palette-neutral-100);
-  --secondary-foreground: var(--vntez-palette-neutral-600);
-  --muted: var(--vntez-palette-neutral-100);
-  --muted-foreground: #62626b;
-  --accent: var(--vntez-palette-neutral-200);
-  --accent-foreground: var(--vntez-palette-neutral-900);
+  --secondary: #f1f5f9;
+  --secondary-foreground: #334155;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --accent: #e2e8f0;
+  --accent-foreground: #0f172a;
 
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
@@ -47,7 +50,7 @@
   --border: var(--console-subtle-separator);
   --input: var(--console-functional-border);
   --console-border-strong: var(--console-functional-border);
-  --ring: var(--vntez-palette-blue-600);
+  --ring: #3b82f6;
 
   --chart-1: #0078d4;
   --chart-2: #047857;
@@ -75,8 +78,8 @@
   --console-success-bg: #ecfdf5;
   --console-warning: #b45309;
   --console-warning-bg: #fffbeb;
-  --console-info: #005a9e;
-  --console-info-bg: #eaf4fc;
+  --console-info: #1d4ed8;
+  --console-info-bg: #edf4ff;
   --console-danger: #b91c1c;
   --console-danger-bg: #fef2f2;
   --console-duration: var(--vntez-duration-fast);
@@ -84,36 +87,39 @@
 }
 
 .dark {
-  --console-canvas: var(--vntez-palette-neutral-950);
-  --console-content: #101012;
-  --console-sidebar-surface: #111113;
-  --console-navbar-surface: var(--vntez-palette-neutral-900);
-  --console-elevated-surface: #18181b;
-  --console-table-header: var(--vntez-palette-neutral-900);
-  --console-hover-surface: var(--vntez-palette-neutral-800);
-  --console-active-navigation: rgba(56, 155, 255, 0.2);
-  --console-active-navigation-foreground: #b8ddff;
-  --console-functional-border: var(--vntez-palette-neutral-700);
-  --console-subtle-separator: var(--vntez-palette-neutral-800);
+  --console-canvas: #0b1220;
+  --console-content: #101827;
+  --console-sidebar-surface: #0f172a;
+  --console-navbar-surface: #0f172a;
+  --console-elevated-surface: #172235;
+  --console-table-header: #141f32;
+  --console-hover-surface: #1b2940;
+  --console-active-navigation: rgba(59, 130, 246, 0.16);
+  --console-active-navigation-foreground: #bfdbfe;
+  --console-functional-border: #27364c;
+  --console-subtle-separator: #1e2b40;
+  --console-input-surface: #111c2e;
+  --console-input-edge: rgba(186, 205, 230, 0.12);
+  --console-input-hover: rgba(186, 205, 230, 0.24);
 
   --background: var(--console-canvas);
-  --foreground: #fafafa;
+  --foreground: #edf3fc;
   --card: var(--console-content);
-  --card-foreground: #fafafa;
+  --card-foreground: #edf3fc;
   --popover: var(--console-elevated-surface);
-  --popover-foreground: #fafafa;
+  --popover-foreground: #edf3fc;
 
-  --primary: #389bff;
-  --primary-foreground: #09090b;
-  --primary-hover: #60aeff;
-  --console-brand-solid: #389bff;
+  --primary: #60a5fa;
+  --primary-foreground: #0b1220;
+  --primary-hover: #93c5fd;
+  --console-brand-solid: #3b82f6;
 
   --secondary: var(--vntez-palette-neutral-900);
-  --secondary-foreground: #d4d4d8;
+  --secondary-foreground: #c2ccdc;
   --muted: var(--vntez-palette-neutral-900);
-  --muted-foreground: #a1a1aa;
+  --muted-foreground: #94a3b8;
   --accent: var(--vntez-palette-neutral-800);
-  --accent-foreground: #fafafa;
+  --accent-foreground: #edf3fc;
 
   --destructive: #f87171;
   --destructive-foreground: #09090b;
@@ -125,7 +131,7 @@
   --border: var(--console-subtle-separator);
   --input: var(--console-functional-border);
   --console-border-strong: var(--console-functional-border);
-  --ring: #60a5fa;
+  --ring: #7db4ff;
 
   --sidebar: var(--console-sidebar-surface);
   --sidebar-foreground: #fafafa;
@@ -349,7 +355,7 @@
 }
 
 .console-ui :is(button, a, input, select, textarea, [role="tab"], tbody tr) {
-  transition-property: background-color, border-color, color, opacity, transform;
+  transition-property: background-color, border-color, box-shadow, color, opacity, transform;
   transition-duration: var(--console-duration);
   transition-timing-function: var(--console-ease);
 }
@@ -372,15 +378,14 @@
 }
 
 .console-ui :is(button, [data-slot="button"])[class~="border-border"] {
-  border-color: var(--console-functional-border);
+  border-color: transparent;
 }
 
 .console-ui :is(input, select, textarea, button, [role="combobox"], [role="tab"])[class*="border"] {
   border-color: var(--console-functional-border);
 }
 
-.console-ui button[aria-pressed="true"],
-.console-ui [role="tab"][aria-selected="true"] {
+.console-ui button[aria-pressed="true"] {
   background-color: var(--console-nav-active-bg);
   color: var(--console-nav-active-fg);
 }
@@ -398,6 +403,25 @@
 
 .console-ui :is(input, select, textarea):not(:disabled):hover {
   border-color: var(--muted-foreground);
+}
+
+.console-ui :is(input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([data-borderless-input]), textarea:not([data-borderless-input]), select:not([data-borderless-input])) {
+  border-color: transparent;
+  background-color: var(--console-input-surface);
+  box-shadow: 0 0 0 1px var(--console-input-edge);
+}
+
+.console-ui :is(input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([data-borderless-input]), textarea:not([data-borderless-input]), select:not([data-borderless-input])):not(:disabled):hover {
+  border-color: transparent;
+  box-shadow: 0 0 0 1px var(--console-input-hover);
+}
+
+.console-ui :is(input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([data-borderless-input]), textarea:not([data-borderless-input]), select:not([data-borderless-input])):focus-visible {
+  border-color: transparent;
+  outline: none;
+  box-shadow:
+    0 0 0 1px var(--primary),
+    0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent);
 }
 
 .console-ui table {
@@ -560,15 +584,7 @@
 }
 
 .console-nav-link[aria-current="page"]::before {
-  position: absolute;
-  top: 50%;
-  left: 2px;
-  width: 2px;
-  height: 16px;
-  border-radius: 999px;
-  background: var(--primary);
-  content: "";
-  transform: translateY(-50%);
+  display: none;
 }
 
 .console-content {

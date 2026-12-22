@@ -25,10 +25,10 @@ export const STANDARD_APP_ACTIONS = [
 ];
 
 export const DEFAULT_APP_ROLES: AppRole[] = [
-  { id: "admin", name: "Quản trị viên (Admin)", description: "Toàn quyền quản trị tài nguyên app", isSystem: true },
-  { id: "developer", name: "Lập trình viên (Developer)", description: "Truy cập API, database và cấu hình", isSystem: true },
-  { id: "member", name: "Thành viên (Member)", description: "Thao tác trên dữ liệu được phân công", isSystem: true },
-  { id: "viewer", name: "Người xem (Viewer)", description: "Chỉ đọc dữ liệu cá nhân", isSystem: true },
+  { id: "admin", name: "Admin", description: "Full access to all application resources", isSystem: true },
+  { id: "developer", name: "Developer", description: "Access to API, database, and configuration", isSystem: true },
+  { id: "member", name: "Member", description: "Work with assigned application data", isSystem: true },
+  { id: "viewer", name: "Viewer", description: "Read-only access to personal data", isSystem: true },
 ];
 
 export interface AppMetadata {

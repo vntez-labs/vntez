@@ -1,0 +1,14 @@
+---
+title: Bắt đầu xây dựng với VNTEZ
+description: Hướng dẫn theo từng công việc để kết nối ứng dụng với hạ tầng VNTEZ Cloud.
+---
+
+Các hướng dẫn này giải thích cách ứng dụng gọi dịch vụ VNTEZ Cloud qua các API HTTP đã công bố.
+
+## Lộ trình gợi ý
+
+1. **[Kiến trúc hệ sinh thái](/vi/docs/guides/architecture)** — hiểu ranh giới giữa ứng dụng, VNTEZ IAM, Edge Storage và các Worker.
+2. **[Xác thực ứng dụng web](/vi/docs/guides/web-authentication)** — tìm hiểu luồng OAuth 2.0 PKCE (`S256`) và callback.
+3. **[Tải file lên Edge Storage](/vi/docs/cloud/edge-storage/single-upload)** — gửi file bằng IAM Bearer token.
+
+Nếu mới tích hợp IAM, hãy bắt đầu từ [Quickstart](/vi/docs/cloud/vntez-iam/quickstart) để tạo ứng dụng trong Console và copy mã SDK đang phát hành.

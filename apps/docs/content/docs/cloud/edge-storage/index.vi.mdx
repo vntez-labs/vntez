@@ -1,0 +1,22 @@
+---
+title: Tổng quan Edge Storage
+description: Dịch vụ tải file tương thích S3 trên Cloudflare R2, xác thực bằng access token VNTEZ IAM.
+---
+
+VNTEZ Edge Storage cung cấp API HTTP để lưu file trên Cloudflare R2. Mỗi yêu cầu tải file cần access token IAM trong header `Authorization: Bearer ...`. Token này chứng minh ứng dụng đã xác thực; nó không phải project key Analytics.
+
+## Vòng đời tải file
+
+<Mermaid
+  caption="Các bước tải multipart lên Edge Storage"
+  chart={`flowchart LR
+  A[1. POST /upload/multipart/create] --> B[2. PUT /upload/multipart/upload-part]
+  B --> C{Đã tải đủ các phần?}
+  C -->|Có| D[3. POST /upload/multipart/complete]
+  C -->|Hủy| E[POST /upload/multipart/abort]
+`}
+/>
+
+- Dùng [Single Upload](/vi/docs/cloud/edge-storage/single-upload) cho một file nhỏ gửi trực tiếp dưới dạng binary hoặc `multipart/form-data`.
+- Dùng [Multipart Upload](/vi/docs/cloud/edge-storage/multipart-upload) cho file lớn cần chia thành nhiều phần.
+- Xem schema và thử request trong [Edge Storage API Reference](/vi/api-reference/edge-storage).

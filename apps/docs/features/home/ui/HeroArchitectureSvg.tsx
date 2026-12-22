@@ -2,10 +2,10 @@ export function HeroArchitectureSvg() {
   return (
     <div className="w-full rounded-2xl bg-[var(--vntez-surface)] p-5 sm:p-6">
       <svg
-        viewBox="0 0 540 340"
+        viewBox="0 0 540 240"
         className="w-full h-auto"
         role="img"
-        aria-label="VNTEZ ecosystem architecture connecting client applications to VNTEZ IAM, Edge Storage, and Workers Hub"
+        aria-label="VNTEZ ecosystem architecture connecting client applications to VNTEZ IAM and Edge Storage"
       >
         <defs>
           <marker
@@ -25,7 +25,7 @@ export function HeroArchitectureSvg() {
         <pattern id="vntez-dots" width="20" height="20" patternUnits="userSpaceOnUse">
           <circle cx="2" cy="2" r="1" fill="var(--vntez-muted-foreground)" fillOpacity="0.22" />
         </pattern>
-        <rect x="0" y="0" width="540" height="340" rx="12" fill="url(#vntez-dots)" />
+        <rect x="0" y="0" width="540" height="240" rx="12" fill="url(#vntez-dots)" />
 
         {/* Connection paths */}
         <path
@@ -41,14 +41,6 @@ export function HeroArchitectureSvg() {
           stroke="var(--vntez-primary)"
           strokeWidth="2"
           markerEnd="url(#vntez-arrow)"
-        />
-        <path
-          d="M 195 170 C 235 170, 245 268, 295 268"
-          fill="none"
-          stroke="var(--vntez-muted-foreground)"
-          strokeOpacity="0.45"
-          strokeWidth="1.75"
-          strokeDasharray="4 4"
         />
 
         {/* Client Application Node */}
@@ -158,38 +150,6 @@ export function HeroArchitectureSvg() {
           </text>
         </g>
 
-        {/* Workers Hub Node */}
-        <g>
-          <rect
-            x="300"
-            y="226"
-            width="216"
-            height="84"
-            rx="12"
-            fill="var(--vntez-background)"
-            stroke="var(--vntez-border)"
-            strokeWidth="1.25"
-          />
-          <text
-            x="320"
-            y="256"
-            fontFamily="var(--font-sans)"
-            fontSize="13.5"
-            fontWeight="600"
-            fill="var(--vntez-foreground)"
-          >
-            Workers Hub
-          </text>
-          <text
-            x="320"
-            y="278"
-            fontFamily="var(--font-mono)"
-            fontSize="10.5"
-            fill="var(--vntez-muted-foreground)"
-          >
-            Dispatch · Cache · Telemetry
-          </text>
-        </g>
       </svg>
     </div>
   );

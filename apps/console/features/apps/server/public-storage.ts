@@ -41,9 +41,8 @@ export async function saveAppsDatabase(apps: AppItem[]): Promise<void> {
       app,
       metadata: {
         id: app.id, name: app.name, description: app.description, homepage_url: app.url,
-        app_type: app.category || null,
         release_date: app.releaseDate, avatar_url: app.avatarUrl,
-        illustration_key: app.illustrationKey, status: app.status,
+        status: app.status,
         updated_at: new Date().toISOString(),
       },
     }));

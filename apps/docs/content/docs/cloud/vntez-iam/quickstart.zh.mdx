@@ -1,0 +1,120 @@
+---
+title: Quickstart
+description: 在 VNTEZ Console 创建应用，复制 SDK 代码，并接入 VNTEZ IAM 登录。
+---
+
+<Steps>
+
+<Step>
+### 在 VNTEZ Console 注册应用
+
+打开 [VNTEZ Console](https://vntez-console.vercel.app)，登录后进入 **Applications**，选择 **New application**。创建过程分为 **App details**、**Authentication** 和 **Add SDK** 三步。
+
+在 **App details** 中填写应用名称和 Application ID。ID 是应用的 OAuth `client_id`，不是密码。上传应用图标（注册所需），简短描述可选。输入 ID 后等待 **This ID is available** 再继续；如果提示已存在，需要改用其他 ID。
+
+在 **Authentication** 中选择客户端类型：
+
+| 类型 | 适用情况 | Secret |
+|---|---|---|
+| **Public (PKCE)** | 登录代码运行在浏览器、手机或桌面客户端，用户可以检查应用代码。 | 没有 client secret。PKCE 用每次登录生成的临时值证明回调属于原始请求。 |
+| **Confidential** | 登录由你控制的服务器处理，例如 Next.js route handler。 | Console 会生成 client secret。只存放在服务器环境变量，不要放进浏览器或移动客户端。 |
+
+网站 SPA（单页应用）和原生移动应用选择 **Public (PKCE)**。只有当回调代码运行在可信服务器且密钥不会发给浏览器时，才选择 **Confidential**。
+
+在 **Redirect URIs** 中按行填写 IAM 登录后返回的完整 URL。它也叫 callback URL，代码中的值必须和 Console 中注册的值完全一致：
+
+| 用途 | 示例 |
+|---|---|
+| Next.js 本地开发 | `http://localhost:3000/api/auth/callback` |
+| Next.js 线上环境 | `https://yourapp.example/api/auth/callback` |
+| 浏览器应用 | `https://yourapp.example/callback` |
+| 公共移动应用 | `vntez-myapp://auth/callback` |
+
+线上网站使用 HTTPS。选择 **Register app & continue** 后，Console 注册应用并打开 **Add SDK**。
+</Step>
+
+<Step>
+### 在 Add SDK 复制代码
+
+选择你要实现的集成标签页，然后点击 **Copy code**：
+
+| 标签页 | 用途 |
+|---|---|
+| **Auth SDK** | 浏览器或移动端的 PKCE 登录。 |
+| **Next.js** | `app/api/auth/[...vntez]/route.ts` 服务器路由。 |
+| **JWT Verify** | 可选：在服务器验证 VNTEZ access token。JWT 是由签名保护的 JSON token。 |
+| **.env.local** | Next.js 服务器路由需要的环境变量；服务器密钥不能放到浏览器代码。 |
+
+先选择 bun、npm 或 pnpm，再点击 **Copy** 复制安装命令。Confidential 应用需在离开此页前复制 **One-time client secret**；Console 之后不会再次显示同一个值。离开后可在 **Applications → 你的应用 → OAuth & Credentials** 找回集成代码和环境变量。遗失密钥时使用 **Rotate Secret**，并把新值更新到服务器环境。
+</Step>
+
+<Step>
+### 安装当前已发布的 SDK
+
+```bash
+bun add @vntez/sdk@0.3.1
+# 或
+npm install @vntez/sdk@0.3.1
+```
+
+这是 npm 上已发布的 `v0.3.1`。Console 的 **Auth SDK** 标签使用该版本的根导入；**Next.js** 和 **JWT Verify** 使用该版本已有的 `/next`、`/verify` 子路径。SDK Reference 里的 `@vntez/sdk/app`、`/auth`、`/analytics` 模块导入属于尚未发布的本地 `v0.4.0`，不能和上面的安装命令混用。
+</Step>
+
+<Step>
+### 添加 Next.js 登录路由
+
+创建唯一的 catch-all 文件 `app/api/auth/[...vntez]/route.ts`。Catch-all 表示同一文件处理登录、回调和退出等多个路径。
+
+```ts
+import { createVntezAuthHandler } from '@vntez/sdk/next';
+
+export const auth = createVntezAuthHandler({
+  clientId: process.env.VNTEZ_CLIENT_ID!,
+  clientSecret: process.env.VNTEZ_CLIENT_SECRET, // Public client 不填写
+  iamUrl: process.env.VNTEZ_IAM_URL || 'https://vntez-iam.vercel.app',
+  sessionSecret: process.env.VNTEZ_SESSION_SECRET!, // 至少 16 个字符
+  basePath: '/api/auth',
+  defaultRedirect: '/',
+  postLogoutPath: '/login',
+});
+
+export const { GET, POST } = auth;
+```
+
+| 配置 | 必填 | 含义 |
+|---|---:|---|
+| `clientId` | 是 | Console 中的 Application ID，也就是 OAuth `client_id`。它不是密钥。 |
+| `clientSecret` | 否 | 仅 Confidential 服务器客户端使用；Public client 省略。 |
+| `iamUrl` | 否 | IAM issuer 地址，默认 `https://vntez-iam.vercel.app`。 |
+| `sessionSecret` | 是 | 应用自己的随机密钥，用于加密本地 session 与登录临时 cookie，至少 16 个字符，只能留在服务器。IAM 不会收到它。 |
+| `basePath` | 否 | 路由前缀，默认 `/api/auth`。Callback URL 为 `<网站地址><basePath>/callback`，必须在 Console 注册。 |
+| `defaultRedirect` | 否 | 登录后使用的同站点默认路径，默认 `/`。 |
+| `postLogoutPath` | 否 | SSO 退出后打开的同站点路径，默认 `/login`，且需加入 IAM 允许的退出返回地址。 |
+| `cookiePrefix` | 否 | 本地 session 和登录 cookie 名称前缀，默认 `vntez`。 |
+
+只有 `clientId` 和 `sessionSecret` 总是必填。`clientSecret` 取决于客户端类型，其余选项都有默认值。`clientSecret` 用于向 IAM 证明 Confidential OAuth 客户端；`sessionSecret` 只加密本应用的 cookie，两者用途不同。
+
+Next.js 路由提供 `GET /api/auth/login`、`GET /api/auth/callback`、`GET /api/auth/me`、`POST /api/auth/refresh` 和 `POST /api/auth/logout`。退出时 SDK 总会清除本地 HttpOnly cookie；若 IAM 没有确认撤销 refresh token，response 中 `revoked` 为 `false`。
+</Step>
+
+<Step>
+### 在服务器检查权限
+
+RBAC（基于角色的访问控制）表示服务器检查登录用户是否拥有某项权限。此处 `apps:write` 表示允许写入应用数据。
+
+```ts
+import { auth } from '@/app/api/auth/[...vntez]/route';
+
+export async function POST(request: Request) {
+  const result = await auth.requirePermission(request, 'apps:write');
+  if (!result.authorized) {
+    return Response.json({ error: result.error }, { status: result.status });
+  }
+  return Response.json({ userId: result.user.id });
+}
+```
+</Step>
+
+</Steps>
+
+更多配置见 [SDK Reference](/zh/docs/cloud/vntez-iam/sdk)，原始 OAuth 请求见[会话与 Token](/zh/docs/cloud/vntez-iam/sessions-tokens)。

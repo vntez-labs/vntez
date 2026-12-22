@@ -75,7 +75,6 @@ export function AnalyticsSetup() {
 
       {project && (
         <AnalyticsSnippet
-          clientId={data.applicationId || project.app_id}
           projectKey={currentKey}
           onGenerateKey={() => createKey.mutate()}
           generating={createKey.isPending}

@@ -1,13 +1,13 @@
 "use client"
 
-import React, { useState, useEffect } from "react"
+import React, { useEffect, useState } from "react"
 import { Input } from "@workspace/ui/components/input"
 import { useAuthStore } from "@workspace/auth/store"
 import { fixVietnameseEncoding } from "@workspace/auth/encoding"
 import { Button } from "@workspace/ui/components/button"
 import { api } from "@workspace/ui/lib/api-client"
 import { toast } from "@workspace/ui/components/toaster"
-import { IconCheck as Check, IconLoader2 as Loader2, IconCamera as Camera } from "@workspace/ui/icons"
+import { IconCamera as Camera, IconCheck as Check, IconLoader2 as Loader2 } from "@workspace/ui/icons"
 
 export function ProfileEditCard() {
   const { user, setUser } = useAuthStore()
@@ -82,17 +82,12 @@ export function ProfileEditCard() {
   }
 
   return (
-    <section className="grid grid-cols-1 gap-6 py-6 lg:grid-cols-12">
-      <div className="lg:col-span-4">
-        <h2 className="text-sm font-semibold text-foreground">
-          Administrator Profile
-        </h2>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Display name, avatar, and contact details synced with VNTEZ IAM.
-        </p>
+    <section className="grid grid-cols-1 gap-6 rounded-xl bg-[#f1f5f9] p-5 sm:p-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10 dark:bg-white/[0.04]">
+      <div>
+        <h2 className="text-sm font-semibold text-foreground">Profile</h2>
       </div>
 
-      <form onSubmit={handleSave} className="space-y-4 lg:col-span-8">
+      <form onSubmit={handleSave} className="space-y-4">
         <div className="flex items-center gap-4">
           <div className="relative shrink-0">
             {avatar ? (
@@ -103,12 +98,12 @@ export function ProfileEditCard() {
                 className="size-14 rounded-xl object-cover"
               />
             ) : (
-              <div className="flex size-14 items-center justify-center rounded-xl bg-secondary font-mono text-base font-bold text-primary">
+              <div className="flex size-14 items-center justify-center rounded-xl bg-background font-mono text-base font-bold text-primary">
                 {name ? name.slice(0, 2).toUpperCase() : "AD"}
               </div>
             )}
 
-            <label className="absolute -right-1.5 -bottom-1.5 cursor-pointer rounded-full bg-primary p-1.5 text-primary-foreground hover:opacity-90">
+            <label className="absolute -right-1.5 -bottom-1.5 cursor-pointer rounded-full bg-primary p-1.5 text-primary-foreground shadow-sm hover:opacity-90">
               <Camera className="size-3" />
               <input
                 type="file"
@@ -122,7 +117,7 @@ export function ProfileEditCard() {
 
           <div className="min-w-0 flex-1 space-y-1">
             <label className="block text-xs font-medium text-foreground">
-              {isUploading ? "Uploading to R2..." : "Avatar URL"}
+              {isUploading ? "Uploading…" : "Avatar URL"}
             </label>
             <Input
               type="text"
@@ -137,7 +132,7 @@ export function ProfileEditCard() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-foreground">
-              Display Name *
+              Display name <span className="text-destructive">*</span>
             </label>
             <Input
               type="text"
@@ -151,7 +146,7 @@ export function ProfileEditCard() {
 
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-foreground">
-              Phone Number
+              Phone number
             </label>
             <Input
               type="tel"
@@ -166,17 +161,17 @@ export function ProfileEditCard() {
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label className="block text-xs font-medium text-foreground">
-              Identity Email
+              Email
             </label>
             <span className="font-mono text-[11px] text-muted-foreground">
-              VNTEZ IAM SSO
+              VNTEZ IAM
             </span>
           </div>
           <Input
             type="email"
             disabled
-            value={user?.email || "admin@vntez.com"}
-            className="h-9 cursor-not-allowed bg-secondary font-mono text-xs text-muted-foreground"
+            value={user?.email || "—"}
+            className="h-9 cursor-not-allowed bg-background/60 font-mono text-xs text-muted-foreground"
           />
         </div>
 
@@ -185,17 +180,17 @@ export function ProfileEditCard() {
             type="submit"
             size="sm"
             disabled={isSaving || isUploading}
-            className="h-8 cursor-pointer gap-1.5 px-4 text-xs"
+            className="h-8.5 cursor-pointer gap-1.5 !border-0 px-4 text-xs font-semibold"
           >
             {isSaving ? (
               <>
                 <Loader2 className="size-3.5 animate-spin" />
-                <span>Saving...</span>
+                Saving…
               </>
             ) : (
               <>
                 <Check className="size-3.5" />
-                <span>Save Profile</span>
+                Save profile
               </>
             )}
           </Button>

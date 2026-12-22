@@ -14,13 +14,12 @@
   },
   "nav": {
     "cloud": "Cloud",
-    "products": "Sản phẩm",
     "guides": "Hướng dẫn",
     "api": "Tài liệu API"
   },
   "metadata": {
     "title": "Tài liệu VNTEZ",
-    "description": "Tài liệu tích hợp, API và SDK cho hạ tầng Cloud và sản phẩm số VNTEZ.",
+    "description": "Hướng dẫn tích hợp, API và SDK cho các dịch vụ VNTEZ Cloud.",
     "previewLabel": "TÀI LIỆU NHÀ PHÁT TRIỂN",
     "previewFooter": "API · HƯỚNG DẪN · SDK"
   },
@@ -41,9 +40,6 @@
     "cloudDescription": "Các dịch vụ lõi kèm tài liệu tích hợp và đặc tả OpenAPI tải về trực tiếp.",
     "cloudOverview": "Tổng quan Cloud →",
     "readGuides": "Tài liệu →",
-    "productsHeading": "Tài liệu Sản phẩm",
-    "productsDescription": "Hướng dẫn sử dụng và quy trình làm việc cho từng ứng dụng độc lập.",
-    "allProducts": "Tất cả sản phẩm →",
     "tasks": [
       {
         "title": "Xác thực người dùng",
@@ -64,16 +60,12 @@
       {
         "title": "Khám phá API & Playground",
         "description": "Duyệt đặc tả OpenAPI 3.1/3.0, schema và thử gửi yêu cầu trực tiếp."
-      },
-      {
-        "title": "Giám sát vận hành Workers",
-        "description": "Kiến trúc điều phối yêu cầu biên, xóa cache và telemetry."
       }
     ],
     "cloudPage": {
       "eyebrow": "VNTEZ Cloud",
       "title": "Tài liệu Hạ tầng Cloud",
-      "description": "Định danh tập trung, lưu trữ đối tượng S3/R2 và vận hành biên cho ứng dụng của bạn.",
+      "description": "Xác thực tập trung, lưu trữ object tương thích S3 và API thu thập event.",
       "open": "Mở tài liệu"
     },
     "guidesPage": {
@@ -99,22 +91,6 @@
         }
       ]
     },
-    "productsPage": {
-      "eyebrow": "Sản phẩm",
-      "title": "Tài liệu sản phẩm VNTEZ",
-      "description": "Hướng dẫn sử dụng, quy trình làm việc và thiết lập cho các ứng dụng VNTEZ.",
-      "open": "Xem tài liệu"
-    },
-    "productDescriptions": {
-      "vntez-iam": "Xác thực OAuth 2.0 PKCE (S256), khám phá OpenID Connect, đăng xuất tập trung và phân quyền RBAC theo ứng dụng.",
-      "edge-storage": "Dịch vụ lưu trữ chuẩn S3 trên Cloudflare R2 hỗ trợ tải tệp đơn, multipart/form-data và tải lên phân mảnh 4 bước.",
-      "vntez-analytics": "Thu thập event do ứng dụng chủ động chọn, quản lý project/key và API ingest.",
-      "workers-hub": "Tài liệu vận hành dispatcher biên, quy trình xóa cache và kiến trúc telemetry cho Cloudflare Workers.",
-      "bman-pos": "Hệ thống bán lẻ offline-first, duy trì thanh toán khi mất mạng và vận hành cửa hàng.",
-      "solotype": "Hướng dẫn luyện gõ phím, chế độ lập trình và đồng bộ hồ sơ người dùng qua VNTEZ IAM.",
-      "bonsai-reader": "Định dạng sách số hỗ trợ, tùy chỉnh kiểu chữ và không gian đọc tập trung.",
-      "gitvn": "Quy trình bảng Kanban, tài liệu Wiki kỹ thuật và cộng tác nhóm."
-    },
     "footer": {
       "apiTitle": "API & Đặc tả",
       "interactiveApi": "Tài liệu API tương tác",
@@ -127,9 +103,12 @@
     "fallback": "Bản dịch tiếng Việt cho trang này chưa có sẵn. Đang hiển thị bản gốc tiếng Anh.",
     "statusLabels": {
       "available": "Khả dụng",
-      "beta": "Beta",
-      "in_development": "Đang phát triển",
-      "planned": "Theo kế hoạch"
+      "beta": "Beta"
+    },
+    "serviceDescriptions": {
+      "vntez-iam": "Xác thực OAuth 2.0 PKCE (S256), khám phá OpenID Connect, đăng xuất tập trung và phân quyền RBAC theo ứng dụng.",
+      "edge-storage": "Dịch vụ lưu trữ chuẩn S3 trên Cloudflare R2 hỗ trợ tải tệp đơn, multipart/form-data và tải lên phân mảnh 4 bước.",
+      "vntez-analytics": "Thu thập event do ứng dụng chủ động chọn, quản lý project/key và API ingest."
     }
   },
   "apiPage": {

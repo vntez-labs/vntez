@@ -1,0 +1,53 @@
+---
+title: Worker 配置与 IAM 行为
+description: Cloudflare bindings、按应用授权、token 验证边界和当前生产检查。
+---
+
+## 项目权限
+
+项目管理路由需要 `Authorization: Bearer <VNTEZ access token>` 和当前应用范围内的权限：
+
+| Permission | 路由用途 |
+|---|---|
+| `analytics:read` | 读取当前应用项目与公开 key 元数据。 |
+| `analytics:write` | 创建/更新项目、停用收集、创建 key 或撤销 key。 |
+
+Worker 根据已验证 token 的 `app_id` 限定项目查询；请求 body 不能指定另一个租户。每个 IAM 应用只允许一个 project。数据库只保存 public key 的 SHA-256 摘要和短前缀；完整 key 仅在创建时返回。
+
+## 对 IAM 的依赖
+
+- 事件收集使用有效且未停用的 public project key，不调用 IAM。
+- 当前生产 IAM issuer 发布空 JWKS 并签发 HS256 token。Analytics 没有 IAM 签名 secret，因此会调用 IAM 的 `/oauth/userinfo?app_id=...` 来验证管理 token 并获取用户和 app 权限。
+- Worker 在每个 isolate 缓存验证结果最多 60 秒，且不会超过 token 到期时间。缓存未命中时需要 IAM；IAM 不可用时管理请求 fail closed 并返回 `503`，IAM 拒绝的 token 返回 `401`。
+- 若 IAM 发布可用的公开 JWKS，可在本地增加 RS256 验证。首次权限缓存未命中时仍需 userinfo 来获取当前权限。JWKS snapshot 只含公开 key。
+- 登录和 token refresh 始终需要 IAM。签名验证不能签发 token，也不能判断用户当前权限。
+
+## Cloudflare Worker bindings
+
+| Binding | 类型 | 用途 |
+|---|---|---|
+| `SUPABASE_URL` | 文本 | Supabase REST endpoint。 |
+| `SUPABASE_SECRET_KEY` | Secret | 服务器专用 Supabase key，不能暴露给浏览器。 |
+| `VNTEZ_IAM_ISSUER` | 文本 | 预期 JWT issuer。 |
+| `VNTEZ_IAM_JWKS_URL` | 文本 | 可选的公开 JWKS URL；默认 `<issuer>/.well-known/jwks.json`。 |
+| `VNTEZ_IAM_JWKS` | 文本 | 可选的公开 JWKS JSON 快照，不含签名 secret。 |
+| `MAX_BATCH_EVENTS` | 文本 | 可选限制 1–100；默认 50。 |
+| `MAX_BATCH_BYTES` | 文本 | 可选限制 1,024–96,000 bytes；默认 48,000。 |
+
+生产数据库已应用 `supabase/migrations/20261217000100_ingest_event_batch.sql`。`/ready` 检查数据库表连接，不会执行 ingest RPC。
+
+## 当前生产检查
+
+Worker 部署在 `https://analytics.hnamhocit.workers.dev`。当前响应：
+
+```json
+GET /health
+{"status":"ok","service":"analytics"}
+```
+
+```json
+GET /ready
+{"status":"ready","database":"connected"}
+```
+
+无效事件 batch 会在写入前拒绝，错误的管理 token 会被 IAM 拒绝。但尚未端到端验证使用有效 public key 成功收集，也尚未验证授权用户成功执行项目/key 管理。

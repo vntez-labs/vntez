@@ -1,0 +1,30 @@
+---
+title: Tải multipart
+description: Quy trình chia file lớn thành các phần để tải lên Edge Storage.
+---
+
+Với file lớn, gọi các endpoint theo thứ tự trong [Edge Storage API Reference](/vi/api-reference/edge-storage). `uploadId` xác định phiên tải đang mở; `key` là tên object đích.
+
+<Steps>
+
+<Step>
+### Tạo phiên tải
+
+Gọi `POST /upload/multipart/create` với thông tin file. Response cho biết `uploadId` và `key`; lưu cả hai để dùng ở các bước tiếp theo.
+</Step>
+
+<Step>
+### Tải từng phần
+
+Chia file thành các chunk rồi gửi từng chunk bằng `PUT /upload/multipart/upload-part`. Gửi `uploadId`, `key` và số thứ tự phần; lưu `etag` cùng `partNumber` từ mỗi response.
+</Step>
+
+<Step>
+### Hoàn tất hoặc hủy
+
+Khi tải đủ, gọi `POST /upload/multipart/complete` với danh sách phần theo đúng thứ tự, gồm `partNumber` và `etag`. Nếu bỏ dở, gọi `POST /upload/multipart/abort` để giải phóng phiên và dữ liệu tạm chưa hoàn tất.
+</Step>
+
+</Steps>
+
+Gửi IAM access token trong header `Authorization: Bearer ...` cho mỗi endpoint. Không xem `uploadId` hoặc `key` là thông tin xác thực; quyền truy cập đến từ token.

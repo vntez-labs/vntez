@@ -31,8 +31,6 @@ interface AppsEditorFieldsProps {
   isEdit: boolean
   category: string
   setCategory: (val: string) => void
-  color: string
-  setColor: (val: string) => void
   url: string
   setUrl: (val: string) => void
   illustrationKey: AppItem["illustrationKey"]
@@ -49,8 +47,6 @@ export function AppsEditorFields({
   isEdit,
   category,
   setCategory,
-  color,
-  setColor,
   url,
   setUrl,
   illustrationKey,
@@ -129,26 +125,6 @@ export function AppsEditorFields({
         <p className="text-[11px] text-muted-foreground">
           Public is recommended for browser and mobile apps. Confidential clients keep their secret on the server.
         </p>
-      </div>
-
-      <div className="space-y-1.5">
-        <label className="block text-xs font-medium text-foreground">
-          Brand Accent Color
-        </label>
-        <div className="flex items-center gap-2">
-          <Input
-            type="color"
-            value={color}
-            onChange={(e) => setColor(e.target.value)}
-            className="h-9 w-11 cursor-pointer p-1"
-          />
-          <Input
-            type="text"
-            value={color}
-            onChange={(e) => setColor(e.target.value)}
-            className="h-9 flex-1 font-mono text-xs"
-          />
-        </div>
       </div>
 
       <div className="space-y-1.5">

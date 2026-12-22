@@ -23,7 +23,7 @@ export async function GET() {
       await Promise.all([
         supabaseClient
           .from("apps")
-          .select("id,name,app_type,status,avatar_url,homepage_url,created_at"),
+          .select("id,name,category,status,avatar_url,homepage_url,created_at"),
         supabaseClient
           .from("oauth_codes")
           .select(
@@ -50,7 +50,7 @@ export async function GET() {
     const appsList = rawApps.map((a: any) => ({
       id: a.id || a.client_id,
       name: a.name || a.project_name,
-      category: a.app_type || "Hệ sinh thái VNTEZ",
+      category: a.category || "Hệ sinh thái VNTEZ",
       status: a.status || "active",
       color: a.color || "#E5484D",
       avatarUrl: a.avatar_url || null,

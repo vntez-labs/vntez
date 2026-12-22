@@ -1,0 +1,86 @@
+---
+title: API route と response
+description: Analytics の実装済み route、アクセス権、request 条件、response 形式。
+---
+
+[Interactive OpenAPI Reference](/ja/api-reference/vntez-analytics) は production Worker `https://analytics.hnamhocit.workers.dev` に deploy 済みの route を説明します。このページ末尾の report route はローカル source のみで、production では利用できません。
+
+## Public route
+
+| Method | Path | Request | 成功 response |
+|---|---|---|---|
+| `GET` | `/health` | 認証不要 | `200` — `{"status":"ok","service":"analytics"}`。Worker の稼働確認のみ。 |
+| `GET` | `/ready` | 認証不要 | `200` — `{"status":"ready","database":"connected"}`。binding と projects table の read を確認。ingest RPC は確認しません。 |
+| `POST` | `/v1/collect/batch` | JSON body に public `project_key` と `events` array | `202` — `{"accepted":1,"duplicates":0,"request_id":"<uuid>"}`。件数はこの request 分です。 |
+
+### Event collection request
+
+```bash
+curl -X POST https://analytics.hnamhocit.workers.dev/v1/collect/batch \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "project_key": "vntez_pk_0123abcd.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "events": [{
+      "id": "8c9a20ea-12c1-4ad2-a6f4-67cf64e56f67",
+      "visitor_id": "ca8c8d47-cae8-49e6-9bcb-d50bc90d6a02",
+      "session_id": "a9c8935c-29f4-4e88-a5f8-2844b915ba56",
+      "event_name": "page_view",
+      "occurred_at": "2026-12-17T03:00:00.000Z",
+      "sequence": 1,
+      "path": "/pricing",
+      "properties": { "source": "navigation" }
+    }]
+  }'
+```
+
+Worker は key、UUID、event 名、timestamp、path、properties を検証して `ingest_event_batch` を呼びます。同じ event `id` は `duplicates` に含めます。`202` を返す前に DB transaction が完了します。
+
+## Project と key の管理
+
+すべての management route は `Authorization: Bearer <VNTEZ access token>` が必要です。検証済み token の `app_id` で app scope が決まり、request body から別 app を選ぶことはできません。
+
+| Permission | 用途 |
+|---|---|
+| `analytics:read` | 現在の app の project と public key metadata を読む。 |
+| `analytics:write` | project の作成・更新、collection 停止、key 作成・revoke。 |
+
+| Method | Path | 動作 |
+|---|---|---|
+| `GET` | `/v1/projects` | 現在の app の project を返す。未作成なら `null`。 |
+| `POST` | `/v1/projects` | app ごとに1つの project を作る。成功 `201`、既存なら `409`。 |
+| `GET` | `/v1/projects/:projectId` | token の app に属する project を読む。 |
+| `PATCH` | `/v1/projects/:projectId` | project name、IANA timezone、または両方を更新。 |
+| `DELETE` | `/v1/projects/:projectId` | collection を停止。既存 record は保持。 |
+| `GET` | `/v1/projects/:projectId/keys` | key metadata を一覧。key value は返しません。 |
+| `POST` | `/v1/projects/:projectId/keys` | public collection key を作成。完全な値は一度だけ返します。 |
+| `DELETE` | `/v1/projects/:projectId/keys/:keyId` | public key を revoke。 |
+
+### Management request / response fields
+
+- `POST /v1/projects` は JSON `{ "name": "Storefront Analytics" }` が必要です。前後空白を除いて1〜120文字。任意の `timezone` は有効な IANA timezone で、既定 `UTC`。例：`Asia/Tokyo`。
+- `PATCH /v1/projects/:projectId` は `name`、`timezone` または両方を受け付けます。少なくとも1項目が必要で、同じ制約が適用されます。
+- Project response は `{ "project": ..., "request_id": "..." }`。作成前の `GET /v1/projects` は `project: null`。project には `id`、`app_id`、`name`、`status`、`timezone`、`created_at` が含まれます。
+- `DELETE /v1/projects/:projectId` は `collection: "disabled"` と `data_retained: true` を返し、既存 record は削除しません。
+- key の作成には body は不要です。`POST /v1/projects/:projectId/keys` は完全な public key を `key.key` に入れて一度だけ返します。後の list response は metadata のみ。scope は `collect:events` です。
+
+これらは現在の Worker source の形です。実際の許可済み IAM user token を使った project/key CRUD の end-to-end 成功は、まだ検証されていません。
+
+## ローカル source のみの report query
+
+これらの read route はローカル Worker source に実装され、`analytics:read` が必要です。時刻範囲は半開区間 `[from, to)` で、from を含み to を含みません。既定は過去30日、最大90日。production では migration `20261221000100_metrics_read_api.sql` と Worker deploy が必要です。
+
+| Route | 内容 |
+|---|---|
+| `GET /v1/projects/:projectId/overview` | unique/new/returning visitor、DAU/WAU/MAU、growth、stickiness、session、page view、event、engagement、bounce、平均 session 時間。DAU/WAU/MAU は project timezone の暦日で1/7/30日。比率は `0`〜`1`、計算できない場合は `null`。 |
+| `GET /v1/projects/:projectId/timeseries` | project timezone の日付ごとに active visitor、session、page view、event。 |
+| `GET /v1/projects/:projectId/pages` | top path、view、visitor、entry/exit session、測定可能な active time、404 view。`limit` は1〜100、既定20。 |
+| `GET /v1/projects/:projectId/events` | event 名ごとの件数、unique visitor、最新発生時刻。`limit` は1〜100、既定20。 |
+| `GET /v1/projects/:projectId/retention` | cohort 数と正確な D1/D7/D30 retained 件数・比率。未成熟セルは `null`。 |
+
+Report response は `{ project_id, timezone, from, to, data }` です。query は token の app に属する project を確認してから、tenant-scoped DB function を呼びます。
+
+## Error と未提供 API
+
+event validation error は `400`、`413`、`422`、DB / ingestion failure は情報を削った `503` です。無効な management token は `401`、権限不足は `403`。IAM permission cache が cold で IAM に接続できない場合も `503` になり得ます。
+
+report migration と route はローカル変更です。deploy の案内があるまでは production Worker に呼び出さないでください。realtime concurrency、funnel、revenue、Web Vitals / API performance、error reporting にはまだ実装済み契約がありません。revenue は信頼できるサーバー側 payment event が必要です。

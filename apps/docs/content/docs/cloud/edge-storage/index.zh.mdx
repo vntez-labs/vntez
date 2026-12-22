@@ -1,0 +1,22 @@
+---
+title: Edge Storage 概览
+description: 由 Cloudflare R2 支持、兼容 S3 的上传服务，并通过 VNTEZ IAM access token 认证。
+---
+
+VNTEZ Edge Storage 提供 HTTP API，将文件保存到 Cloudflare R2。上传请求需要在 `Authorization: Bearer ...` header 中携带 IAM access token。该 token 证明调用方已登录；它不是 Analytics project key。
+
+## 上传流程
+
+<Mermaid
+  caption="Edge Storage Multipart 上传流程"
+  chart={`flowchart LR
+  A[1. POST /upload/multipart/create] --> B[2. PUT /upload/multipart/upload-part]
+  B --> C{所有分块都已上传？}
+  C -->|是| D[3. POST /upload/multipart/complete]
+  C -->|取消| E[POST /upload/multipart/abort]
+`}
+/>
+
+- 小文件可用[单次上传](/zh/docs/cloud/edge-storage/single-upload)，直接发送 binary 或 `multipart/form-data`。
+- 大文件可用[分块上传](/zh/docs/cloud/edge-storage/multipart-upload)，将文件拆分后逐块发送。
+- 在 [Edge Storage API Reference](/zh/api-reference/edge-storage) 查看 schema 并试发请求。

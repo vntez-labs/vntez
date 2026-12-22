@@ -1,0 +1,62 @@
+---
+title: 收集的数据与隐私
+description: Analytics 保存哪些记录、visitor ID 如何工作，以及哪些报表已在生产可用。
+---
+
+Analytics **project** 属于一个已注册的 IAM 应用，保存该应用发送的事件。它本身不是仪表盘。每个 IAM 应用最多有一个 Analytics project。
+
+## 收集时创建的记录
+
+浏览器发送 event record。Worker 验证后，在一个数据库事务中保存通过验证的记录。
+
+| 记录 | 创建方式 | 含义 |
+|---|---|---|
+| Event | 请求 `events` 数组中的一项 | 带有时间、路径和少量 `properties` 的命名动作。重复重试时通过 `id` 识别。 |
+| Visitor | 事件中的 `visitor_id` | 为此 project 存在本网站浏览器存储中的随机 ID，表示浏览器 profile，不表示某个人。 |
+| Session | 事件中的 `session_id` | 当前标签页的随机 ID；SDK 在 30 分钟无活动前复用它。 |
+| Page view | `page(path)` 创建的事件 | 应用代码报告某个路径已显示；SDK 会移除 query string 和 fragment。 |
+| 项目与 key 元数据 | 通过管理 API 创建 | 项目设置和 key 状态。完整 public project key 只在创建时返回。 |
+
+SDK 不会监视点击、表单内容、错误或登录状态。代码必须在知道发生什么时调用 `page()` 或 `track()`。例如，只有 checkout 成功后才调用 `track('checkout_completed')`。
+
+## Visitor ID 表示什么
+
+SDK 生成随机 UUID，保存在与 project key 和网站 origin 关联的 `localStorage` 中。同一浏览器 profile 刷新页面通常仍使用相同 ID。清除网站数据、更换 profile 或更换网站 origin 会产生不同 ID。
+
+SDK 不读取 IAM 用户 ID、不哈希账号、不做设备指纹，也不检查登录状态。一个人可产生多个 visitor ID；多人共用一个浏览器 profile 时也可能共享同一个 ID。因此，“unique visitors”指不同浏览器 ID，不是已验证的人或登录账号。
+
+Session ID 保存在当前标签页的 `sessionStorage` 中。连续 30 分钟没有事件后会开启新 session。另一个标签页有自己的存储和 ID。
+
+## 生产报表与本地路由
+
+已部署 Worker 支持收集 event batch 与项目/key 管理。生产环境尚未提供报表查询 API。本地 Worker 源码有总览、按日数据、热门页面、热门事件和留存路由；需先应用 migration `20261221000100_metrics_read_api.sql` 并部署 Worker 才能在生产调用。
+
+交互式 API Reference 只列出生产已部署的契约，不含仅存在本地的报表路由。Console 可以创建 project、key 并显示接入代码，目前不会展示 Analytics 报表。详细状态见 [API 路由与可用性](/zh/docs/cloud/vntez-analytics/api)。
+
+## Event payload
+
+```json
+{
+  "project_key": "vntez_pk_0123abcd.<random-secret>",
+  "events": [{
+    "id": "8c9a20ea-12c1-4ad2-a6f4-67cf64e56f67",
+    "visitor_id": "ca8c8d47-cae8-49e6-9bcb-d50bc90d6a02",
+    "session_id": "a9c8935c-29f4-4e88-a5f8-2844b915ba56",
+    "event_name": "page_view",
+    "occurred_at": "2026-12-17T03:00:00.000Z",
+    "sequence": 1,
+    "path": "/pricing",
+    "properties": { "source": "navigation" }
+  }]
+}
+```
+
+`page(path)` 发送 `page_view`；`track(name, properties)` 发送命名动作与可选详情。调用后事件只是进入浏览器队列，不代表 Worker 已保存。Worker 成功 response 会给出接收数量和重复重试数量。
+
+## 限制与隐私
+
+- Worker 默认最多接受 50 个事件和 48,000 个 request bytes；部署设置可提高到 100 个事件和 96,000 bytes。
+- Event、visitor、session ID 必须是 UUID。事件时间最多早于当前 30 天或晚于当前 5 分钟。
+- 每个 `properties` 对象最多 8 KiB。保存的路径不含 query string 或 fragment。
+- Worker 会拒绝名称看起来像密码、secret、token、cookie、authorization、邮箱、电话或原始 IP 的属性。这只是防护措施，不代表可以发送个人信息。
+- 不要发送凭据、联系信息、账号 ID、表单原文、access token 或 secret。

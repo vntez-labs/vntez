@@ -3,42 +3,76 @@ title: "@vntez/sdk Reference"
 description: Complete configuration and API reference for the modular VNTEZ SDK, Next.js sessions, analytics batching, and local JWT verification.
 ---
 
-This page documents `@vntez/sdk` v0.3.1, published to npm. Install it with `bun add @vntez/sdk@0.3.1` or `npm install @vntez/sdk@0.3.1`.
+This page is the API reference for local `@vntez/sdk` v0.4.0 source, which is not published yet. Examples using `/app`, `/auth`, and `/analytics` require that source. npm currently serves v0.3.1: the Console-generated examples use that version's root `Vntez` import, while `/next` and `/verify` are available as package subpaths. The root examples on this page use v0.4.0's `clientId`; v0.3.1 uses `appId`. For code you can install from npm today, use the [IAM Quickstart](/docs/cloud/vntez-iam/quickstart) and [Analytics SDK guide](/docs/cloud/vntez-analytics/sdk-ingestion).
 
-## Entry points
+## Import paths (entry points)
+
+An entry point is the package path imported in code. Each path below exposes one part of the SDK so a browser file does not need to import server-only tools.
 
 | Import | Runtime | What it provides |
 |---|---|---|
-| `@vntez/sdk` | Browser / universal | `Vntez` root, `auth`, `config`, `upload`, `analytics`, OAuth helpers, and RBAC helpers. |
-| `@vntez/sdk/next` | Server only | Next.js catch-all route handler and request-based auth/permission/role guards. |
-| `@vntez/sdk/server` | Server only | OAuth primitives, encrypted cookie helpers, RBAC helpers, and JWT verification. |
+| `@vntez/sdk` | Browser / shared | Backwards-compatible `Vntez` root, Auth/Config/Upload/Analytics modules, OAuth helpers, and role/permission checks. |
+| `@vntez/sdk/app` | Browser / universal | `initializeApp`, `getApp`, and `getApps`; app configuration and registry only. |
+| `@vntez/sdk/auth` | Browser / universal | `getAuth(app)` and the `AuthModule` type/class. |
+| `@vntez/sdk/analytics` | Browser / universal | `getAnalytics(app)` and the `AnalyticsModule` type/class. |
+| `@vntez/sdk/next` | Server only | Next.js auth route handler and request-based login/permission/role checks. |
+| `@vntez/sdk/server` | Server only | OAuth helpers, encrypted cookie helpers, role/permission checks, and token verification. |
 | `@vntez/sdk/verify` | Server only | Dedicated Web Crypto RS256 verifier for VNTEZ access tokens. |
 
-## `Vntez` is the SDK root
+## Initialize the app configuration from Console
 
-`Vntez` holds configuration and exposes feature modules. `auth` is one module on the root object. An `appId` is needed before using `auth`, `config`, or `upload`; analytics only needs its own project configuration.
+The Console fills the same Analytics endpoint and project key into its snippet. The code below shows the local v0.4.0 modular API: initialize one app, then get its Analytics module. `initializeApp` stores the configuration; `getAnalytics` creates the browser tracker the first time it is called and returns that same tracker on later calls.
+
+```ts
+import { initializeApp } from '@vntez/sdk/app';
+import { getAnalytics } from '@vntez/sdk/analytics';
+
+const app = initializeApp({
+  analytics: {
+    endpoint: 'https://analytics.hnamhocit.workers.dev',
+    projectKey: 'vntez_pk_public_project_key',
+  },
+});
+
+export function getAnalyticsClient() {
+  return getAnalytics(app);
+}
+```
+
+`endpoint` and `projectKey` are both required strings inside `analytics`. `clientId` is not needed for Analytics alone. If the same app also uses IAM Auth, Remote Config, or Upload, add `clientId: 'your-registered-client-id'` to the outer object and call `getAuth(app)` where needed. `clientId` is an application identifier, not a secret. `appId` is the old name kept for compatibility; use `clientId` in new code.
+
+`initializeApp(config)` creates or returns the default app. Pass a second string to give it a name, use `getApp(name?)` to retrieve an initialized app, and use `getApps()` to list initialized apps. Repeating the same name with the same options returns the existing app; using that name with different options throws.
+
+### App config types
+
+| Field | Type | Required? | Meaning |
+|---|---|---:|---|
+| `clientId` | `string` | For Auth, Remote Config, or Upload | IAM application identifier. It is public and can be in browser code. |
+| `appId` | `string` | No | Old alias for `clientId`; accepted only for compatibility. |
+| `iamUrl` | `string` | No | IAM base URL; defaults to `https://vntez-iam.vercel.app`. |
+| `uploadUrl` | `string` | No | Upload service base URL; defaults to `https://upload.vntez.com`. |
+| `analytics` | `VntezAnalyticsConfig` object | When using Analytics | Contains required `endpoint` and `projectKey` strings, plus optional numeric queue settings below. |
+
+Analytics-only applications can omit `clientId`. Auth and the older Remote Config/Upload modules need it.
+
+### Legacy root client
+
+Existing applications may continue using the root API. It uses the same capability modules and remains supported for compatibility:
 
 ```ts
 import { Vntez } from '@vntez/sdk';
 
-const vntez = new Vntez({
-  appId: 'your-registered-client-id',
-  iamUrl: 'https://vntez-iam.vercel.app', // optional
-  uploadUrl: 'https://upload.vntez.com', // optional
-});
-
+const vntez = new Vntez({ clientId: 'your-registered-client-id' });
 await vntez.auth.signIn();
 ```
 
-For zero-argument construction, configure the root before reading any module:
+`VntezClient` remains a deprecated alias for `Vntez`. A zero-argument `new Vntez()` can be configured before the first module is read:
 
 ```ts
 const vntez = new Vntez();
 vntez.configure({ appId: 'your-registered-client-id' });
 const auth = vntez.auth;
 ```
-
-`VntezClient` remains as a deprecated compatibility alias. The SDK does not put `auth` in charge of the other SDK modules.
 
 ## Next.js catch-all route
 
@@ -62,16 +96,16 @@ export const { GET, POST } = auth;
 
 ### `VntezAuthHandlerConfig`
 
-| Field | Required? | Default | What it controls |
-|---|---:|---|---|
-| `clientId` | Yes | — | Registered VNTEZ application ID. It is sent as OAuth `client_id` and becomes the callback token audience. It is not a secret. |
-| `clientSecret` | No | — | Send only for a **confidential** server-side OAuth client. Omit it for a **public** client. Never expose it to browser code. |
-| `iamUrl` | No | `https://vntez-iam.vercel.app` | Base URL of the VNTEZ IAM issuer. The SDK adds OAuth endpoint paths to this URL. |
-| `sessionSecret` | Yes | — | Application-owned secret used to encrypt and authenticate session and PKCE transaction cookies. Keep it on the server; use at least 16 characters and a high-entropy random value. It is not sent to IAM and is not the OAuth `clientSecret`. |
-| `basePath` | No | `/api/auth` | Mount path for the catch-all route. The SDK builds the callback URI as `<request-origin><basePath>/callback`; register that exact URI in the VNTEZ Console. |
-| `defaultRedirect` | No | `/` | Safe same-site path used when login has no valid `?redirect=` path. |
-| `postLogoutPath` | No | `/login` | Same-site path sent to IAM as the post-logout redirect URI. It must be permitted by the IAM application's logout return URL configuration. |
-| `cookiePrefix` | No | `vntez` | Prefix for the HttpOnly session and OAuth transaction cookie names. Useful when one host has multiple VNTEZ sessions. |
+| Field | Type | Required? | Default / limit | What it controls |
+|---|---|---:|---|---|
+| `clientId` | `string` | Yes | — | Registered VNTEZ application ID sent as OAuth `client_id`. It is not a secret. |
+| `clientSecret` | `string` | No | — | Secret for a **confidential** server-side OAuth client. Omit it for a **public** client; never expose it to browser code. |
+| `iamUrl` | `string` | No | `https://vntez-iam.vercel.app` | Base URL of the IAM issuer. The SDK adds OAuth paths to it. |
+| `sessionSecret` | `string` | Yes | At least 16 characters | Random, app-owned secret that encrypts session and temporary login cookies. Keep it on the server. It is not sent to IAM and is separate from `clientSecret`. |
+| `basePath` | `string` | No | `/api/auth` | Prefix where this route is mounted. Callback URL is `<site-origin><basePath>/callback`; register that exact URL in Console. |
+| `defaultRedirect` | `string` | No | `/` | Same-site path to use after login when no valid redirect path was supplied. |
+| `postLogoutPath` | `string` | No | `/login` | Same-site page to open after IAM logout. IAM must allow this return URL. |
+| `cookiePrefix` | `string` | No | `vntez` | Prefix used in local session and login cookie names. Change it if multiple VNTEZ sessions share one host. |
 
 Only `clientId` and `sessionSecret` are required by the handler. `clientSecret` is conditional on the OAuth client type; all other fields have defaults.
 
@@ -79,7 +113,7 @@ Only `clientId` and `sessionSecret` are required by the handler. `clientSecret` 
 
 | Request | Behavior |
 |---|---|
-| `GET /api/auth/login` | Starts OAuth Authorization Code + PKCE S256, saves a short-lived encrypted transaction cookie, and redirects to IAM. Supports `?prompt=login`, `select_account`, or `consent`. |
+| `GET /api/auth/login` | Starts OAuth Authorization Code with PKCE S256, saves a short-lived encrypted login cookie, and redirects to IAM. PKCE binds the callback to this login request using a temporary secret; S256 means the SDK sends its SHA-256 digest. Supports `?prompt=login`, `select_account`, or `consent`. |
 | `GET /api/auth/callback` | Checks state and callback URI, exchanges the code, fetches user info, writes the encrypted HttpOnly session cookie, then redirects to the saved local path. |
 | `GET /api/auth/me` | Returns `{ authenticated, user }`. Rotates a refresh token when the access token is near expiry. If IAM is temporarily unavailable, it can keep returning a still-unexpired local session. |
 | `POST /api/auth/refresh` | Runs the same session read/refresh logic as `/me`. |
@@ -123,29 +157,149 @@ The root also exposes `vntez.config.get<T>()` for remote config and `vntez.uploa
 
 ## Analytics module: explicit events and batches
 
-Analytics does not automatically inspect clicks, form values, or arbitrary DOM events. The app decides which page views and product events to send:
+Analytics does not automatically inspect clicks, form values, or arbitrary DOM events. Use `page()` when a route becomes active and `track()` after a product action succeeds:
 
 ```ts
-const vntez = new Vntez({
+import { initializeApp } from '@vntez/sdk/app';
+import { getAnalytics } from '@vntez/sdk/analytics';
+
+const app = initializeApp({
   analytics: {
-    endpoint: 'https://analytics.example.com',
-    projectKey: 'vntez_pk_0123abcd.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+    endpoint: 'https://analytics.hnamhocit.workers.dev',
+    projectKey: 'vntez_pk_public_project_key',
+  },
+});
+const analytics = getAnalytics(app);
+
+analytics.page('/pricing');
+analytics.track('checkout_completed', { plan: 'pro' });
+await analytics.flush();
+```
+
+Here, `page()` reports that `/pricing` became active. `track()` asks the SDK to record one named action; the first argument is the action name, and the optional second argument is a plain object with extra details. For example, `track('checkout_completed', { plan: 'pro' })` means “checkout completed for the pro plan.” The SDK does not watch the page for clicks, and calling `track()` does not prove that an action succeeded. Your event handler decides when to call it.
+
+```tsx filename="app/components/add-to-cart-button.tsx"
+'use client';
+
+import { useState } from 'react';
+import { getAnalyticsClient } from '@/app/lib/analytics-client';
+
+export function AddToCartButton() {
+  const [added, setAdded] = useState(false);
+
+  function handleAddToCart() {
+    setAdded(true); // Demo action. In a real app, wait for the cart request to succeed.
+    getAnalyticsClient().track('product_added_to_cart', {
+      product_id: 'sku-123',
+      quantity: 1,
+    });
+  }
+
+  return <button type="button" onClick={handleAddToCart}>{added ? 'Added to cart' : 'Add to cart'}</button>;
+}
+```
+
+`product_added_to_cart` says what happened. `product_id` and `quantity` are `properties` that describe that event. Keep them small and do not include a person's name, email, account ID, credentials, or raw form contents.
+
+### Analytics option and method types
+
+| API | Type / parameters | Result and use |
+|---|---|---|
+| `endpoint` | `string` | Required Worker origin. SDK appends `/v1/collect/batch`; do not include that route in the value. |
+| `projectKey` | `string` | Required public key for one project. It allows event ingestion only, not project reads or key management. |
+| `flushAt` | `number` | Optional event count threshold; default `20`. SDK clamps values below `1` to `1`. |
+| `flushIntervalMs` | `number` | Optional timer interval in ms; default `5000`, minimum `1000`. |
+| `maxQueueSize` | `number` | Optional in-memory queue cap; default `500`. New events are dropped at capacity. |
+| `maxBatchBytes` | `number` | Optional UTF-8 request-body cap; default `48000`, minimum `1024`. Keep within the Worker deployment's limit. |
+| `track(eventName, properties?)` | `eventName: string`; `properties?: Record<string, unknown>` | Returns an event ID if queued, or `null` if opted out, too large, or the queue is full. Names start with a letter and contain at most 100 letters, digits, `_`, `.`, `:`, or `-`. Invalid names or non-object properties throw. An event ID does not mean the Worker has stored the event yet. |
+| `page(path?, properties?)` | `path?: string`; `properties?: Record<string, unknown>` | Creates a `page_view`; defaults to the browser pathname. Returns an event ID or `null`. Query strings and fragments are removed. |
+| `flush()` | No parameters | `Promise<boolean>`; resolves `true` when nothing needs sending or the current request succeeds; resolves `false` when that request fails. |
+| `optOut()` / `optIn()` | No parameters | `void`; opt-out discards pending events. Call `optIn()` only after the app has consent. |
+| `close(flush?)` | `flush?: boolean`, default `true` | `Promise<void>`; optionally flushes, then removes the timer and `pagehide` listener. |
+
+`properties` is a JavaScript object (`Record<string, unknown>`): a set of named fields such as `{ plan: 'pro' }`, not an array. Its values must be serializable as JSON. The Worker applies its own limits and privacy checks. The event sent to the Worker also contains an event ID, browser visitor and session IDs, a timestamp, a sequence number, and a path or `null`. `flush()` returns `true` when that request succeeds and `false` when it fails; failed events stay queued for retry. See [the event payload contract](/docs/cloud/vntez-analytics/data-model).
+
+### Next.js route tracking
+
+Create the Analytics instance in a client-side module. Mount the page tracker only after consent is granted; use `optOut()` while consent is absent or has been withdrawn, then call `optIn()` after consent returns:
+
+```ts filename="app/lib/analytics-client.ts"
+'use client';
+
+import { initializeApp } from '@vntez/sdk/app';
+import { getAnalytics } from '@vntez/sdk/analytics';
+
+const app = initializeApp({
+  analytics: {
+    endpoint: process.env.NEXT_PUBLIC_VNTEZ_ANALYTICS_ENDPOINT!,
+    projectKey: process.env.NEXT_PUBLIC_VNTEZ_ANALYTICS_PROJECT_KEY!,
   },
 });
 
-vntez.analytics.page('/pricing');
-vntez.analytics.track('checkout_completed', { plan: 'pro' });
-await vntez.analytics.flush();
+export function getAnalyticsClient() {
+  return getAnalytics(app);
+}
 ```
 
-| `VntezAnalyticsConfig` field | Required? | Default | Description |
-|---|---:|---|---|
-| `endpoint` | Yes | — | Origin of the Analytics Worker. The SDK sends to `/v1/collect/batch`. |
-| `projectKey` | Yes | — | Public collection key issued for one analytics project. It may be present in browser code; it cannot read project data or manage keys. |
-| `flushAt` | No | `20` | Maximum events to collect before triggering a batch. |
-| `flushIntervalMs` | No | `5000` | Background flush interval in milliseconds. Minimum accepted value is 1000. |
-| `maxQueueSize` | No | `500` | Maximum events held in memory. New events are dropped when the queue is full. |
-| `maxBatchBytes` | No | `48000` | Maximum UTF-8 body size for one request. Worker deployments can impose a lower/higher bounded limit. |
+Use a small Client Component to report pathname changes. The ref avoids duplicate page events when React replays an effect in development:
+
+```tsx filename="app/components/analytics-page-view.tsx"
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
+import { getAnalyticsClient } from '@/app/lib/analytics-client';
+
+export function AnalyticsPageView() {
+  const pathname = usePathname();
+  const lastSentPath = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!pathname || pathname === lastSentPath.current) return;
+    lastSentPath.current = pathname;
+    getAnalyticsClient().page(pathname);
+  }, [pathname]);
+
+  return null;
+}
+```
+
+Render this component once in the root layout after consent. It calls `getAnalyticsClient()` inside the effect, so the SDK does not create browser storage before the tracker mounts. In a UI handler, call `getAnalyticsClient().track('report_exported', { format: 'csv' })` only after the export succeeds. Avoid query strings, user IDs, or raw input in properties.
+
+### Protected report API calls
+
+Browser code can send collection events directly with the public project key. Read or management requests need an IAM access token and a server permission check. Keep that token on the server and proxy the report request through an app route:
+
+```ts filename="app/api/analytics/overview/route.ts"
+import { auth } from '@/app/api/auth/[...vntez]/route';
+
+export async function GET(request: Request) {
+  const guard = await auth.requirePermission(request, 'analytics:read');
+  if (!guard.authorized) {
+    return Response.json({ error: guard.error }, { status: guard.status });
+  }
+
+  const projectId = process.env.VNTEZ_ANALYTICS_PROJECT_ID!;
+  const origin = process.env.VNTEZ_ANALYTICS_ORIGIN!;
+  const sourceUrl = new URL(request.url);
+  const reportUrl = new URL(`/v1/projects/${encodeURIComponent(projectId)}/overview`, origin);
+  for (const key of ['from', 'to']) {
+    const value = sourceUrl.searchParams.get(key);
+    if (value) reportUrl.searchParams.set(key, value);
+  }
+
+  const response = await fetch(reportUrl, {
+    headers: { Authorization: `Bearer ${guard.accessToken}` },
+    cache: 'no-store',
+  });
+  return new Response(response.body, {
+    status: response.status,
+    headers: { 'Content-Type': response.headers.get('content-type') ?? 'application/json' },
+  });
+}
+```
+
+The report routes are present in the local Worker source; production use requires the documented migration and Worker deployment. The project ID must belong to the authenticated app. See [Analytics API availability and permissions](/docs/cloud/vntez-analytics/api).
 
 ```mermaid
 flowchart LR
@@ -167,7 +321,7 @@ See [VNTEZ Analytics](/docs/cloud/vntez-analytics) for the collection contract, 
 
 ## Local JWT verification for APIs
 
-Use the server-only verifier for an API that should check access-token signatures locally instead of calling IAM for every request:
+Use the server-only verifier for an API that should check an access token locally instead of calling IAM for every request. RS256 is a public/private-key signature method; JWKS is the JSON document that lists public keys used to verify those signatures:
 
 > **Current IAM limitation:** the deployed VNTEZ issuer currently returns an empty JWKS and issues HS256 tokens. This verifier accepts RS256 only, so it cannot verify today's issued tokens until IAM publishes usable RS256 public keys (or you configure a trusted public JWKS snapshot for RS256 tokens). Do not copy IAM's HS256 signing secret into this verifier or an application service. The Analytics Worker currently delegates HS256 validation to IAM `/oauth/userinfo`.
 
@@ -203,9 +357,9 @@ sequenceDiagram
   Note over API,IAM: No IAM call is needed for each token verification
 ```
 
-## RBAC helpers
+## Role and permission checks (RBAC)
 
-`hasPermission`, `hasAnyPermission`, `hasAllPermissions`, `hasRole`, `hasAnyRole`, and `isGlobalAdmin` are available from `@vntez/sdk` and `@vntez/sdk/server`. Permission helpers support `*`, `*:*`, resource wildcards such as `storage:*`, and action wildcards such as `*:read`. A client-side check is a UI convenience; repeat authorization on the server.
+RBAC means role-based access control: the app checks a user's roles and permissions before allowing an action. `hasPermission`, `hasAnyPermission`, `hasAllPermissions`, `hasRole`, `hasAnyRole`, and `isGlobalAdmin` are available from `@vntez/sdk` and `@vntez/sdk/server`. Permission helpers support `*`, `*:*`, resource patterns such as `storage:*`, and action patterns such as `*:read`. A browser check can hide or show a control; repeat the check on the server before changing data.
 
 ## Low-level server OAuth API
 

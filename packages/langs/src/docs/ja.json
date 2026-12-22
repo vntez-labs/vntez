@@ -14,13 +14,12 @@
   },
   "nav": {
     "cloud": "クラウド",
-    "products": "製品",
     "guides": "ガイド",
     "api": "API リファレンス"
   },
   "metadata": {
     "title": "VNTEZ ドキュメント",
-    "description": "VNTEZ のクラウド基盤とデジタル製品に関する連携ガイド、API、SDK ドキュメント。",
+    "description": "VNTEZ Cloud service の integration guide、API、SDK。",
     "previewLabel": "開発者向けドキュメント",
     "previewFooter": "API · ガイド · SDK"
   },
@@ -41,9 +40,6 @@
     "cloudDescription": "開発者向けの基盤サービス、連携ガイド、API リファレンス、ダウンロード可能な OpenAPI 仕様を提供します。",
     "cloudOverview": "クラウドの概要 →",
     "readGuides": "ガイドを読む →",
-    "productsHeading": "製品ドキュメント",
-    "productsDescription": "VNTEZ アプリのユーザーガイドと運用手順です。",
-    "allProducts": "すべての製品を見る →",
     "tasks": [
       {
         "title": "ユーザーを認証する",
@@ -64,16 +60,12 @@
       {
         "title": "API エンドポイントを確認する",
         "description": "OpenAPI 3.1/3.0 のスキーマを参照し、インタラクティブな Playground でリクエストを試せます。"
-      },
-      {
-        "title": "アプリの動作を監視する",
-        "description": "エッジリクエストの振り分け、キャッシュ無効化、運用テレメトリを確認します。"
       }
     ],
     "cloudPage": {
       "eyebrow": "VNTEZ Cloud",
       "title": "VNTEZ クラウド基盤ドキュメント",
-      "description": "集中型認証、S3 互換オブジェクトストレージ、エッジ運用に関するガイドです。",
+      "description": "共通認証、S3 互換 object storage、event collection API。",
       "open": "ガイドを読む"
     },
     "guidesPage": {
@@ -99,22 +91,6 @@
         }
       ]
     },
-    "productsPage": {
-      "eyebrow": "製品",
-      "title": "VNTEZ 製品ドキュメント",
-      "description": "VNTEZ アプリのユーザーガイド、ワークフロー、設定手順です。",
-      "open": "ドキュメントを開く"
-    },
-    "productDescriptions": {
-      "vntez-iam": "OAuth 2.0 PKCE（S256）、OpenID Connect Discovery、セッションログアウト、アプリ単位の RBAC に対応する認証サービスです。",
-      "edge-storage": "Cloudflare R2 を基盤とする S3 互換ストレージ。単一バイナリ、multipart/form-data、4 段階の分割アップロードに対応します。",
-      "vntez-analytics": "ブラウザーイベントの明示的な収集、プロジェクトとキーの管理、イベント受信 API を提供します。",
-      "workers-hub": "Cloudflare Workers のエッジリクエスト振り分け、キャッシュ無効化、実行時テレメトリの設計です。",
-      "bman-pos": "オフライン優先の小売 POS。ローカル会計の継続性と店舗運用を支援します。",
-      "solotype": "タッチタイピング練習、プログラミング言語モード、VNTEZ IAM プロフィール同期に対応します。",
-      "bonsai-reader": "対応する電子書籍形式、組版設定、集中して読めるワークフローを説明します。",
-      "gitvn": "Kanban の進行管理、エンジニア向け Wiki、チーム協業の手順です。"
-    },
     "footer": {
       "apiTitle": "API と仕様",
       "interactiveApi": "インタラクティブ API リファレンス",
@@ -127,9 +103,12 @@
     "fallback": "このページは未翻訳のため、英語の原文を表示しています。",
     "statusLabels": {
       "available": "提供中",
-      "beta": "ベータ版",
-      "in_development": "開発中",
-      "planned": "予定"
+      "beta": "ベータ版"
+    },
+    "serviceDescriptions": {
+      "vntez-iam": "OAuth 2.0 PKCE（S256）、OpenID Connect Discovery、セッションログアウト、アプリ単位の RBAC に対応する認証サービスです。",
+      "edge-storage": "Cloudflare R2 を基盤とする S3 互換ストレージ。単一バイナリ、multipart/form-data、4 段階の分割アップロードに対応します。",
+      "vntez-analytics": "ブラウザーイベントの明示的な収集、プロジェクトとキーの管理、イベント受信 API を提供します。"
     }
   },
   "apiPage": {

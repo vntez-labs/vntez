@@ -3,7 +3,7 @@ title: API và response
 description: Các route Analytics đang triển khai, quyền truy cập, request cần gửi và response thành công đã xác minh.
 ---
 
-Danh sách route đầy đủ có tại [API Reference tương tác](/vi/api-reference/vntez-analytics). Worker origin là `https://analytics.hnamhocit.workers.dev`.
+[API Reference tương tác](/vi/api-reference/vntez-analytics) mô tả các route đã deploy lên production Worker tại `https://analytics.hnamhocit.workers.dev`. Các route báo cáo cuối trang chỉ có trong source local, production chưa dùng được.
 
 ## Route công khai
 
@@ -47,23 +47,33 @@ Mọi route quản lý cần `Authorization: Bearer <VNTEZ access token>`. App s
 | Method | Path | Tác dụng |
 |---|---|---|
 | `GET` | `/v1/projects` | Trả project của app hiện tại nếu đã có. |
-| `POST` | `/v1/projects` | Tạo project duy nhất được phép cho app. |
+| `POST` | `/v1/projects` | Tạo project duy nhất được phép cho app. Trả `201`; trả `409` nếu project đã tồn tại. |
 | `GET` | `/v1/projects/:projectId` | Đọc project thuộc app đã xác minh. |
 | `PATCH` | `/v1/projects/:projectId` | Sửa tên project và/hoặc IANA timezone. |
 | `DELETE` | `/v1/projects/:projectId` | Tắt collection, giữ các record đã có. |
 | `GET` | `/v1/projects/:projectId/keys` | Liệt kê metadata key; không trả lại key value. |
-| `POST` | `/v1/projects/:projectId/keys` | Tạo public collection key; chỉ trả key đầy đủ một lần. |
+| `POST` | `/v1/projects/:projectId/keys` | Tạo public collection key; trả `201` và key đầy đủ một lần. |
 | `DELETE` | `/v1/projects/:projectId/keys/:keyId` | Thu hồi public key. |
 
-Tên field response quản lý và body chính xác của các request chưa được định nghĩa trong source contract có trong docs app. OpenAPI đánh dấu phần này là chưa xác định, không đưa JSON phỏng đoán. Schema response đầy đủ của `POST /v1/collect/batch` đã được ghi ở trên.
+### Trường request và response quản lý
 
-## API truy vấn báo cáo
+Các trường dưới đây khớp với Worker source hiện tại:
+
+- `POST /v1/projects` cần JSON `{ "name": "Storefront Analytics" }`. Sau khi bỏ khoảng trắng hai đầu, `name` phải dài 1–120 ký tự. `timezone` là tùy chọn, phải là IANA timezone hợp lệ và mặc định `UTC`; ví dụ `Asia/Ho_Chi_Minh`.
+- `PATCH /v1/projects/:projectId` nhận `name`, `timezone` hoặc cả hai. Bắt buộc có ít nhất một trường. Quy tắc độ dài tên và timezone giống trên.
+- Response project có dạng `{ "project": ..., "request_id": "..." }`. `GET /v1/projects` trả `project: null` nếu chưa tạo. Project gồm `id`, `app_id`, `name`, `status`, `timezone` và `created_at`.
+- `DELETE /v1/projects/:projectId` tắt collection và trả `collection: "disabled"` cùng `data_retained: true`; dữ liệu cũ không bị xóa.
+- `POST /v1/projects/:projectId/keys` không cần request body. Response có object `key` gồm metadata và public key đầy đủ trong `key.key`. Hãy sao chép giá trị này ngay; lần đọc danh sách key sau chỉ trả metadata. Key mới có scope `collect:events`.
+
+API Reference tương tác hiện hiển thị các request và response này. Đội Worker chưa xác minh thành công toàn bộ thao tác CRUD project/key bằng token IAM của người dùng có quyền thật.
+
+## API báo cáo chỉ có trong source local
 
 Các route đọc này đã có trong Worker source local và cần quyền `analytics:read`. Route trả timezone của project và dùng khoảng thời gian `from` / `to` nửa mở (`from` được tính, `to` không được tính). Mặc định lấy 30 ngày trước; tối đa 90 ngày. Production chưa có các route này cho đến khi áp dụng migration `20261221000100_metrics_read_api.sql` và deploy Worker.
 
 | Method | Path | Kết quả |
 |---|---|---|
-| `GET` | `/v1/projects/:projectId/overview` | Unique, new, returning, DAU/WAU/MAU, growth, stickiness, session, page view, event, engagement, bounce và thời lượng session trung bình. Tỷ lệ là số thập phân `0`–`1`; giá trị chưa xác định là `null`. |
+| `GET` | `/v1/projects/:projectId/overview` | Unique, new, returning, DAU/WAU/MAU, growth, stickiness, session, page view, event, engagement, bounce và thời lượng session trung bình. DAU/WAU/MAU là visitor hoạt động trong 1/7/30 ngày lịch theo timezone project. Tỷ lệ là số thập phân `0`–`1`; giá trị chưa xác định là `null`. |
 | `GET` | `/v1/projects/:projectId/timeseries` | Mỗi ngày theo timezone project có active visitor, session, page view và event. |
 | `GET` | `/v1/projects/:projectId/pages` | Path phổ biến cùng view, visitor, entry/exit session, active time nếu có và lượt 404. `limit` từ 1–100, mặc định 20. |
 | `GET` | `/v1/projects/:projectId/events` | Số event, unique visitor và lần gần nhất theo tên event. `limit` từ 1–100, mặc định 20. |
@@ -75,4 +85,4 @@ Response báo cáo có dạng `{ project_id, timezone, from, to, data }`. Worker
 
 Validation ingest trả `400`, `413` hoặc `422`; lỗi database/ingest trả `503` đã được làm sạch. Token quản lý bị từ chối nhận `401`; thiếu permission nhận `403`. Cache quyền IAM trống cũng có thể trả `503` khi IAM không truy cập được.
 
-Migration và query routes mới chỉ có trong source local. Realtime concurrency, funnel, revenue, Web Vitals/API performance và báo lỗi cần contract thu thập riêng. Revenue phải lấy từ payment event phía server đã xác minh; event công khai phía browser không phải số liệu doanh thu đáng tin cậy.
+Migration và route báo cáo chỉ có trong source local. Không gọi các route này đến khi có thông báo đã deploy. Realtime concurrency, funnel, revenue, Web Vitals/API performance và báo lỗi cần contract thu thập riêng. Revenue phải lấy từ payment event phía server đã xác minh; event công khai phía browser không phải số liệu doanh thu đáng tin cậy.

@@ -1,0 +1,16 @@
+{
+  "title": "VNTEZ IAM",
+  "pages": [
+    "---开始使用---",
+    "index",
+    "quickstart",
+    "sdk",
+    "---核心概念---",
+    "sessions-tokens",
+    "roles-permissions",
+    "---安全与运维---",
+    "troubleshooting",
+    "---API 文档---",
+    "[交互式 OpenAPI Reference](/zh/api-reference/vntez-iam)"
+  ]
+}

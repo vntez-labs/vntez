@@ -1,0 +1,62 @@
+---
+title: 会话与 Token
+description: 了解 OAuth 登录请求、短期 access token、轮换 refresh token、撤销和退出登录。
+---
+
+OAuth 是应用与 VNTEZ IAM 之间的登录协议。**Token** 是随请求发送、用来证明用户已登录的凭据。**Access token** 有效时间较短，用于调用 API。**Refresh token** 可用于申请新的 access token，应只保存在可信服务器上。
+
+## 1. 开始登录
+
+浏览器跳转到 IAM issuer `https://vntez-iam.vercel.app` 的 `GET /oauth/authorize`。SDK 会生成 PKCE 值。PKCE 将一次性授权码绑定到本次登录请求，因此只拿到授权码并不足以换取 token。
+
+| 参数 | 必填 | 含义 |
+|---|---:|---|
+| `client_id`（或 `app_id`） | 是 | 在 VNTEZ Console 注册的 Application ID。 |
+| `redirect_uri` | 是 | 已注册的完整 callback URL，必须逐字符匹配。 |
+| `response_type` | 是 | 必须为 `code`；callback 会收到一次性授权码。 |
+| `code_challenge` | 是 | 临时 `code_verifier` 的 URL-safe SHA-256 摘要。 |
+| `code_challenge_method` | 是 | 必须为 `S256`。 |
+| `state` | 建议 | 应用保存的随机值；IAM 回调时必须校验，用于识别伪造 callback。 |
+| `scope` | 否 | 以空格分隔的数据访问范围，默认 `openid profile email`。 |
+| `prompt` | 否 | `login` 再次显示登录；使用 Google 登录时 `select_account` 请求显示账号选择；`consent` 请求显示授权页面。 |
+
+`state` 不是 token。应用应先将它保存在自己的登录事务中，回调时与返回值比较，再接收授权码。
+
+### Consent 的保存方式
+
+- 在 Console 标记为 **Internal Application** 的应用默认跳过授权页面，除非传入 `prompt=consent`。
+- 其他应用首次登录时会请求用户同意。IAM 将同意范围存到 `public.oauth_consents`；之后只有已批准的范围覆盖本次请求时，才可跳过页面。
+
+## 2. 用授权码换 token
+
+Callback 将一次性授权码、最初的 `code_verifier` 和同一个 `redirect_uri` 发送到 `POST /oauth/token`。请求可用表单编码或 JSON。Confidential client 还需通过 HTTP Basic 认证；Public client 没有 `client_secret`。
+
+```json
+{
+  "access_token": "eyJhbGciOiJSUzI1NiIs...",
+  "refresh_token": "vntez_rt_...",
+  "token_type": "Bearer",
+  "expires_in": 3600,
+  "scope": "openid profile email"
+}
+```
+
+`expires_in` 是 access token 的有效秒数。调用 API 时使用 `Authorization: Bearer <access_token>`。Token endpoint 返回 `Cache-Control: no-store`，不要将其写入共享 HTTP 缓存。
+
+## 3. 续期会话
+
+Access token 过期后，可信服务器向 `POST /oauth/token` 发送当前 refresh token、`grant_type=refresh_token` 和应用的 `client_id`。Confidential client 还要重新认证。IAM 返回新的 access token 与 refresh token。
+
+每次成功续期都会**轮换** refresh token：旧值被撤销，并返回新值。IAM 只保存 refresh token 的 SHA-256 摘要，有效期为 30 天。应将新 token 与 access token 一起原子保存，并丢弃旧值。
+
+再次提交已撤销的 refresh token 会触发重用检测。IAM 会撤销该用户在此 client 下仍有效的 refresh token，在 `public.audit_logs` 写入 `oauth.refresh_token.reuse_detected`，并返回 `400 invalid_grant`。用户需要重新登录。
+
+## 4. 撤销 token
+
+`POST /oauth/revoke` 接收 `token` 和可选的 `client_id`，支持表单或 JSON。IAM 对 token 计算 SHA-256 摘要，找到匹配 refresh token 后将其撤销，写入 `oauth.refresh_token.revoked` 审计记录，并返回 `200 OK`。HTTP 成功并不表示 token 一定存在。
+
+## 5. 退出 VNTEZ SSO
+
+将浏览器跳转到 `GET /oauth/logout?post_logout_redirect_uri=https://yourapp.example/login`。IAM 会清除中央 SSO 会话，并验证返回 URL 是否为该应用允许的地址。`@vntez/sdk/next` 的退出 handler 会尝试撤销 refresh token，并始终删除应用本地的 HttpOnly session cookie。若 IAM 未确认撤销，`revoked` 为 `false`，但当前应用仍会退出。
+
+Next.js 集成参阅 [Quickstart](/zh/docs/cloud/vntez-iam/quickstart)；请求与 response schema 参阅 [IAM API Reference](/zh/api-reference/vntez-iam)。

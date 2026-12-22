@@ -1,0 +1,62 @@
+---
+title: Session と Token
+description: OAuth login、短期 access token、refresh token rotation、revoke、logout の動作。
+---
+
+OAuth はアプリと VNTEZ IAM のログイン protocol です。**Token** はユーザーがサインイン済みであることを request で示す credential です。**Access token** は有効期間が短く、API 呼び出しに使います。**Refresh token** は新しい access token を取得するための値で、信頼できる server にだけ保存します。
+
+## 1. Login を開始
+
+ブラウザーを IAM issuer `https://vntez-iam.vercel.app` の `GET /oauth/authorize` に redirect します。SDK は PKCE の値を作成します。PKCE は一度だけ使う認可コードを元の login request に結び付けるため、code が漏れても単独では token に交換できません。
+
+| Parameter | 必須 | 意味 |
+|---|---:|---|
+| `client_id`（または `app_id`） | はい | VNTEZ Console に登録した Application ID。 |
+| `redirect_uri` | はい | 登録済み callback URL。scheme、host、path、末尾 slash まで完全一致が必要。 |
+| `response_type` | はい | `code` 固定。callback が一度だけ使える authorization code を受け取ります。 |
+| `code_challenge` | はい | 一時 `code_verifier` の URL-safe SHA-256 digest。 |
+| `code_challenge_method` | はい | `S256` 固定。 |
+| `state` | 推奨 | app が保存し、callback で照合する random value。偽造 callback の検出に使います。 |
+| `scope` | いいえ | space 区切りの data access 名。既定は `openid profile email`。 |
+| `prompt` | いいえ | `login` は IAM login を再表示。Google sign-in 使用時の `select_account` は Google account 選択を要求。`consent` は同意画面を要求。 |
+
+`state` は token ではありません。callback の値を保存済みの値と照合してから code を受け取ります。
+
+### Consent の保存
+
+- Console で **Internal Application** にした app は、`prompt=consent` がない限り consent 画面を省略します。
+- その他の app は初回にユーザーへ同意を求めます。IAM は許可 scope を `public.oauth_consents` に保存します。後続 request の scope 全体が保存済み許可に含まれる場合に限り、画面を省略できます。
+
+## 2. Code を token に交換
+
+callback は一度だけ使う code、最初に生成した `code_verifier`、同じ `redirect_uri` を `POST /oauth/token` に送ります。request body は `application/x-www-form-urlencoded` または JSON です。Confidential client は HTTP Basic でも client 認証します。Public client に `client_secret` はありません。
+
+```json
+{
+  "access_token": "eyJhbGciOiJSUzI1NiIs...",
+  "refresh_token": "vntez_rt_...",
+  "token_type": "Bearer",
+  "expires_in": 3600,
+  "scope": "openid profile email"
+}
+```
+
+`expires_in` は access token の有効秒数です。API 呼び出しには `Authorization: Bearer <access_token>` を送ります。token endpoint の response には `Cache-Control: no-store` が付くため、共有 HTTP cache に保存しないでください。
+
+## 3. Session を更新
+
+access token が切れたら、信頼できる server から現在の refresh token、`grant_type=refresh_token`、app の `client_id` を `POST /oauth/token` に送ります。Confidential client は再認証も必要です。IAM は新しい access token と refresh token を返します。
+
+成功した refresh ごとに refresh token を**rotation**します。旧 token は revoke され、新しい値が発行されます。IAM が保存するのは SHA-256 hash で、有効期間は30日です。新 token と access token をまとめて保存し、旧値は使わないでください。
+
+すでに revoked の refresh token を再利用すると、IAM は不正利用の可能性として扱います。そのユーザー・client の有効な refresh token を revoke し、`public.audit_logs` に `oauth.refresh_token.reuse_detected` を記録して `400 invalid_grant` を返します。ユーザーは再 login が必要です。
+
+## 4. Token を revoke
+
+`POST /oauth/revoke` は form または JSON で `token` と任意の `client_id` を受け付けます。IAM は token の SHA-256 hash を計算し、一致する refresh token を revoke して `oauth.refresh_token.revoked` を audit log に記録します。response は `200 OK` ですが、token が実際に存在したかは示しません。
+
+## 5. VNTEZ SSO から logout
+
+ブラウザーを `GET /oauth/logout?post_logout_redirect_uri=https://yourapp.example/login` に移動します。IAM は中央 SSO session を消し、return URL が app の許可リストにあることを確認してから redirect します。`@vntez/sdk/next` logout handler は refresh token の revoke を試み、app のローカル HttpOnly session cookie は必ず削除します。IAM が revoke を確認できなければ `revoked: false` ですが、現在の app session は終了します。
+
+Next.js の session は [Quickstart](/ja/docs/cloud/vntez-iam/quickstart)、request schema は [IAM API Reference](/ja/api-reference/vntez-iam) を参照してください。

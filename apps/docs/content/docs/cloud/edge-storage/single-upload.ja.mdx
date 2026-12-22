@@ -1,0 +1,36 @@
+---
+title: 単一ファイルの Upload
+description: multipart/form-data または application/octet-stream で直接ファイルを送信します。
+---
+
+`POST /upload/single` は2種類の content type を受け付けます。
+
+1. 必須の `file` field を含む `multipart/form-data`。
+2. 生の binary body `application/octet-stream` と `X-Filename` header。
+
+[IAM Quickstart](/ja/docs/cloud/vntez-iam/quickstart) に沿って access token を取得してください。token は `Authorization` header に入れ、URL には含めません。
+
+<Tabs items={["cURL (multipart)", "TypeScript"]}>
+<Tab value="cURL (multipart)">
+```bash
+curl -X POST https://upload.hnamhocit.workers.dev/upload/single \
+  -H "Authorization: Bearer YOUR_IAM_TOKEN" \
+  -F "file=@./document.pdf"
+```
+</Tab>
+<Tab value="TypeScript">
+```typescript
+const form = new FormData();
+form.append("file", fileBlob, "document.pdf");
+
+const res = await fetch("https://upload.hnamhocit.workers.dev/upload/single", {
+  method: "POST",
+  headers: { Authorization: `Bearer ${iamToken}` },
+  body: form,
+});
+const result = await res.json();
+```
+</Tab>
+</Tabs>
+
+`fileBlob` は file picker から得た `File` または `Blob`、`iamToken` は期限内の access token です。`FormData` 使用時は `Content-Type` を指定せず、boundary を browser に設定させます。

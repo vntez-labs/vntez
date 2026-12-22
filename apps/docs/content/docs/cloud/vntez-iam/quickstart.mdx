@@ -6,16 +6,53 @@ description: Integrate VNTEZ IAM using the modular @vntez/sdk root, Next.js auth
 <Steps>
 
 <Step>
-### Register an application in VNTEZ Console
+### Create an application in VNTEZ Console
 
-Open [VNTEZ Console](https://vntez-console.vercel.app) and register your application to obtain `client_id` (and `client_secret` if `client_type = confidential`).
+Open [VNTEZ Console](https://vntez-console.vercel.app), sign in, open **Applications**, and select **New application**. The setup has three steps: **App details**, **Authentication**, and **Add SDK**.
 
-Add your exact callback URL to **Redirect URIs**:
-- For Next.js apps using `@vntez/sdk/next`: `https://yourapp.example/api/auth/callback`
-- For browser SPAs using `@vntez/sdk`: `https://yourapp.example/callback`
+In **App details**:
+
+1. Enter the application name. Console fills **App ID (slug / client_id)** from the name; you can edit it. This ID identifies the application to VNTEZ IAM and is not a password. Console checks whether the ID is already in use while you type. Wait for **This ID is available** before continuing.
+2. Upload an application logo. It is required to register the app. A short description is optional.
+3. Select **Continue**.
+
+In **Authentication**, choose the OAuth client type. An OAuth client is the part of your app that starts sign-in and receives the return from IAM. Choose it based on where that code runs:
+
+| Client type | Choose it when | Secret |
+|---|---|---|
+| **Public (PKCE)** | The sign-in code ships to a browser, mobile app, or desktop app that a user can inspect. | No client secret. PKCE (Proof Key for Code Exchange) is a sign-in check: the app creates a temporary random value for each login and proves it again when IAM returns the user. |
+| **Confidential** | Sign-in runs through a server you control, such as a Next.js route handler, and that server can keep credentials private. | Console creates a client secret. Store it only in server environment variables; never put it in browser JavaScript or a mobile app. |
+
+For a browser-only single-page app (SPA, a website whose app code runs in the browser) or a native mobile app, choose **Public (PKCE)**. For the Next.js server route below, choose **Confidential** if you can keep its client secret on the server. A `client_id` is the app's identifier; a `client_secret` is a credential and must stay private.
+
+Add the exact URL that IAM should return to after sign-in under **Redirect URIs**, one URL per line. This return address is also called the callback URL. The URL in your code must match a registered URL exactly:
+
+| Integration | Example redirect URI |
+|---|---|
+| Next.js route below, local development | `http://localhost:3000/api/auth/callback` |
+| Next.js route below, production | `https://yourapp.example/api/auth/callback` |
+| Browser SPA | `https://yourapp.example/callback` (use the route handled by your SPA) |
+| Public mobile app | A custom scheme such as `vntez-myapp://auth/callback` |
+
+Use HTTPS for a deployed website. The Console may prefill the localhost Next.js URL; change it if your app uses a different callback. Select **Register app & continue**. Console registers the app and opens **Add SDK**.
 </Step>
 
 <Step>
+### Copy the integration code from Add SDK
+
+The **Add SDK** screen appears immediately after registration. Pick the tab for the integration you are building, then select **Copy code** on that tab:
+
+| Tab | What to copy it for |
+|---|---|
+| **Auth SDK** | Browser or mobile sign-in with PKCE. |
+| **Next.js** | The server route at `app/api/auth/[...vntez]/route.ts`. |
+| **JWT Verify** | Optional server code that checks a VNTEZ access token. A JWT (JSON Web Token) is a signed token; the access token is the short-lived token an API checks before accepting a request. |
+| **.env.local** | Environment values used by the Next.js server route. Do not put this file's server-only values in browser code. |
+
+Use the package-manager selector above the code to choose **bun**, **npm**, or **pnpm**, then select **Copy** to copy the install command. For a confidential client, copy the **One-time client secret** while this screen is open. Console cannot show that same secret again after you leave.
+
+If you leave this screen, open the application from **Applications**, then select **OAuth & Credentials** to copy the Next.js route and available environment values again. If you no longer have the confidential client secret, select **Rotate Secret** there. Console reveals the new secret once; update the server environment with it.
+
 ### Install `@vntez/sdk`
 
 ```bash
@@ -24,13 +61,13 @@ bun add @vntez/sdk@0.3.1
 npm install @vntez/sdk@0.3.1
 ```
 
-This installs the published `v0.3.1` release, including the modular `Vntez` root, Analytics module, and `@vntez/sdk/verify` entrypoint.
+This installs the published `v0.3.1` release. The Console's **Auth SDK** tab uses the published root import, and its **Next.js** and **JWT Verify** tabs use `/next` and `/verify`; all three are available in `v0.3.1`. The modular imports `@vntez/sdk/app`, `/auth`, and `/analytics` shown in the SDK Reference require the local, unpublished `v0.4.0` source. Do not use those modular examples with the npm install command above.
 </Step>
 
 <Step>
 ### Mount the single catch-all Auth Route (Recommended for Next.js)
 
-Create **one** file at `app/api/auth/[...vntez]/route.ts`. This handles login (S256 PKCE), callback, encrypted HTTP-only session cookies, automatic `refresh_token` rotation, `revoke`, and RP-Initiated SSO logout.
+Create **one** file at `app/api/auth/[...vntez]/route.ts`. A catch-all route is one file that handles several paths, including login and callback. This route handles login (S256 PKCE), callback, encrypted session cookies that browser JavaScript cannot read, automatic `refresh_token` renewal, token revocation, and VNTEZ single sign-on (SSO) logout.
 
 ```typescript
 // app/api/auth/[...vntez]/route.ts
@@ -73,7 +110,9 @@ Client components then call:
 </Step>
 
 <Step>
-### Protect API routes with built-in RBAC guards
+### Protect API routes with built-in permission checks
+
+RBAC means role-based access control: the server checks whether the signed-in user has a required permission or role. In this example, `apps:write` means permission to write app data.
 
 ```typescript
 import { auth } from "@/app/api/auth/[...vntez]/route";

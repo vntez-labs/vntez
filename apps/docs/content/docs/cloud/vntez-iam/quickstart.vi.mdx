@@ -1,0 +1,133 @@
+---
+title: Bắt đầu nhanh
+description: Tạo ứng dụng trong VNTEZ Console, chọn loại OAuth client, lấy code tích hợp và cấu hình route đăng nhập cho Next.js.
+---
+
+<Steps>
+
+<Step>
+### Tạo ứng dụng trong VNTEZ Console
+
+Mở [VNTEZ Console](https://vntez-console.vercel.app), đăng nhập, mở **Applications** rồi chọn **New application**. Quy trình có ba bước: **App details**, **Authentication** và **Add SDK**.
+
+Trong **App details**:
+
+1. Nhập tên ứng dụng. Console tự điền **App ID (slug / client_id)** dựa trên tên; bạn có thể sửa ID này. Đây là mã để VNTEZ IAM nhận diện ứng dụng, không phải mật khẩu. Console kiểm tra ID có bị dùng chưa ngay khi bạn nhập. Hãy đợi trạng thái **This ID is available** rồi mới tiếp tục.
+2. Tải logo ứng dụng lên. Logo là trường bắt buộc để đăng ký app. Mô tả ngắn là tùy chọn.
+3. Chọn **Continue**.
+
+Trong **Authentication**, chọn loại OAuth client. OAuth client là phần của ứng dụng bắt đầu đăng nhập và nhận người dùng quay về từ IAM. Hãy chọn theo nơi chạy đoạn code đó:
+
+| Loại client | Chọn khi | Secret |
+|---|---|---|
+| **Public (PKCE)** | Code đăng nhập được gửi tới trình duyệt, ứng dụng di động hoặc ứng dụng desktop mà người dùng có thể xem. | Không có client secret. PKCE (Proof Key for Code Exchange) là bước kiểm tra khi đăng nhập: ứng dụng tạo một giá trị ngẫu nhiên tạm thời cho mỗi lần đăng nhập và chứng minh lại giá trị đó khi IAM chuyển người dùng quay về. |
+| **Confidential** | Đăng nhập chạy qua server do bạn quản lý, ví dụ Next.js route handler, và server có thể giữ kín thông tin xác thực. | Console tạo client secret. Chỉ lưu secret trong biến môi trường phía server; không đưa vào JavaScript chạy trên trình duyệt hoặc ứng dụng di động. |
+
+Với SPA (single-page app, ứng dụng web có code chạy trong trình duyệt) hoặc ứng dụng di động, chọn **Public (PKCE)**. Với Next.js route phía server ở ví dụ bên dưới, chọn **Confidential** nếu bạn có thể giữ client secret trên server. `client_id` là mã nhận diện ứng dụng; `client_secret` là thông tin xác thực cần giữ kín.
+
+Trong **Redirect URIs**, nhập chính xác URL mà IAM sẽ chuyển người dùng về sau khi đăng nhập, mỗi URL trên một dòng. URL này còn được gọi là callback URL. URL trong code phải khớp hoàn toàn với một URL đã đăng ký:
+
+| Kiểu tích hợp | Ví dụ redirect URI |
+|---|---|
+| Next.js route bên dưới, chạy local | `http://localhost:3000/api/auth/callback` |
+| Next.js route bên dưới, chạy production | `https://yourapp.example/api/auth/callback` |
+| Browser SPA | `https://yourapp.example/callback` (dùng route callback của SPA) |
+| Ứng dụng di động public | Địa chỉ riêng của ứng dụng, gọi là custom scheme, ví dụ `vntez-myapp://auth/callback` |
+
+Website đã triển khai cần dùng HTTPS. Console có thể điền sẵn URL localhost cho Next.js; hãy sửa nếu app của bạn dùng callback khác. Chọn **Register app & continue**. Console đăng ký ứng dụng và mở bước **Add SDK**.
+</Step>
+
+<Step>
+### Sao chép code tích hợp trong Add SDK
+
+Màn hình **Add SDK** xuất hiện ngay sau khi đăng ký. Chọn tab phù hợp với kiểu tích hợp, sau đó chọn **Copy code** trên tab đó:
+
+| Tab | Dùng để |
+|---|---|
+| **Auth SDK** | Đăng nhập PKCE trên trình duyệt hoặc thiết bị di động. |
+| **Next.js** | Tạo server route tại `app/api/auth/[...vntez]/route.ts`. |
+| **JWT Verify** | Tùy chọn: kiểm tra access token VNTEZ trên server. JWT (JSON Web Token) là token có chữ ký; access token là token có thời hạn ngắn mà API kiểm tra trước khi chấp nhận request. |
+| **.env.local** | Các giá trị môi trường mà Next.js server route sử dụng. Không đưa giá trị dành cho server trong file này vào code trình duyệt. |
+
+Dùng bộ chọn package manager phía trên code để chọn **bun**, **npm** hoặc **pnpm**, sau đó chọn **Copy** để sao chép lệnh cài SDK. Nếu chọn confidential client, hãy sao chép **One-time client secret** khi màn hình này còn mở. Sau khi rời màn hình, Console không thể hiển thị lại chính secret đó.
+
+Nếu đã rời màn hình này, mở app trong **Applications**, rồi chọn **OAuth & Credentials** để sao chép lại route Next.js và các giá trị môi trường còn được cung cấp. Nếu không còn client secret của confidential client, chọn **Rotate Secret** ở đó. Console chỉ hiển thị secret mới một lần; hãy cập nhật biến môi trường của server bằng secret mới.
+
+### Cài `@vntez/sdk`
+
+```bash
+bun add @vntez/sdk@0.3.1
+# hoặc
+npm install @vntez/sdk@0.3.1
+```
+
+Lệnh này cài bản `v0.3.1` đã phát hành. Tab **Auth SDK** trong Console dùng import root đã có trong package; tab **Next.js** và **JWT Verify** dùng `/next` và `/verify`. Cả ba đều có trong `v0.3.1`. Các import module `@vntez/sdk/app`, `/auth` và `/analytics` ở trang Tham chiếu SDK cần source `v0.4.0` local chưa phát hành. Không dùng ví dụ module đó với lệnh npm ở trên.
+</Step>
+
+<Step>
+### Tạo catch-all Auth Route (khuyến nghị cho Next.js)
+
+Tạo duy nhất file `app/api/auth/[...vntez]/route.ts`. Catch-all route là một file xử lý nhiều đường dẫn, gồm đăng nhập và callback. Route này xử lý đăng nhập (S256 PKCE), callback, cookie phiên được mã hóa mà JavaScript trên trình duyệt không đọc được, tự động làm mới `refresh_token`, thu hồi token và đăng xuất khỏi VNTEZ Single Sign-On (SSO).
+
+```typescript
+// app/api/auth/[...vntez]/route.ts
+import { createVntezAuthHandler } from "@vntez/sdk/next";
+
+export const auth = createVntezAuthHandler({
+  clientId: process.env.VNTEZ_CLIENT_ID!,
+  clientSecret: process.env.VNTEZ_CLIENT_SECRET, // bỏ dòng này với public client
+  iamUrl: process.env.VNTEZ_IAM_URL || "https://vntez-iam.vercel.app",
+  sessionSecret: process.env.VNTEZ_SESSION_SECRET!, // tối thiểu 16 ký tự
+  basePath: "/api/auth",
+  defaultRedirect: "/",
+  postLogoutPath: "/login",
+});
+
+export const { GET, POST } = auth;
+```
+
+### Ý nghĩa các tùy chọn route
+
+| Trường | Bắt buộc | Ý nghĩa |
+|---|---:|---|
+| `clientId` | Có | Application ID lấy từ VNTEZ Console. IAM dùng giá trị này làm OAuth `client_id` và audience của access token. |
+| `clientSecret` | Không | Chỉ dùng với confidential client chạy phía server. Bỏ qua với public client. Không đặt secret vào code trình duyệt. |
+| `iamUrl` | Không | URL gốc của IAM; mặc định là `https://vntez-iam.vercel.app`. |
+| `sessionSecret` | Có | Khóa riêng của app để mã hóa cookie phiên và cookie đăng nhập tạm thời. Giữ ở server và dùng giá trị ngẫu nhiên dài ít nhất 16 ký tự. IAM không nhận giá trị này. |
+| `basePath` | Không | Tiền tố của route; mặc định là `/api/auth`. Callback URI là `<origin><basePath>/callback`. Đăng ký đúng URI này trong Console. |
+| `defaultRedirect` | Không | Đường dẫn dự phòng trong cùng website sau đăng nhập; mặc định là `/`. |
+| `postLogoutPath` | Không | Trang trong cùng website mở sau đăng xuất SSO; mặc định là `/login`. IAM cần cho phép URL quay về này. |
+| `cookiePrefix` | Không | Tiền tố tên cookie; mặc định là `vntez`. |
+
+`clientId` và `sessionSecret` luôn bắt buộc. `clientSecret` phụ thuộc loại client đã đăng ký; các tùy chọn còn lại có giá trị mặc định.
+
+Hai secret có mục đích khác nhau: `clientSecret` chứng minh confidential client với IAM, còn `sessionSecret` bảo vệ cookie do ứng dụng của bạn quản lý. Nếu IAM tạm thời không truy cập được, phiên đã tạo vẫn có thể dùng khi access token chưa hết hạn; đăng nhập và làm mới token vẫn cần IAM. Khi đăng xuất, SDK luôn xóa cookie phiên local và trả `revoked: false` nếu IAM chưa xác nhận thu hồi token.
+
+Code phía client có thể gọi:
+
+- Đăng nhập: `window.location.href = "/api/auth/login"` (hoặc `/api/auth/login?prompt=select_account`).
+- Lấy người dùng hiện tại: `GET /api/auth/me` → `{ authenticated: boolean, user: VntezUser | null }`.
+- Đăng xuất: `POST /api/auth/logout` → `{ success: true, revoked: boolean, logoutUrl }`, rồi chuyển trình duyệt tới `logoutUrl`.
+</Step>
+
+<Step>
+### Bảo vệ API route bằng kiểm tra quyền có sẵn
+
+RBAC là phân quyền theo vai trò (role-based access control): server kiểm tra người dùng đã đăng nhập có quyền hoặc vai trò cần thiết hay không. Trong ví dụ này, `apps:write` là quyền ghi dữ liệu ứng dụng.
+
+```typescript
+import { auth } from "@/app/api/auth/[...vntez]/route";
+
+export async function POST(req: Request) {
+  const guard = await auth.requirePermission(req, "apps:write");
+  if (!guard.authorized) {
+    return Response.json({ error: guard.error }, { status: guard.status });
+  }
+  return Response.json({ ok: true, userId: guard.user.id });
+}
+```
+</Step>
+
+</Steps>
+
+Để xem các module `Vntez`, xác thực phía trình duyệt, cấu hình route theo từng trường, gom lô analytics và xác minh JWT local, xem [Tham chiếu SDK](/vi/docs/cloud/vntez-iam/sdk). Để xem endpoint OAuth 2.0 trực tiếp, đọc [Sessions & Tokens](/vi/docs/cloud/vntez-iam/sessions-tokens). Để tìm hiểu Analytics Worker và API thu thập dữ liệu, xem [VNTEZ Analytics](/vi/docs/cloud/vntez-analytics).

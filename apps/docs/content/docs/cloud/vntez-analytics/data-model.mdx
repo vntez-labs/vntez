@@ -1,71 +1,45 @@
 ---
 title: Collected data and privacy
-description: Learn what an Analytics collection contains, how event records are derived, and what the current API cannot query.
+description: What Analytics records, how visitor IDs work, and which reports are available in production.
 ---
 
-Here, a **collection** is one app-scoped Analytics project receiving event batches. It is not a dashboard or a list of API resources. One IAM application can own one project.
+An Analytics **project** belongs to one registered IAM application. It receives the events that your application sends. It is not a dashboard. One IAM application can have one Analytics project.
 
-## What gets written
+## Records created by collection
 
-The browser submits an event record. The ingestion transaction also updates the logical visitor, session, page-view, and daily-active-user records below. These describe the documented write behavior; exact database table names and column definitions are not included in this repository.
+The browser sends event records. The Worker validates them and writes accepted records in one database transaction.
 
 | Record | How it is created | Meaning |
 |---|---|---|
-| Event | One accepted item in `events[]` | The named action, time, path, and custom properties supplied by the app. `id` is used to deduplicate retries. |
-| Visitor | `visitor_id` on an accepted event | A random project-scoped browser ID stored in `localStorage`; see [how IDs are assigned](/docs/cloud/vntez-analytics/sdk-ingestion#what-does-visitor-mean-here). |
-| Session | `session_id` on an accepted event | A random ID in the current tab's `sessionStorage`, reused until 30 minutes idle. |
-| Page view | An event sent by `page(path)` | A visit to a path. Query strings and fragments are removed before storage. |
-| Daily active user | Derived during event ingestion | A daily activity record is written. The local API contract does not define its exact identity rule or day-boundary calculation. |
-| Project | Created by a management route | App-owned settings, including project name/timezone and collection state. |
-| Public key metadata | Created/revoked by key routes | Key prefix/hash and management metadata; the full key is only returned at creation. |
+| Event | One item in the submitted `events` array | A named action, its time and path, and the small details in `properties`. The event `id` lets the Worker recognize a retry. |
+| Visitor | The event's `visitor_id` | A random ID stored in this site's browser storage for this project. It identifies a browser storage profile, not a person. |
+| Session | The event's `session_id` | A random ID for the current browser tab. The SDK reuses it until 30 minutes without activity. |
+| Page view | An event sent by `page(path)` | A record that the app's code says a path became active. The SDK removes query strings and fragments. |
+| Project and key metadata | Created through management routes | Project settings and key status. The full public project key is only returned when created. |
 
-The records are written transactionally with the event batch. The current API has **no read/query routes for events, visitors, sessions, page views, or daily counts**. There is no Analytics dashboard yet.
+The SDK does not watch the page for clicks, form values, errors, or login state. Your code must call `page()` or `track()` at the point where it knows what happened. For example, call `track('checkout_completed')` only after checkout succeeds.
 
-## Real use cases
+## What a visitor ID does and does not mean
 
-| Question | What the application sends | How it could be counted |
-|---|---|---|
-| Which pages are visited? | `page('/pricing')` | Count `page_view` events by `path`. Query API not shipped yet. |
-| Where do people abandon checkout? | `checkout_started`, then `checkout_completed` | Compare distinct event IDs or visitors across the two named events. Funnel API not shipped yet. |
-| Is a feature used? | `report_exported` with `{ "format": "csv" }` | Count that event by safe properties such as format. Report API not shipped yet. |
-| How many visitors returned? | SDK supplies the same `visitor_id` for this project in the same browser storage profile. | Count distinct `visitor_id` values across time. This is browser-level return activity, not verified people. Query API not shipped yet. |
+The SDK creates a random UUID and stores it in `localStorage`, scoped to the project key and website origin. A reload in the same browser profile usually keeps the same visitor ID. Clearing site data, changing browser profile, or opening another origin creates a different ID.
 
-The SDK does not collect these interactions by itself. Your app must call `page()` or `track()` where the action occurs. It also does not automatically collect errors, clicks, or form fields.
+The SDK does not read an IAM user ID, hash an account ID, fingerprint a device, or check whether a person is signed in. One person can have several visitor IDs, and several people sharing one browser profile can use the same ID. Therefore, “unique visitors” means distinct browser IDs, not verified people or signed-in accounts.
 
-## Visitor count is not signed-in user count
+A session ID is stored in `sessionStorage` for the current tab. A new session starts after 30 minutes without an event. Another tab has its own session storage and session ID.
 
-This SDK's visitor ID is a random UUID stored in browser `localStorage`, scoped to the Analytics project and the current site origin. It is **not** `AuthUser.id`, and it is not generated by SHA-256. One person can have multiple visitor IDs across browsers/profiles/origins; multiple people sharing one browser profile can use the same ID.
+## Production reports and local routes
 
-The flow in the screenshots—restore/login, require an authenticated user, derive an ID from `AuthUser.id`, check a Vietnam-local day marker, and write `analytics_users/{id}` in Firestore—is a separate app-specific **authenticated daily activity** design. It is not what this SDK currently does: the SDK does not check login, does not write to Firestore, and does not promise one database write per user per day.
+The deployed Worker currently accepts event batches and provides project/key management. Production does not yet expose the report query routes. The local Worker source includes overview, daily series, top pages, top events, and retention routes, but those routes require migration `20261221000100_metrics_read_api.sql` and a Worker deployment before production clients can call them.
 
-The diagram below describes that separate Firestore pattern, with English labels. It is an example only, not the current Analytics data path.
+The interactive API Reference lists the deployed production contract. It does not include the local-only report routes. Console can create the project and key and show setup code; it does not currently display Analytics reports.
 
-<Mermaid
-  caption="Example: one authenticated activity write per local day"
-  chart={`flowchart TD
-  start["Restore session or sign in"] --> authenticated{"Authenticated?"}
-  authenticated -->|No| skipTrack["Skip authenticated activity tracking"]
-  authenticated -->|Yes| authId["Read stable AuthUser.id"]
-  authId --> hashId["Derive pseudonymous ID with SHA-256"]
-  hashId --> day["Calculate today's date in Asia/Ho_Chi_Minh"]
-  day --> marked{"Already marked today in memory or localStorage?"}
-  marked -->|Yes| skipWrite["Skip Firestore write"]
-  marked -->|No| write["Write analytics_users/{id} with lastActiveAt server timestamp"]
-  write --> committed{"Did Firestore commit the write?"}
-  committed -->|Yes| cacheMarker["Store the marker for this user and day"]
-  committed -->|No| retryLater["Do not store the marker; retry next time"]
-`}
-/>
-
-The ingestion contract says the Worker writes a daily-active-user record, but the Worker implementation is not in this repository. Its exact identity key, timezone boundary, and deduplication rule cannot be confirmed here. The project has an IANA timezone setting, but the available contract does not say whether that setting controls the daily aggregate. Do not interpret the stored DAU record as the screenshot's authenticated-user metric without verifying the Worker implementation.
-
-If an app implements the screenshot's design separately, a plain SHA-256 of a stable account ID is still a stable pseudonymous identifier, not anonymous data. The login/day check and “write marker only after Firestore commit” rule belong to that app's implementation and should not be attributed to the VNTEZ Analytics SDK.
+See [API routes and availability](/docs/cloud/vntez-analytics/api) for the exact route status.
 
 ## Event payload
 
 ```json
 {
-  "project_key": "vntez_pk_0123abcd.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "project_key": "vntez_pk_0123abcd.<random-secret>",
   "events": [{
     "id": "8c9a20ea-12c1-4ad2-a6f4-67cf64e56f67",
     "visitor_id": "ca8c8d47-cae8-49e6-9bcb-d50bc90d6a02",
@@ -79,14 +53,12 @@ If an app implements the screenshot's design separately, a plain SHA-256 of a st
 }
 ```
 
-`page(path)` sends page-view events. `track(name, properties)` sends explicitly named product events such as `checkout_completed`. The SDK does not auto-capture clicks or form values.
+`page(path)` sends a `page_view` event. `track(name, properties)` sends the named action and optional details. Both calls add an event to the browser queue; they do not mean that the Worker has stored it yet. A successful Worker response reports how many events it accepted and how many were duplicate retries.
 
-## Validation and privacy limits
+## Limits and privacy
 
-- The Worker bounds the request body and event count. Defaults are 48,000 bytes and 50 events per batch; configured maxima are 96,000 bytes and 100 events.
-- Event IDs, visitor IDs, and session IDs must be UUIDs. Event time may be at most 30 days old or 5 minutes in the future.
+- The Worker allows up to 50 events and 48,000 request bytes by default. Deployment settings can raise these limits to 100 events and 96,000 bytes.
+- Event, visitor, and session IDs must be UUIDs. Event time can be at most 30 days old or 5 minutes in the future.
 - Each `properties` object is limited to 8 KiB. Paths are stored without query strings or fragments.
-- Property names that look like passwords, secrets, tokens, cookies, authorization data, email, phone, or raw IP are rejected. This is a guardrail, not a reason to send personal data.
-- Do not include sensitive values, direct identifiers, form contents, access tokens, or secrets in events.
-
-Successful ingestion returns `202` with `accepted`, `duplicates`, and `request_id`. A repeated event ID is counted as a duplicate so retries do not create another event.
+- The Worker rejects property names that look like passwords, secrets, tokens, cookies, authorization data, email, phone, or raw IP addresses. This is a guardrail, not permission to send personal data.
+- Do not send credentials, contact details, account IDs, raw form contents, access tokens, or secrets in events.

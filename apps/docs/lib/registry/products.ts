@@ -1,14 +1,14 @@
 import { LOCALES, type Locale } from "@workspace/langs";
 
-export type ProductCategory = "cloud" | "product";
-export type ProductStatus = "available" | "beta" | "in_development" | "planned";
+export type ProductCategory = "cloud";
+export type ProductStatus = "available" | "beta";
 
 export interface ProductRegistryItem {
   id: string;
   name: string;
   category: ProductCategory;
   status: ProductStatus;
-  icon: "shield" | "hard-drive" | "activity" | "store" | "keyboard" | "book-open" | "git-branch";
+  icon: "shield" | "hard-drive" | "activity";
   docsPath: string;
   supportedLocales: readonly Locale[];
   openApi?: {
@@ -78,52 +78,6 @@ export const PRODUCT_REGISTRY: readonly ProductRegistryItem[] = [
       apiVersion: "1",
       baseUrl: "https://analytics.hnamhocit.workers.dev",
     },
-  },
-  {
-    id: "workers-hub",
-    name: "Workers Hub",
-    category: "cloud",
-    status: "beta",
-    icon: "activity",
-    docsPath: "/docs/cloud/workers-hub",
-    supportedLocales: LOCALES,
-  },
-  {
-    id: "bman-pos",
-    name: "BMAN POS",
-    category: "product",
-    status: "in_development",
-    icon: "store",
-    docsPath: "/docs/products/bman-pos",
-    supportedLocales: LOCALES,
-    externalUrl: "https://vntez.vercel.app/solutions",
-  },
-  {
-    id: "solotype",
-    name: "SoloType",
-    category: "product",
-    status: "available",
-    icon: "keyboard",
-    docsPath: "/docs/products/solotype",
-    supportedLocales: LOCALES,
-  },
-  {
-    id: "bonsai-reader",
-    name: "Bonsai Reader",
-    category: "product",
-    status: "available",
-    icon: "book-open",
-    docsPath: "/docs/products/bonsai-reader",
-    supportedLocales: LOCALES,
-  },
-  {
-    id: "gitvn",
-    name: "GitVN",
-    category: "product",
-    status: "available",
-    icon: "git-branch",
-    docsPath: "/docs/products/gitvn",
-    supportedLocales: LOCALES,
   },
 ] as const;
 

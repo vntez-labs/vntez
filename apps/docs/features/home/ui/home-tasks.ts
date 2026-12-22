@@ -8,7 +8,6 @@ export function getHomeTasks(locale: Locale, tasks: DocsMessages["home"]["tasks"
     "/docs/guides/web-authentication",
     "/docs/guides/architecture",
     "/api-reference",
-    "/docs/cloud/workers-hub",
   ];
 
   return tasks.map((task, index) => ({

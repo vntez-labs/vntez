@@ -3,7 +3,7 @@ title: API routes and responses
 description: Implemented Analytics routes, access rules, request requirements, and the success response shapes verified from the current contract.
 ---
 
-The complete route list is available in the [interactive OpenAPI Reference](/api-reference/vntez-analytics). The Worker origin is `https://analytics.hnamhocit.workers.dev`.
+The [interactive OpenAPI Reference](/api-reference/vntez-analytics) describes routes deployed at the production Worker, `https://analytics.hnamhocit.workers.dev`. The report routes at the end of this page exist in local source only and are not available in production.
 
 ## Public routes
 
@@ -47,23 +47,33 @@ All management routes require `Authorization: Bearer <VNTEZ access token>`. The 
 | Method | Path | Effect |
 |---|---|---|
 | `GET` | `/v1/projects` | Return the current app's project if it exists. |
-| `POST` | `/v1/projects` | Create the one allowed project for the app. |
+| `POST` | `/v1/projects` | Create the one allowed project for the app. Returns `201`; returns `409` if one already exists. |
 | `GET` | `/v1/projects/:projectId` | Read a project owned by the verified app. |
 | `PATCH` | `/v1/projects/:projectId` | Update the project name and/or IANA timezone. |
 | `DELETE` | `/v1/projects/:projectId` | Disable collection; existing records remain. |
 | `GET` | `/v1/projects/:projectId/keys` | List key metadata. Key values are not returned. |
-| `POST` | `/v1/projects/:projectId/keys` | Create a public collection key. Full value is returned once. |
+| `POST` | `/v1/projects/:projectId/keys` | Create a public collection key. Returns `201`; full value is returned once. |
 | `DELETE` | `/v1/projects/:projectId/keys/:keyId` | Revoke a public key. |
 
-The project/key management response field names and exact request bodies are not defined in the source contract available to this docs app. They are marked as unspecified in OpenAPI instead of showing guessed JSON. The full successful response schema for `POST /v1/collect/batch` is documented above.
+### Management request and response fields
 
-## Report queries
+These fields match the current Worker source:
+
+- `POST /v1/projects` requires JSON `{ "name": "Storefront Analytics" }`. `name` must contain 1–120 characters after trimming. Optional `timezone` must be a valid IANA timezone and defaults to `UTC`; for example, `Asia/Ho_Chi_Minh`.
+- `PATCH /v1/projects/:projectId` accepts `name`, `timezone`, or both. At least one field is required. The same name length and timezone rules apply.
+- Project responses use `{ "project": ..., "request_id": "..." }`. `GET /v1/projects` returns `project: null` before creation. A project contains `id`, `app_id`, `name`, `status`, `timezone`, and `created_at`.
+- `DELETE /v1/projects/:projectId` disables collection and returns `collection: "disabled"` plus `data_retained: true`; it does not delete existing records.
+- `POST /v1/projects/:projectId/keys` has no request body. It returns a `key` object containing metadata and the complete public key in `key.key`. Copy that value then: later key-list requests return only metadata. The generated key has the `collect:events` scope.
+
+The interactive OpenAPI Reference now shows these request and response shapes. The Worker team has not yet verified a successful project/key CRUD request end to end with a real authorized IAM user token.
+
+## Report queries in local source only
 
 These read routes are implemented in the local Worker source and require `analytics:read`. They return the project timezone and use half-open `from` / `to` timestamps (`from` included, `to` excluded). The default range is the previous 30 days; ranges are limited to 90 days. Production does not expose these routes until migration `20261221000100_metrics_read_api.sql` is applied and the Worker is deployed.
 
 | Method | Path | Result |
 |---|---|---|
-| `GET` | `/v1/projects/:projectId/overview` | Unique, new, returning, DAU/WAU/MAU, growth, stickiness, sessions, page views, events, engagement, bounce, and average session duration. Ratios are decimals from `0` to `1`; undefined values are `null`. |
+| `GET` | `/v1/projects/:projectId/overview` | Unique, new, returning, DAU/WAU/MAU, growth, stickiness, sessions, page views, events, engagement, bounce, and average session duration. DAU/WAU/MAU count active visitors over 1/7/30 calendar days in the project timezone. Ratios are decimals from `0` to `1`; undefined values are `null`. |
 | `GET` | `/v1/projects/:projectId/timeseries` | One local-timezone row per day with active visitors, sessions, page views, and events. |
 | `GET` | `/v1/projects/:projectId/pages` | Top paths with views, visitors, entry/exit sessions, active time when measured, and 404 views. `limit` is 1–100 (default 20). |
 | `GET` | `/v1/projects/:projectId/events` | Event counts, unique visitors, and latest occurrence by event name. `limit` is 1–100 (default 20). |
@@ -75,4 +85,4 @@ All report responses use `{ project_id, timezone, from, to, data }`. Queries are
 
 Ingestion validation failures use `400`, `413`, or `422`; database/ingestion failures use sanitized `503` responses. Management token rejection is `401`; a token without the required permission is `403`. A cold IAM permission-cache miss can also fail with `503` when IAM is unavailable.
 
-The query migration and routes are local changes only. Realtime concurrency, funnels, revenue, Web Vitals/API performance collection, and error reporting still need their own collection contracts and implementation. Revenue will require trusted server-side payment events; a public browser event is not a source of truth.
+The report migration and routes are local changes only. Do not call them against the production Worker until deployment is announced. Realtime concurrency, funnels, revenue, Web Vitals/API performance collection, and error reporting still need their own collection contracts and implementation. Revenue will require trusted server-side payment events; a public browser event is not a source of truth.

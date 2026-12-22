@@ -2,36 +2,57 @@
 
 import { Button } from "@workspace/ui/components/button";
 import { toast } from "@workspace/ui/components/toaster";
+import { SyntaxHighlightedCode } from "@/components/console/syntax-highlighted-code";
 import { ANALYTICS_ENDPOINT } from "@/lib/analytics";
 
-function IntegrationSnippet({ clientId, projectKey }: { clientId: string; projectKey: string }) {
+function IntegrationSnippet({ projectKey }: { projectKey: string }) {
   const source = `"use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { initializeApp } from "@vntez/sdk/app";
-import { getAuth } from "@vntez/sdk/auth";
-import { getAnalytics } from "@vntez/sdk/analytics";
+import { Vntez } from "@vntez/sdk";
 
-const app = initializeApp({
-  clientId: ${JSON.stringify(clientId)},
+const vntez = new Vntez({
   analytics: {
     endpoint: ${JSON.stringify(ANALYTICS_ENDPOINT)},
     projectKey: ${JSON.stringify(projectKey)},
   },
 });
 
-export const auth = getAuth(app);
-const analytics = getAnalytics(app);
+function getAnalyticsClient() {
+  return vntez.analytics;
+}
 
 export function AnalyticsTracker() {
   const pathname = usePathname();
+  const lastSentPath = useRef<string | null>(null);
 
   useEffect(() => {
-    analytics.page(pathname);
+    if (!pathname || pathname === lastSentPath.current) return;
+    lastSentPath.current = pathname;
+    getAnalyticsClient().page(pathname);
   }, [pathname]);
 
   return null;
+}
+
+export function AddToCartButton() {
+  const [added, setAdded] = useState(false);
+
+  function handleAddToCart() {
+    // Demo action. In a real app, track after the cart request succeeds.
+    setAdded(true);
+    getAnalyticsClient().track("product_added_to_cart", {
+      product_id: "sku-123",
+      quantity: 1,
+    });
+  }
+
+  return (
+    <button type="button" onClick={handleAddToCart}>
+      {added ? "Added to cart" : "Add to cart"}
+    </button>
+  );
 }`;
 
   const copy = async () => {
@@ -40,32 +61,30 @@ export function AnalyticsTracker() {
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="flex items-center justify-between border-b border-border px-4 py-3">
+    <div className="overflow-hidden rounded-2xl bg-card shadow-sm">
+      <div className="flex items-center justify-between gap-3 px-4 py-3">
         <div>
           <p className="text-sm font-semibold">Next.js integration</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">App, Auth, and Analytics modules</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Page views and a product action example</p>
         </div>
         <Button type="button" size="xs" variant="outline" onClick={copy}>Copy code</Button>
       </div>
-      <div className="border-b border-border px-4 py-2.5 text-xs text-muted-foreground">
-        Install: <code>bun add @vntez/sdk@0.4.0</code> or <code>npm install @vntez/sdk@0.4.0</code>
+      <div className="px-4 pb-3 text-xs text-muted-foreground">
+        Install: <code>bun add @vntez/sdk@0.3.1</code> or <code>npm install @vntez/sdk@0.3.1</code>
       </div>
-      <pre className="overflow-x-auto p-4 text-xs leading-6 text-foreground"><code>{source}</code></pre>
-      <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
-        The project key is public and is included in the copied code. Add <code>&lt;AnalyticsTracker /&gt;</code> to your root layout.
+      <SyntaxHighlightedCode source={source} language="typescript" />
+      <p className="bg-secondary/50 px-4 py-3 text-xs text-muted-foreground">
+        The project key is public and is included in the copied code. Use Analytics components only after consent. Add <code>&lt;AnalyticsTracker /&gt;</code> to the root layout, then use <code>&lt;AddToCartButton /&gt;</code> as the event example.
       </p>
     </div>
   );
 }
 
 export function AnalyticsSnippet({
-  clientId,
   projectKey,
   onGenerateKey,
   generating,
 }: {
-  clientId: string;
   projectKey: string | null;
   onGenerateKey: () => void;
   generating: boolean;
@@ -75,7 +94,7 @@ export function AnalyticsSnippet({
       <div>
         <h2 className="console-panel-heading">Connect your app</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Install the SDK and mount the tracker to record page views. Call <code>analytics.track()</code> for meaningful product events.
+          Install the SDK and add the tracker after consent to record page views. Call <code>getAnalyticsClient().track()</code> after a product action succeeds, such as adding an item to a cart.
         </p>
       </div>
 
@@ -94,7 +113,7 @@ export function AnalyticsSnippet({
       {projectKey ? (
         <>
           <p className="text-xs text-muted-foreground">The public key is shown only when generated. Copy the snippet now; generate a replacement key if you lose it.</p>
-          <IntegrationSnippet clientId={clientId} projectKey={projectKey} />
+          <IntegrationSnippet projectKey={projectKey} />
         </>
       ) : (
         <p className="text-sm text-muted-foreground">Generate a public key to reveal the copyable setup code.</p>

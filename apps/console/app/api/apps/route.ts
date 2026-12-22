@@ -15,8 +15,8 @@ import type { AppItem } from "@workspace/ui/lib/content-types";
 
 const createAppSchema = z.object({
   id: z.string().optional(),
-  name: z.string().min(1, "Tên ứng dụng không được để trống"),
-  description: z.string().min(1, "Mô tả không được để trống"),
+  name: z.string().min(1, "Application name is required"),
+  description: z.string().optional().default(""),
   category: z.string().optional(),
   platforms: z.array(z.string()).optional(),
   color: z.string().optional(),
@@ -106,7 +106,7 @@ export async function POST(req: Request) {
       name: name.trim(),
       description: description.trim(),
       url: resolvedUrl,
-      category: category?.trim() || "Tiện ích & Hệ sinh thái",
+      category: category?.trim() || "",
       releaseDate: body.releaseDate || new Date().toLocaleDateString("vi-VN", { month: "2-digit", year: "numeric" }),
       platforms: platforms && platforms.length > 0 ? platforms : ["Web"],
       color: color || "#E5484D",

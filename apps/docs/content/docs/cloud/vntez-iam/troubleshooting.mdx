@@ -1,13 +1,41 @@
 ---
 title: Troubleshooting
-description: Diagnose common OAuth 2.0 PKCE, redirect URI, and token verification errors.
+description: Find the cause of common VNTEZ IAM client, callback, token, and upstream-service errors.
 ---
 
-## Common error responses
+## Error responses
 
-| Error code | HTTP | Likely cause & fix |
-| --- | --- | --- |
-| `invalid_client` | `401` | Application `client_id` does not exist, is inactive, or confidential `client_secret` failed verification. |
-| `invalid_grant` | `400` | Authorization `code` expired, was already consumed (single-use), `code_verifier` did not match `code_challenge`, or `redirect_uri` mismatched. |
-| `invalid_token` | `401` | Bearer token expired, signature verification failed, or `X-App-Id` header conflicted with `?app_id=` query parameter. |
-| `temporarily_unavailable` | `503` | Upstream identity store is temporarily unreachable; retry with exponential backoff. |
+| Error | HTTP | What it means | What to check |
+|---|---:|---|---|
+| `invalid_client` | `401` | IAM could not authenticate the registered app. | Copy the exact Application ID from Console. For a confidential app, check that the server has the current client secret. Public apps must not send a secret. |
+| `invalid_grant` | `400` | The authorization or refresh grant cannot be used. | Check that the authorization code is fresh and used once, the `code_verifier` belongs to that login, and the token request sends the same registered `redirect_uri`. A reused refresh token also returns this error. |
+| `invalid_token` | `401` | The bearer token could not be accepted for this request. | Sign in or refresh again; check that `X-App-Id` and `?app_id=` match if both are present. Send an access token, not a refresh token, as the Bearer value. |
+| `temporarily_unavailable` | `503` | IAM could not reach an upstream identity service. | Retry an idempotent request with increasing delays. For a token exchange, do not blindly reuse its one-use authorization code; restart sign-in if IAM cannot confirm the exchange. |
+
+## Callback says the redirect URI is invalid
+
+The callback in your code must match one of the redirect URIs saved for the app in Console. Compare the full string, including `http` versus `https`, hostname, port, path, and trailing slash. For example, these are different URLs:
+
+```text
+http://localhost:3000/api/auth/callback
+https://localhost:3000/api/auth/callback
+http://localhost:3000/api/auth/callback/
+```
+
+Register the local URL for development and the deployed HTTPS URL for production. Do not use a wildcard to cover both.
+
+## The callback reports invalid state or cannot finish sign-in
+
+`state` is a random value saved before the browser leaves your app. The callback must receive the same value. If it does not, restart sign-in instead of accepting the code. With Next.js, mount the SDK handler at the route whose callback URL you registered and let the handler manage state and PKCE cookies.
+
+Also check that the browser can send the callback cookies, the server has the same `VNTEZ_SESSION_SECRET` on every instance, and the callback uses the exact registered URL. `VNTEZ_SESSION_SECRET` protects your app's temporary login and session cookies; it is separate from the IAM client secret.
+
+## A refresh token stopped working
+
+IAM replaces the refresh token after every successful refresh. Persist the new token and discard the old one as a single update. If two requests refresh the same token at once, one request may reuse the old value and trigger reuse detection. Coordinate refreshes so only one request rotates a session at a time. An `invalid_grant` after reuse requires a new sign-in.
+
+## A permission check returns `403`
+
+`403` means the user was authenticated but does not have the required permission for this application. Confirm that the role or permission was assigned under the same app ID used in the token request. A permission granted to another app does not carry over. UI-only checks such as hiding a button do not add server permissions.
+
+For request parameters and response schemas, use the [IAM API Reference](/api-reference/vntez-iam). For local session setup, follow the [Quickstart](/docs/cloud/vntez-iam/quickstart).

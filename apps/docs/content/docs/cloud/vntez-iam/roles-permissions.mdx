@@ -1,21 +1,23 @@
 ---
 title: Roles & Permissions
-description: Resolve application-scoped RBAC roles and permissions via /oauth/userinfo and @vntez/sdk utilities.
+description: Assign application-scoped roles and check their permissions through VNTEZ IAM and @vntez/sdk.
 ---
 
-VNTEZ IAM isolates roles and permissions per registered application using the relational RBAC schema (`iam_roles`, `iam_role_permissions`, `iam_user_roles`). A single user identity can hold distinct roles in different applications without cross-application privilege leakage.
+VNTEZ IAM stores roles and permissions for each registered application. A **role** is a named group, such as `member` or `admin`. A **permission** is an action name, such as `storage:upload`. IAM returns both for the signed-in user and the requested application. A role granted in one app does not grant access to another app.
 
-## 1. Querying app-scoped RBAC claims (`GET /oauth/userinfo`)
+## Read the signed-in user's access
 
-Send the user's Bearer token to `GET /oauth/userinfo` (or `POST /oauth/userinfo`) with either an `X-App-Id` header or an `app_id` query parameter:
+Send the user's access token to `GET /oauth/userinfo`. The `X-App-Id` header selects the registered application whose roles should be returned. Use the IAM API host shown in the [interactive reference](/api-reference/vntez-iam); the OAuth issuer URL is `https://vntez-iam.vercel.app`.
 
 ```bash
-curl -X GET https://iam.hnamhocit.workers.dev/oauth/userinfo \
-  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
-  -H "X-App-Id: your-app-id"
+curl 'https://iam.hnamhocit.workers.dev/oauth/userinfo' \
+  -H 'Authorization: Bearer YOUR_ACCESS_TOKEN' \
+  -H 'X-App-Id: your-app-id'
 ```
 
-If both `X-App-Id` and `?app_id=` are supplied, they must match; otherwise the server responds with `401 invalid_token`.
+`YOUR_ACCESS_TOKEN` is the bearer token obtained after sign-in. It is not the application ID or client secret. If you also send `?app_id=...`, its value must match `X-App-Id`; a mismatch returns `401 invalid_token`.
+
+Example response:
 
 ```json
 {
@@ -31,27 +33,44 @@ If both `X-App-Id` and `?app_id=` are supplied, they must match; otherwise the s
 }
 ```
 
-## 2. Checking permissions with `@vntez/sdk`
+`roles` and `permissions` belong to `app_id` in this response. Treat them as authorization data from IAM, not as values supplied by the browser. Check permissions on the server before reading or changing protected data.
 
-Avoid re-implementing wildcard or role checks per application. Use the universal RBAC helpers exported from `@vntez/sdk` (browser & server) or the route guards from `@vntez/sdk/next`:
+## Check permissions with the SDK
 
-```typescript
-import { hasPermission, hasAnyPermission, hasRole, isGlobalAdmin } from "@vntez/sdk";
+The SDK helpers understand the permission wildcard rules used by VNTEZ. `hasPermission(user, value)` checks one permission; `hasAnyPermission(user, values)` succeeds when at least one listed permission matches; `hasRole(user, role)` checks a role name.
 
-if (hasPermission(user, "apps:write")) {
-  // Matches exact "apps:write", "apps:*", "*:write", "*:*", or "appId:apps:*"
+```ts
+import { hasPermission, hasAnyPermission, hasRole } from '@vntez/sdk';
+
+if (hasPermission(user, 'apps:write')) {
+  // Allow this user to write application data.
 }
 
-if (isGlobalAdmin(user)) {
-  // Root-scoped admin (app_id === null && role includes "admin")
+if (hasAnyPermission(user, ['apps:read', 'apps:write'])) {
+  // Allow access when either permission is present.
+}
+
+if (hasRole(user, 'admin')) {
+  // Show an admin-only control. Still protect its server endpoint.
+}
+```
+
+Permission wildcards may match a broader grant such as `apps:*` or `*`. UI checks only control what the interface displays; they are not a security boundary. Make the same check on the server route that performs the protected action.
+
+## Protect a Next.js server route
+
+`requirePermission` reads the server session and checks the IAM permissions attached to its user. Return the guard's status when the check fails:
+
+```ts
+import { auth } from '@/app/api/auth/[...vntez]/route';
+
+export async function POST(request: Request) {
+  const result = await auth.requirePermission(request, 'apps:write');
+  if (!result.authorized) {
+    return Response.json({ error: result.error }, { status: result.status });
+  }
+  return Response.json({ userId: result.user.id });
 }
 ```
 
-On server API routes with `@vntez/sdk/next`:
-
-```typescript
-const guard = await auth.requirePermission(req, "apps:write");
-if (!guard.authorized) {
-  return Response.json({ error: guard.error }, { status: guard.status });
-}
-```
+The user must already have the `apps:write` permission for this registered app. Adding a permission string to client-side code does not grant it; an IAM administrator must assign the role or permission in the app's access configuration.

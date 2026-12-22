@@ -3,39 +3,90 @@ title: SDK and event delivery
 description: Install the Analytics module, configure batching, and understand retries and browser delivery limits.
 ---
 
-The new modular entry points below are being prepared in SDK `v0.4.0`. They are local changes and are not published yet. The published `v0.3.1` package still uses `Vntez` from the package root.
+This guide uses the published SDK API so the examples can be installed and run today. The current npm release is `@vntez/sdk@0.3.1`; its browser Analytics module is accessed through `Vntez` from the package root. The modular `/app` and `/analytics` imports in the [SDK Reference](/docs/cloud/vntez-iam/sdk) belong to local SDK `v0.4.0` and are not published.
 
 ```bash
-bun add @vntez/sdk@0.4.0
+bun add @vntez/sdk@0.3.1
 # or
-npm install @vntez/sdk@0.4.0
+npm install @vntez/sdk@0.3.1
 ```
 
 ## Initialize Analytics
 
-```ts
-import { initializeApp } from '@vntez/sdk/app';
-import { getAuth } from '@vntez/sdk/auth';
-import { getAnalytics } from '@vntez/sdk/analytics';
+```ts filename="app/lib/analytics-client.ts"
+'use client';
 
-const app = initializeApp({
-  clientId: 'your-iam-client-id',
+import { Vntez } from '@vntez/sdk';
+
+const vntez = new Vntez({
   analytics: {
     endpoint: 'https://analytics.hnamhocit.workers.dev',
     projectKey: 'vntez_pk_public_project_key',
   },
 });
-export const auth = getAuth(app);
-export const analytics = getAnalytics(app);
 
-// Call this from a client-side route-change hook.
-analytics.page('/pricing');
-
-// Track only product events your application intends to measure.
-analytics.track('checkout_completed', { plan: 'pro' });
+export function getAnalyticsClient() {
+  return vntez.analytics;
+}
 ```
 
-`clientId` and the project key are public configuration and can be included in browser code. The Console-generated snippet embeds both, so no Analytics environment variable is needed. Never put a Supabase secret, IAM client secret, session secret, or IAM management token in browser code.
+The Console-generated snippet passes `analytics.endpoint` and `analytics.projectKey` to `new Vntez()`. Both are strings. The project key is public: it lets this app send events to one project, but does not let browser code read reports or manage keys. The SDK creates its browser storage and timer when `vntez.analytics` is first accessed, so the function above delays that work until a component asks for the module. Never put an IAM client secret, session secret, Supabase secret, or management token in browser code.
+
+## Track page views and UI actions in Next.js
+
+`usePathname`, button handlers, and browser storage run in Client Components. Mount the tracker only after your app has consent; call `optOut()` when consent is withdrawn and `optIn()` after consent returns.
+
+```tsx filename="app/components/analytics-page-view.tsx"
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
+import { getAnalyticsClient } from '@/app/lib/analytics-client';
+
+export function AnalyticsPageView() {
+  const pathname = usePathname();
+  const lastSentPath = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!pathname || pathname === lastSentPath.current) return;
+    lastSentPath.current = pathname;
+    getAnalyticsClient().page(pathname);
+  }, [pathname]);
+
+  return null;
+}
+```
+
+Render `AnalyticsPageView` once from the root layout after consent, and only render other components that call Analytics after consent too. A page view is one record that says which path became active. `track()` records a named action that your code explicitly reports; it does not watch buttons or detect success by itself.
+
+This button example updates local UI state, then records the action. In a real cart, call `track()` only after the cart API confirms that the item was added:
+
+```tsx filename="app/components/add-to-cart-button.tsx"
+'use client';
+
+import { useState } from 'react';
+import { getAnalyticsClient } from '@/app/lib/analytics-client';
+
+export function AddToCartButton() {
+  const [added, setAdded] = useState(false);
+
+  function handleAddToCart() {
+    setAdded(true);
+    getAnalyticsClient().track('product_added_to_cart', {
+      product_id: 'sku-123',
+      quantity: 1,
+    });
+  }
+
+  return (
+    <button type="button" onClick={handleAddToCart}>
+      {added ? 'Added to cart' : 'Add to cart'}
+    </button>
+  );
+}
+```
+
+Here, `product_added_to_cart` is the event name: it tells the report what happened. The object after it is `properties`: small details that help group the event, such as product ID and quantity. Do not put a person's name, email, account ID, credentials, or raw form text in these details.
 
 ## What does “visitor” mean here?
 
@@ -66,16 +117,16 @@ So a “unique visitors” count means distinct `visitor_id` values in a selecte
 
 ## Batch settings
 
-| Option | Required | Default | Meaning |
-|---|---:|---:|---|
-| `endpoint` | Yes | — | Worker origin. SDK appends `/v1/collect/batch`. |
-| `projectKey` | Yes | — | Public key for one Analytics project. |
-| `flushAt` | No | `20` | Send after this many queued events. Worker default is 50 events per request. |
-| `flushIntervalMs` | No | `5000` | Background flush interval; minimum 1000 ms. |
-| `maxQueueSize` | No | `500` | In-memory queue cap. New events are dropped when full. |
-| `maxBatchBytes` | No | `48000` | Maximum request body size in bytes. |
+| Option | Type | Required? | Default and limit | Meaning |
+|---|---|---:|---|---|
+| `endpoint` | `string` | Yes | — | Base URL of the Analytics Worker, for example `https://analytics.example.com`. The SDK adds `/v1/collect/batch`; do not add that path yourself. |
+| `projectKey` | `string` | Yes | — | Public key for one Analytics project. It authorizes event submission only. |
+| `flushAt` | `number` | No | `20`, minimum `1` | Send when this many events are waiting. Keep it at or below the Worker event limit (default `50`). |
+| `flushIntervalMs` | `number` | No | `5000`, minimum `1000` | Time between background send attempts, in milliseconds (`ms`). |
+| `maxQueueSize` | `number` | No | `500`, minimum `1` | Maximum events held in browser memory. A new event is dropped if the queue is full. |
+| `maxBatchBytes` | `number` | No | `48000`, minimum `1024` | Maximum encoded request size in bytes. Keep it within the Worker limit (default `48000`). |
 
-Keep `flushAt` and `maxBatchBytes` within the Worker's configured `MAX_BATCH_EVENTS` and `MAX_BATCH_BYTES` limits; Worker defaults are 50 events and 48,000 bytes.
+`flushAt` and `maxQueueSize` are event counts; the other two numeric settings use milliseconds and bytes as shown. Values below each minimum are raised to that minimum. `flush()` means “send the events waiting now”; a batch is a group of events sent in one HTTP request.
 
 <Mermaid
   caption="One SDK batch can contain multiple event records"
@@ -103,7 +154,7 @@ Use `optOut()` when a user withdraws consent, and call `optIn()` only after cons
 
 | Case | SDK behavior | What it means |
 |---|---|---|
-| `optOut()` was called | Stops collection and discards the in-memory queue. Calls return `null` until `optIn()`. | No event is sent. |
+| `optOut()` was called | Discards queued events and makes later calls return `null` until `optIn()`. | A request that was already in flight may still reach the Worker; the SDK cannot recall a request already sent. |
 | Invalid event name or non-object `properties` | `track()` throws before enqueueing. Names must start with a letter and contain at most 100 letters, digits, `_`, `.`, `:`, or `-`. | Fix the call; it will not retry. |
 | Event is too large or queue has reached `maxQueueSize` | `track()` / `page()` returns `null`; the item is not queued. | The application should avoid oversized properties or reduce traffic. |
 | Network failure or any non-2xx Worker response | Keeps the batch in memory and retries with the same event IDs. Delay starts at 1 second, doubles up to 30 seconds, and has no retry-count limit. | A permanent 4xx such as a revoked key also keeps retrying until the page closes, queue is discarded, or delivery succeeds. |
@@ -113,10 +164,10 @@ Use `optOut()` when a user withdraws consent, and call `optIn()` only after cons
 ## Practical event examples
 
 ```ts
-analytics.page('/pricing');
-analytics.track('checkout_started', { plan: 'pro' });
-analytics.track('checkout_completed', { plan: 'pro' });
-analytics.track('report_exported', { format: 'csv' });
+getAnalyticsClient().page('/pricing');
+getAnalyticsClient().track('checkout_started', { plan: 'pro' });
+getAnalyticsClient().track('checkout_completed', { plan: 'pro' });
+getAnalyticsClient().track('report_exported', { format: 'csv' });
 ```
 
-The first call creates a `page_view`; the others record only the named actions. The local report APIs can query page/event totals, engagement, and retention after the Worker migration is applied. The SDK does not capture clicks, forms, or errors automatically.
+The first call creates a `page_view`; the others record only the named actions. For example, call `checkout_started` when checkout begins and `checkout_completed` only after payment succeeds. Calling `track()` adds the event to the SDK's in-memory queue; it does not mean the Worker has already stored it. The SDK later sends a group of waiting events, retries failed requests, and can lose pending events if the page closes before delivery. The local report APIs can query page/event totals, engagement, and retention after the Worker migration is applied.

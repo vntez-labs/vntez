@@ -1,0 +1,37 @@
+---
+title: VNTEZ Analytics
+description: Analytics 当前收集什么、它与 IAM 如何分工，以及 SDK 和 API 的使用方式。
+---
+
+VNTEZ Analytics 只记录你的应用通过 `@vntez/sdk` 明确发送的页面浏览和自定义事件。它不会自动记录每次点击或表单内容。公开 project key 允许浏览器提交事件，但不能读取报表或管理项目。
+
+## 当前服务流程
+
+<Mermaid
+  caption="事件收集与项目管理走不同的请求路径"
+  chart={`flowchart LR
+  App[应用] -->|page / track| SDK[SDK Analytics]
+  SDK -->|有大小限制的 batch + public project key| Worker[Analytics Worker]
+  Worker -->|验证 key 并调用 ingest RPC| DB[(Supabase Analytics DB)]
+  Console[Console 或服务器] -->|IAM Bearer token| Worker
+  Worker -->|检查用户与 app 权限| IAM[VNTEZ IAM userinfo]
+`}
+/>
+
+- **收集事件：** SDK 发送 `POST /v1/collect/batch`。Worker 验证公开 key 和事件，再通过 Supabase RPC 保存；这条路径不调用 IAM。
+- **管理项目：** 项目和 key API 需要 IAM access token 及 `analytics:read` 或 `analytics:write` 权限。当前生产 IAM 使用 HS256；Worker 缓存未命中时会向 IAM 查询用户信息与权限。
+- **保存数据：** 已接收事件会进入数据库；同一事务还更新 visitor、session、page view 和每日活跃用户数据。
+
+## 目前范围
+
+生产环境支持事件收集、每个 IAM 应用一个项目、项目设置和公开 key 的创建/撤销。Worker 本地源码增加了总览、按日序列、页面、事件和 D1/D7/D30 留存查询；这些 API 需要部署 SQL migration `20261221000100_metrics_read_api.sql` 并部署 Worker 后才会在生产可用。Console 目前可创建项目、生成 key 和复制集成代码，但没有指标仪表盘。
+
+首批报表包括活跃/新/回访访客、DAU/WAU/MAU、增长、粘性、session、page view、互动率、跳出、热门页面、自定义事件和留存。DAU/WAU/MAU 分别是按项目时区统计的近 1/7/30 个日历日活跃访客数。收入需可信的服务器端账单事件，不能从浏览器事件推断。漏斗和 Web Vitals 仍是后续工作。
+
+## 下一步
+
+- [安装并使用 SDK](/zh/docs/cloud/vntez-analytics/sdk-ingestion)
+- [查看事件记录与数据限制](/zh/docs/cloud/vntez-analytics/data-model)
+- [查看 API 路由和部署状态](/zh/docs/cloud/vntez-analytics/api)
+- [打开交互式 API Reference](/zh/api-reference/vntez-analytics)
+- [Worker 配置和 IAM 行为](/zh/docs/cloud/vntez-analytics/operations)

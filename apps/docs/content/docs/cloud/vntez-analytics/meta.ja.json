@@ -1,0 +1,11 @@
+{
+  "title": "VNTEZ Analytics",
+  "pages": [
+    "index",
+    "sdk-ingestion",
+    "data-model",
+    "api",
+    "operations",
+    "[Interactive API Reference](/ja/api-reference/vntez-analytics)"
+  ]
+}

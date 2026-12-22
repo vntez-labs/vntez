@@ -1,0 +1,64 @@
+---
+title: Phiên đăng nhập & token
+description: Giải thích yêu cầu đăng nhập OAuth, access token ngắn hạn, refresh token luân phiên, thu hồi và đăng xuất.
+---
+
+OAuth là giao thức kết nối ứng dụng với VNTEZ IAM khi đăng nhập. **Token** là thông tin xác thực được gửi kèm yêu cầu để chứng minh người dùng đã đăng nhập. **Access token** có thời hạn ngắn và được gửi tới API. **Refresh token** sống lâu hơn và có thể xin access token mới; hãy giữ nó ở server đáng tin cậy.
+
+## 1. Bắt đầu đăng nhập
+
+Ứng dụng chuyển hướng trình duyệt tới `GET /oauth/authorize` của IAM issuer `https://vntez-iam.vercel.app`. SDK tự tạo các giá trị PKCE. PKCE ràng buộc mã ủy quyền được trả về với yêu cầu đăng nhập ban đầu, nên chỉ đánh cắp mã cũng chưa đủ để đổi lấy token.
+
+| Tham số | Bắt buộc | Ý nghĩa |
+|---|---:|---|
+| `client_id` (hoặc `app_id`) | Có | Application ID đã đăng ký trong VNTEZ Console. |
+| `redirect_uri` | Có | URL callback phải khớp chính xác với URL đăng ký cho ứng dụng. |
+| `response_type` | Có | Phải là `code`; callback sẽ nhận mã ủy quyền dùng một lần. |
+| `code_challenge` | Có | Bản băm SHA-256 dạng URL-safe của `code_verifier` tạm thời. |
+| `code_challenge_method` | Có | Phải là `S256`. |
+| `state` | Nên có | Giá trị ngẫu nhiên do ứng dụng lưu và kiểm tra khi IAM gọi lại; giúp phát hiện callback giả. |
+| `scope` | Không | Tên phạm vi dữ liệu, cách nhau bằng dấu cách; mặc định `openid profile email`. |
+| `prompt` | Không | `login` yêu cầu IAM hiển thị đăng nhập lại. `select_account` yêu cầu màn hình Google cho chọn tài khoản nếu dùng đăng nhập Google. `consent` yêu cầu màn hình xin chấp thuận. |
+
+`state` không phải token. Trước khi nhận mã ủy quyền, ứng dụng phải so sánh `state` trong callback với giá trị đã lưu.
+
+### Cách IAM xử lý màn hình chấp thuận
+
+- Ứng dụng được đánh dấu **Internal Application** trong Console bỏ qua màn hình chấp thuận, trừ khi yêu cầu có `prompt=consent`.
+- Ứng dụng khác yêu cầu người dùng chấp thuận ở lần đầu. IAM lưu các scope đã chấp thuận trong `public.oauth_consents`; lần sau có thể bỏ qua màn hình nếu scope đã lưu bao gồm toàn bộ scope mới yêu cầu.
+
+## 2. Đổi mã lấy token
+
+Callback gửi mã ủy quyền dùng một lần, `code_verifier` ban đầu và cùng `redirect_uri` tới `POST /oauth/token`. Request có thể dùng `application/x-www-form-urlencoded` hoặc JSON. Client confidential cũng phải xác thực bằng HTTP Basic. Client public không có `client_secret`.
+
+Ví dụ response thành công:
+
+```json
+{
+  "access_token": "eyJhbGciOiJSUzI1NiIs...",
+  "refresh_token": "vntez_rt_...",
+  "token_type": "Bearer",
+  "expires_in": 3600,
+  "scope": "openid profile email"
+}
+```
+
+`expires_in` là thời hạn của access token tính bằng giây. Khi gọi API, gửi token qua `Authorization: Bearer <access_token>`. Response của token endpoint có `Cache-Control: no-store`; không lưu response vào bộ nhớ đệm HTTP dùng chung.
+
+## 3. Làm mới phiên
+
+Khi access token hết hạn, server đáng tin cậy gửi refresh token hiện tại tới `POST /oauth/token` với `grant_type=refresh_token` và `client_id` của ứng dụng. Client confidential phải xác thực lại. IAM trả access token mới và refresh token mới.
+
+Mỗi lần refresh đều **luân phiên** refresh token: IAM thu hồi giá trị cũ và cấp giá trị thay thế. IAM chỉ lưu bản băm SHA-256 của refresh token và đặt thời hạn 30 ngày. Lưu token mới cùng access token như một cập nhật duy nhất; đừng tiếp tục dùng token cũ.
+
+Nếu refresh token đã bị thu hồi được dùng lại, IAM xem đây là dấu hiệu có thể bị đánh cắp. IAM thu hồi các refresh token còn hiệu lực của người dùng cho client đó, ghi `oauth.refresh_token.reuse_detected` vào `public.audit_logs`, rồi trả `400 invalid_grant`. Người dùng cần đăng nhập lại.
+
+## 4. Thu hồi token
+
+`POST /oauth/revoke` nhận `token` và `client_id` tùy chọn dưới dạng form hoặc JSON. IAM băm token được gửi, thu hồi refresh token khớp nếu tìm thấy, ghi `oauth.refresh_token.revoked` vào audit log và trả `200 OK`. HTTP thành công không cho biết token có khớp bản ghi hay không.
+
+## 5. Đăng xuất khỏi VNTEZ SSO
+
+Chuyển hướng trình duyệt tới `GET /oauth/logout?post_logout_redirect_uri=https://yourapp.example/login`. IAM xóa phiên SSO trung tâm và chỉ chuyển hướng về URL được phép của ứng dụng. Handler logout từ `@vntez/sdk/next` thử thu hồi refresh token và luôn xóa cookie phiên cục bộ `HttpOnly`. Kết quả `revoked: false` nghĩa là IAM chưa xác nhận thu hồi; người dùng vẫn được đăng xuất khỏi ứng dụng hiện tại.
+
+Xem [Quickstart](/vi/docs/cloud/vntez-iam/quickstart) để cấu hình phiên Next.js. Xem [IAM API Reference](/vi/api-reference/vntez-iam) để biết schema request và response.

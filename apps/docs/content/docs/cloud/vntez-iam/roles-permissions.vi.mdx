@@ -1,0 +1,76 @@
+---
+title: Vai trò & quyền
+description: Gán vai trò theo từng ứng dụng và kiểm tra quyền bằng VNTEZ IAM cùng @vntez/sdk.
+---
+
+VNTEZ IAM lưu vai trò và quyền riêng cho từng ứng dụng đã đăng ký. **Vai trò** là một nhóm có tên, ví dụ `member` hoặc `admin`. **Quyền** là tên một hành động, ví dụ `storage:upload`. IAM trả về cả hai cho người dùng và ứng dụng trong yêu cầu. Vai trò ở một ứng dụng không cấp quyền sang ứng dụng khác.
+
+## Đọc quyền của người dùng đã đăng nhập
+
+Gửi access token của người dùng đến `GET /oauth/userinfo`. Header `X-App-Id` chọn ứng dụng đã đăng ký để lấy vai trò. Dùng địa chỉ API trong [API Reference tương tác](/vi/api-reference/vntez-iam); địa chỉ issuer OAuth là `https://vntez-iam.vercel.app`.
+
+```bash
+curl 'https://iam.hnamhocit.workers.dev/oauth/userinfo' \
+  -H 'Authorization: Bearer YOUR_ACCESS_TOKEN' \
+  -H 'X-App-Id: your-app-id'
+```
+
+`YOUR_ACCESS_TOKEN` là token nhận được sau khi đăng nhập, không phải Application ID hay client secret. Nếu gửi thêm `?app_id=...`, giá trị phải trùng với `X-App-Id`; nếu lệch, IAM trả `401 invalid_token`.
+
+Ví dụ response:
+
+```json
+{
+  "sub": "9f1c2a70-4b3e-4e92-a81c-7e2d5a0b31f4",
+  "email": "developer@vntez.net",
+  "email_verified": true,
+  "name": "VNTEZ Developer",
+  "avatar": null,
+  "picture": null,
+  "app_id": "your-app-id",
+  "roles": ["member"],
+  "permissions": ["storage:upload", "apps:read"]
+}
+```
+
+`roles` và `permissions` trong response thuộc về ứng dụng có `app_id` này. Hãy xem đây là dữ liệu phân quyền do IAM trả về, không phải giá trị do trình duyệt tự khai báo. Kiểm tra quyền ở server trước khi đọc hoặc thay đổi dữ liệu cần bảo vệ.
+
+## Kiểm tra quyền bằng SDK
+
+Các hàm của SDK áp dụng quy tắc ký tự đại diện của VNTEZ. `hasPermission(user, value)` kiểm tra một quyền; `hasAnyPermission(user, values)` trả `true` nếu khớp ít nhất một quyền; `hasRole(user, role)` kiểm tra tên vai trò.
+
+```ts
+import { hasPermission, hasAnyPermission, hasRole } from '@vntez/sdk';
+
+if (hasPermission(user, 'apps:write')) {
+  // Cho phép người dùng ghi dữ liệu ứng dụng.
+}
+
+if (hasAnyPermission(user, ['apps:read', 'apps:write'])) {
+  // Cho phép truy cập nếu có một trong hai quyền.
+}
+
+if (hasRole(user, 'admin')) {
+  // Hiện điều khiển dành cho admin; endpoint server vẫn phải tự kiểm tra.
+}
+```
+
+Quyền có thể dùng ký tự đại diện như `apps:*` hoặc `*` để khớp nhiều quyền hơn. Kiểm tra ở giao diện chỉ quyết định nội dung nào được hiển thị; đó không phải ranh giới bảo mật. Hãy lặp lại kiểm tra tại route server thực hiện thao tác được bảo vệ.
+
+## Bảo vệ route server Next.js
+
+`requirePermission` đọc phiên đăng nhập trên server và kiểm tra quyền IAM của người dùng. Khi không được phép, trả về status do guard cung cấp:
+
+```ts
+import { auth } from '@/app/api/auth/[...vntez]/route';
+
+export async function POST(request: Request) {
+  const result = await auth.requirePermission(request, 'apps:write');
+  if (!result.authorized) {
+    return Response.json({ error: result.error }, { status: result.status });
+  }
+  return Response.json({ userId: result.user.id });
+}
+```
+
+Người dùng phải được cấp quyền `apps:write` trong đúng ứng dụng đã đăng ký. Ghi chuỗi quyền vào mã client không tự cấp quyền; quản trị viên IAM phải gán vai trò hoặc quyền trong cấu hình truy cập của ứng dụng.

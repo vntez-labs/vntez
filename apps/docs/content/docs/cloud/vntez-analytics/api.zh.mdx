@@ -1,0 +1,86 @@
+---
+title: API 路由与响应
+description: Analytics 当前实现的路由、访问权限、请求要求和 response 格式。
+---
+
+[交互式 OpenAPI Reference](/zh/api-reference/vntez-analytics) 描述生产 Worker `https://analytics.hnamhocit.workers.dev` 已部署的路由。本页最后列出的报表路由仅存在于本地 Worker 源码，生产尚不可用。
+
+## 公开路由
+
+| 方法 | 路径 | 请求 | 成功响应 |
+|---|---|---|---|
+| `GET` | `/health` | 无需认证 | `200` — `{"status":"ok","service":"analytics"}`。仅检查 Worker 是否运行。 |
+| `GET` | `/ready` | 无需认证 | `200` — `{"status":"ready","database":"connected"}`。检查 binding 及 projects 表读取，不检查 ingest RPC。 |
+| `POST` | `/v1/collect/batch` | JSON：公开 `project_key` 与 `events` 数组 | `202` — `{"accepted":1,"duplicates":0,"request_id":"<uuid>"}`。计数只针对本请求。 |
+
+### 发送事件示例
+
+```bash
+curl -X POST https://analytics.hnamhocit.workers.dev/v1/collect/batch \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "project_key": "vntez_pk_0123abcd.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "events": [{
+      "id": "8c9a20ea-12c1-4ad2-a6f4-67cf64e56f67",
+      "visitor_id": "ca8c8d47-cae8-49e6-9bcb-d50bc90d6a02",
+      "session_id": "a9c8935c-29f4-4e88-a5f8-2844b915ba56",
+      "event_name": "page_view",
+      "occurred_at": "2026-12-17T03:00:00.000Z",
+      "sequence": 1,
+      "path": "/pricing",
+      "properties": { "source": "navigation" }
+    }]
+  }'
+```
+
+Worker 验证 key、UUID、事件名、时间戳、路径和属性，然后调用 `ingest_event_batch`。重复 `id` 会计入 `duplicates`。返回 `202` 前数据库事务已提交。
+
+## 项目与 key 管理
+
+所有管理路由都需要 `Authorization: Bearer <VNTEZ access token>`。验证后的 token 决定 app 范围；请求不能传入另一个 app ID 切换租户。
+
+| Permission | 能做什么 |
+|---|---|
+| `analytics:read` | 读取当前 app 的 project 和 public key 元数据。 |
+| `analytics:write` | 创建/更新 project、停用收集、创建 key、撤销 key。 |
+
+| 方法 | 路径 | 行为 |
+|---|---|---|
+| `GET` | `/v1/projects` | 获取当前 app 的 project；尚未创建时返回 `null`。 |
+| `POST` | `/v1/projects` | 创建唯一 project；成功 `201`，已存在时 `409`。 |
+| `GET` | `/v1/projects/:projectId` | 读取属于当前 app 的 project。 |
+| `PATCH` | `/v1/projects/:projectId` | 更新名称和/或 IANA timezone。 |
+| `DELETE` | `/v1/projects/:projectId` | 停止收集；已有记录保留。 |
+| `GET` | `/v1/projects/:projectId/keys` | 列出 key 元数据，不返回 key 值。 |
+| `POST` | `/v1/projects/:projectId/keys` | 创建公开收集 key；完整值只返回一次。 |
+| `DELETE` | `/v1/projects/:projectId/keys/:keyId` | 撤销公开 key。 |
+
+### 管理请求与响应字段
+
+- `POST /v1/projects` 需要 JSON `{ "name": "Storefront Analytics" }`。去除首尾空格后，`name` 长度为 1–120 个字符。可选 `timezone` 必须是有效 IANA timezone；默认 `UTC`，例如 `Asia/Shanghai`。
+- `PATCH /v1/projects/:projectId` 可包含 `name`、`timezone` 或两者。至少提供一项；长度和 timezone 规则相同。
+- Project response 为 `{ "project": ..., "request_id": "..." }`。`GET /v1/projects` 初始时返回 `project: null`。Project 字段包括 `id`、`app_id`、`name`、`status`、`timezone`、`created_at`。
+- `DELETE /v1/projects/:projectId` 返回 `collection: "disabled"` 和 `data_retained: true`；不会删除已有记录。
+- 创建 key 不需要 body。`POST /v1/projects/:projectId/keys` 在 `key.key` 中一次性返回完整公开值。之后列表只返回元数据。新 key 的 scope 是 `collect:events`。
+
+这些形状来自当前 Worker 源码。Worker 团队尚未用真实授权 IAM 用户 token 端到端验证成功的 project/key CRUD。
+
+## 仅在本地源码中的报表查询
+
+这些读取路由在本地 Worker 源码中实现，需要 `analytics:read`。时间区间采用左闭右开 `[from, to)`（包含 `from`，不包含 `to`），默认前 30 天，最多 90 天。生产需先应用 migration `20261221000100_metrics_read_api.sql` 并部署 Worker。
+
+| 路由 | 数据 |
+|---|---|
+| `GET /v1/projects/:projectId/overview` | Unique、新增、回访访客，DAU/WAU/MAU，增长、粘性、session、page view、event、互动、跳出及平均 session 时长。DAU/WAU/MAU 按项目时区的近 1/7/30 个日历日统计。比例为 `0` 到 `1` 的小数；无法计算时为 `null`。 |
+| `GET /v1/projects/:projectId/timeseries` | 每个项目本地日期一行，包含活跃访客、session、page view、event。 |
+| `GET /v1/projects/:projectId/pages` | 热门路径、浏览数、访客、入口/退出 session、可测量的活跃时长和 404 浏览。`limit` 范围 1–100，默认 20。 |
+| `GET /v1/projects/:projectId/events` | 每个事件名的数量、唯一访客数和最近发生时间。`limit` 范围 1–100，默认 20。 |
+| `GET /v1/projects/:projectId/retention` | Cohort 数量和 D1/D7/D30 当日留存人数/比例；尚未成熟的 cohort 单元为 `null`。 |
+
+报表 response 格式为 `{ project_id, timezone, from, to, data }`。查询先验证项目属于 token 对应的 app，再调用按租户隔离的数据库函数。
+
+## 错误与尚未可用的 API
+
+事件校验错误返回 `400`、`413` 或 `422`；数据库/写入故障返回经过清理的 `503`。管理 token 无效返回 `401`，缺少权限返回 `403`。IAM 权限缓存未命中且 IAM 不可用时也可能返回 `503`。
+
+报表迁移与路由只是本地改动，收到部署通知前不要对生产 Worker 调用。实时并发、漏斗、收入、Web Vitals / API 性能收集和错误上报尚无对应完整契约。收入必须来自可信的服务器端支付事件。

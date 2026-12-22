@@ -1,71 +1,45 @@
 ---
-title: Dữ liệu được thu thập và riêng tư
-description: Một Analytics collection lưu gì, event tạo ra dữ liệu nào và hiện chưa thể truy vấn gì.
+title: Dữ liệu thu thập và quyền riêng tư
+description: Analytics ghi lại dữ liệu nào, visitor ID hoạt động ra sao và báo cáo nào đã có trên production.
 ---
 
-Trong tài liệu này, một **collection** là một Analytics project thuộc một ứng dụng và nhận các batch event. Nó không phải dashboard hoặc danh sách tài nguyên API. Mỗi IAM application chỉ có một project.
+Một **project** Analytics thuộc về một ứng dụng IAM đã đăng ký. Project nhận các event do ứng dụng gửi. Đây không phải dashboard. Mỗi ứng dụng IAM chỉ có thể có một project Analytics.
 
-## Dữ liệu được ghi
+## Dữ liệu được tạo khi thu thập
 
-Browser gửi event record. Transaction ingest cũng cập nhật các dữ liệu logic về visitor, session, page view và người dùng hoạt động theo ngày như bảng dưới. Đây là mô tả luồng ghi đã được ghi nhận; repository này chưa có tên bảng SQL và định nghĩa cột chính xác.
+Browser gửi các record event. Worker kiểm tra dữ liệu rồi ghi những record hợp lệ trong cùng một transaction database.
 
-| Bản ghi | Được tạo như thế nào | Ý nghĩa |
+| Bản ghi | Cách được tạo | Ý nghĩa |
 |---|---|---|
-| Event | Mỗi item được chấp nhận trong `events[]` | Tên hành động, thời điểm, path và properties do app gửi. `id` giúp loại retry trùng. |
-| Visitor | `visitor_id` trong event | ID browser ngẫu nhiên theo project, lưu trong `localStorage`; xem [cách SDK gán ID](/vi/docs/cloud/vntez-analytics/sdk-ingestion#visitor-o-day-nghia-la-gi). |
-| Session | `session_id` trong event | ID ngẫu nhiên trong `sessionStorage` của tab hiện tại, dùng lại đến khi idle 30 phút. |
-| Page view | Event do `page(path)` gửi | Lượt truy cập một path. Query string và fragment bị bỏ trước khi lưu. |
-| Daily active user | Tính trong lúc ingest event | Có ghi dữ liệu hoạt động theo ngày. API contract hiện có chưa định nghĩa quy tắc identity hoặc cách cắt ngày. |
-| Project | Tạo qua route quản lý | Cấu hình thuộc app, gồm tên/timezone và trạng thái collection. |
-| Public key metadata | Tạo/thu hồi qua route key | Prefix/hash và metadata quản lý; chỉ lần tạo mới trả key đầy đủ. |
+| Event | Mỗi phần tử trong mảng `events` gửi lên | Hành động có tên, thời điểm, đường dẫn và thông tin nhỏ trong `properties`. `id` giúp Worker nhận ra request retry. |
+| Visitor | `visitor_id` của event | ID ngẫu nhiên được lưu trong browser storage của website cho project này. ID đại diện cho một browser profile, không phải một người. |
+| Session | `session_id` của event | ID ngẫu nhiên cho tab browser hiện tại. SDK dùng lại ID cho đến khi không có hoạt động trong 30 phút. |
+| Page view | Event do `page(path)` gửi | Record cho biết code của app đánh dấu một đường dẫn vừa được mở. SDK bỏ query string và fragment. |
+| Metadata project và key | Tạo qua route quản lý | Cấu hình project và trạng thái key. Public project key đầy đủ chỉ được trả về lúc tạo. |
 
-Các dữ liệu này được ghi cùng transaction với batch event. API hiện **chưa có route đọc/truy vấn event, visitor, session, page view hay số liệu theo ngày**. Dashboard Analytics cũng chưa có.
+SDK không theo dõi click, nội dung form, lỗi hoặc trạng thái đăng nhập. Code của bạn phải gọi `page()` hoặc `track()` tại thời điểm biết chuyện gì vừa xảy ra. Ví dụ, chỉ gọi `track('checkout_completed')` sau khi checkout thành công.
 
-## Use case thực tế
+## Visitor ID cho biết điều gì?
 
-| Câu hỏi | App gửi gì | Có thể đếm như thế nào |
-|---|---|---|
-| Người dùng xem trang nào? | `page('/pricing')` | Đếm event `page_view` theo `path`. API truy vấn chưa có. |
-| Người dùng rời checkout ở bước nào? | `checkout_started`, rồi `checkout_completed` | So sánh event hoặc visitor duy nhất giữa hai tên event. API funnel chưa có. |
-| Một tính năng có được dùng không? | `report_exported` kèm `{ "format": "csv" }` | Đếm event theo properties an toàn như format. API report chưa có. |
-| Có bao nhiêu visitor quay lại? | SDK gửi cùng `visitor_id` cho project trong cùng browser storage profile. | Đếm `visitor_id` khác nhau qua các mốc thời gian. Đây là hành vi ở cấp browser, không phải người đã xác minh. API truy vấn chưa có. |
+SDK tạo UUID ngẫu nhiên và lưu trong `localStorage`, gắn với project key và origin của website. Reload trong cùng browser profile thường giữ nguyên visitor ID. Xóa dữ liệu website, đổi browser profile hoặc mở origin khác sẽ tạo ID khác.
 
-SDK không tự phát hiện các tương tác trên. App phải gọi `page()` hoặc `track()` tại chỗ hành động xảy ra. SDK cũng không tự thu lỗi, click hay field form.
+SDK không đọc IAM user ID, không băm account ID, không fingerprint thiết bị và không kiểm tra người dùng đã đăng nhập hay chưa. Một người có thể có nhiều visitor ID; nhiều người dùng chung browser profile có thể dùng cùng một ID. Vì vậy, “unique visitors” là số browser ID khác nhau, không phải số người đã xác minh hoặc tài khoản đã đăng nhập.
 
-## Visitor không đồng nghĩa với user đã đăng nhập
+Session ID được lưu trong `sessionStorage` của tab hiện tại. Session mới bắt đầu sau 30 phút không có event. Tab khác có session storage và session ID riêng.
 
-Visitor ID của SDK là UUID ngẫu nhiên nằm trong `localStorage`, theo Analytics project và origin của website. Nó **không phải** `AuthUser.id` và không được tạo bằng SHA-256. Một người dùng nhiều browser/profile/origin có thể có nhiều visitor ID; nhiều người dùng chung một browser profile có thể dùng cùng ID.
+## Báo cáo production và route local
 
-Luồng trong ảnh—khôi phục/đăng nhập, yêu cầu user đã xác thực, tạo ID từ `AuthUser.id`, kiểm tra marker theo ngày Việt Nam rồi ghi `analytics_users/{id}` vào Firestore—là thiết kế **hoạt động hằng ngày theo user đã đăng nhập** riêng cho một app. SDK hiện tại không làm vậy: không kiểm tra trạng thái login, không ghi Firestore và không cam kết mỗi user chỉ ghi database một lần mỗi ngày.
+Worker đang deploy nhận batch event và cung cấp API quản lý project/key. Production hiện chưa có các route truy vấn báo cáo. Source Worker local có route overview, chuỗi theo ngày, top page, top event và retention; cần áp dụng migration `20261221000100_metrics_read_api.sql` rồi deploy Worker trước khi client production gọi được các route này.
 
-Sơ đồ dưới đây mô tả pattern Firestore riêng đó bằng nhãn tiếng Việt. Đây chỉ là ví dụ, không phải đường dữ liệu của Analytics hiện tại.
+API Reference tương tác chỉ liệt kê contract đã deploy lên production. Nó không liệt kê route báo cáo chỉ có trong source local. Console có thể tạo project, key và code tích hợp; hiện chưa hiển thị báo cáo Analytics.
 
-<Mermaid
-  caption="Ví dụ: mỗi user đã đăng nhập chỉ ghi hoạt động một lần mỗi ngày"
-  chart={`flowchart TD
-  start["Khôi phục phiên hoặc đăng nhập"] --> authenticated{"Đã xác thực?"}
-  authenticated -->|Không| skipTrack["Bỏ qua tracking user đã đăng nhập"]
-  authenticated -->|Có| authId["Lấy AuthUser.id ổn định"]
-  authId --> hashId["Tạo ID giả danh bằng SHA-256"]
-  hashId --> day["Tính ngày hiện tại theo Asia/Ho_Chi_Minh"]
-  day --> marked{"Đã ghi hôm nay trong memory hoặc localStorage?"}
-  marked -->|Có| skipWrite["Bỏ qua ghi Firestore"]
-  marked -->|Không| write["Ghi analytics_users/{id} với lastActiveAt server timestamp"]
-  write --> committed{"Firestore commit thành công?"}
-  committed -->|Có| cacheMarker["Lưu marker theo user và ngày"]
-  committed -->|Không| retryLater["Không lưu marker; thử lại lần sau"]
-`}
-/>
-
-Contract ingest nói Worker ghi record daily active user, nhưng repo này không có source Worker. Chưa thể xác nhận identity key, timezone cắt ngày và quy tắc loại trùng chính xác. Project có cấu hình IANA timezone, nhưng contract hiện có không nói timezone này có điều khiển daily aggregate hay không. Không nên hiểu DAU đã ghi là metric user đã đăng nhập trong ảnh khi chưa kiểm tra Worker.
-
-Nếu app triển khai riêng luồng trong ảnh, SHA-256 thuần của account ID ổn định vẫn là định danh giả danh có thể liên kết, không phải dữ liệu ẩn danh. Kiểm tra login/ngày và chỉ lưu marker sau khi Firestore commit thuộc implementation riêng của app, không phải SDK Analytics VNTEZ.
+Xem [API route và trạng thái khả dụng](/vi/docs/cloud/vntez-analytics/api) để biết chính xác route nào đã triển khai.
 
 ## Payload event
 
 ```json
 {
-  "project_key": "vntez_pk_0123abcd.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "project_key": "vntez_pk_0123abcd.<random-secret>",
   "events": [{
     "id": "8c9a20ea-12c1-4ad2-a6f4-67cf64e56f67",
     "visitor_id": "ca8c8d47-cae8-49e6-9bcb-d50bc90d6a02",
@@ -79,14 +53,12 @@ Nếu app triển khai riêng luồng trong ảnh, SHA-256 thuần của account
 }
 ```
 
-`page(path)` gửi page-view event. `track(name, properties)` gửi event sản phẩm do app chọn, ví dụ `checkout_completed`. SDK không tự thu click hoặc nội dung form.
+`page(path)` gửi event `page_view`. `track(name, properties)` gửi hành động có tên và thông tin bổ sung nếu có. Cả hai lời gọi chỉ thêm event vào queue trong browser; chúng không có nghĩa Worker đã lưu event. Response thành công của Worker cho biết số event được nhận và số lần gửi trùng do retry.
 
-## Giới hạn kiểm tra và riêng tư
+## Giới hạn và quyền riêng tư
 
-- Worker giới hạn body và số event. Mặc định là 48.000 byte và 50 event/batch; giới hạn cấu hình tối đa là 96.000 byte và 100 event.
+- Mặc định Worker nhận tối đa 50 event và body 48.000 byte mỗi request. Cấu hình deployment có thể tăng giới hạn lên 100 event và 96.000 byte.
 - Event ID, visitor ID và session ID phải là UUID. Thời điểm event không được cũ quá 30 ngày hoặc nằm quá 5 phút trong tương lai.
-- Mỗi `properties` tối đa 8 KiB. Path được lưu sau khi bỏ query string và fragment.
-- Tên property trông giống password, secret, token, cookie, authorization, email, phone hoặc raw IP sẽ bị từ chối. Đây là lớp bảo vệ bổ sung, không phải lý do để gửi dữ liệu cá nhân.
-- Không gửi dữ liệu nhạy cảm, định danh trực tiếp, nội dung form, access token hoặc secret trong event.
-
-Ingest thành công trả `202` gồm `accepted`, `duplicates` và `request_id`. Event ID lặp được đếm là duplicate để retry không tạo event thứ hai.
+- Mỗi object `properties` tối đa 8 KiB. Path được lưu sau khi bỏ query string và fragment.
+- Worker từ chối tên property trông giống password, secret, token, cookie, authorization, email, phone hoặc địa chỉ IP thô. Đây chỉ là lớp bảo vệ bổ sung, không phải lý do để gửi dữ liệu cá nhân.
+- Không gửi credential, thông tin liên hệ, account ID, nội dung form, access token hoặc secret trong event.

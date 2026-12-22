@@ -3,32 +3,70 @@ title: Tham chiếu @vntez/sdk
 description: Giải thích cấu hình từng trường, module Vntez, Analytics batching, route Next.js và xác minh JWT offline.
 ---
 
-Trang này hướng dẫn `@vntez/sdk` v0.3.1, hiện đã được publish lên npm. Cài bằng `bun add @vntez/sdk@0.3.1` hoặc `npm install @vntez/sdk@0.3.1`.
+Trang này là tài liệu API cho source local `@vntez/sdk` v0.4.0, chưa được publish. Ví dụ dùng `/app`, `/auth` và `/analytics` cần source đó. Npm hiện có v0.3.1: snippet Console dùng import root `Vntez` của version này; `/next` và `/verify` cũng có sẵn dưới dạng package subpath. Ví dụ root trong trang này dùng `clientId` của v0.4.0; v0.3.1 dùng `appId`. Để lấy code có thể cài từ npm hiện nay, xem [Quickstart IAM](/vi/docs/cloud/vntez-iam/quickstart) và [hướng dẫn SDK Analytics](/vi/docs/cloud/vntez-analytics/sdk-ingestion).
 
-## `Vntez` là root của SDK
+## Đường dẫn import (entry point)
 
-`Vntez` giữ cấu hình chung và mở các module như `auth`, `config`, `upload`, `analytics`. `auth` là một module, không phải toàn bộ SDK. `appId` cần có trước khi dùng `auth`, `config` hoặc `upload`; analytics dùng project config riêng.
+Entry point là đường dẫn package được ghi trong câu lệnh `import`. Mỗi đường dẫn dưới đây cung cấp một phần SDK; code browser không cần import công cụ chỉ chạy trên server.
+
+| Import | Cung cấp |
+|---|---|
+| `@vntez/sdk` | Root `Vntez` tương thích ngược, module Auth/Config/Upload/Analytics, OAuth và hàm kiểm tra role/permission. |
+| `@vntez/sdk/app` | `initializeApp`, `getApp`, `getApps`; registry và cấu hình app. |
+| `@vntez/sdk/auth` | `getAuth(app)` và `AuthModule`. |
+| `@vntez/sdk/analytics` | `getAnalytics(app)` và `AnalyticsModule`. |
+| `@vntez/sdk/next` | Route đăng nhập Next.js và hàm kiểm tra đăng nhập/permission/role phía server. |
+| `@vntez/sdk/server` | OAuth, cookie mã hóa, hàm kiểm tra role/permission và xác minh token phía server. |
+| `@vntez/sdk/verify` | Verifier RS256 Web Crypto phía server. |
+
+## Khởi tạo config do Console tạo
+
+Console điền cùng Analytics endpoint và project key vào snippet. Code dưới đây minh họa API module của v0.4.0 local: khởi tạo một app rồi lấy Analytics module từ app đó. `initializeApp` lưu config; `getAnalytics` tạo tracker trong browser ở lần gọi đầu tiên và trả lại cùng tracker ở các lần gọi sau.
+
+```ts
+import { initializeApp } from '@vntez/sdk/app';
+import { getAnalytics } from '@vntez/sdk/analytics';
+
+const app = initializeApp({
+  analytics: {
+    endpoint: 'https://analytics.hnamhocit.workers.dev',
+    projectKey: 'vntez_pk_public_project_key',
+  },
+});
+
+export function getAnalyticsClient() {
+  return getAnalytics(app);
+}
+```
+
+`endpoint` và `projectKey` là hai chuỗi bắt buộc bên trong `analytics`. Chỉ dùng Analytics thì không cần `clientId`. Nếu cùng app dùng IAM Auth, Remote Config hoặc Upload, thêm `clientId: 'your-registered-client-id'` vào object ngoài rồi gọi `getAuth(app)` tại nơi cần. `clientId` là mã ứng dụng, không phải secret. `appId` là tên cũ còn được hỗ trợ; code mới dùng `clientId`.
+
+`initializeApp(config)` tạo hoặc trả default app. Truyền chuỗi ở tham số thứ hai để đặt tên app; dùng `getApp(name?)` để lấy app đã khởi tạo và `getApps()` để liệt kê. Cùng tên và cùng option sẽ trả instance hiện có; cùng tên nhưng option khác sẽ báo lỗi.
+
+### Kiểu config của app
+
+| Trường | Kiểu | Bắt buộc? | Ý nghĩa |
+|---|---|---:|---|
+| `clientId` | `string` | Khi dùng Auth, Remote Config hoặc Upload | Mã ứng dụng IAM. Đây là thông tin public, có thể nằm trong browser code. |
+| `appId` | `string` | Không | Tên cũ của `clientId`, chỉ giữ để hỗ trợ code hiện có. |
+| `iamUrl` | `string` | Không | URL gốc IAM; mặc định `https://vntez-iam.vercel.app`. |
+| `uploadUrl` | `string` | Không | URL gốc Upload; mặc định `https://upload.vntez.com`. |
+| `analytics` | Object `VntezAnalyticsConfig` | Khi dùng Analytics | Có `endpoint` và `projectKey` kiểu `string` bắt buộc, cùng các giới hạn queue kiểu `number` tùy chọn bên dưới. |
+
+App chỉ dùng Analytics có thể bỏ `clientId`. Auth và các module Remote Config/Upload cần ID này.
+
+### Root client cũ
+
+Ứng dụng đang dùng root API có thể tiếp tục dùng; `VntezClient` vẫn là alias deprecated:
 
 ```ts
 import { Vntez } from '@vntez/sdk';
 
-const vntez = new Vntez({
-  appId: 'your-registered-client-id',
-  iamUrl: 'https://vntez-iam.vercel.app', // tùy chọn
-});
-
+const vntez = new Vntez({ clientId: 'your-registered-client-id' });
 await vntez.auth.signIn();
 ```
 
-Nếu khởi tạo không truyền tham số, phải cấu hình trước khi đọc module:
-
-```ts
-const vntez = new Vntez();
-vntez.configure({ appId: 'your-registered-client-id' });
-const auth = vntez.auth;
-```
-
-Root có thể được khởi tạo khi render server vì các module tạo lazy. `vntez.auth` dùng browser storage nên chỉ truy cập ở client; API server Next.js dùng `@vntez/sdk/next`.
+`new Vntez()` không tham số vẫn được hỗ trợ nếu gọi `configure()` trước khi đọc module. `auth` dùng browser storage nên chỉ gọi trong code client; route server Next.js dùng `@vntez/sdk/next`.
 
 ## Route đăng nhập Next.js
 
@@ -52,16 +90,16 @@ export const { GET, POST } = auth;
 
 ### Các trường `VntezAuthHandlerConfig`
 
-| Trường | Bắt buộc? | Mặc định | Dùng để làm gì |
-|---|---:|---|---|
-| `clientId` | Có | — | Application ID đã đăng ký trong VNTEZ Console. IAM nhận nó là OAuth `client_id`, token có `audience` tương ứng. Đây không phải secret. |
-| `clientSecret` | Không | — | Chỉ đặt với **confidential client** chạy trên server để xác thực client với IAM. Với **public client**, bỏ hẳn trường này. Tuyệt đối không đưa vào bundle trình duyệt. |
-| `iamUrl` | Không | `https://vntez-iam.vercel.app` | URL gốc của VNTEZ IAM issuer; SDK nối các đường dẫn OAuth vào URL này. |
-| `sessionSecret` | Có | — | Secret do ứng dụng sở hữu, dùng mã hóa và xác thực session cookie cùng cookie giao dịch PKCE. Chỉ giữ trên server; tối thiểu 16 ký tự, nên dùng giá trị random entropy cao. SDK không gửi giá trị này sang IAM. Nó khác `clientSecret`. |
-| `basePath` | Không | `/api/auth` | Prefix của catch-all route. Callback là `<origin><basePath>/callback`; phải đăng ký đúng URI đó trong Console. |
-| `defaultRedirect` | Không | `/` | Path cùng site để chuyển đến sau login nếu query `redirect` không hợp lệ hoặc không có. |
-| `postLogoutPath` | Không | `/login` | Path cùng site gửi sang IAM làm nơi quay về sau SSO logout. IAM cần cho phép URL này trong cấu hình ứng dụng. |
-| `cookiePrefix` | Không | `vntez` | Prefix của cookie session và giao dịch OAuth; đổi nếu cùng host có nhiều session VNTEZ. |
+| Trường | Kiểu | Bắt buộc? | Mặc định / giới hạn | Dùng để làm gì |
+|---|---|---:|---|---|
+| `clientId` | `string` | Có | — | Mã ứng dụng đăng ký trong Console, được gửi cho IAM dưới tên OAuth `client_id`. Đây không phải secret. |
+| `clientSecret` | `string` | Không | — | Secret của **confidential client** chạy phía server. Bỏ trường này với **public client**; không đưa vào browser. |
+| `iamUrl` | `string` | Không | `https://vntez-iam.vercel.app` | URL gốc của IAM; SDK tự nối đường dẫn OAuth vào. |
+| `sessionSecret` | `string` | Có | Tối thiểu 16 ký tự | Secret random do app giữ, dùng mã hóa session cookie và cookie đăng nhập tạm thời. Chỉ giữ ở server; khác `clientSecret` và không gửi sang IAM. |
+| `basePath` | `string` | Không | `/api/auth` | Prefix của route này. Callback URL là `<origin><basePath>/callback`; đăng ký đúng URL đó trong Console. |
+| `defaultRedirect` | `string` | Không | `/` | Path cùng site dùng sau login khi không có redirect hợp lệ. |
+| `postLogoutPath` | `string` | Không | `/login` | Trang cùng site mở sau khi logout IAM. IAM phải cho phép URL quay về này. |
+| `cookiePrefix` | `string` | Không | `vntez` | Tiền tố trong tên cookie session và cookie đăng nhập. Đổi nếu một host có nhiều VNTEZ session. |
 
 Hai trường luôn bắt buộc là `clientId` và `sessionSecret`. `clientSecret` phụ thuộc loại OAuth client; các trường còn lại có mặc định.
 
@@ -69,7 +107,7 @@ Hai trường luôn bắt buộc là `clientId` và `sessionSecret`. `clientSecr
 
 | Request | Tác dụng |
 |---|---|
-| `GET /api/auth/login` | Bắt đầu Authorization Code + PKCE S256, lưu transaction cookie mã hóa trong thời gian ngắn rồi chuyển hướng đến IAM. Hỗ trợ `prompt=login`, `select_account`, `consent`. |
+| `GET /api/auth/login` | Bắt đầu OAuth Authorization Code với PKCE S256, lưu cookie đăng nhập mã hóa trong thời gian ngắn rồi chuyển hướng đến IAM. PKCE dùng secret tạm để ràng buộc callback với lần login này; S256 nghĩa là SDK gửi digest SHA-256 của secret đó. Hỗ trợ `prompt=login`, `select_account`, `consent`. |
 | `GET /api/auth/callback` | Kiểm tra `state` và callback URI, đổi code lấy token, lấy user info, ghi session cookie mã hóa HttpOnly rồi redirect về path nội bộ đã lưu. |
 | `GET /api/auth/me` | Trả `{ authenticated, user }`; tự refresh khi access token gần hết hạn. Nếu IAM tạm thời lỗi, session vẫn dùng được khi access token chưa hết hạn. |
 | `POST /api/auth/refresh` | Chạy logic đọc/refresh session như `/me`. |
@@ -79,29 +117,149 @@ Cookie session là `HttpOnly`, `SameSite=Lax`, và thêm `Secure` trên HTTPS. R
 
 ## Analytics: event tường minh và gửi theo batch
 
-SDK không tự đọc click, nội dung form hoặc DOM. Ứng dụng quyết định page view và event nào được gửi:
+SDK không tự nhìn vào click, form hay DOM. Gọi `page()` khi route đổi; gọi `track()` từ code của app để ghi một hành động có tên:
 
 ```ts
-const vntez = new Vntez({
+import { initializeApp } from '@vntez/sdk/app';
+import { getAnalytics } from '@vntez/sdk/analytics';
+
+const app = initializeApp({
   analytics: {
-    endpoint: 'https://analytics.example.com',
-    projectKey: 'vntez_pk_0123abcd.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+    endpoint: 'https://analytics.hnamhocit.workers.dev',
+    projectKey: 'vntez_pk_public_project_key',
+  },
+});
+const analytics = getAnalytics(app);
+
+analytics.page('/pricing');
+analytics.track('checkout_completed', { plan: 'pro' });
+await analytics.flush();
+```
+
+Ở đây `page()` ghi nhận rằng path `/pricing` vừa được mở. `track()` yêu cầu SDK ghi một hành động; tham số đầu là tên hành động, tham số thứ hai (nếu có) là object chứa chi tiết. `track('checkout_completed', { plan: 'pro' })` có nghĩa là “checkout đã hoàn tất cho gói pro”. SDK không tự thấy click và lời gọi `track()` không chứng minh thao tác đã thành công. Handler của app quyết định thời điểm gọi nó.
+
+```tsx filename="app/components/add-to-cart-button.tsx"
+'use client';
+
+import { useState } from 'react';
+import { getAnalyticsClient } from '@/app/lib/analytics-client';
+
+export function AddToCartButton() {
+  const [added, setAdded] = useState(false);
+
+  function handleAddToCart() {
+    setAdded(true); // Chỉ là thao tác demo; app thật cần đợi request thêm giỏ thành công.
+    getAnalyticsClient().track('product_added_to_cart', {
+      product_id: 'sku-123',
+      quantity: 1,
+    });
+  }
+
+  return <button type="button" onClick={handleAddToCart}>{added ? 'Đã thêm vào giỏ' : 'Thêm vào giỏ'}</button>;
+}
+```
+
+`product_added_to_cart` nói điều gì đã xảy ra. `product_id` và `quantity` là `properties`, tức thông tin mô tả event. Chỉ gửi giá trị nhỏ; không gửi tên, email, account ID, credential hoặc nội dung form.
+
+### Kiểu option và tham số Analytics
+
+| API | Kiểu / tham số | Kết quả và cách dùng |
+|---|---|---|
+| `endpoint` | `string` | Bắt buộc; origin Worker. SDK tự thêm `/v1/collect/batch`, không thêm path này vào giá trị. |
+| `projectKey` | `string` | Bắt buộc; public key cho một project. Chỉ cho phép gửi event, không đọc dữ liệu hay quản lý key. |
+| `flushAt` | `number` | Tùy chọn; mặc định `20`, tối thiểu `1`. Gửi khi đủ số event này; không vượt giới hạn Worker (mặc định `50`). |
+| `flushIntervalMs` | `number` | Tùy chọn; mặc định `5000`, tối thiểu `1000` millisecond. |
+| `maxQueueSize` | `number` | Tùy chọn; mặc định `500`, tối thiểu `1`. Event mới bị bỏ khi queue đầy. |
+| `maxBatchBytes` | `number` | Tùy chọn; mặc định `48000`, tối thiểu `1024` byte. Không vượt giới hạn Worker (mặc định `48000`). |
+| `track(eventName, properties?)` | `eventName: string`; `properties?: Record<string, unknown>` | Trả event ID nếu đã thêm vào queue, hoặc `null` nếu opt-out, payload quá lớn hoặc queue đầy. Tên không hợp lệ hoặc `properties` không phải object sẽ báo lỗi. Event ID chưa có nghĩa Worker đã lưu event. |
+| `page(path?, properties?)` | `path?: string`; `properties?: Record<string, unknown>` | Tạo `page_view`, mặc định lấy pathname trong browser; trả event ID hoặc `null`. Query và fragment bị bỏ. |
+| `flush()` | Không có tham số | `Promise<boolean>`; trả `true` nếu không có batch cần gửi hoặc request hiện tại thành công, `false` nếu request lỗi. |
+| `optOut()` / `optIn()` | Không có tham số | `void`; `optOut` xóa event đang chờ. Chỉ gọi `optIn()` sau khi đã có consent. |
+| `close(flush?)` | `flush?: boolean`, mặc định `true` | `Promise<void>`; có thể flush trước khi gỡ timer và listener `pagehide`. |
+
+`properties` là object JavaScript (`Record<string, unknown>`): tập các trường có tên như `{ plan: 'pro' }`, không phải array. Giá trị bên trong phải chuyển được thành JSON. Worker có giới hạn và kiểm tra riêng. Event gửi lên còn có event ID, visitor ID, session ID, thời gian, số thứ tự và path hoặc `null`. `flush()` trả `true` khi request hiện tại thành công và `false` khi thất bại; SDK giữ event để thử lại. Xem [payload event](/vi/docs/cloud/vntez-analytics/data-model).
+
+### Ghi page view trong Next.js
+
+Đặt instance trong module client. Chỉ mount page tracker sau khi người dùng đồng ý; dùng `optOut()` khi chưa có hoặc đã rút consent, rồi gọi `optIn()` sau khi consent được cấp lại:
+
+```ts filename="app/lib/analytics-client.ts"
+'use client';
+
+import { initializeApp } from '@vntez/sdk/app';
+import { getAnalytics } from '@vntez/sdk/analytics';
+
+const app = initializeApp({
+  analytics: {
+    endpoint: process.env.NEXT_PUBLIC_VNTEZ_ANALYTICS_ENDPOINT!,
+    projectKey: process.env.NEXT_PUBLIC_VNTEZ_ANALYTICS_PROJECT_KEY!,
   },
 });
 
-vntez.analytics.page('/pricing');
-vntez.analytics.track('checkout_completed', { plan: 'pro' });
-await vntez.analytics.flush();
+export function getAnalyticsClient() {
+  return getAnalytics(app);
+}
 ```
 
-| Trường `VntezAnalyticsConfig` | Bắt buộc? | Mặc định | Ý nghĩa |
-|---|---:|---|---|
-| `endpoint` | Có | — | Origin của Analytics Worker; SDK gửi đến `/v1/collect/batch`. |
-| `projectKey` | Có | — | Public key định danh project để thu thập event. Có thể nằm trong code browser; không cấp quyền đọc dữ liệu hay quản lý key. |
-| `flushAt` | Không | `20` | Số event trước khi gửi batch. Không đặt cao hơn `MAX_BATCH_EVENTS` của Worker. |
-| `flushIntervalMs` | Không | `5000` | Chu kỳ gửi nền, đơn vị ms; tối thiểu 1000. |
-| `maxQueueSize` | Không | `500` | Kích thước queue trong memory; event mới bị bỏ nếu queue đã đầy. |
-| `maxBatchBytes` | Không | `48000` | Body tối đa theo byte UTF-8; không vượt `MAX_BATCH_BYTES` của Worker. |
+Một Client Component nhỏ theo dõi pathname. `useRef` chặn event lặp khi React replay effect ở development:
+
+```tsx filename="app/components/analytics-page-view.tsx"
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
+import { getAnalyticsClient } from '@/app/lib/analytics-client';
+
+export function AnalyticsPageView() {
+  const pathname = usePathname();
+  const lastSentPath = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!pathname || pathname === lastSentPath.current) return;
+    lastSentPath.current = pathname;
+    getAnalyticsClient().page(pathname);
+  }, [pathname]);
+
+  return null;
+}
+```
+
+Render component một lần trong root layout sau khi consent hợp lệ. Effect gọi `getAnalyticsClient()` khi tracker đã mount, nên SDK chưa tạo browser storage trước đó. Trong handler của UI, gọi `getAnalyticsClient().track('report_exported', { format: 'csv' })` sau khi export thành công. Không gửi query string, user ID hoặc nội dung người dùng nhập.
+
+### Gọi API báo cáo có quyền
+
+Browser gửi event trực tiếp bằng public project key. Request đọc/quản lý cần IAM access token và server permission check; giữ token ở server và proxy qua route của app:
+
+```ts filename="app/api/analytics/overview/route.ts"
+import { auth } from '@/app/api/auth/[...vntez]/route';
+
+export async function GET(request: Request) {
+  const guard = await auth.requirePermission(request, 'analytics:read');
+  if (!guard.authorized) {
+    return Response.json({ error: guard.error }, { status: guard.status });
+  }
+
+  const projectId = process.env.VNTEZ_ANALYTICS_PROJECT_ID!;
+  const origin = process.env.VNTEZ_ANALYTICS_ORIGIN!;
+  const sourceUrl = new URL(request.url);
+  const reportUrl = new URL(`/v1/projects/${encodeURIComponent(projectId)}/overview`, origin);
+  for (const key of ['from', 'to']) {
+    const value = sourceUrl.searchParams.get(key);
+    if (value) reportUrl.searchParams.set(key, value);
+  }
+
+  const response = await fetch(reportUrl, {
+    headers: { Authorization: `Bearer ${guard.accessToken}` },
+    cache: 'no-store',
+  });
+  return new Response(response.body, {
+    status: response.status,
+    headers: { 'Content-Type': response.headers.get('content-type') ?? 'application/json' },
+  });
+}
+```
+
+Report route có trong Worker source local; production cần áp dụng migration và deploy Worker. `projectId` phải thuộc app đã xác thực. Xem [trạng thái API và quyền Analytics](/vi/docs/cloud/vntez-analytics/api).
 
 ```mermaid
 flowchart LR
@@ -117,9 +275,13 @@ flowchart LR
 
 Batching làm giảm số HTTP request và overhead mạng, không làm giảm số event đã chấp nhận hay số record lưu. Queue chỉ ở memory, không phục hồi sau reload. `sendBeacon` không có response xác nhận transaction đã commit. Retry dùng lại event IDs; `optOut()` dừng thu thập và xóa queue; `close()` gỡ listener/timer và mặc định flush. SDK chỉ gửi pathname, bỏ query string và fragment. Không gửi credential, email, số điện thoại, raw IP hoặc nội dung form.
 
+## Kiểm tra role và permission (RBAC)
+
+RBAC là viết tắt của kiểm soát truy cập dựa trên role: app xem role và permission của user trước khi cho phép thao tác. `hasPermission`, `hasAnyPermission`, `hasAllPermissions`, `hasRole`, `hasAnyRole` và `isGlobalAdmin` có trong `@vntez/sdk` và `@vntez/sdk/server`. Permission hỗ trợ `*`, `*:*`, mẫu tài nguyên như `storage:*` và mẫu hành động như `*:read`. Kiểm tra trong browser chỉ giúp ẩn/hiện nút; server vẫn phải kiểm tra trước khi thay đổi dữ liệu.
+
 ## Xác minh access token offline
 
-Dùng entrypoint server-only `@vntez/sdk/verify` để API kiểm tra chữ ký token mà không gọi IAM trên mỗi request:
+Dùng entrypoint chỉ chạy phía server `@vntez/sdk/verify` để API kiểm tra access token mà không gọi IAM trên mỗi request. RS256 là cách ký bằng khóa riêng và xác minh bằng khóa công khai; JWKS là tài liệu JSON liệt kê các khóa công khai đó:
 
 > **Giới hạn IAM hiện tại:** VNTEZ issuer đang triển khai trả JWKS rỗng và phát hành token HS256. Verifier này chỉ nhận RS256, nên chưa xác minh được token hiện tại cho tới khi IAM công bố public key RS256 hợp lệ (hoặc ứng dụng cấu hình snapshot JWKS public đáng tin cậy cho token RS256). Không chép HS256 signing secret của IAM vào verifier hoặc service ứng dụng. Analytics Worker hiện nhờ IAM `/oauth/userinfo` xác minh token HS256.
 

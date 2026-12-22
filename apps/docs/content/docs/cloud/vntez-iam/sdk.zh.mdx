@@ -1,0 +1,159 @@
+---
+title: "@vntez/sdk 参考"
+description: VNTEZ SDK 的导入路径、初始化配置、Next.js 会话、Analytics 收集与 JWT 验证。
+---
+
+本页描述本地 `@vntez/sdk` `v0.4.0`，该版本尚未发布到 npm。当前 npm 版本为 `v0.3.1`：Console 生成的代码使用该版本的根 `Vntez` API，`/next` 和 `/verify` 子路径也已发布。本文中的 `/app`、`/auth`、`/analytics` 需要未发布的本地源码。本文新模块示例使用 `clientId`；`v0.3.1` 的根 `Vntez` 构造函数使用兼容字段 `appId`。若要复制 npm 目前可运行的示例，请看 [Quickstart](/zh/docs/cloud/vntez-iam/quickstart) 和 [Analytics SDK 指南](/zh/docs/cloud/vntez-analytics/sdk-ingestion)。
+
+## 导入路径
+
+导入路径是代码中 `from` 后面的包名。每个入口提供一组功能，以便浏览器文件不导入只允许服务器使用的工具。
+
+| Import | 运行环境 | 功能 |
+|---|---|---|
+| `@vntez/sdk` | 浏览器 / 通用 | 兼容 root `Vntez`、Auth、Config、Upload、Analytics，以及 RBAC 工具。 |
+| `@vntez/sdk/app` | 浏览器 / 通用 | `initializeApp`、`getApp`、`getApps`，只负责应用配置与注册。 |
+| `@vntez/sdk/auth` | 浏览器 / 通用 | `getAuth(app)` 与 Auth module。 |
+| `@vntez/sdk/analytics` | 浏览器 / 通用 | `getAnalytics(app)` 与 Analytics module。 |
+| `@vntez/sdk/next` | 服务器 | Next.js 认证路由和请求级权限检查。 |
+| `@vntez/sdk/server` | 服务器 | OAuth 请求、加密 cookie、RBAC 和 token 工具。 |
+| `@vntez/sdk/verify` | 服务器 | 使用 Web Crypto 验证 RS256 access token。 |
+
+## 初始化应用
+
+```ts
+import { initializeApp } from '@vntez/sdk/app';
+import { getAnalytics } from '@vntez/sdk/analytics';
+
+const app = initializeApp({
+  analytics: {
+    endpoint: 'https://analytics.hnamhocit.workers.dev',
+    projectKey: 'vntez_pk_public_project_key',
+  },
+});
+
+const analytics = getAnalytics(app);
+```
+
+`initializeApp` 保存配置。`getAnalytics` 首次调用时创建浏览器 tracker，之后返回同一个实例。
+
+| 配置字段 | 类型 | 必填 | 含义 |
+|---|---|---:|---|
+| `clientId` | `string` | 使用 Auth、Remote Config 或 Upload 时 | IAM Application ID。它是公开标识，可放在浏览器代码中。 |
+| `appId` | `string` | 否 | 旧名称，仅为兼容保留；新代码用 `clientId`。 |
+| `iamUrl` | `string` | 否 | IAM 地址，默认 `https://vntez-iam.vercel.app`。 |
+| `uploadUrl` | `string` | 否 | Upload 服务地址，默认 `https://upload.vntez.com`。 |
+| `analytics` | `VntezAnalyticsConfig` | 使用 Analytics 时 | 需要 `endpoint`、`projectKey`；还可设置下表的数字参数。 |
+
+只用 Analytics 时不需要 `clientId`。Auth、Remote Config、Upload 需要 `clientId`。
+
+| Analytics 字段 | 类型 | 默认值 | 作用与限制 |
+|---|---|---:|---|
+| `endpoint` | `string` | 无，必填 | Worker 根地址；SDK 会添加 `/v1/collect/batch`。 |
+| `projectKey` | `string` | 无，必填 | Console 中创建的一次性公开收集密钥。它不能读取或管理项目。 |
+| `flushAt` | `number` | `20` | 队列达到该事件数时发送；最小为 `1`。 |
+| `flushIntervalMs` | `number` | `5000` | 定时发送间隔，单位毫秒；最小 `1000`。 |
+| `maxQueueSize` | `number` | `500` | 内存队列最多保留的事件数；达到上限后新事件不会入队。最小 `1`。 |
+| `maxBatchBytes` | `number` | `48000` | 单批 JSON UTF-8 字节上限；最小 `1024`。 |
+
+重复用相同名字和相同配置初始化时会返回已有应用；同名但配置不同会抛错。
+
+## Next.js 认证路由
+
+在 `app/api/auth/[...vntez]/route.ts` 中创建一个 catch-all 路由：
+
+```ts
+import { createVntezAuthHandler } from '@vntez/sdk/next';
+
+export const auth = createVntezAuthHandler({
+  clientId: process.env.VNTEZ_CLIENT_ID!,
+  clientSecret: process.env.VNTEZ_CLIENT_SECRET,
+  iamUrl: process.env.VNTEZ_IAM_URL,
+  sessionSecret: process.env.VNTEZ_SESSION_SECRET!,
+  basePath: '/api/auth',
+  defaultRedirect: '/',
+  postLogoutPath: '/login',
+});
+
+export const { GET, POST } = auth;
+```
+
+| `VntezAuthHandlerConfig` | 类型 | 必填 | 默认 / 限制 | 说明 |
+|---|---|---:|---|---|
+| `clientId` | `string` | 是 | — | Console 中的 OAuth Application ID，不是 secret。 |
+| `clientSecret` | `string` | 否 | — | Confidential server client 才需要；Public client 省略，不能放进浏览器代码。 |
+| `iamUrl` | `string` | 否 | `https://vntez-iam.vercel.app` | IAM issuer 基础地址。 |
+| `sessionSecret` | `string` | 是 | 至少 16 个字符 | 应用自己的随机 server-only secret，用于加密 session 和登录临时 cookie；不要与 client secret 混用。 |
+| `basePath` | `string` | 否 | `/api/auth` | 此路由的前缀。callback 是 `<origin><basePath>/callback`，需在 Console 注册。 |
+| `defaultRedirect` | `string` | 否 | `/` | 登录后的同站点默认路径。 |
+| `postLogoutPath` | `string` | 否 | `/login` | IAM SSO logout 后的本地页面；必须是允许的返回地址。 |
+| `cookiePrefix` | `string` | 否 | `vntez` | session 与登录 cookie 的名称前缀。 |
+
+只有 `clientId` 与 `sessionSecret` 始终必填。`clientSecret` 取决于客户端种类。
+
+| 路由 | 行为 |
+|---|---|
+| `GET /api/auth/login` | 创建 PKCE S256 事务，保存加密的 HttpOnly cookie，然后跳转 IAM。支持 `prompt=login`、`select_account`、`consent`。 |
+| `GET /api/auth/callback` | 检查 state 和 callback，交换 code，获取 userinfo，写入加密 session cookie，再跳回本地路径。 |
+| `GET /api/auth/me` | 返回 `{ authenticated, user }`；access token 即将过期时自动轮换 refresh token。 |
+| `POST /api/auth/refresh` | 显式执行 session 读取与 token 续期。 |
+| `POST /api/auth/logout` | 检查同源请求，尝试撤销 refresh token，并始终清除本地 cookie。 |
+
+### 服务器权限检查
+
+```ts
+import { auth } from '@/app/api/auth/[...vntez]/route';
+
+export async function POST(request: Request) {
+  const result = await auth.requirePermission(request, 'apps:write');
+  if (!result.authorized) {
+    return Response.json({ error: result.error }, { status: result.status });
+  }
+  return Response.json({ userId: result.user.id });
+}
+```
+
+`requireAuth`、`requirePermission` 和 `requireRole` 读取服务器 session。浏览器的 `auth.can()` 只能控制界面显示，不能替代服务器授权。
+
+## 浏览器 Auth
+
+```ts
+import { Vntez } from '@vntez/sdk';
+
+const vntez = new Vntez({ clientId: 'your-registered-client-id' });
+await vntez.auth.signIn({ redirectUri: '/callback', prompt: 'select_account' });
+const { accessToken, user } = await vntez.auth.handleCallback();
+await vntez.auth.refresh();
+vntez.auth.can('apps:write');
+vntez.auth.hasRole('admin');
+vntez.auth.signOut('/login');
+```
+
+`signIn` 保存 PKCE 事务并跳转 IAM；`handleCallback` 读取 callback URL、交换 code 并保存 session；`refresh` 轮换 token；`signOut` 清除本地 session 并跳到 IAM logout。Auth 方法在浏览器中调用。服务器 route 应使用 `/next` guard。
+
+## Analytics：显式发送事件
+
+SDK 不会自动读取按钮点击、表单内容或页面 DOM。`page()` 表示某个页面已打开；`track()` 表示应用明确报告一个产品动作。只有事件处理代码调用它时才会发送：
+
+```tsx
+async function onCheckout() {
+  const order = await createOrder();
+  analytics.track('checkout_completed', { plan: order.plan });
+}
+```
+
+这里的事件名是 `checkout_completed`，`plan` 是附加属性。应在订单成功后调用，而不是仅在按钮按下时调用。
+
+| 方法 | 参数 | 返回值 / 行为 |
+|---|---|---|
+| `track(eventName, properties?)` | 事件名 `string`；可选 JSON 对象 | 入队成功时返回事件 ID；停用、超限或队列已满时返回 `null`；非法名称会抛错。 |
+| `page(path?, properties?)` | 可选路径与属性对象 | 创建 `page_view`；默认取当前 pathname。 |
+| `flush()` | 无 | `Promise<boolean>`；失败时返回 `false`，事件会留在队列等待重试。 |
+| `optOut()` / `optIn()` | 无 | `optOut` 清空队列并停止收集；只有获得同意后才恢复。 |
+| `close(flush?)` | `boolean`，默认 `true` | 可先尝试发送，然后移除定时器和 pagehide listener。 |
+
+事件会在达到 `flushAt` 或定时器到期时批量发送；队列仅存在内存中，刷新页面后不会保留。`sendBeacon` 是尽力发送，没有服务器确认。不要收集密码、联系方式、原始 IP 或表单原文。
+
+## Remote Config、Upload 与服务器验证
+
+根 `Vntez` API 仍支持 `vntez.config.get<T>()`、`vntez.upload.single(file, name?)`、multipart 上传，以及 `upload.delete(key)` / `upload.getInfo(key)`。低层 OAuth 与 cookie 工具从 `@vntez/sdk/server` 导入；这个入口只允许服务器使用。`@vntez/sdk/verify` 的 `createVntezJwtVerifier({ issuer, audience, jwksUrl?, jwks?, ... })` 只验证 RS256 token，默认读取 `<issuer>/.well-known/jwks.json`，并检查签名、issuer、audience 和有效时间。离线验证需要可用的公开 JWKS；它不能创建或续期 token。

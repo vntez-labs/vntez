@@ -1,0 +1,26 @@
+---
+title: エコシステム構成
+description: VNTEZ app、共通 IAM、S3 互換 Edge Storage の service boundary。
+---
+
+VNTEZ は identity、object storage、app workload を独立 service に分けています。公開 service は OpenAPI contract を提供し、app は endpoint、request、response の形式を確認できます。
+
+<Mermaid
+  caption="VNTEZ service boundary"
+  chart={`flowchart LR
+  Apps["client app<br/>SoloType · Bonsai · GitVN · BMAN POS"]
+  IAM["VNTEZ IAM<br/>OAuth 2.0 PKCE · app-scoped RBAC"]
+  Storage["Edge Storage<br/>Cloudflare R2 single / multipart"]
+
+  Apps -->|OAuth 2.0 PKCE| IAM
+  Apps -->|Bearer iamToken| Storage
+  IAM -.->|token 検証| Storage
+`}
+/>
+
+## Public API と内部管理 API
+
+- VNTEZ IAM の public OAuth API と Edge Storage upload API には、download 可能な OpenAPI spec と interactive API Reference があります。
+- `/api/clients`、`/api/apps`、`/api/iam/*` などの内部管理 API と内部通知 worker は管理者 credential が必要で、public spec には含まれません。
+
+管理者 credential を browser に入れないでください。一般的な app 接続は [IAM Quickstart](/ja/docs/cloud/vntez-iam/quickstart) と[単一ファイル upload](/ja/docs/cloud/edge-storage/single-upload)を参照してください。

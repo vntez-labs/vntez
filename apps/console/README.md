@@ -6,7 +6,7 @@ Authenticated platform management console using Next.js 16, React 19, Tailwind C
 
 - `app`: thin Next.js route entry points, plus route-owned feature components where co-location is useful.
 - `features`: dashboard and permissions UI, with domain modules organized as `ui`, `model`, `data`, and `server` when needed.
-- `features/analytics`: one-project setup, public key issuance, and copyable Next.js integration using the upcoming SDK `@vntez/sdk@0.4.0` modular `app`, `auth`, and `analytics` entry points. The snippet embeds the public `clientId`, Worker endpoint, and one-time public project key; no Analytics env entry is needed. The Worker enforces one project per IAM application.
+- `features/analytics`: one-project setup, public key issuance, and copyable Next.js integration using the published `@vntez/sdk@0.3.1` root `Vntez` API. The snippet embeds the Worker endpoint and one-time public project key, records page views after consent, and includes an add-to-cart example showing where `track()` belongs. Analytics-only setup does not need `clientId` or an Analytics environment entry. The Worker enforces one project per IAM application.
 - Each app workspace's `OAuth & Credentials` page and the app creation dialog show a copyable IAM integration snippet. OAuth `clientId` is the application row's `apps.id`; the route also reads `client_type`, `redirect_uris`, and `is_internal` from that row. Confidential secrets are returned once and stored as `sha256:v1:<sha256-hex>`; public clients have no secret. The app snippet uses `@vntez/sdk/next` and does not pin a version.
 - The app table stores registry and IAM fields. Branding-only values such as accent color, platforms, and CTA link are preserved in encrypted app metadata in R2. Owner ID and database timestamps are read-only in General; contact email and release date are editable. `app_secret` is never sent to the browser; only its prefix is shown for confidential clients.
 - The per-app OAuth snippet is for IAM. Analytics project keys are managed by the Analytics setup flow and are not guessed or copied from another app's project.
@@ -43,7 +43,7 @@ Copy `.env.example` to `.env.local`.
 
 Stable public links, IAM/Worker endpoints, and the Supabase browser URL/publishable key live in `@workspace/common/public-config`. The Analytics key stays in the environment because it is issued per Analytics project and Console deployment.
 
-The Console app currently installs the published SDK `0.3.1` for its own route tracker and IAM handler. The generated integration snippet targets SDK `0.4.0`, which is being built in the existing `~/Workspace/lib/vntez-sdk` checkout and is not published yet.
+The Console app and its generated examples use the published SDK `0.3.1`. The local `0.4.0` source in `~/Workspace/lib/vntez-sdk` is not published; do not copy its `/app`, `/auth`, or `/analytics` subpath imports into an npm quickstart.
 
 ## Deployment
 

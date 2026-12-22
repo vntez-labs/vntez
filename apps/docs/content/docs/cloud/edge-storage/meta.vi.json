@@ -1,0 +1,9 @@
+{
+  "title": "Edge Storage",
+  "pages": [
+    "index",
+    "single-upload",
+    "multipart-upload",
+    "[API Reference tương tác](/vi/api-reference/edge-storage)"
+  ]
+}

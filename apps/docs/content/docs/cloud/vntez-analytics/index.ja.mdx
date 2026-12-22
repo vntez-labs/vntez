@@ -1,0 +1,37 @@
+---
+title: VNTEZ Analytics
+description: Analytics が収集するデータ、IAM との役割分担、SDK と API の使い方。
+---
+
+VNTEZ Analytics は、アプリが `@vntez/sdk` から明示的に送るページ表示とカスタムイベントを記録します。すべてのクリックやフォームを自動収集するものではありません。公開 project key を使うとブラウザーからイベントを送れますが、レポートの読み取りや project の管理はできません。
+
+## 現在の処理経路
+
+<Mermaid
+  caption="イベント収集と project 管理は別のリクエスト経路を使う"
+  chart={`flowchart LR
+  App[アプリ] -->|page / track| SDK[SDK Analytics]
+  SDK -->|件数・サイズ制限付き batch + public key| Worker[Analytics Worker]
+  Worker -->|key 検証と ingest RPC| DB[(Supabase Analytics DB)]
+  Console[Console またはサーバー] -->|IAM Bearer token| Worker
+  Worker -->|user と app permission を確認| IAM[VNTEZ IAM userinfo]
+`}
+/>
+
+- **イベント収集：** SDK は `POST /v1/collect/batch` を送ります。Worker は public key とイベント内容を検証し、Supabase RPC で保存します。この経路は IAM にアクセスしません。
+- **管理 API：** project / key route は IAM access token と `analytics:read` または `analytics:write` が必要です。現行の production IAM は HS256 を使用するため、Worker の検証 cache がない場合は IAM userinfo に問い合わせます。
+- **保存：** 受理された event と同じ transaction で visitor、session、page view、日ごとの active user データも記録します。
+
+## 現在の対応範囲
+
+production は event 収集、IAM app ごとに1つの project、project 設定、public key の作成と revoke に対応します。ローカル Worker source には overview、日別系列、pages、events、D1/D7/D30 retention の read API が追加されています。production で利用するには migration `20261221000100_metrics_read_api.sql` と Worker の deploy が必要です。Console は project setup とコピー可能な integration code を提供しますが、指標 dashboard はまだありません。
+
+最初の report 範囲は active/new/returning visitor、DAU/WAU/MAU、growth、stickiness、session、page view、engagement、bounce、top page、custom event、retention です。DAU/WAU/MAU は project timezone の暦日で直近 1/7/30 日に活動した visitor 数です。売上指標には信頼できるサーバー側の billing event が必要で、browser event からは推測しません。funnel と Web Vitals は今後の対応項目です。
+
+## 次に読むページ
+
+- [SDK のインストールと利用](/ja/docs/cloud/vntez-analytics/sdk-ingestion)
+- [収集レコードと制限](/ja/docs/cloud/vntez-analytics/data-model)
+- [API route と利用状況](/ja/docs/cloud/vntez-analytics/api)
+- [Interactive API Reference](/ja/api-reference/vntez-analytics)
+- [Worker 設定と IAM の動作](/ja/docs/cloud/vntez-analytics/operations)

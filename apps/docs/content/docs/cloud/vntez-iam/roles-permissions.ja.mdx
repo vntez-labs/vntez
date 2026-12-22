@@ -1,0 +1,58 @@
+---
+title: ロールと権限
+description: VNTEZ IAM と @vntez/sdk で app-scoped role と permission を取得・確認します。
+---
+
+VNTEZ IAM は登録済み app ごとに role と permission を保存します。**Role** は `member` や `admin` のような名前付きグループ、**permission** は `storage:upload` のような操作名です。ある app の role が別 app の access を与えることはありません。
+
+## サインインユーザーの権限を取得
+
+ユーザーの access token を `GET /oauth/userinfo` に送ります。`X-App-Id` header で対象の登録済み app を指定します。OAuth issuer は `https://vntez-iam.vercel.app`、API request の host は [IAM API Reference](/ja/api-reference/vntez-iam) を参照してください。
+
+```bash
+curl 'https://iam.hnamhocit.workers.dev/oauth/userinfo' \
+  -H 'Authorization: Bearer YOUR_ACCESS_TOKEN' \
+  -H 'X-App-Id: your-app-id'
+```
+
+`?app_id=...` も送る場合は `X-App-Id` と同じ値にします。不一致の場合 `401 invalid_token` です。access token はログイン後に取得する token で、Application ID や client secret ではありません。
+
+response の `roles` と `permissions` は `app_id` の app に属します。browser から申告された値を authorization data として扱わず、保護対象のデータを読み書きする前に server で確認してください。
+
+## SDK で permission を確認
+
+`hasPermission(user, permission)` は1つの permission、`hasAnyPermission(user, permissions)` は指定項目のどれか、`hasRole(user, role)` は role 名を確認します。`apps:*` や `*` のような wildcard permission も照合されます。
+
+```ts
+import { hasPermission, hasAnyPermission, hasRole } from '@vntez/sdk';
+
+if (hasPermission(user, 'apps:write')) {
+  // app data の書き込みを許可。
+}
+
+if (hasAnyPermission(user, ['apps:read', 'apps:write'])) {
+  // どちらかの permission があれば許可。
+}
+
+if (hasRole(user, 'admin')) {
+  // admin 向け UI を表示。server endpoint も別途保護します。
+}
+```
+
+UI で button を隠すだけでは安全になりません。実際の処理を行う server route でも同じ権限を検証してください。
+
+## Next.js server route を保護
+
+```ts
+import { auth } from '@/app/api/auth/[...vntez]/route';
+
+export async function POST(request: Request) {
+  const result = await auth.requirePermission(request, 'apps:write');
+  if (!result.authorized) {
+    return Response.json({ error: result.error }, { status: result.status });
+  }
+  return Response.json({ userId: result.user.id });
+}
+```
+
+ユーザーにはこの登録済み app で `apps:write` が割り当てられている必要があります。client code に permission 名を書いても付与されません。IAM 管理者が app の access 設定で role または permission を割り当てます。

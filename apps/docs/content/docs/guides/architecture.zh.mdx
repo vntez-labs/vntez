@@ -1,0 +1,26 @@
+---
+title: 生态架构
+description: VNTEZ 应用、集中式 IAM 与兼容 S3 的 Edge Storage 之间的服务边界。
+---
+
+VNTEZ 将身份、对象存储和应用 workload 拆分为独立服务。公开服务使用 OpenAPI 描述接口，应用据此了解 endpoint、request 和 response。
+
+<Mermaid
+  caption="VNTEZ 服务边界"
+  chart={`flowchart LR
+  Apps["客户端应用<br/>SoloType · Bonsai · GitVN · BMAN POS"]
+  IAM["VNTEZ IAM<br/>OAuth 2.0 PKCE · app-scoped RBAC"]
+  Storage["Edge Storage<br/>Cloudflare R2 单次与分块上传"]
+
+  Apps -->|OAuth 2.0 PKCE| IAM
+  Apps -->|Bearer iamToken| Storage
+  IAM -.->|token 验证| Storage
+`}
+/>
+
+## 公开 API 与内部管理 API
+
+- VNTEZ IAM 的公开 OAuth API 和 Edge Storage 上传 API 有可下载的 OpenAPI 文件与交互式 API Reference。
+- `/api/clients`、`/api/apps`、`/api/iam/*` 等内部管理 API 以及内部通知 Worker 需要管理员凭据，不包含在公开规范中。
+
+不要把管理员凭据放进浏览器。应用接入方式见 [IAM Quickstart](/zh/docs/cloud/vntez-iam/quickstart) 和 [单次上传](/zh/docs/cloud/edge-storage/single-upload)。

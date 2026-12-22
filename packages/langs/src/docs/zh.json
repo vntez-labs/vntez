@@ -14,13 +14,12 @@
   },
   "nav": {
     "cloud": "云服务",
-    "products": "产品",
     "guides": "指南",
     "api": "API 参考"
   },
   "metadata": {
     "title": "VNTEZ 文档",
-    "description": "VNTEZ 云基础设施与数字产品的集成指南、API 和 SDK 文档。",
+    "description": "VNTEZ Cloud 服务的集成指南、API 和 SDK。",
     "previewLabel": "开发者文档",
     "previewFooter": "API · 指南 · SDK"
   },
@@ -41,9 +40,6 @@
     "cloudDescription": "核心开发服务配有集成指南、API 参考和可下载的 OpenAPI 规范。",
     "cloudOverview": "云服务概览 →",
     "readGuides": "阅读指南 →",
-    "productsHeading": "产品文档",
-    "productsDescription": "VNTEZ 应用的使用说明与操作流程。",
-    "allProducts": "查看全部产品 →",
     "tasks": [
       {
         "title": "验证用户身份",
@@ -64,16 +60,12 @@
       {
         "title": "探索 API 端点",
         "description": "浏览 OpenAPI 3.1/3.0 规范与 schema，并在交互式 Playground 中测试请求。"
-      },
-      {
-        "title": "监控应用运行情况",
-        "description": "了解边缘请求调度、缓存失效处理和运行遥测。"
       }
     ],
     "cloudPage": {
       "eyebrow": "VNTEZ Cloud",
       "title": "VNTEZ 云基础设施文档",
-      "description": "集中式身份验证、兼容 S3 的对象存储与边缘服务运行指南。",
+      "description": "集中式身份验证、S3 兼容对象存储和事件收集 API。",
       "open": "阅读指南"
     },
     "guidesPage": {
@@ -99,22 +91,6 @@
         }
       ]
     },
-    "productsPage": {
-      "eyebrow": "产品",
-      "title": "VNTEZ 产品文档",
-      "description": "VNTEZ 应用的使用指南、工作流程与配置说明。",
-      "open": "打开文档"
-    },
-    "productDescriptions": {
-      "vntez-iam": "支持 OAuth 2.0 PKCE（S256）、OpenID Connect 发现、会话注销和应用级 RBAC 的身份验证服务。",
-      "edge-storage": "基于 Cloudflare R2 的 S3 兼容存储，支持单次二进制、multipart/form-data 和四步分片上传。",
-      "vntez-analytics": "显式采集浏览器事件、管理项目与密钥，并提供完整的事件接入 API。",
-      "workers-hub": "Cloudflare Workers 的边缘请求调度、缓存失效流程与运行遥测架构。",
-      "bman-pos": "面向零售的离线优先 POS，支持本地收银连续运行和门店运营。",
-      "solotype": "触控打字练习流程、编程语言模式及 VNTEZ IAM 资料同步。",
-      "bonsai-reader": "支持的电子书格式、编辑式排版控制与无干扰阅读流程。",
-      "gitvn": "Kanban 交付看板、工程 Wiki 文档与团队协作实践。"
-    },
     "footer": {
       "apiTitle": "API 与规范",
       "interactiveApi": "交互式 API 参考",
@@ -127,9 +103,12 @@
     "fallback": "此页面暂未提供中文译文，当前显示英文原文。",
     "statusLabels": {
       "available": "可用",
-      "beta": "测试版",
-      "in_development": "开发中",
-      "planned": "计划中"
+      "beta": "测试版"
+    },
+    "serviceDescriptions": {
+      "vntez-iam": "支持 OAuth 2.0 PKCE（S256）、OpenID Connect 发现、会话注销和应用级 RBAC 的身份验证服务。",
+      "edge-storage": "基于 Cloudflare R2 的 S3 兼容存储，支持单次二进制、multipart/form-data 和四步分片上传。",
+      "vntez-analytics": "显式采集浏览器事件、管理项目与密钥，并提供完整的事件接入 API。"
     }
   },
   "apiPage": {

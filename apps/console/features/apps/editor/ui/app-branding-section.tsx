@@ -6,7 +6,6 @@ import { PaperPlatformsSelector } from "./paper-platforms-selector";
 
 interface AppBrandingSectionProps {
   avatarUrl: string;
-  color: string;
   platforms: string[];
   isUploading: boolean;
   onAvatarChange: (url: string) => void;
@@ -26,7 +25,6 @@ export function AppBrandingSection(props: AppBrandingSectionProps) {
         <PaperAvatarUploader
           avatarUrl={props.avatarUrl}
           setAvatarUrl={props.onAvatarChange}
-          color={props.color}
           isUploading={props.isUploading}
           onFileUpload={props.onFileUpload}
           onRemove={props.onRemove}
