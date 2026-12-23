@@ -4,6 +4,7 @@
     "index",
     "single-upload",
     "multipart-upload",
+    "sdk",
     "[Interactive OpenAPI Reference](/api-reference/edge-storage)"
   ]
 }

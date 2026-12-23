@@ -5,6 +5,7 @@
     "index",
     "quickstart",
     "sdk",
+    "remote-config-sdk",
     "---基本概念---",
     "sessions-tokens",
     "roles-permissions",

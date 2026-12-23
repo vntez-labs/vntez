@@ -1,0 +1,55 @@
+---
+title: Remote Config with the SDK
+description: Read public, per-application runtime settings with @vntez/sdk.
+---
+
+Use `getConfig` from `@vntez/sdk/config` to read the JSON configured for an IAM application. Create or select the app in [VNTEZ Console](https://vntez-console.vercel.app), open its **Remote Config** tab, enter a JSON object, and enable Remote Config. The SDK reads the config for the `clientId` passed to `initializeApp`.
+
+## Install and initialize
+
+```bash
+bun add @vntez/sdk
+# or
+npm install @vntez/sdk
+```
+
+Initialize the app once in your application bootstrap, then keep the returned module for later calls:
+
+```ts
+import { initializeApp } from '@vntez/sdk/app';
+import { getConfig } from '@vntez/sdk/config';
+
+type PublicRuntimeConfig = {
+  enabled?: boolean;
+  announcement?: { enabled: boolean; text: string };
+  signupEnabled?: boolean;
+};
+
+const app = initializeApp({ clientId: 'your-registered-client-id' });
+const remoteConfig = getConfig(app);
+
+export async function loadRuntimeConfig() {
+  const result = await remoteConfig.get<PublicRuntimeConfig>();
+  if (!result.enabled) return null;
+  return result.config;
+}
+```
+
+`get<T>()` makes the returned `config` easier to use in TypeScript; it does not validate the JSON at runtime. Handle request errors with `try`/`catch`. Each call to `get()` invokes `fetch`; the SDK does not keep its own result cache.
+
+## Response
+
+The method returns the enable flag and the configured JSON object:
+
+```json
+{
+  "enabled": true,
+  "config": {
+    "announcement": { "enabled": true, "text": "New version available" },
+    "enabled": true,
+    "signupEnabled": false
+  }
+}
+```
+
+The top-level `enabled` value is the Remote Config service switch. `config` is the JSON object saved in Console; it can also contain an `enabled` field because the Console editor stores that switch in the object. The `clientId` is public and identifies which app's config to read. Only put values intended for users of that app in Remote Config; do not store credentials, private keys, or other secrets there. For the complete SDK API and app options, see the [SDK reference](/docs/cloud/vntez-iam/sdk).

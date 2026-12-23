@@ -1,0 +1,50 @@
+---
+title: Upload bằng SDK
+description: Tải file đơn và multipart có xác thực bằng @vntez/sdk.
+---
+
+`UploadModule` chạy trong browser và gửi file đến VNTEZ Edge Storage. Mỗi request đọc access token hiện tại từ Auth module của cùng app. Hãy đăng nhập bằng `getAuth(app)` trước; chỉ có app ID thì chưa đủ quyền tải file.
+
+## Khởi tạo và tải một file
+
+```bash
+bun add @vntez/sdk
+# hoặc
+npm install @vntez/sdk
+```
+
+Tạo app một lần rồi dùng lại cho Auth và Upload. Đặt `uploadUrl` nếu deployment của bạn dùng URL gốc Edge Storage khác; Docs hiện dùng Worker URL bên dưới.
+
+```ts
+import { initializeApp } from '@vntez/sdk/app';
+import { getAuth } from '@vntez/sdk/auth';
+import { getUpload } from '@vntez/sdk/upload';
+
+const app = initializeApp({
+  clientId: 'your-registered-client-id',
+  uploadUrl: 'https://upload.hnamhocit.workers.dev',
+});
+
+const auth = getAuth(app);
+const upload = getUpload(app);
+
+export async function uploadFile(file: File) {
+  if (!auth.isAuthenticated()) throw new Error('Sign in before uploading');
+  return upload.single(file, file.name);
+}
+```
+
+`single()` trả `{ success, key, url }`. Nếu người dùng chưa đăng nhập, hãy bắt đầu luồng Auth PKCE rồi thử lại sau khi hoàn tất callback. Xem [IAM quickstart](/vi/docs/cloud/vntez-iam/quickstart) để thiết lập đăng nhập.
+
+## File lớn và quản lý file
+
+Với file lớn, chia file thành các chunk kiểu `Blob` rồi gọi các method multipart theo thứ tự:
+
+1. `createMultipart(filename, contentType, size)` trả `uploadId` và `key` của object.
+2. `uploadPart(uploadId, key, partNumber, chunk)` tải từng chunk. Lưu `{ partNumber, etag }` được trả về.
+3. `completeMultipart(uploadId, key, parts)` hoàn tất object bằng danh sách part theo đúng thứ tự.
+4. Nếu dừng giữa chừng, gọi `abortMultipart(uploadId, key)` để giải phóng upload.
+
+Module còn có `getInfo(key)` và `delete(key)`. Mỗi request đọc lại Auth token hiện tại. Xem [Single Upload](/vi/docs/cloud/edge-storage/single-upload), [Multipart Upload](/vi/docs/cloud/edge-storage/multipart-upload) và [Edge Storage API reference](/vi/api-reference/edge-storage) để biết hành vi endpoint và response.
+
+Giữ OAuth client secret ở server. `clientId` trong browser là mã public; quyền truy cập đến từ access token của người dùng đã đăng nhập.

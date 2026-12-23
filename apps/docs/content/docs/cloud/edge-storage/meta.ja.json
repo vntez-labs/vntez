@@ -4,6 +4,7 @@
     "index",
     "single-upload",
     "multipart-upload",
+    "sdk",
     "[Interactive API Reference](/ja/api-reference/edge-storage)"
   ]
 }

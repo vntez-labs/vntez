@@ -111,10 +111,13 @@ export function Mermaid({ chart, caption, labels }: MermaidProps) {
       {error ? (
         <pre className="text-xs text-red-600 dark:text-red-400">{error}</pre>
       ) : svg ? (
-        <div className={isFullscreen ? "min-h-0 flex-1 overflow-auto" : "overflow-auto"}>
+        <div className={isFullscreen ? "min-h-0 flex-1 overflow-auto" : "w-full overflow-auto"}>
           <div
             className="mermaid-chart flex w-full justify-center [&_svg]:h-auto [&_svg]:max-w-full"
-            style={{ zoom }}
+            style={{
+              transform: `scale(${zoom})`,
+              transformOrigin: zoom > 1 ? "top left" : "top center",
+            }}
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         </div>

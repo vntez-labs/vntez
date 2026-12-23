@@ -26,7 +26,7 @@ Home UI lives in `features/home`, API rendering in `features/api-reference`, and
 
 - Install snippets use `bun add @vntez/sdk` or `npm install @vntez/sdk` so new projects follow the registry `latest` tag. Repo dependencies remain pinned in manifests and lockfiles.
 - VNTEZ Docs is the maintained user-facing source for SDK setup, API, security, and Analytics guidance. Keep the SDK README as a short install and navigation page. Verify public API claims against `~/Workspace/lib/vntez-sdk/src/`, package exports, and generated declarations; keep release availability explicit where it affects a feature.
-- Published SDK version is `0.5.0`. The four SDK reference pages document the published modular Config and Upload entry points and security behavior.
+- Published SDK version is `0.5.0`. The four SDK reference pages document the published API; dedicated Remote Config and Edge Storage SDK guides show how to configure and call the modular `/config` and `/upload` entry points.
 - The SDK checkout has its own handover at `~/Workspace/lib/vntez-sdk/HANDOVER.md`.
 - Analytics collection uses the browser module and public project key. Report and management calls require server-side IAM permission checks. In the Worker checkout, report handlers are not mounted by the router, and the metrics migration is not deployed; report endpoints are not callable locally or in production until both steps are completed.
 

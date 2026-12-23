@@ -21,6 +21,8 @@ An entry point is the package path imported in code. Each path below exposes one
 | `@vntez/sdk/server` | Server only | OAuth helpers, encrypted cookie helpers, role/permission checks, and token verification. |
 | `@vntez/sdk/verify` | Server only | Dedicated Web Crypto RS256 verifier for VNTEZ access tokens. |
 
+For task-focused examples, see [Remote Config with the SDK](/docs/cloud/vntez-iam/remote-config-sdk) and [Upload with the SDK](/docs/cloud/edge-storage/sdk).
+
 ## Initialize the app configuration from Console
 
 The Console fills the same Analytics endpoint and project key into its snippet. Initialize one app, then get its Analytics module. `initializeApp` stores the configuration; `getAnalytics` creates the browser tracker the first time it is called and returns that same tracker on later calls.

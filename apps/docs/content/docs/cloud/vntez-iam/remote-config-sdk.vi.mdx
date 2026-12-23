@@ -1,0 +1,55 @@
+---
+title: Remote Config bằng SDK
+description: Đọc tham số runtime công khai theo từng ứng dụng bằng @vntez/sdk.
+---
+
+Dùng `getConfig` từ `@vntez/sdk/config` để đọc JSON đã cấu hình cho một ứng dụng IAM. Tạo hoặc chọn ứng dụng trong [VNTEZ Console](https://vntez-console.vercel.app), mở tab **Remote Config**, nhập một object JSON rồi bật Remote Config. SDK đọc cấu hình của ứng dụng có `clientId` truyền vào `initializeApp`.
+
+## Cài đặt và khởi tạo
+
+```bash
+bun add @vntez/sdk
+# hoặc
+npm install @vntez/sdk
+```
+
+Khởi tạo app một lần ở phần bootstrap của ứng dụng, sau đó giữ module để dùng cho các lần gọi tiếp theo:
+
+```ts
+import { initializeApp } from '@vntez/sdk/app';
+import { getConfig } from '@vntez/sdk/config';
+
+type PublicRuntimeConfig = {
+  enabled?: boolean;
+  announcement?: { enabled: boolean; text: string };
+  signupEnabled?: boolean;
+};
+
+const app = initializeApp({ clientId: 'your-registered-client-id' });
+const remoteConfig = getConfig(app);
+
+export async function loadRuntimeConfig() {
+  const result = await remoteConfig.get<PublicRuntimeConfig>();
+  if (!result.enabled) return null;
+  return result.config;
+}
+```
+
+`get<T>()` giúp TypeScript gợi ý kiểu cho `config`; SDK không kiểm tra JSON lúc chạy. Bắt lỗi request bằng `try`/`catch`. Mỗi lần gọi `get()` sẽ gọi `fetch`; SDK không tự lưu cache kết quả.
+
+## Response
+
+Method trả về trạng thái bật và object JSON đã cấu hình:
+
+```json
+{
+  "enabled": true,
+  "config": {
+    "announcement": { "enabled": true, "text": "Đã có phiên bản mới" },
+    "enabled": true,
+    "signupEnabled": false
+  }
+}
+```
+
+Giá trị `enabled` ở ngoài cùng là công tắc của Remote Config. `config` là object JSON lưu trong Console; object này cũng có thể chứa trường `enabled` vì editor của Console lưu công tắc đó trong JSON. `clientId` là thông tin công khai dùng để xác định cấu hình của app. Chỉ lưu các giá trị dành cho người dùng của app đó trong Remote Config; không lưu credential, private key hoặc bí mật khác. Xem [SDK reference](/vi/docs/cloud/vntez-iam/sdk) để biết đầy đủ API và tùy chọn app.

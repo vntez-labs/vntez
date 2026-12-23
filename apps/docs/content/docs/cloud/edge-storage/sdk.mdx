@@ -1,0 +1,50 @@
+---
+title: Upload with the SDK
+description: Send authenticated single and multipart uploads with @vntez/sdk.
+---
+
+The browser `UploadModule` sends files to VNTEZ Edge Storage. It reads the current access token from the same app's Auth module when each request is made. Sign in with `getAuth(app)` first; an app ID alone does not authorize an upload.
+
+## Initialize and upload one file
+
+```bash
+bun add @vntez/sdk
+# or
+npm install @vntez/sdk
+```
+
+Create the app once and reuse it for Auth and Upload. Set `uploadUrl` if your deployment uses a different Edge Storage base URL; this Docs deployment uses the worker URL below.
+
+```ts
+import { initializeApp } from '@vntez/sdk/app';
+import { getAuth } from '@vntez/sdk/auth';
+import { getUpload } from '@vntez/sdk/upload';
+
+const app = initializeApp({
+  clientId: 'your-registered-client-id',
+  uploadUrl: 'https://upload.hnamhocit.workers.dev',
+});
+
+const auth = getAuth(app);
+const upload = getUpload(app);
+
+export async function uploadFile(file: File) {
+  if (!auth.isAuthenticated()) throw new Error('Sign in before uploading');
+  return upload.single(file, file.name);
+}
+```
+
+`single()` returns `{ success, key, url }`. If the user has not signed in, start the Auth PKCE flow and retry the upload after the callback has completed. See the [IAM quickstart](/docs/cloud/vntez-iam/quickstart) for sign-in setup.
+
+## Large files and file management
+
+For large files, split the file into `Blob` chunks and use the multipart methods in order:
+
+1. `createMultipart(filename, contentType, size)` returns an `uploadId` and object `key`.
+2. `uploadPart(uploadId, key, partNumber, chunk)` uploads each chunk. Keep each returned `{ partNumber, etag }`.
+3. `completeMultipart(uploadId, key, parts)` finalizes the object using the ordered part list.
+4. If the upload is abandoned, call `abortMultipart(uploadId, key)` to release it.
+
+The module also provides `getInfo(key)` and `delete(key)`. Each request reads the current Auth token again. See [Single Upload](/docs/cloud/edge-storage/single-upload), [Multipart Upload](/docs/cloud/edge-storage/multipart-upload), and the [Edge Storage API reference](/api-reference/edge-storage) for endpoint behavior and response details.
+
+Keep OAuth client secrets on the server. The `clientId` in browser code is a public identifier; authorization comes from the signed-in user's access token.
