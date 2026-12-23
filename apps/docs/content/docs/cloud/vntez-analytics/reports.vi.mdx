@@ -1,0 +1,107 @@
+---
+title: Báo cáo và chỉ số
+description: Ý nghĩa từng báo cáo Analytics, cách chọn khoảng ngày và cách đọc response.
+---
+
+## Hiện xem được báo cáo chưa?
+
+Chưa. Console hiện dùng để tạo Analytics project và collection key; chưa hiển thị dữ liệu báo cáo. Worker production chưa cung cấp endpoint báo cáo. Source Worker local có các file handler, nhưng router chưa mount `metrics.routes.ts` và SQL migration chưa được deploy. Router là nơi nối URL với handler xử lý request; migration là script SQL thêm query báo cáo vào database. Trang này mô tả contract trong source, không phải dashboard hoặc API đang chạy.
+
+Khi được bật, request báo cáo cần VNTEZ IAM access token có quyền `analytics:read`. Hãy gọi từ server và không đưa access token vào code trình duyệt. Xem [Endpoint API và response](/vi/docs/cloud/vntez-analytics/api) để biết các route khác hiện đã deploy.
+
+## Các báo cáo trả lời câu hỏi gì?
+
+| Báo cáo | Dữ liệu trả về | Cách hiển thị phù hợp |
+|---|---|---|
+| Overview | Visitor, session, page view, event, engagement, bounce, growth và stickiness trong khoảng đã chọn | Một hàng thẻ chỉ số; hiển thị tỷ lệ dưới dạng phần trăm và thời lượng dưới dạng thời gian |
+| Chuỗi theo ngày | Mỗi ngày theo timezone project có active visitor, session, page view và event | Đường biểu diễn visitor; biểu đồ đếm riêng cho session, page view và event để khác biệt thang đo không gây hiểu nhầm |
+| Pages | Mỗi path có view, visitor riêng biệt, entry session, exit session, active time đã đo và lượt 404 | Bảng xếp theo view, có cột entry/exit và số lượt 404 |
+| Events | Số event, visitor riêng biệt và thời điểm gần nhất theo từng tên event | Bảng xếp hạng hoặc thanh ngang; tên event do ứng dụng gửi qua `track()` |
+| Retention | Quy mô cohort và số/tỷ lệ visitor quay lại vào D1, D7, D30 | Bảng cohort: mỗi hàng là ngày lần đầu truy cập, các cột là tỷ lệ D1, D7, D30 |
+
+Một cách sắp xếp màn hình có thể là:
+
+```text
+[Khoảng ngày: 7 ngày | 30 ngày | Tùy chọn]
+[Visitor duy nhất] [Session] [Page view] [Engagement]
+[Visitor hoạt động theo ngày — biểu đồ đường]
+[Top page — bảng]           [Event — bảng]
+[Retention — hàng cohort với cột D1, D7, D30]
+```
+
+Đây là sơ đồ đọc dữ liệu, không phải màn hình Console hiện có.
+
+Đây là dạng dữ liệu response, chưa phải màn hình có sẵn trong Console. Báo cáo page view chỉ biết path được gửi qua `page()`; báo cáo event chỉ biết hành động ứng dụng gửi bằng `track()`.
+
+## Chọn khoảng ngày
+
+Mỗi route báo cáo nhận `from` và `to` là timestamp ISO 8601. Khoảng thời gian tính `from` nhưng không tính `to`, viết là `[from, to)`. Nếu bỏ trống, contract trong source lấy 30 ngày trước đó. Tối đa 90 ngày. Dòng theo ngày và ngày cohort dùng timezone của Analytics project; response trả timezone trong trường `timezone`.
+
+Ví dụ contract source cho chuỗi theo ngày trong 7 ngày:
+
+```text
+GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
+```
+
+`WAU` và `MAU` là chỉ số riêng trong overview. Chúng đếm visitor hoạt động duy nhất trong 7 và 30 ngày lịch gần nhất, kết thúc ở ngày địa phương cuối cùng được tính trong query. Chúng không phải cùng khái niệm với việc chọn khoảng báo cáo 7 hoặc 30 ngày.
+
+## Visitor và session nghĩa là gì?
+
+| Tên | Ý nghĩa trong report source |
+|---|---|
+| Unique visitors | Số Analytics visitor ID khác nhau có event không phải heartbeat trong khoảng chọn. ID đại diện cho browser storage, không xác minh danh tính con người. |
+| New visitors | Visitor có event không phải heartbeat đầu tiên nằm trong khoảng chọn. |
+| Returning visitors | Visitor xuất hiện trước khoảng chọn và có event không phải heartbeat trong khoảng đó. |
+| DAU / WAU / MAU | Visitor khác nhau hoạt động vào ngày địa phương cuối cùng được tính / trong 7 ngày / 30 ngày lịch địa phương gần nhất. |
+| Sessions | Session bắt đầu trong khoảng chọn. Session mới bắt đầu sau 30 phút không có hoạt động. |
+| Thời lượng session trung bình | Trung bình `last_activity_at - started_at` của session trong khoảng, tính bằng giây. Đây là ước lượng từ hoạt động SDK, không phải đồng hồ đo liên tục. |
+| Engaged session | Session kéo dài ít nhất 10 giây hoặc có ít nhất 2 page view. |
+| Engagement rate | Engaged session chia cho tổng session. Response là số thập phân: `0.42` nghĩa là 42%. |
+| Bounce rate | Session không đạt điều kiện engagement chia cho tổng session. Giá trị cũng là số thập phân. |
+| Pages per session | Page view chia cho session. |
+| Visitor growth | `(visitor hiện tại - visitor kỳ trước) / visitor kỳ trước`, so sánh khoảng chọn với khoảng ngay trước đó có cùng độ dài. Trả `null` nếu kỳ trước không có visitor. |
+| Stickiness | DAU trung bình trong 30 ngày lịch địa phương gần nhất chia cho MAU của các ngày đó. Trả `null` nếu MAU bằng 0. |
+
+Tỷ lệ không xác định trả `null`, không phải 0. Giao diện nên hiển thị “chưa đủ dữ liệu” hoặc dấu gạch cho `null`; đừng biểu diễn nó thành 0%.
+
+## Đọc dòng page và event
+
+Với mỗi path, `views` là số record page view và `visitors` là số Analytics visitor ID khác nhau. `entry_sessions` đếm session bắt đầu ở path đó; `exit_sessions` đếm session có page cuối được ghi nhận trong khoảng là path đó. `not_found_views` là số page view có HTTP status 404. `average_active_ms` là active time đo được, tính bằng mili giây; có thể là `null` nếu không có số đo.
+
+Với mỗi tên event, `events` là số record đã nhận, `visitors` là số visitor ID khác nhau và `last_seen_at` là timestamp mới nhất. Heartbeat bị loại trừ. `page_view` cũng là một tên event, nên tổng event có thể bao gồm page view.
+
+## Đọc retention D1, D7 và D30
+
+Cohort là nhóm visitor ID có event không phải heartbeat đầu tiên trong cùng một ngày lịch theo timezone project. `cohort_size` là số visitor trong nhóm. `d7_retained` đếm số visitor trong nhóm hoạt động đúng vào ngày lịch thứ bảy sau lần hoạt động đầu tiên; nó không có nghĩa “đã quay lại vào bất kỳ lúc nào trong bảy ngày đầu”. Tỷ lệ là `d7_retained / cohort_size`. D1 và D30 áp dụng cùng quy tắc cho ngày thứ nhất và ngày thứ ba mươi.
+
+Contract source hiện có D1, D7 và D30; không có chỉ số D70. Nếu cohort chưa đến ngày cần đo, số lượng và tỷ lệ trả `null` vì chưa thể biết kết quả.
+
+## Ví dụ dạng response
+
+Đây là ví dụ một response chuỗi theo ngày theo contract trong source local, không phải response từ route đã deploy:
+
+```json
+{
+  "project_id": "c6c9346d-d8bd-46e2-8831-5f0d5b8704b6",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "from": "2026-12-15T17:00:00.000Z",
+  "to": "2026-12-22T17:00:00.000Z",
+  "data": [
+    {
+      "local_date": "2026-12-22",
+      "active_visitors": 42,
+      "sessions": 65,
+      "page_views": 120,
+      "events": 230
+    }
+  ]
+}
+```
+
+`data` là object với `/overview`, còn `/timeseries`, `/pages`, `/events` và `/retention` trả array. Mọi report response đều có `project_id`, `timezone`, `from` và `to`.
+
+Mỗi dòng retention có một số lượng và một tỷ lệ cho từng mốc. Ví dụ `d7_retained: 32` và `d7_rate: 0.32` nghĩa là 32 trong 100 visitor của cohort hoạt động đúng vào ngày thứ bảy sau lần đầu hoạt động.
+
+## Những gì chưa nằm trong contract
+
+Tự ghi nhận click/form, funnel, doanh thu, visitor realtime, Web Vitals, hiệu năng API và báo lỗi chưa thuộc contract này. Doanh thu cần payment event đáng tin cậy từ server; event do browser gửi không chứng minh đã thanh toán. Xem [Dữ liệu thu thập và quyền riêng tư](/vi/docs/cloud/vntez-analytics/data-model) để biết payload event và giới hạn riêng tư.

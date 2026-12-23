@@ -1,0 +1,107 @@
+---
+title: Reports and metrics
+description: What each Analytics report means, how date ranges work, and how report responses can be displayed.
+---
+
+## Can I view reports now?
+
+Not yet. Console currently sets up an Analytics project and collection key; it does not show report data. The deployed Worker does not expose report endpoints. Report handler files exist in the local Worker source, but `metrics.routes.ts` is not mounted in the router, and the SQL migration has not been deployed. The router maps URLs to Worker handlers; the migration is the SQL script that adds report queries to the database. This page describes the report contract in source, not a working dashboard or API.
+
+Once enabled, report requests will require a VNTEZ IAM access token with `analytics:read`. Make these requests on your server and keep the access token out of browser code. See [API endpoints and responses](/docs/cloud/vntez-analytics/api) for the other routes that are currently deployed.
+
+## Reports and the questions they answer
+
+| Report | What it returns | A useful display |
+|---|---|---|
+| Overview | Visitor, session, page-view, event, engagement, bounce, growth, and stickiness totals for the selected range | A small row of metric cards, with rates formatted as percentages and durations as time |
+| Daily series | One row per project-local calendar day: active visitors, sessions, page views, and events | A line for active visitors; separate count charts for sessions, views, and events so different scales stay readable |
+| Pages | Each path's views, distinct visitors, entry sessions, exit sessions, measured active time, and 404 views | A table sorted by views, with a bar for views and columns for entry/exit and 404 counts |
+| Events | Counts, distinct visitors, and latest occurrence for each explicitly named event | A ranked table or horizontal bars; event names come from your calls to `track()` |
+| Retention | Cohort size and retained visitor count/rate on D1, D7, and D30 | A cohort table: one row per first-visit date and columns for D1, D7, and D30 rates |
+
+One possible screen arrangement would be:
+
+```text
+[Range: 7 days | 30 days | Custom]
+[Unique visitors] [Sessions] [Page views] [Engagement]
+[Active visitors by day — line chart]
+[Top pages — table]          [Events — table]
+[Retention — cohort rows with D1, D7, D30 columns]
+```
+
+This is a reading guide, not a current Console screen.
+
+These are response shapes, not existing Console screens. A page-view report only knows paths sent by `page()`; an event report only knows actions your application sends with `track()`.
+
+## Choose a date range
+
+Every report route accepts `from` and `to` as ISO 8601 timestamps. The interval includes `from` and excludes `to`, written as `[from, to)`. If omitted, the source contract uses the previous 30 days. A range can be at most 90 days. Daily rows and retention dates use the Analytics project's timezone, returned in the response as `timezone`.
+
+Example of the source contract for a 7-day daily series:
+
+```text
+GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
+```
+
+`WAU` and `MAU` are separate metrics in the overview. They count distinct active visitors over the trailing 7 and 30 calendar days ending on the last project-local date included in the query. They are not the same thing as selecting a 7-day or 30-day report range.
+
+## Visitor and session terms
+
+| Name | Meaning in the report source |
+|---|---|
+| Unique visitors | Distinct Analytics visitor IDs with a non-heartbeat event in the selected range. An ID represents browser storage, not a verified person. |
+| New visitors | Visitors whose first recorded non-heartbeat event is inside the selected range. |
+| Returning visitors | Visitors first seen before the range who had a non-heartbeat event during it. |
+| DAU / WAU / MAU | Distinct visitors active on the last included local date / during the trailing 7 / trailing 30 local calendar days. |
+| Sessions | Sessions that started inside the selected range. A new session starts after 30 minutes without activity. |
+| Average session duration | Average `last_activity_at - started_at` for sessions in the range, in seconds. This is an estimate based on SDK activity, not continuous stopwatch timing. |
+| Engaged session | A session lasting at least 10 seconds or containing at least 2 page views. |
+| Engagement rate | Engaged sessions divided by sessions. The response is a decimal: `0.42` means 42%. |
+| Bounce rate | Sessions that did not meet the engagement rule divided by sessions. It is also a decimal. |
+| Pages per session | Page views divided by sessions. |
+| Visitor growth | `(current visitors - previous visitors) / previous visitors`, comparing the selected range with the immediately preceding range of equal length. It is `null` when the previous range has no visitors. |
+| Stickiness | Average DAU over the last 30 local calendar days divided by MAU for those days. It is `null` when MAU is zero. |
+
+An undefined rate is `null`, not zero. In a UI, show “not enough data” or a dash for `null`; do not draw it as 0%.
+
+## Understand page and event rows
+
+For each page path, `views` counts page-view records and `visitors` counts distinct browser visitor IDs. `entry_sessions` counts sessions that began on the path; `exit_sessions` counts sessions whose last recorded page in the range was the path. `not_found_views` counts page views recorded with HTTP status 404. `average_active_ms` is measured active time in milliseconds and can be `null` when there is no measurement.
+
+For each event name, `events` counts received records, `visitors` counts distinct browser visitor IDs, and `last_seen_at` is the newest event timestamp. Heartbeat records are excluded. `page_view` is an event name too, so event totals may include page views.
+
+## Read D1, D7, and D30 retention
+
+A cohort is the set of visitor IDs whose first non-heartbeat event happened on the same project-local calendar date. `cohort_size` is the number of visitors in that set. `d7_retained` counts how many of those visitors were active on the exact seventh calendar day after their first activity; it does not mean “returned at any time during the first seven days.” The rate is `d7_retained / cohort_size`. D1 and D30 use the same rule for day 1 and day 30.
+
+The local source contract contains D1, D7, and D30. There is no D70 metric. If a cohort has not reached a requested day yet, that count and rate are `null` because the result is not known yet.
+
+## Example response shape
+
+This is an example of one daily-series response as defined in local source. It is not a response from a deployed route:
+
+```json
+{
+  "project_id": "c6c9346d-d8bd-46e2-8831-5f0d5b8704b6",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "from": "2026-12-15T17:00:00.000Z",
+  "to": "2026-12-22T17:00:00.000Z",
+  "data": [
+    {
+      "local_date": "2026-12-22",
+      "active_visitors": 42,
+      "sessions": 65,
+      "page_views": 120,
+      "events": 230
+    }
+  ]
+}
+```
+
+The `data` value is an object for `/overview` and an array for `/timeseries`, `/pages`, `/events`, and `/retention`. All report responses include `project_id`, `timezone`, `from`, and `to`.
+
+A retention row has one count and one rate for each checkpoint. For example, `d7_retained: 32` and `d7_rate: 0.32` means 32 of 100 visitors in that cohort were active exactly seven days after their first activity.
+
+## Not included in this report contract
+
+Automatic click or form capture, funnels, revenue, realtime concurrency, Web Vitals, API performance, and error reports are not included. Revenue needs trusted server-side payment events; a browser-submitted event is not proof of payment. See [collected data and privacy](/docs/cloud/vntez-analytics/data-model) for the event payload and privacy limits.

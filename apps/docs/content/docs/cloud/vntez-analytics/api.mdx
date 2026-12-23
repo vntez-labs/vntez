@@ -1,9 +1,9 @@
 ---
-title: API routes and responses
-description: Implemented Analytics routes, access rules, request requirements, and the success response shapes verified from the current contract.
+title: API endpoints and responses
+description: Deployed Analytics endpoints, access rules, request requirements, and report endpoint status.
 ---
 
-The [interactive OpenAPI Reference](/api-reference/vntez-analytics) describes routes deployed at the production Worker, `https://analytics.hnamhocit.workers.dev`. The report routes at the end of this page exist in local source only and are not available in production.
+The [interactive OpenAPI Reference](/api-reference/vntez-analytics) describes routes deployed at the production Worker, `https://analytics.hnamhocit.workers.dev`. The report route definitions at the end of this page are not callable: the local router does not mount `metrics.routes.ts`, and the report SQL migration is not deployed.
 
 ## Public routes
 
@@ -67,9 +67,9 @@ These fields match the current Worker source:
 
 The interactive OpenAPI Reference now shows these request and response shapes. The Worker team has not yet verified a successful project/key CRUD request end to end with a real authorized IAM user token.
 
-## Report queries in local source only
+## Report route definitions (not callable yet)
 
-These read routes are implemented in the local Worker source and require `analytics:read`. They return the project timezone and use half-open `from` / `to` timestamps (`from` included, `to` excluded). The default range is the previous 30 days; ranges are limited to 90 days. Production does not expose these routes until migration `20261221000100_metrics_read_api.sql` is applied and the Worker is deployed.
+The Worker source contains handlers for these reads, but the router does not register them in local development or production. They require `analytics:read` when enabled. The contract returns the project timezone and uses half-open `from` / `to` timestamps (`from` included, `to` excluded). The default range is the previous 30 days; ranges are limited to 90 days. Before these routes can work, the Worker must mount `metrics.routes.ts`, migration `20261221000100_metrics_read_api.sql` must be applied, and the Worker must be deployed.
 
 | Method | Path | Result |
 |---|---|---|
@@ -85,4 +85,4 @@ All report responses use `{ project_id, timezone, from, to, data }`. Queries are
 
 Ingestion validation failures use `400`, `413`, or `422`; database/ingestion failures use sanitized `503` responses. Management token rejection is `401`; a token without the required permission is `403`. A cold IAM permission-cache miss can also fail with `503` when IAM is unavailable.
 
-The report migration and routes are local changes only. Do not call them against the production Worker until deployment is announced. Realtime concurrency, funnels, revenue, Web Vitals/API performance collection, and error reporting still need their own collection contracts and implementation. Revenue will require trusted server-side payment events; a public browser event is not a source of truth.
+The report handlers are not registered and the migration is not deployed, so report requests fail with `404` today. Realtime concurrency, funnels, revenue, Web Vitals/API performance collection, and error reporting still need their own collection contracts and implementation. Revenue will require trusted server-side payment events; a public browser event is not a source of truth. See [Reports and metrics](/docs/cloud/vntez-analytics/reports) for the intended response fields and definitions.

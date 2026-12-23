@@ -1,6 +1,6 @@
 ---
-title: 収集データとプライバシー
-description: Analytics が保存する record、visitor ID の動作、production で使える report。
+title: データとプライバシー
+description: Analytics が保存する record、visitor ID の動作、private data の保護方法。
 ---
 
 Analytics **project** は登録済み IAM app 1つに属し、その app が送信する event を受け取ります。project は dashboard ではありません。IAM app 1つにつき Analytics project は1つです。
@@ -27,11 +27,11 @@ SDK は IAM user ID を取得せず、account ID を hash せず、device finger
 
 Session ID は現在の tab の `sessionStorage` に保存されます。event が30分ないと新しい session を開始します。別 tab には別の session storage と ID があります。
 
-## Production report とローカル route
+## Analytics report はどこで見られますか？
 
-deploy 済み Worker は event batch の収集と project/key 管理に対応します。production には report query API はまだありません。ローカル Worker source には overview、日別 series、top page、top event、retention route がありますが、migration `20261221000100_metrics_read_api.sql` の適用と Worker deploy が必要です。
+deploy 済み Worker は event batch の収集と project/key 管理に対応しますが、report query route は公開していません。local Worker source には report handler file がありますが、router は `metrics.routes.ts` を mount しておらず、migration `20261221000100_metrics_read_api.sql` も deploy されていません。現在は local / production のどちらでも report route を呼び出せません。
 
-Interactive API Reference は production に deploy 済みの契約だけを表示し、ローカル専用 report route は含みません。Console は project と key を作成し接続コードを表示できますが、Analytics report は表示しません。詳しくは [API route と利用状況](/ja/docs/cloud/vntez-analytics/api) を参照してください。
+Interactive API Reference は production に deploy 済みの contract を表示し、これらの report route は含みません。Console では project と key を作成し接続 code を表示できますが、Analytics report は表示しません。report の定義と response 形式は[レポートと指標](/ja/docs/cloud/vntez-analytics/reports)を参照してください。
 
 ## Event payload
 

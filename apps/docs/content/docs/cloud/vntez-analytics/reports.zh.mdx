@@ -1,0 +1,107 @@
+---
+title: 报表与指标
+description: Analytics 报表的含义、日期范围的计算方式，以及如何阅读 response。
+---
+
+## 现在可以查看报表吗？
+
+还不可以。Console 目前用于创建 Analytics project 和 collection key，不显示报表数据。生产 Worker 尚未提供报表 endpoint。本地 Worker 源码中有报表 handler 文件，但 router 尚未挂载 `metrics.routes.ts`，SQL migration 也未部署。Router 把 URL 对应到 Worker handler；migration 是向数据库添加报表 query 的 SQL 脚本。本页描述的是源码中的报表 contract，不是已运行的 dashboard 或 API。
+
+启用后，报表请求需要带有 `analytics:read` 权限的 VNTEZ IAM access token。请从服务器发起请求，不要把 access token 放在浏览器代码中。其他已部署的 route 见 [API endpoint 和 response](/zh/docs/cloud/vntez-analytics/api)。
+
+## 报表能回答什么问题？
+
+| 报表 | 返回的数据 | 适合的呈现方式 |
+|---|---|---|
+| Overview | 所选范围内的 visitor、session、page view、event、互动、跳出、增长和粘性数据 | 一排少量指标卡；比例显示为百分比，时长显示为时间 |
+| 每日序列 | 按 project 本地日历日返回 active visitor、session、page view 和 event | 用折线表示 visitor；session、page view、event 分开显示计数图，避免不同量级混在一起 |
+| Pages | 每个 path 的 view、不同 visitor 数、入口 session、退出 session、已测量的活跃时长和 404 view | 按 view 排序的表格，并列出入口、退出和 404 数量 |
+| Events | 按 event 名称统计的数量、不同 visitor 数和最近发生时间 | 排名表或横向条形图；名称来自应用调用 `track()` 时传入的名称 |
+| Retention | cohort 大小，以及 D1、D7、D30 当日留存人数/比例 | cohort 表格：每行一个首次活动日期，每列显示 D1、D7、D30 比例 |
+
+报表页面可以按以下方式组织：
+
+```text
+[范围：7 天 | 30 天 | 自定义]
+[不同访客] [Session] [Page view] [互动率]
+[每日活跃访客 — 折线图]
+[热门页面 — 表格]          [Event — 表格]
+[Retention — cohort 行及 D1、D7、D30 列]
+```
+
+这只是阅读数据的示意，不是目前 Console 中已有的页面。
+
+这些是 response 数据结构，不是 Console 中已经存在的页面。page view 报表只知道通过 `page()` 发送的 path；event 报表只知道应用通过 `track()` 发送的操作。
+
+## 选择日期范围
+
+每个报表 route 接受 ISO 8601 格式的 `from` 和 `to` timestamp。范围包含 `from`，不包含 `to`，表示为 `[from, to)`。省略时，源码 contract 默认取之前 30 天，最长 90 天。每日数据和 retention 日期按 Analytics project 的 timezone 计算，response 的 `timezone` 字段会返回该值。
+
+以下是源码 contract 中查询 7 天每日序列的示例：
+
+```text
+GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
+```
+
+Overview 中的 `WAU` 和 `MAU` 是单独的指标，分别统计截至 query 最后一个本地日期的过去 7 和 30 个日历日内活跃的不同 visitor。它们不等于选择一个 7 天或 30 天的报表范围。
+
+## Visitor 和 session 术语
+
+| 名称 | 报表源码中的含义 |
+|---|---|
+| Unique visitors | 所选范围内有非 heartbeat event 的不同 Analytics visitor ID 数量。ID 代表浏览器存储，不是已验证的个人身份。 |
+| New visitors | 首个非 heartbeat event 出现在所选范围内的 visitor。 |
+| Returning visitors | 在范围开始前已出现、并在所选范围内有非 heartbeat event 的 visitor。 |
+| DAU / WAU / MAU | 最后一个计入的本地日期当天 / 最近 7 天 / 最近 30 个本地日历日内活跃的不同 visitor。 |
+| Sessions | 在所选范围内开始的 session。连续 30 分钟没有活动后会开始新 session。 |
+| Average session duration | 范围内 session 的 `last_activity_at - started_at` 平均值，单位为秒。这是基于 SDK 活动的估算，不是连续计时。 |
+| Engaged session | 持续至少 10 秒或包含至少 2 次 page view 的 session。 |
+| Engagement rate | engaged session 数除以 session 总数。Response 返回小数：`0.42` 表示 42%。 |
+| Bounce rate | 未满足互动条件的 session 数除以 session 总数，值同样是小数。 |
+| Pages per session | page view 数除以 session 数。 |
+| Visitor growth | `(当前 visitor - 上一周期 visitor) / 上一周期 visitor`，将所选范围与紧邻的同长度上一范围比较。上一范围没有 visitor 时返回 `null`。 |
+| Stickiness | 最近 30 个本地日历日的平均 DAU 除以这些日期的 MAU。MAU 为 0 时返回 `null`。 |
+
+无法计算的比例返回 `null`，不是 0。在界面中应显示“数据不足”或短横线，不要把它画成 0%。
+
+## 阅读 page 和 event 行
+
+每个 path 的 `views` 是 page view record 数量，`visitors` 是不同 Analytics visitor ID 数量。`entry_sessions` 统计从该 path 开始的 session；`exit_sessions` 统计在范围内最后记录的页面为该 path 的 session。`not_found_views` 统计 HTTP status 为 404 的 page view。`average_active_ms` 是已测量的活跃时长，单位为毫秒；没有测量值时可能为 `null`。
+
+每个 event 名称的 `events` 是收到的 record 数，`visitors` 是不同 visitor ID 数，`last_seen_at` 是最新 event timestamp。Heartbeat record 会排除。`page_view` 本身也是 event 名称，所以 event 总数可能包含 page view。
+
+## 阅读 D1、D7 和 D30 留存
+
+Cohort 是首次非 heartbeat event 出现在同一个 project 本地日历日的 visitor ID 集合。`cohort_size` 是集合中的 visitor 数。`d7_retained` 统计其中在首次活动后第七个日历日当天活跃的 visitor；它不表示“前七天里任何一天回来过”。留存比例为 `d7_retained / cohort_size`。D1 和 D30 对应第一天和第三十天，规则相同。
+
+源码 contract 包含 D1、D7 和 D30，没有 D70 指标。如果 cohort 尚未到达待测日期，人数和比例为 `null`，因为结果还未知。
+
+## Response 格式示例
+
+以下是本地源码 contract 中每日序列 response 的示例，不是已部署 route 的真实 response：
+
+```json
+{
+  "project_id": "c6c9346d-d8bd-46e2-8831-5f0d5b8704b6",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "from": "2026-12-15T17:00:00.000Z",
+  "to": "2026-12-22T17:00:00.000Z",
+  "data": [
+    {
+      "local_date": "2026-12-22",
+      "active_visitors": 42,
+      "sessions": 65,
+      "page_views": 120,
+      "events": 230
+    }
+  ]
+}
+```
+
+`/overview` 的 `data` 是 object；`/timeseries`、`/pages`、`/events` 和 `/retention` 的 `data` 是 array。所有报表 response 都包含 `project_id`、`timezone`、`from` 和 `to`。
+
+每个 retention row 在每个检查点都有一个人数和比例。例如 `d7_retained: 32` 且 `d7_rate: 0.32`，表示该 cohort 的 100 位 visitor 中有 32 位在首次活动后第七天当天活跃。
+
+## 当前 contract 不包含的内容
+
+自动点击/表单采集、funnel、收入、实时并发、Web Vitals、API 性能和错误报表不在此 contract 中。收入需要可信的服务器端支付 event；浏览器提交的 event 不能证明支付成功。event payload 和隐私限制见[收集的数据与隐私](/zh/docs/cloud/vntez-analytics/data-model)。

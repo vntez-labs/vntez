@@ -1,6 +1,6 @@
 ---
-title: Dữ liệu thu thập và quyền riêng tư
-description: Analytics ghi lại dữ liệu nào, visitor ID hoạt động ra sao và báo cáo nào đã có trên production.
+title: Dữ liệu và quyền riêng tư
+description: Analytics ghi lại dữ liệu nào, visitor ID hoạt động ra sao và cách bảo vệ dữ liệu riêng tư.
 ---
 
 Một **project** Analytics thuộc về một ứng dụng IAM đã đăng ký. Project nhận các event do ứng dụng gửi. Đây không phải dashboard. Mỗi ứng dụng IAM chỉ có thể có một project Analytics.
@@ -27,13 +27,11 @@ SDK không đọc IAM user ID, không băm account ID, không fingerprint thiế
 
 Session ID được lưu trong `sessionStorage` của tab hiện tại. Session mới bắt đầu sau 30 phút không có event. Tab khác có session storage và session ID riêng.
 
-## Báo cáo production và route local
+## Có thể xem báo cáo Analytics ở đâu?
 
-Worker đang deploy nhận batch event và cung cấp API quản lý project/key. Production hiện chưa có các route truy vấn báo cáo. Source Worker local có route overview, chuỗi theo ngày, top page, top event và retention; cần áp dụng migration `20261221000100_metrics_read_api.sql` rồi deploy Worker trước khi client production gọi được các route này.
+Worker đang deploy nhận batch event và cung cấp API quản lý project/key, nhưng chưa cung cấp route truy vấn báo cáo. Source Worker có file handler báo cáo, nhưng router chưa mount `metrics.routes.ts` và migration `20261221000100_metrics_read_api.sql` chưa deploy. Hiện chưa gọi được các route này ở local hay production.
 
-API Reference tương tác chỉ liệt kê contract đã deploy lên production. Nó không liệt kê route báo cáo chỉ có trong source local. Console có thể tạo project, key và code tích hợp; hiện chưa hiển thị báo cáo Analytics.
-
-Xem [API route và trạng thái khả dụng](/vi/docs/cloud/vntez-analytics/api) để biết chính xác route nào đã triển khai.
+API Reference tương tác liệt kê contract production đã deploy và không gồm các route báo cáo này. Console tạo project, key và hiển thị code tích hợp, nhưng chưa hiển thị báo cáo Analytics. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để biết định nghĩa và dạng response dự kiến.
 
 ## Payload event
 

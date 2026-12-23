@@ -1,6 +1,6 @@
 ---
-title: 收集的数据与隐私
-description: Analytics 保存哪些记录、visitor ID 如何工作，以及哪些报表已在生产可用。
+title: 数据与隐私
+description: Analytics 保存哪些记录、visitor ID 如何工作，以及如何保护私人数据。
 ---
 
 Analytics **project** 属于一个已注册的 IAM 应用，保存该应用发送的事件。它本身不是仪表盘。每个 IAM 应用最多有一个 Analytics project。
@@ -27,11 +27,11 @@ SDK 不读取 IAM 用户 ID、不哈希账号、不做设备指纹，也不检�
 
 Session ID 保存在当前标签页的 `sessionStorage` 中。连续 30 分钟没有事件后会开启新 session。另一个标签页有自己的存储和 ID。
 
-## 生产报表与本地路由
+## 在哪里查看 Analytics 报表？
 
-已部署 Worker 支持收集 event batch 与项目/key 管理。生产环境尚未提供报表查询 API。本地 Worker 源码有总览、按日数据、热门页面、热门事件和留存路由；需先应用 migration `20261221000100_metrics_read_api.sql` 并部署 Worker 才能在生产调用。
+已部署的 Worker 支持收集 event batch 和项目/key 管理，但尚未提供报表查询 route。本地 Worker 源码中有报表 handler 文件，但 router 尚未挂载 `metrics.routes.ts`，migration `20261221000100_metrics_read_api.sql` 也尚未部署。目前在本地和 production 都无法调用这些 route。
 
-交互式 API Reference 只列出生产已部署的契约，不含仅存在本地的报表路由。Console 可以创建 project、key 并显示接入代码，目前不会展示 Analytics 报表。详细状态见 [API 路由与可用性](/zh/docs/cloud/vntez-analytics/api)。
+交互式 API Reference 只列出 production 已部署的 contract，不包含这些报表 route。Console 可以创建 project、key 并显示接入代码，但不会展示 Analytics 报表。报表定义和预期 response 格式见[报表与指标](/zh/docs/cloud/vntez-analytics/reports)。
 
 ## Event payload
 

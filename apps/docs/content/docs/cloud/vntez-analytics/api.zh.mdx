@@ -1,9 +1,9 @@
 ---
-title: API 路由与响应
-description: Analytics 当前实现的路由、访问权限、请求要求和 response 格式。
+title: API endpoint 与 response
+description: 已部署的 Analytics endpoint、访问权限、请求要求和报表 endpoint 状态。
 ---
 
-[交互式 OpenAPI Reference](/zh/api-reference/vntez-analytics) 描述生产 Worker `https://analytics.hnamhocit.workers.dev` 已部署的路由。本页最后列出的报表路由仅存在于本地 Worker 源码，生产尚不可用。
+[交互式 OpenAPI Reference](/zh/api-reference/vntez-analytics) 描述生产 Worker `https://analytics.hnamhocit.workers.dev` 已部署的路由。本页最后列出的报表 route 目前无法调用：本地 router 没有挂载 `metrics.routes.ts`，报表 SQL migration 也尚未部署。
 
 ## 公开路由
 
@@ -65,9 +65,9 @@ Worker 验证 key、UUID、事件名、时间戳、路径和属性，然后调�
 
 这些形状来自当前 Worker 源码。Worker 团队尚未用真实授权 IAM 用户 token 端到端验证成功的 project/key CRUD。
 
-## 仅在本地源码中的报表查询
+## 报表 route 定义（目前不可调用）
 
-这些读取路由在本地 Worker 源码中实现，需要 `analytics:read`。时间区间采用左闭右开 `[from, to)`（包含 `from`，不包含 `to`），默认前 30 天，最多 90 天。生产需先应用 migration `20261221000100_metrics_read_api.sql` 并部署 Worker。
+Worker 源码中有这些读取 handler，但本地和生产 router 都没有注册它们。启用后需要 `analytics:read`。contract 返回 project timezone，并使用左闭右开 `[from, to)`（包含 `from`，不包含 `to`）；默认前 30 天，最多 90 天。要让 route 可用，需要 Worker mount `metrics.routes.ts`、应用 migration `20261221000100_metrics_read_api.sql` 并部署 Worker。
 
 | 路由 | 数据 |
 |---|---|
@@ -83,4 +83,4 @@ Worker 验证 key、UUID、事件名、时间戳、路径和属性，然后调�
 
 事件校验错误返回 `400`、`413` 或 `422`；数据库/写入故障返回经过清理的 `503`。管理 token 无效返回 `401`，缺少权限返回 `403`。IAM 权限缓存未命中且 IAM 不可用时也可能返回 `503`。
 
-报表迁移与路由只是本地改动，收到部署通知前不要对生产 Worker 调用。实时并发、漏斗、收入、Web Vitals / API 性能收集和错误上报尚无对应完整契约。收入必须来自可信的服务器端支付事件。
+报表 handler 尚未注册，migration 也未部署，因此当前报表请求会返回 `404`。实时并发、漏斗、收入、Web Vitals / API 性能收集和错误上报还没有各自完整的收集 contract。收入必须来自可信的服务器端支付 event。报表字段与定义见[报表与指标](/zh/docs/cloud/vntez-analytics/reports)。

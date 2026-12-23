@@ -1,9 +1,9 @@
 ---
-title: VNTEZ Analytics
-description: What Analytics collects today, how the Worker is separated from IAM, and where to find the SDK and API contracts.
+title: Overview
+description: What Analytics collects, what reports are planned, and how to start sending events.
 ---
 
-VNTEZ Analytics collects page views and custom events that your application explicitly sends through `@vntez/sdk`. It does not record every click or form automatically. A public project key lets the browser submit events; it does not let the browser read analytics data or manage the project.
+Analytics collects page views and custom events that your application explicitly sends through `@vntez/sdk`. It does not record every click or form automatically. A public project key lets the browser submit events; it does not let the browser read reports or manage the project.
 
 ## What is running
 
@@ -23,16 +23,17 @@ VNTEZ Analytics collects page views and custom events that your application expl
 - **Management:** project and key routes require a VNTEZ IAM access token and `analytics:read` or `analytics:write`. With the current HS256 issuer, a cold token-cache miss requires an IAM userinfo call.
 - **Storage:** accepted events are stored, and the ingestion transaction also records visitor, session, page-view, and daily-active-user data.
 
-## Current scope
+## What you can do today
 
-The service supports event ingestion, one project per IAM application, project settings, and public-key lifecycle. The local Worker source now adds read APIs for overview, daily series, pages, events, and D1/D7/D30 retention. Those APIs need the new SQL migration and a Worker deployment before production callers can use them. Console currently provides project setup and copyable client integration only; metric dashboards are not part of this Console pass.
+You can create one Analytics project for an IAM application, create or revoke its public collection key, and copy the SDK setup snippet in Console. The deployed Worker accepts event batches. Console does not have a report dashboard.
 
-The first reporting scope covers active/new/returning visitors, DAU/WAU/MAU, growth, stickiness, sessions, page views, engagement, bounce, top pages, custom events, and retention. Revenue metrics require trusted server-side billing events and are not inferred from browser events. Funnels and Web Vitals collection remain follow-up work.
+The report handlers and database migration exist in local Worker source, but `metrics.routes.ts` is not mounted by the Worker router and the migration is not deployed. You cannot call these report routes locally or in production yet. [Reports and metrics](/docs/cloud/vntez-analytics/reports) explains the intended reports and their current availability.
 
-## Continue
+## Start here
 
-- [Install and use the SDK](/docs/cloud/vntez-analytics/sdk-ingestion)
-- [Understand the collected records and limits](/docs/cloud/vntez-analytics/data-model)
-- [Inspect routes and verified responses](/docs/cloud/vntez-analytics/api)
+- [Send events with the SDK](/docs/cloud/vntez-analytics/sdk-ingestion)
+- [See the report metrics and response shapes](/docs/cloud/vntez-analytics/reports)
+- [Understand collected data and privacy](/docs/cloud/vntez-analytics/data-model)
+- [Read the API endpoints and responses](/docs/cloud/vntez-analytics/api)
 - [Open the interactive API Reference](/api-reference/vntez-analytics)
-- [Worker setup and IAM behavior](/docs/cloud/vntez-analytics/operations)
+- [Check Worker setup and service status](/docs/cloud/vntez-analytics/operations)

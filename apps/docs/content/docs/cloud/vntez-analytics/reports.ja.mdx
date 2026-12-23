@@ -1,0 +1,108 @@
+---
+title: レポートと指標
+description: Analytics report の意味、期間の指定方法、response の読み方を説明します。
+---
+
+## 現在 report を見られますか？
+
+まだ見られません。Console では Analytics project と collection key を設定できますが、report data は表示しません。production Worker は report endpoint を公開していません。report handler file は local Worker source にありますが、router は `metrics.routes.ts` を mount しておらず、SQL migration も deploy されていません。router は URL と Worker handler を結び、migration は DB に report query を追加する SQL script です。このページは source に書かれた report contract の説明で、実際に動く dashboard / API の説明ではありません。
+
+有効化後の report request には `analytics:read` 権限を持つ VNTEZ IAM access token が必要です。server から request を送り、access token を browser code に入れないでください。現在 deploy 済みの他の route は[API endpoint と response](/ja/docs/cloud/vntez-analytics/api)を参照してください。
+
+## 各 report で分かること
+
+| Report | 返すデータ | 分かりやすい表示 |
+|---|---|---|
+| Overview | 選択期間の visitor、session、page view、event、engagement、bounce、growth、stickiness | 少数の指標 card を並べ、比率は percentage、時間は時間表記にする |
+| 日別 series | project の local calendar day ごとの active visitor、session、page view、event | visitor は line chart、session / view / event は scale の違いが混ざらないよう別々の count chart にする |
+| Pages | path ごとの view、unique visitor、entry session、exit session、計測済み active time、404 view | view 順の table に entry / exit / 404 の列を追加する |
+| Events | event 名ごとの件数、unique visitor、最新発生時刻 | ranking table または横 bar。event 名はアプリが `track()` に渡した名前 |
+| Retention | cohort size と D1 / D7 / D30 の retained visitor 数・比率 | 初回活動日を行に、D1 / D7 / D30 rate を列にした cohort table |
+
+画面はたとえば次のように配置できます。
+
+```text
+[期間：7日 | 30日 | カスタム]
+[Unique visitors] [Sessions] [Page views] [Engagement]
+[日別 active visitor — line chart]
+[Top pages — table]         [Events — table]
+[Retention — cohort 行と D1、D7、D30 列]
+```
+
+これはデータの見方を示す例で、現在の Console 画面ではありません。
+
+これは response data の形で、Console に今ある画面ではありません。page view report は `page()` で送信した path を参照し、event report は `track()` でアプリが送信した action を参照します。
+これは response data の形で、Console に今ある画面ではありません。page view report は `page()` で送信した path を参照し、event report は `track()` でアプリが送信した action を参照します。
+
+## 日付範囲を選ぶ
+
+各 report route は ISO 8601 timestamp の `from` と `to` を受け取ります。`from` は含み、`to` は含まない `[from, to)` の範囲です。省略時は source contract で過去30日、最大90日です。日別 row と retention の日付は Analytics project の timezone を使い、response の `timezone` に返します。
+
+source contract で7日分の日別 series を読む例：
+
+```text
+GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
+```
+
+Overview の `WAU` と `MAU` は別の指標です。query に含まれる最後の local date までの直近7日 / 30 calendar day に活動した unique visitor を数えます。report range を7日 / 30日にすることと同じ意味ではありません。
+
+## Visitor と session の用語
+
+| 名前 | report source での意味 |
+|---|---|
+| Unique visitors | 選択範囲内に heartbeat 以外の event がある Analytics visitor ID の数。ID は browser storage を表し、確認済みの個人 ID ではありません。 |
+| New visitors | 最初の heartbeat 以外の event が選択範囲内にある visitor。 |
+| Returning visitors | 範囲開始より前に初めて記録され、範囲内にも heartbeat 以外の event がある visitor。 |
+| DAU / WAU / MAU | 最後に含まれる local date / 直近7日 / 直近30 local calendar day に活動した unique visitor。 |
+| Sessions | 選択範囲内に始まった session。30分間 activity がないと新しい session になります。 |
+| 平均 session 時間 | 範囲内の session における `last_activity_at - started_at` の平均値。単位は秒。SDK activity をもとにした推定値で、連続した stopwatch 計測ではありません。 |
+| Engaged session | 10秒以上続いた、または2回以上 page view がある session。 |
+| Engagement rate | engaged session 数 / session 数。response は小数で、`0.42` は42%です。 |
+| Bounce rate | engagement 条件を満たさない session 数 / session 数。こちらも小数です。 |
+| Pages per session | page view 数 / session 数。 |
+| Visitor growth | `(現在の visitor - 直前の visitor) / 直前の visitor`。選択範囲と同じ長さの直前期間を比較します。直前期間に visitor がいない場合は `null` です。 |
+| Stickiness | 直近30 local calendar day の平均 DAU / 同じ日の MAU。MAU が0の場合は `null` です。 |
+
+計算できない rate は0ではなく `null` です。UI では0%として描画せず、「データ不足」または dash を表示してください。
+
+## Page と event の row を読む
+
+各 path の `views` は page view record 数、`visitors` は異なる Analytics visitor ID 数です。`entry_sessions` はその path から始まった session 数、`exit_sessions` は範囲内で最後に記録された page がその path だった session 数です。`not_found_views` は HTTP status 404 の page view 数です。`average_active_ms` は計測できた active time（ミリ秒）で、計測値がない場合は `null` になることがあります。
+
+各 event 名の `events` は受信 record 数、`visitors` は異なる visitor ID 数、`last_seen_at` は最新 event timestamp です。heartbeat record は除外します。`page_view` も event 名のため、event total に page view が含まれる場合があります。
+
+## D1、D7、D30 retention を読む
+
+Cohort は、同じ project local calendar date に最初の heartbeat 以外の event があった visitor ID の集まりです。`cohort_size` はその visitor 数です。`d7_retained` は初回 activity から7日後の calendar day に活動した visitor 数で、「最初の7日間のどこかで戻った visitor」の数ではありません。rate は `d7_retained / cohort_size` です。D1 と D30 もそれぞれ1日後 / 30日後に同じルールを適用します。
+
+source contract にあるのは D1、D7、D30 です。D70 指標はありません。cohort が対象日を迎えていない場合、結果がまだ分からないため件数と rate は `null` です。
+
+## Response 形式の例
+
+次は local source contract に定義された日別 series response の例で、deploy 済み route の response ではありません。
+
+```json
+{
+  "project_id": "c6c9346d-d8bd-46e2-8831-5f0d5b8704b6",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "from": "2026-12-15T17:00:00.000Z",
+  "to": "2026-12-22T17:00:00.000Z",
+  "data": [
+    {
+      "local_date": "2026-12-22",
+      "active_visitors": 42,
+      "sessions": 65,
+      "page_views": 120,
+      "events": 230
+    }
+  ]
+}
+```
+
+`/overview` の `data` は object、`/timeseries`、`/pages`、`/events`、`/retention` の `data` は array です。すべての report response に `project_id`、`timezone`、`from`、`to` が含まれます。
+
+Retention row は各 checkpoint の人数と rate を返します。たとえば `d7_retained: 32`、`d7_rate: 0.32` は、cohort の100 visitor中32 visitor が初回 activity の7日後当日に活動したことを表します。
+
+## この report contract に含まれないもの
+
+click / form の自動収集、funnel、revenue、realtime concurrency、Web Vitals、API performance、error report は含まれません。revenue には信頼できる server-side payment event が必要で、browser event だけでは支払いを証明できません。event payload と privacy 制約は[収集データとプライバシー](/ja/docs/cloud/vntez-analytics/data-model)を参照してください。

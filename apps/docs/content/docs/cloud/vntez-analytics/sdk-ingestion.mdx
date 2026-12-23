@@ -1,5 +1,5 @@
 ---
-title: SDK and event delivery
+title: Send events with the SDK
 description: Install the Analytics module, configure batching, and understand retries and browser delivery limits.
 ---
 
@@ -113,7 +113,7 @@ The SDK does **not** read an IAM user ID, hash an account ID, fingerprint a devi
 - **Storage blocked:** if `localStorage` cannot be read or written, the module uses an in-memory visitor ID, so it will not survive reload. If `sessionStorage` is unavailable, the SDK falls back to a new session ID for each event.
 - **Signed-in users:** login state does not change collection. A signed-out browser can send events too. This SDK does not join events to `AuthUser.id`.
 
-So a “unique visitors” count means distinct `visitor_id` values in a selected period. That approximates browser profiles; it does not count verified human or IAM users. The local Worker source adds the query API; production availability depends on applying its SQL migration and deploying the Worker.
+So a “unique visitors” count means distinct `visitor_id` values in a selected period. That approximates browser profiles; it does not count verified human or IAM users. Report route files exist in the Worker source, but the router does not mount them and the database migration is not deployed. See [Reports and metrics](/docs/cloud/vntez-analytics/reports) for what those routes are intended to return.
 
 ## Batch settings
 
@@ -170,4 +170,4 @@ getAnalyticsClient().track('checkout_completed', { plan: 'pro' });
 getAnalyticsClient().track('report_exported', { format: 'csv' });
 ```
 
-The first call creates a `page_view`; the others record only the named actions. For example, call `checkout_started` when checkout begins and `checkout_completed` only after payment succeeds. Calling `track()` adds the event to the SDK's in-memory queue; it does not mean the Worker has already stored it. The SDK later sends a group of waiting events, retries failed requests, and can lose pending events if the page closes before delivery. The local report APIs can query page/event totals, engagement, and retention after the Worker migration is applied.
+The first call creates a `page_view`; the others record only the named actions. For example, call `checkout_started` when checkout begins and `checkout_completed` only after payment succeeds. Calling `track()` adds the event to the SDK's in-memory queue; it does not mean the Worker has already stored it. The SDK later sends a group of waiting events, retries failed requests, and can lose pending events if the page closes before delivery. The report endpoints are not callable yet; see [Reports and metrics](/docs/cloud/vntez-analytics/reports) for their planned data and availability.

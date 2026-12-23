@@ -1,5 +1,5 @@
 ---
-title: Worker 配置与 IAM 行为
+title: Worker 配置与服务状态
 description: Cloudflare bindings、按应用授权、token 验证边界和当前生产检查。
 ---
 
@@ -49,5 +49,7 @@ GET /health
 GET /ready
 {"status":"ready","database":"connected"}
 ```
+
+这两个检查不代表报表已可用。Worker router 尚未挂载 `metrics.routes.ts`，报表 migration 也未部署。报表状态和定义见[报表与指标](/zh/docs/cloud/vntez-analytics/reports)。
 
 无效事件 batch 会在写入前拒绝，错误的管理 token 会被 IAM 拒绝。但尚未端到端验证使用有效 public key 成功收集，也尚未验证授权用户成功执行项目/key 管理。

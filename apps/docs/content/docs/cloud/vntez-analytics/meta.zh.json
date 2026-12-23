@@ -1,8 +1,9 @@
 {
-  "title": "VNTEZ Analytics",
+  "title": "Analytics",
   "pages": [
     "index",
     "sdk-ingestion",
+    "reports",
     "data-model",
     "api",
     "operations",

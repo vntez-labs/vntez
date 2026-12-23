@@ -27,7 +27,7 @@ Home UI lives in `features/home`, API rendering in `features/api-reference`, and
 - The current npm package is `@vntez/sdk@0.3.1`; local SDK source is `@vntez/sdk@0.4.0` in `~/Workspace/lib/vntez-sdk` and is not published.
 - Keep version availability explicit in SDK and Analytics articles. Treat the local `~/Workspace/lib/vntez-sdk/README.md`, `ARCHITECTURE.md`, and source types as the source contract for the local version.
 - The SDK checkout now has its own handover at `~/Workspace/lib/vntez-sdk/HANDOVER.md`.
-- Analytics collection uses the browser module and public project key. Report and management calls require server-side IAM permission checks; local report routes are not live in production until the Worker migration is deployed.
+- Analytics collection uses the browser module and public project key. Report and management calls require server-side IAM permission checks. In the Worker checkout, report handlers are not mounted by the router, and the metrics migration is not deployed; report endpoints are not callable locally or in production until both steps are completed.
 
 ## Constraints
 

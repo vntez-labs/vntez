@@ -1,5 +1,5 @@
 ---
-title: Worker 設定と IAM の動作
+title: Worker 設定とサービス状態
 description: Cloudflare binding、app 単位の権限、token 検証の境界、現在の production 確認。
 ---
 
@@ -49,5 +49,7 @@ GET /health
 GET /ready
 {"status":"ready","database":"connected"}
 ```
+
+この check が成功しても report が利用できるわけではありません。Worker router は `metrics.routes.ts` を mount しておらず、report migration も deploy されていません。report の状態と定義は[レポートと指標](/ja/docs/cloud/vntez-analytics/reports)を参照してください。
 
 不正 event batch は書き込み前に拒否され、無効な management token は IAM に拒否されます。有効な public key での収集成功と、権限を持つ IAM user による project/key 管理成功はまだ end-to-end で確認されていません。

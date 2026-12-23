@@ -1,9 +1,9 @@
 ---
-title: VNTEZ Analytics
-description: Analytics hiện thu thập dữ liệu gì, Worker kết nối IAM ra sao và xem SDK/API ở đâu.
+title: Tổng quan
+description: Analytics thu thập dữ liệu gì, hiện xem được báo cáo nào và bắt đầu gửi event ra sao.
 ---
 
-VNTEZ Analytics nhận page view và event tùy chỉnh do ứng dụng chủ động gửi qua `@vntez/sdk`. SDK không tự ghi lại mọi lần click hay nội dung form. Public project key cho phép browser gửi event; key không cho phép browser đọc dữ liệu Analytics hoặc quản lý project.
+Analytics nhận page view và event tùy chỉnh do ứng dụng chủ động gửi qua `@vntez/sdk`. SDK không tự ghi lại mọi lần click hay nội dung form. Public project key cho phép browser gửi event; key không cho phép browser đọc báo cáo hoặc quản lý project.
 
 ## Luồng thu thập và quản lý
 
@@ -23,16 +23,17 @@ VNTEZ Analytics nhận page view và event tùy chỉnh do ứng dụng chủ đ
 - **Quản lý:** route project và key yêu cầu VNTEZ IAM access token cùng quyền `analytics:read` hoặc `analytics:write`. Với issuer HS256 hiện tại, cache token trống cần gọi IAM userinfo.
 - **Lưu trữ:** event được chấp nhận sẽ được lưu; transaction ingest cũng ghi nhận dữ liệu visitor, session, page view và người dùng hoạt động theo ngày.
 
-## Phạm vi hiện tại
+## Hiện có thể làm gì
 
-Dịch vụ hỗ trợ ingest event, một project cho mỗi IAM application, chỉnh cấu hình project và vòng đời public key. Source Worker local đã bổ sung API đọc overview, chuỗi theo ngày, pages, events và retention D1/D7/D30. Cần áp dụng SQL migration mới và deploy Worker trước khi production gọi được các API này. Console hiện chỉ có setup project và snippet tích hợp; chưa làm dashboard metric trong Console.
+Bạn có thể tạo một Analytics project cho mỗi IAM application, tạo hoặc thu hồi public collection key và sao chép snippet SDK trong Console. Worker production nhận batch event. Console chưa có dashboard báo cáo.
 
-Phạm vi báo cáo đầu tiên gồm visitor hoạt động/mới/quay lại, DAU/WAU/MAU, growth, stickiness, session, page view, engagement, bounce, top page, custom event và retention. Revenue cần event billing đáng tin cậy từ server; không suy ra doanh thu thật từ event trình duyệt. Funnel và thu thập Web Vitals sẽ làm tiếp sau.
+Các handler báo cáo và database migration đã có trong source Worker local, nhưng router chưa mount `metrics.routes.ts` và migration chưa được deploy. Vì vậy hiện chưa thể gọi các route báo cáo, kể cả khi chạy Worker local. [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) giải thích các báo cáo dự kiến và trạng thái hiện tại.
 
-## Đọc tiếp
+## Bắt đầu từ đây
 
-- [Cài đặt và dùng SDK](/vi/docs/cloud/vntez-analytics/sdk-ingestion)
-- [Dữ liệu được thu thập và giới hạn](/vi/docs/cloud/vntez-analytics/data-model)
-- [Danh sách route và response đã xác minh](/vi/docs/cloud/vntez-analytics/api)
+- [Gửi event bằng SDK](/vi/docs/cloud/vntez-analytics/sdk-ingestion)
+- [Xem chỉ số và dạng response của báo cáo](/vi/docs/cloud/vntez-analytics/reports)
+- [Tìm hiểu dữ liệu và quyền riêng tư](/vi/docs/cloud/vntez-analytics/data-model)
+- [Đọc endpoint API và response](/vi/docs/cloud/vntez-analytics/api)
 - [Mở API Reference tương tác](/vi/api-reference/vntez-analytics)
-- [Cấu hình Worker và hành vi IAM](/vi/docs/cloud/vntez-analytics/operations)
+- [Xem cấu hình Worker và trạng thái dịch vụ](/vi/docs/cloud/vntez-analytics/operations)

@@ -1,9 +1,9 @@
 ---
-title: API route と response
-description: Analytics の実装済み route、アクセス権、request 条件、response 形式。
+title: API endpoint と response
+description: deploy 済み Analytics endpoint、アクセス権、request 条件、report endpoint の状態。
 ---
 
-[Interactive OpenAPI Reference](/ja/api-reference/vntez-analytics) は production Worker `https://analytics.hnamhocit.workers.dev` に deploy 済みの route を説明します。このページ末尾の report route はローカル source のみで、production では利用できません。
+[Interactive OpenAPI Reference](/ja/api-reference/vntez-analytics) は production Worker `https://analytics.hnamhocit.workers.dev` に deploy 済みの route を説明します。このページ末尾の report route は呼び出せません。local router が `metrics.routes.ts` を mount しておらず、report SQL migration も deploy されていません。
 
 ## Public route
 
@@ -65,9 +65,9 @@ Worker は key、UUID、event 名、timestamp、path、properties を検証し�
 
 これらは現在の Worker source の形です。実際の許可済み IAM user token を使った project/key CRUD の end-to-end 成功は、まだ検証されていません。
 
-## ローカル source のみの report query
+## Report route の定義（まだ呼び出せません）
 
-これらの read route はローカル Worker source に実装され、`analytics:read` が必要です。時刻範囲は半開区間 `[from, to)` で、from を含み to を含みません。既定は過去30日、最大90日。production では migration `20261221000100_metrics_read_api.sql` と Worker deploy が必要です。
+Worker source には read handler がありますが、local / production router のどちらにも登録されていません。有効化後は `analytics:read` が必要です。contract は project timezone を返し、時刻範囲は半開区間 `[from, to)`（from を含み、to を含まない）です。既定は過去30日、最大90日です。利用するには Worker で `metrics.routes.ts` を mount し、migration `20261221000100_metrics_read_api.sql` を適用して Worker を deploy する必要があります。
 
 | Route | 内容 |
 |---|---|
@@ -83,4 +83,4 @@ Report response は `{ project_id, timezone, from, to, data }` です。query �
 
 event validation error は `400`、`413`、`422`、DB / ingestion failure は情報を削った `503` です。無効な management token は `401`、権限不足は `403`。IAM permission cache が cold で IAM に接続できない場合も `503` になり得ます。
 
-report migration と route はローカル変更です。deploy の案内があるまでは production Worker に呼び出さないでください。realtime concurrency、funnel、revenue、Web Vitals / API performance、error reporting にはまだ実装済み契約がありません。revenue は信頼できるサーバー側 payment event が必要です。
+report handler は未登録で migration も deploy されていないため、現在 report request は `404` になります。realtime concurrency、funnel、revenue、Web Vitals / API performance、error reporting にはそれぞれの collection contract がまだありません。revenue には信頼できる server-side payment event が必要です。report field と定義は[レポートと指標](/ja/docs/cloud/vntez-analytics/reports)を参照してください。
