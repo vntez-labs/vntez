@@ -1,12 +1,25 @@
 ---
-title: Start Building with VNTEZ
-description: Task-oriented integration guides for VNTEZ Cloud services.
+title: "Start here: VNTEZ overview"
+description: Learn what VNTEZ services do and choose the right integration path for your app.
 ---
 
-Use these guides to connect your applications to VNTEZ Cloud services using standard HTTP contracts.
+VNTEZ Docs covers four capabilities. You can use only the service your application needs; you do not need to complete every guide.
 
-## Recommended paths
+## Choose a service
 
-1. **[Ecosystem Architecture](/docs/guides/architecture)** — Understand service boundaries between applications, VNTEZ IAM, and Edge Storage.
-2. **[Web Authentication Guide](/docs/guides/web-authentication)** — Implement end-to-end OAuth 2.0 PKCE (`S256`) sign-in for a web application.
-3. **[Edge Storage Integration](/docs/cloud/edge-storage/single-upload)** — Authenticate uploads with a VNTEZ IAM Bearer token.
+| If your app needs to… | Use | Start with |
+|---|---|---|
+| Sign users in and check their roles | VNTEZ IAM | [IAM Quickstart](/docs/cloud/vntez-iam/quickstart) |
+| Read public runtime settings | Remote Config | [Remote Config with the SDK](/docs/cloud/vntez-iam/remote-config-sdk) |
+| Upload files | Edge Storage | [Upload with the SDK](/docs/cloud/edge-storage/sdk) |
+| Record browser events | VNTEZ Analytics | [Analytics SDK guide](/docs/cloud/vntez-analytics/sdk-ingestion) |
+
+## Pick an integration method
+
+For browser and app integrations, start with the published [`@vntez/sdk` guides](/sdk). The modular SDK has separate entry points for Auth, Remote Config, Upload, and Analytics.
+
+Use the [API Reference](/api-reference) when you need endpoint schemas or are implementing a direct HTTP client. For a system-level picture before choosing a service, read the [Ecosystem Architecture](/docs/guides/architecture).
+
+## Before you start
+
+Register an application in [VNTEZ Console](https://vntez-console.vercel.app) when you use IAM, Remote Config, or Edge Storage. Analytics-only setup uses its project key and does not need an IAM `clientId`. The service guide explains which values to copy and where they belong.

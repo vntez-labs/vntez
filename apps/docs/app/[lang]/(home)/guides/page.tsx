@@ -4,7 +4,15 @@ import { getDocsMessages } from "@workspace/langs/docs";
 import { getLocale, withLocale } from "@/lib/i18n";
 import { createDocsPageMetadata } from "@/lib/seo";
 
-const paths = ["/docs/guides", "/docs/guides/architecture", "/docs/guides/web-authentication", "/docs/cloud/edge-storage"];
+const paths = [
+  "/docs/guides",
+  "/docs/cloud/vntez-iam/quickstart",
+  "/docs/cloud/vntez-iam/remote-config-sdk",
+  "/docs/cloud/edge-storage/sdk",
+  "/docs/cloud/vntez-analytics/sdk-ingestion",
+  "/docs/guides/architecture",
+  "/docs/guides/web-authentication",
+];
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const locale = getLocale((await params).lang);

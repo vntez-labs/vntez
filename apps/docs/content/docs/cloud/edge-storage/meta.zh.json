@@ -2,9 +2,9 @@
   "title": "Edge Storage",
   "pages": [
     "index",
+    "sdk",
     "single-upload",
     "multipart-upload",
-    "sdk",
     "[交互式 API Reference](/zh/api-reference/edge-storage)"
   ]
 }

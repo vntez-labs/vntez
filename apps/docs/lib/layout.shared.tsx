@@ -26,6 +26,11 @@ export function baseOptions(locale: string): BaseLayoutProps {
     githubUrl: "https://github.com/hnamhocit",
     links: [
       {
+        text: labels.startHere,
+        url: withLocale("/docs/guides", locale),
+        active: "nested-url",
+      },
+      {
         text: labels.cloud,
         url: withLocale("/cloud", locale),
         active: "nested-url",
@@ -33,6 +38,11 @@ export function baseOptions(locale: string): BaseLayoutProps {
       {
         text: labels.guides,
         url: withLocale("/guides", locale),
+        active: "nested-url",
+      },
+      {
+        text: labels.sdk,
+        url: withLocale("/sdk", locale),
         active: "nested-url",
       },
       {

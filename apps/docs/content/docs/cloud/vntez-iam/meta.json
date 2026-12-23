@@ -1,7 +1,7 @@
 {
   "title": "VNTEZ IAM",
   "pages": [
-    "---Getting Started---",
+    "---IAM Setup---",
     "index",
     "quickstart",
     "sdk",

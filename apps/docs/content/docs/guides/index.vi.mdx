@@ -1,14 +1,25 @@
 ---
-title: Bắt đầu xây dựng với VNTEZ
-description: Hướng dẫn theo từng công việc để kết nối ứng dụng với hạ tầng VNTEZ Cloud.
+title: "Bắt đầu tại đây: Tổng quan VNTEZ"
+description: Tìm hiểu từng dịch vụ VNTEZ và chọn lộ trình tích hợp phù hợp cho ứng dụng.
 ---
 
-Các hướng dẫn này giải thích cách ứng dụng gọi dịch vụ VNTEZ Cloud qua các API HTTP đã công bố.
+Tài liệu VNTEZ có bốn nhóm khả năng. Bạn chỉ cần dùng dịch vụ mà ứng dụng cần; không phải làm theo mọi hướng dẫn.
 
-## Lộ trình gợi ý
+## Chọn dịch vụ
 
-1. **[Kiến trúc hệ sinh thái](/vi/docs/guides/architecture)** — hiểu ranh giới giữa ứng dụng, VNTEZ IAM, Edge Storage và các Worker.
-2. **[Xác thực ứng dụng web](/vi/docs/guides/web-authentication)** — tìm hiểu luồng OAuth 2.0 PKCE (`S256`) và callback.
-3. **[Tải file lên Edge Storage](/vi/docs/cloud/edge-storage/single-upload)** — gửi file bằng IAM Bearer token.
+| Ứng dụng cần… | Dùng dịch vụ | Bắt đầu tại |
+|---|---|---|
+| Đăng nhập người dùng và kiểm tra role | VNTEZ IAM | [Quickstart IAM](/vi/docs/cloud/vntez-iam/quickstart) |
+| Đọc tham số runtime công khai | Remote Config | [Remote Config bằng SDK](/vi/docs/cloud/vntez-iam/remote-config-sdk) |
+| Tải file lên | Edge Storage | [Upload bằng SDK](/vi/docs/cloud/edge-storage/sdk) |
+| Ghi nhận event trên browser | VNTEZ Analytics | [Hướng dẫn Analytics SDK](/vi/docs/cloud/vntez-analytics/sdk-ingestion) |
 
-Nếu mới tích hợp IAM, hãy bắt đầu từ [Quickstart](/vi/docs/cloud/vntez-iam/quickstart) để tạo ứng dụng trong Console và copy mã SDK đang phát hành.
+## Chọn cách tích hợp
+
+Với ứng dụng browser và app, hãy bắt đầu từ [hướng dẫn `@vntez/sdk`](/vi/sdk). SDK module hóa riêng Auth, Remote Config, Upload và Analytics.
+
+Dùng [API Reference](/vi/api-reference) khi cần schema endpoint hoặc tự viết HTTP client. Nếu muốn xem các dịch vụ kết nối với nhau ra sao trước khi chọn, đọc [Kiến trúc hệ sinh thái](/vi/docs/guides/architecture).
+
+## Trước khi bắt đầu
+
+Đăng ký ứng dụng trong [VNTEZ Console](https://vntez-console.vercel.app) khi dùng IAM, Remote Config hoặc Edge Storage. Chỉ dùng Analytics thì cần project key và không cần IAM `clientId`. Hướng dẫn của từng dịch vụ sẽ cho biết cần copy giá trị nào và đặt ở đâu.

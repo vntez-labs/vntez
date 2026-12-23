@@ -1,7 +1,9 @@
 ---
-title: 分块上传
+title: 分块上传 API
 description: 将大文件拆分为多个部分并上传到 Edge Storage 的流程。
 ---
+
+应用代码建议使用[SDK 上传指南](/zh/docs/cloud/edge-storage/sdk)中的 multipart 方法。本页介绍自行调用 service 时使用的直接 HTTP 流程。
 
 大文件需要按顺序调用 [Edge Storage API Reference](/zh/api-reference/edge-storage) 中的 endpoint。`uploadId` 标识正在进行的上传；`key` 是目标 object 名称。
 

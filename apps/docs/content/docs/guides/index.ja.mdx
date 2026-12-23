@@ -1,14 +1,25 @@
 ---
-title: VNTEZ で開発を始める
-description: VNTEZ Cloud とアプリを接続するタスク別 integration guide。
+title: まず読む：VNTEZ 概要
+description: VNTEZ service の役割を確認し、アプリに合う integration path を選びます。
 ---
 
-公開されている HTTP API を使ってアプリを VNTEZ Cloud service に接続する方法を説明します。
+VNTEZ Docs では4つの機能を説明します。すべての guide を実装する必要はなく、アプリに必要な service だけを使います。
 
-## おすすめの順序
+## service を選ぶ
 
-1. **[エコシステム構成](/ja/docs/guides/architecture)** — アプリ、VNTEZ IAM、Edge Storage の service boundary を理解します。
-2. **[Web アプリ認証](/ja/docs/guides/web-authentication)** — OAuth 2.0 PKCE (`S256`) の login と callback を確認します。
-3. **[Edge Storage に Upload](/ja/docs/cloud/edge-storage/single-upload)** — IAM Bearer token でファイルを送ります。
+| アプリで必要なこと | service | 最初に読む guide |
+|---|---|---|
+| ユーザー login と role の確認 | VNTEZ IAM | [IAM Quickstart](/ja/docs/cloud/vntez-iam/quickstart) |
+| 公開 runtime 設定の読み込み | Remote Config | [SDK で Remote Config を読む](/ja/docs/cloud/vntez-iam/remote-config-sdk) |
+| ファイル upload | Edge Storage | [SDK でファイルを Upload](/ja/docs/cloud/edge-storage/sdk) |
+| browser event の記録 | VNTEZ Analytics | [Analytics SDK guide](/ja/docs/cloud/vntez-analytics/sdk-ingestion) |
 
-IAM を初めて連携する場合は [Quickstart](/ja/docs/cloud/vntez-iam/quickstart) から始め、Console で app を登録して公開済み SDK code をコピーしてください。
+## integration 方法を選ぶ
+
+browser と app の連携では、公開済み [`@vntez/sdk` guide](/ja/sdk) を最初に確認してください。SDK には Auth、Remote Config、Upload、Analytics の entry point があります。
+
+endpoint schema を確認したり HTTP client を直接実装したりする場合は [API Reference](/ja/api-reference) を使います。service を選ぶ前に全体像を知りたい場合は[エコシステム構成](/ja/docs/guides/architecture)を読んでください。
+
+## 始める前に
+
+IAM、Remote Config、Edge Storage を使う場合は [VNTEZ Console](https://vntez-console.vercel.app) で app を登録します。Analytics だけを使う場合は project key が必要で、IAM `clientId` は不要です。各 service guide に必要な値と設定場所を記載しています。

@@ -5,6 +5,8 @@ description: Cloudflare R2 を使う S3 互換 upload service と VNTEZ IAM acce
 
 VNTEZ Edge Storage は、Cloudflare R2 にファイルを保存する HTTP API です。upload request には `Authorization: Bearer ...` header で IAM access token を送ります。この token はログイン済みであることを示すもので、Analytics project key ではありません。
 
+アプリの code から使う場合は[SDK でファイルを Upload](/ja/docs/cloud/edge-storage/sdk)から始めてください。このページでは直接 HTTP を使う upload lifecycle と endpoint contract を説明します。
+
 ## Upload の流れ
 
 <Mermaid

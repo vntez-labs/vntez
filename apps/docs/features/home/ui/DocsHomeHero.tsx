@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { IconArrowRight as ArrowRight, IconTerminal as Terminal } from "@workspace/ui/icons"
+import { IconArrowRight as ArrowRight } from "@workspace/ui/icons"
 import type { DocsMessages } from "@workspace/langs/docs";
 import { HomeSearchButton } from "@/features/search/ui/HomeSearchButton";
 import { HeroArchitectureSvg } from "@/features/home/ui/HeroArchitectureSvg";
@@ -22,11 +22,11 @@ export function DocsHomeHero({ locale, copy }: { locale: Locale; copy: HomeCopy 
             <HomeSearchButton label={copy.search} />
           </div>
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Link href={withLocale("/docs/cloud/vntez-iam/quickstart", locale)} className="inline-flex items-center gap-2 rounded-xl bg-fd-primary px-5 py-2.5 text-sm font-medium text-fd-primary-foreground hover:opacity-90 transition-opacity">
+            <Link href={withLocale("/docs/guides", locale)} className="inline-flex items-center gap-2 rounded-xl bg-fd-primary px-5 py-2.5 text-sm font-medium text-fd-primary-foreground hover:opacity-90 transition-opacity">
               <span>{copy.getStarted}</span><ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href={withLocale("/api-reference", locale)} className="inline-flex items-center gap-2 rounded-xl bg-fd-secondary px-5 py-2.5 text-sm font-medium text-fd-foreground hover:bg-fd-secondary/80 transition-colors">
-              <Terminal className="h-4 w-4" /><span>{copy.apiReference}</span>
+            <Link href={withLocale("/cloud", locale)} className="inline-flex items-center gap-2 rounded-xl bg-fd-secondary px-5 py-2.5 text-sm font-medium text-fd-foreground transition-colors hover:bg-fd-secondary/80">
+              <span>{copy.cloudOverview}</span>
             </Link>
           </div>
         </div>

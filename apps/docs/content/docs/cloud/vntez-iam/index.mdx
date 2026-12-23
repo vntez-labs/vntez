@@ -1,6 +1,6 @@
 ---
 title: Introduction to IAM
-description: Centralized OAuth 2.0 PKCE (S256) authentication, OpenID Connect discovery, and application-scoped RBAC.
+description: Centralized OAuth 2.0 PKCE authentication, application-scoped RBAC, and public Remote Config.
 ---
 
 IAM provides centralized authentication and per-application authorization across the VNTEZ ecosystem. Applications integrate using standard OAuth 2.0 Authorization Code with **PKCE (`S256`)** — no proprietary client SDK is required.
@@ -35,5 +35,6 @@ Binding each authorization code to a client-generated `code_verifier` mitigates 
 ## Where to go next
 
 - Follow the [Quickstart](/docs/cloud/vntez-iam/quickstart) to register an application and exchange your first authorization code.
+- Use [Remote Config with the SDK](/docs/cloud/vntez-iam/remote-config-sdk) to read public runtime settings configured for an application.
 - Understand [Sessions & Tokens](/docs/cloud/vntez-iam/sessions-tokens) and [Roles & Permissions](/docs/cloud/vntez-iam/roles-permissions).
 - Explore schemas and test requests in the [IAM API Reference](/api-reference/vntez-iam).

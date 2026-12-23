@@ -2,9 +2,9 @@
   "title": "Edge Storage",
   "pages": [
     "index",
+    "sdk",
     "single-upload",
     "multipart-upload",
-    "sdk",
     "[Interactive API Reference](/ja/api-reference/edge-storage)"
   ]
 }

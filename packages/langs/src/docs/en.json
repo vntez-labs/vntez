@@ -17,8 +17,10 @@
     "diagramExitFullscreen": "Exit full screen"
   },
   "nav": {
+    "startHere": "Start here",
     "cloud": "Cloud",
     "guides": "Guides",
+    "sdk": "SDK",
     "api": "API Reference"
   },
   "metadata": {
@@ -28,18 +30,23 @@
     "previewFooter": "API · GUIDES · SDKS"
   },
   "home": {
-    "heroTitle": "Build something that matters.",
-    "heroDescription": "Integrate identity, storage and digital services into your applications with VNTEZ.",
+    "heroTitle": "Build with VNTEZ, one service at a time.",
+    "heroDescription": "Learn what each service does, choose what your app needs, then follow the matching setup guide.",
     "search": "Search docs, endpoints, guides...",
-    "getStarted": "Get started",
+    "getStarted": "Start with the overview",
     "apiReference": "API reference",
     "taskHeading": "What are you building?",
     "taskDescription": "Jump straight into task-oriented guides backed by verified services.",
     "allGuides": "All integration guides →",
-    "integrateHeading": "Integrate with standard HTTP.",
-    "integrateDescription": "VNTEZ IAM and Edge Storage use standard OAuth 2.0 PKCE (S256) and REST contracts. Integrate with native fetch, cURL, Python requests, or Go net/http without proprietary client dependencies.",
-    "quickstart": "Read the Quickstart →",
-    "playground": "Try in Playground →",
+    "startPath": {
+      "heading": "New to VNTEZ? Follow this path.",
+      "description": "You do not need every guide. Understand the services, choose the capability your app needs, then open its integration instructions.",
+      "steps": [
+        { "title": "Understand the services", "description": "See what IAM, Remote Config, Edge Storage, and Analytics do in an application.", "action": "Read the overview" },
+        { "title": "Choose what you need", "description": "Sign-in and roles, runtime settings, file uploads, or browser event collection.", "action": "Browse Cloud services" },
+        { "title": "Follow one integration path", "description": "Use the SDK guide for the common path, or the API reference for direct HTTP calls.", "action": "Open integration guides" }
+      ]
+    },
     "cloudHeading": "Cloud infrastructure",
     "cloudDescription": "Core developer primitives with integrated guides, API references, and downloadable OpenAPI specs.",
     "cloudOverview": "Cloud overview →",
@@ -74,26 +81,55 @@
     },
     "guidesPage": {
       "eyebrow": "Guides",
-      "title": "Integration guides & architecture",
-      "description": "Task-oriented guides built around standard HTTP clients and verified backend contracts.",
+      "title": "Choose an integration guide",
+      "description": "Start with the platform overview, then open only the service guide your application needs.",
       "items": [
         {
-          "title": "Start building with VNTEZ",
-          "description": "Recommended onboarding paths across VNTEZ Cloud services."
+          "title": "Start here: VNTEZ overview",
+          "description": "Learn what each service does and choose an integration path."
+        },
+        {
+          "title": "IAM quickstart",
+          "description": "Register an app and set up PKCE sign-in and sessions."
+        },
+        {
+          "title": "Remote Config with the SDK",
+          "description": "Read public runtime settings for a registered application."
+        },
+        {
+          "title": "Upload with the SDK",
+          "description": "Send one file or coordinate a multipart upload to Edge Storage."
+        },
+        {
+          "title": "Analytics SDK ingestion",
+          "description": "Collect the browser events your application explicitly records."
         },
         {
           "title": "Ecosystem architecture",
-          "description": "Verified service boundaries across applications, IAM, and Edge Storage."
+          "description": "See how applications, IAM, Edge Storage, and other services connect."
         },
         {
-          "title": "Web application authentication",
-          "description": "End-to-end OAuth 2.0 PKCE (S256) sign-in and app-scoped RBAC resolution."
-        },
-        {
-          "title": "Edge Storage single & multipart uploads",
-          "description": "Upload binary files or large multipart objects to Cloudflare R2."
+          "title": "Web authentication over HTTP",
+          "description": "Follow OAuth 2.0 PKCE directly when you are not using the SDK."
         }
       ]
+    },
+    "sdkPage": {
+      "eyebrow": "SDK",
+      "title": "Integrate with the VNTEZ SDK",
+      "description": "Install @vntez/sdk once, then use the module for the capability your app needs: IAM sign-in, Remote Config, Edge Storage uploads, or Analytics.",
+      "installLabel": "Install the latest release",
+      "installCommand": "bun add @vntez/sdk",
+      "modulesHeading": "Choose a guide by task",
+      "items": [
+        { "title": "SDK API reference", "description": "Browse package entry points, configuration, server helpers, and security notes." },
+        { "title": "Sign in with IAM", "description": "Register an application and set up authentication, callbacks, and sessions." },
+        { "title": "Read Remote Config", "description": "Fetch public JSON settings configured for an application in Console." },
+        { "title": "Upload files with Edge Storage", "description": "Use the authenticated SDK module for single and multipart uploads." },
+        { "title": "Send Analytics events", "description": "Set up browser event collection with the Analytics module." }
+      ],
+      "newToVntez": "Not sure which service to start with?",
+      "overviewLink": "Read the VNTEZ overview first."
     },
     "footer": {
       "apiTitle": "API & Specifications",
@@ -110,7 +146,7 @@
       "beta": "Beta"
     },
     "serviceDescriptions": {
-      "vntez-iam": "OAuth 2.0 PKCE (S256) authentication, OpenID Connect discovery, session logout, and application-scoped RBAC.",
+      "vntez-iam": "OAuth 2.0 PKCE authentication, application-scoped RBAC, and public Remote Config.",
       "edge-storage": "S3-compatible single binary, multipart/form-data, and 4-step chunked upload service backed by Cloudflare R2.",
       "vntez-analytics": "Explicit browser event collection, project and key management, and a documented ingestion API."
     }

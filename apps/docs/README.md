@@ -4,9 +4,9 @@ Developer documentation site built with Next.js 16, Fumadocs, MDX, and OpenAPI t
 
 ## Structure
 
-- `app/[lang]`: locale-prefixed home, guides and Cloud directories, API reference, and MDX pages.
+- `app/[lang]`: locale-prefixed home, start-here guide, SDK landing, Cloud directory, API reference, and MDX pages.
 - `content/docs`: VNTEZ Cloud service and integration articles with `.vi.mdx`, `.zh.mdx`, and `.ja.mdx` translations.
-- `features/home/ui`: home page sections and task-oriented guide cards.
+- `features/home/ui`: the first-time reading path, SDK landing, and task-oriented guide cards.
 - `features/api-reference` and `features/diagrams`: API rendering and diagram components.
 - `lib/source.ts`: Fumadocs content loader; `lib/openapi.ts` and API components render generated API references.
 - `packages/langs/src/docs/*.json`: all UI, navigation, home, metadata, and product copy for `en`, `vi`, `zh`, and `ja`.

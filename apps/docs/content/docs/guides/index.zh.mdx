@@ -1,14 +1,25 @@
 ---
-title: 开始使用 VNTEZ 构建应用
-description: 按任务了解如何将应用连接到 VNTEZ Cloud 基础设施。
+title: 从这里开始：VNTEZ 概览
+description: 了解 VNTEZ 服务的用途，并为应用选择合适的集成路径。
 ---
 
-这些指南说明应用如何通过已公开的 HTTP API 调用 VNTEZ Cloud 服务。
+VNTEZ 文档介绍四类能力。应用只需接入实际需要的服务，无需完成所有指南。
 
-## 推荐阅读顺序
+## 选择服务
 
-1. **[生态架构](/zh/docs/guides/architecture)** — 了解应用、VNTEZ IAM 与 Edge Storage 的服务边界。
-2. **[Web 应用认证](/zh/docs/guides/web-authentication)** — 了解 OAuth 2.0 PKCE (`S256`) 登录与 callback。
-3. **[上传到 Edge Storage](/zh/docs/cloud/edge-storage/single-upload)** — 使用 IAM Bearer token 上传文件。
+| 应用需要… | 使用 | 从这里开始 |
+|---|---|---|
+| 用户登录和角色权限检查 | VNTEZ IAM | [IAM Quickstart](/zh/docs/cloud/vntez-iam/quickstart) |
+| 读取公开运行时设置 | Remote Config | [使用 SDK 读取 Remote Config](/zh/docs/cloud/vntez-iam/remote-config-sdk) |
+| 上传文件 | Edge Storage | [使用 SDK 上传文件](/zh/docs/cloud/edge-storage/sdk) |
+| 记录浏览器事件 | VNTEZ Analytics | [Analytics SDK 指南](/zh/docs/cloud/vntez-analytics/sdk-ingestion) |
 
-第一次接入 IAM 时，从 [Quickstart](/zh/docs/cloud/vntez-iam/quickstart) 开始，在 Console 创建应用并复制当前已发布版本的 SDK 代码。
+## 选择集成方式
+
+浏览器和应用集成建议从已发布的 [`@vntez/sdk` 指南](/zh/sdk) 开始。SDK 为 Auth、Remote Config、Upload 和 Analytics 提供独立入口。
+
+需要 endpoint schema 或自行实现 HTTP client 时，使用 [API Reference](/zh/api-reference)。选择服务前想先了解整体结构，可阅读[生态架构](/zh/docs/guides/architecture)。
+
+## 开始前
+
+使用 IAM、Remote Config 或 Edge Storage 时，请先在 [VNTEZ Console](https://vntez-console.vercel.app) 注册应用。仅使用 Analytics 时需要 project key，不需要 IAM `clientId`。各服务指南会说明要复制哪些值以及应放在哪里。

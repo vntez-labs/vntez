@@ -1,7 +1,11 @@
 ---
-title: 単一ファイルの Upload
-description: multipart/form-data または application/octet-stream で直接ファイルを送信します。
+title: 単一 Upload API
+description: SDK または直接 HTTP endpoint で1つの file を送信します。
 ---
+
+アプリから使う場合は[SDK でファイルを Upload](/ja/docs/cloud/edge-storage/sdk)を先に確認してください。SDK は同じ app の現在の IAM access token を使います。このページの例は request を自分で送る場合の直接 HTTP endpoint です。
+
+## 直接 HTTP endpoint
 
 `POST /upload/single` は2種類の content type を受け付けます。
 

@@ -17,8 +17,10 @@
     "diagramExitFullscreen": "Thoát toàn màn hình"
   },
   "nav": {
+    "startHere": "Bắt đầu",
     "cloud": "Cloud",
     "guides": "Hướng dẫn",
+    "sdk": "SDK",
     "api": "Tài liệu API"
   },
   "metadata": {
@@ -28,18 +30,23 @@
     "previewFooter": "API · HƯỚNG DẪN · SDK"
   },
   "home": {
-    "heroTitle": "Xây dựng những điều thực sự có giá trị.",
-    "heroDescription": "Tích hợp định danh, lưu trữ và dịch vụ số vào ứng dụng của bạn trên nền tảng VNTEZ.",
+    "heroTitle": "Tích hợp VNTEZ theo từng dịch vụ.",
+    "heroDescription": "Tìm hiểu từng dịch vụ, chọn phần ứng dụng cần dùng rồi làm theo đúng hướng dẫn cài đặt.",
     "search": "Tìm kiếm tài liệu, endpoint, hướng dẫn...",
-    "getStarted": "Bắt đầu ngay",
+    "getStarted": "Đọc tổng quan trước",
     "apiReference": "Tài liệu API",
     "taskHeading": "Bạn đang xây dựng gì?",
     "taskDescription": "Chọn đúng lộ trình kỹ thuật theo tác vụ thực tế của bạn.",
     "allGuides": "Xem tất cả hướng dẫn →",
-    "integrateHeading": "Tích hợp bằng HTTP tiêu chuẩn.",
-    "integrateDescription": "VNTEZ IAM và Edge Storage sử dụng chuẩn OAuth 2.0 PKCE (S256) và REST/OpenAPI thuần túy. Bạn có thể dùng trực tiếp fetch, cURL, Python requests hoặc Go net/http mà không cần cài đặt SDK nội bộ.",
-    "quickstart": "Đọc hướng dẫn Quickstart →",
-    "playground": "Thử trên Playground →",
+    "startPath": {
+      "heading": "Mới dùng VNTEZ? Bắt đầu từ đây.",
+      "description": "Bạn không cần đọc hết tài liệu. Hãy hiểu các dịch vụ, chọn phần ứng dụng cần dùng rồi mở hướng dẫn tích hợp tương ứng.",
+      "steps": [
+        { "title": "Hiểu các dịch vụ", "description": "Xem IAM, Remote Config, Edge Storage và Analytics dùng để làm gì trong ứng dụng.", "action": "Đọc tổng quan nền tảng" },
+        { "title": "Chọn phần cần dùng", "description": "Đăng nhập và phân quyền, cấu hình runtime, tải file hoặc thu thập event trên browser.", "action": "Xem dịch vụ Cloud" },
+        { "title": "Theo đúng lộ trình tích hợp", "description": "Dùng hướng dẫn SDK cho cách phổ biến hoặc API reference khi gọi HTTP trực tiếp.", "action": "Mở hướng dẫn tích hợp" }
+      ]
+    },
     "cloudHeading": "Hạ tầng Cloud",
     "cloudDescription": "Các dịch vụ lõi kèm tài liệu tích hợp và đặc tả OpenAPI tải về trực tiếp.",
     "cloudOverview": "Tổng quan Cloud →",
@@ -74,26 +81,55 @@
     },
     "guidesPage": {
       "eyebrow": "Hướng dẫn thực hành",
-      "title": "Hướng dẫn tích hợp & Kiến trúc",
-      "description": "Các bài hướng dẫn theo mục tiêu cụ thể, sử dụng HTTP tiêu chuẩn và hợp đồng đã kiểm chứng.",
+      "title": "Chọn hướng dẫn tích hợp",
+      "description": "Đọc tổng quan nền tảng trước, sau đó chỉ mở hướng dẫn dịch vụ mà ứng dụng cần.",
       "items": [
         {
-          "title": "Bắt đầu với VNTEZ",
-          "description": "Tổng quan lộ trình kết nối các dịch vụ Cloud bằng HTTP tiêu chuẩn."
+          "title": "Bắt đầu tại đây: Tổng quan VNTEZ",
+          "description": "Tìm hiểu từng dịch vụ và chọn lộ trình tích hợp phù hợp."
+        },
+        {
+          "title": "Quickstart IAM",
+          "description": "Đăng ký ứng dụng và thiết lập đăng nhập PKCE cùng phiên người dùng."
+        },
+        {
+          "title": "Remote Config bằng SDK",
+          "description": "Đọc tham số runtime công khai của một ứng dụng đã đăng ký."
+        },
+        {
+          "title": "Tải file bằng SDK",
+          "description": "Gửi một file hoặc tải multipart lên Edge Storage."
+        },
+        {
+          "title": "Gửi event bằng Analytics SDK",
+          "description": "Thu thập các event browser mà ứng dụng chủ động ghi nhận."
         },
         {
           "title": "Kiến trúc hệ sinh thái",
-          "description": "Sơ đồ ranh giới dịch vụ giữa ứng dụng, VNTEZ IAM và Edge Storage."
+          "description": "Xem ứng dụng kết nối với IAM, Edge Storage và các dịch vụ khác như thế nào."
         },
         {
-          "title": "Xác thực cho ứng dụng Web",
-          "description": "Tích hợp đầy đủ OAuth 2.0 PKCE (S256) và lấy phân quyền RBAC."
-        },
-        {
-          "title": "Tải tệp lên Edge Storage",
-          "description": "Tải tệp trực tiếp hoặc tải phân mảnh 4 bước lên Cloudflare R2."
+          "title": "Xác thực Web qua HTTP",
+          "description": "Triển khai trực tiếp OAuth 2.0 PKCE khi không dùng SDK."
         }
       ]
+    },
+    "sdkPage": {
+      "eyebrow": "SDK",
+      "title": "Tích hợp bằng VNTEZ SDK",
+      "description": "Cài @vntez/sdk một lần rồi dùng module cho phần ứng dụng cần: đăng nhập IAM, Remote Config, tải file Edge Storage hoặc Analytics.",
+      "installLabel": "Cài bản mới nhất",
+      "installCommand": "bun add @vntez/sdk",
+      "modulesHeading": "Chọn hướng dẫn theo tác vụ",
+      "items": [
+        { "title": "SDK API reference", "description": "Xem entry point, cấu hình, hàm server và hướng dẫn bảo mật." },
+        { "title": "Đăng nhập bằng IAM", "description": "Đăng ký ứng dụng và thiết lập xác thực, callback cùng phiên người dùng." },
+        { "title": "Đọc Remote Config", "description": "Lấy các tham số JSON công khai đã cấu hình trong Console." },
+        { "title": "Tải file lên Edge Storage", "description": "Dùng SDK có xác thực để tải file đơn hoặc multipart." },
+        { "title": "Gửi event Analytics", "description": "Thiết lập thu thập event browser bằng Analytics module." }
+      ],
+      "newToVntez": "Chưa biết nên bắt đầu với dịch vụ nào?",
+      "overviewLink": "Đọc tổng quan VNTEZ trước."
     },
     "footer": {
       "apiTitle": "API & Đặc tả",
@@ -110,7 +146,7 @@
       "beta": "Beta"
     },
     "serviceDescriptions": {
-      "vntez-iam": "Xác thực OAuth 2.0 PKCE (S256), khám phá OpenID Connect, đăng xuất tập trung và phân quyền RBAC theo ứng dụng.",
+      "vntez-iam": "Xác thực OAuth 2.0 PKCE, phân quyền RBAC và Remote Config công khai theo ứng dụng.",
       "edge-storage": "Dịch vụ lưu trữ chuẩn S3 trên Cloudflare R2 hỗ trợ tải tệp đơn, multipart/form-data và tải lên phân mảnh 4 bước.",
       "vntez-analytics": "Thu thập event do ứng dụng chủ động chọn, quản lý project/key và API ingest."
     }

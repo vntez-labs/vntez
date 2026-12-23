@@ -1,7 +1,7 @@
 {
   "title": "VNTEZ IAM",
   "pages": [
-    "---はじめに---",
+    "---IAM の設定---",
     "index",
     "quickstart",
     "sdk",

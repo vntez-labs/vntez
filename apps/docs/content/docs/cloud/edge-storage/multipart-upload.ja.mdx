@@ -1,7 +1,9 @@
 ---
-title: Multipart Upload
+title: Multipart Upload API
 description: 大きなファイルを分割して Edge Storage に送る手順。
 ---
+
+アプリの code では[SDK Upload guide](/ja/docs/cloud/edge-storage/sdk)の multipart method を使ってください。このページでは service を直接呼ぶ HTTP flow を説明します。
 
 大きな file は [Edge Storage API Reference](/ja/api-reference/edge-storage) の endpoint を順に呼び出します。`uploadId` は進行中の upload session、`key` は保存先 object 名です。
 

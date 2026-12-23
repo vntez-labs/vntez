@@ -17,8 +17,10 @@
     "diagramExitFullscreen": "退出全屏"
   },
   "nav": {
+    "startHere": "从这里开始",
     "cloud": "云服务",
     "guides": "指南",
+    "sdk": "SDK",
     "api": "API 参考"
   },
   "metadata": {
@@ -28,18 +30,23 @@
     "previewFooter": "API · 指南 · SDK"
   },
   "home": {
-    "heroTitle": "打造真正有价值的产品。",
-    "heroDescription": "借助 VNTEZ，将身份认证、存储和数字服务集成到您的应用中。",
+    "heroTitle": "按需选择 VNTEZ 服务并完成集成。",
+    "heroDescription": "先了解每项服务，再选择应用需要的能力，并按照对应指南完成配置。",
     "search": "搜索文档、API 端点和指南……",
-    "getStarted": "开始使用",
+    "getStarted": "先看平台概览",
     "apiReference": "API 参考",
     "taskHeading": "您正在构建什么？",
     "taskDescription": "直接查看基于已验证服务、按实际任务组织的技术指南。",
     "allGuides": "查看全部集成指南 →",
-    "integrateHeading": "使用标准 HTTP 完成集成。",
-    "integrateDescription": "VNTEZ IAM 与 Edge Storage 使用标准 OAuth 2.0 PKCE（S256）和 REST 接口。您可直接使用 fetch、cURL、Python requests 或 Go net/http，无需依赖专有客户端 SDK。",
-    "quickstart": "阅读快速入门 →",
-    "playground": "在 Playground 中试用 →",
+    "startPath": {
+      "heading": "初次使用 VNTEZ？从这里开始。",
+      "description": "不需要阅读所有文档。先了解各项服务，再选择应用需要的能力并打开对应集成指南。",
+      "steps": [
+        { "title": "了解服务", "description": "查看 IAM、Remote Config、Edge Storage 和 Analytics 在应用中的用途。", "action": "阅读平台概览" },
+        { "title": "选择所需能力", "description": "用户登录与角色、运行时设置、文件上传或浏览器事件采集。", "action": "浏览 Cloud 服务" },
+        { "title": "跟随集成指南", "description": "常见场景使用 SDK 指南；直接调用 HTTP 时查看 API Reference。", "action": "查看集成指南" }
+      ]
+    },
     "cloudHeading": "云基础设施",
     "cloudDescription": "核心开发服务配有集成指南、API 参考和可下载的 OpenAPI 规范。",
     "cloudOverview": "云服务概览 →",
@@ -74,26 +81,55 @@
     },
     "guidesPage": {
       "eyebrow": "指南",
-      "title": "集成指南与架构",
-      "description": "围绕标准 HTTP 客户端和已验证后端接口编写的任务型指南。",
+      "title": "选择集成指南",
+      "description": "先阅读平台概览，再打开应用实际需要的服务指南。",
       "items": [
         {
-          "title": "开始使用 VNTEZ",
-          "description": "VNTEZ Cloud 服务的推荐接入路径。"
+          "title": "从这里开始：VNTEZ 概览",
+          "description": "了解各项服务并选择合适的集成路径。"
+        },
+        {
+          "title": "IAM Quickstart",
+          "description": "注册应用并设置 PKCE 登录和 session。"
+        },
+        {
+          "title": "使用 SDK 读取 Remote Config",
+          "description": "读取已注册应用的公开运行时设置。"
+        },
+        {
+          "title": "使用 SDK 上传文件",
+          "description": "向 Edge Storage 上传单个文件或进行 multipart 上传。"
+        },
+        {
+          "title": "Analytics SDK 事件接入",
+          "description": "采集应用明确记录的浏览器事件。"
         },
         {
           "title": "生态系统架构",
-          "description": "应用、IAM 与 Edge Storage 之间经过验证的服务边界。"
+          "description": "了解应用如何连接 IAM、Edge Storage 和其他服务。"
         },
         {
-          "title": "Web 应用身份验证",
-          "description": "完整实现 OAuth 2.0 PKCE（S256）登录和应用级 RBAC 解析。"
-        },
-        {
-          "title": "Edge Storage 单次与分片上传",
-          "description": "将二进制文件或大型分片对象上传至 Cloudflare R2。"
+          "title": "通过 HTTP 实现 Web 身份验证",
+          "description": "不使用 SDK 时直接实现 OAuth 2.0 PKCE。"
         }
       ]
+    },
+    "sdkPage": {
+      "eyebrow": "SDK",
+      "title": "使用 VNTEZ SDK 集成",
+      "description": "安装一次 @vntez/sdk，然后按应用需要使用对应模块：IAM 登录、Remote Config、Edge Storage 上传或 Analytics。",
+      "installLabel": "安装最新版本",
+      "installCommand": "bun add @vntez/sdk",
+      "modulesHeading": "按任务选择指南",
+      "items": [
+        { "title": "SDK API Reference", "description": "查看 package entry point、配置、server helper 与安全说明。" },
+        { "title": "使用 IAM 登录", "description": "注册应用并配置认证、callback 和 session。" },
+        { "title": "读取 Remote Config", "description": "获取 Console 中为应用配置的公开 JSON 设置。" },
+        { "title": "使用 Edge Storage 上传文件", "description": "通过经过认证的 SDK module 上传单个文件或 multipart 文件。" },
+        { "title": "发送 Analytics 事件", "description": "使用 Analytics module 设置浏览器事件采集。" }
+      ],
+      "newToVntez": "不确定应该从哪项服务开始？",
+      "overviewLink": "先阅读 VNTEZ 概览。"
     },
     "footer": {
       "apiTitle": "API 与规范",
@@ -110,7 +146,7 @@
       "beta": "测试版"
     },
     "serviceDescriptions": {
-      "vntez-iam": "支持 OAuth 2.0 PKCE（S256）、OpenID Connect 发现、会话注销和应用级 RBAC 的身份验证服务。",
+      "vntez-iam": "提供 OAuth 2.0 PKCE 身份验证、按应用隔离的 RBAC 和公开 Remote Config。",
       "edge-storage": "基于 Cloudflare R2 的 S3 兼容存储，支持单次二进制、multipart/form-data 和四步分片上传。",
       "vntez-analytics": "显式采集浏览器事件、管理项目与密钥，并提供完整的事件接入 API。"
     }

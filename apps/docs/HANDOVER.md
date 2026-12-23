@@ -4,7 +4,7 @@
 
 `apps/docs` is the developer documentation site, separate from the Web portal's API explorer. It uses Fumadocs, generated OpenAPI pages, and MDX content.
 
-Home UI lives in `features/home`, API rendering in `features/api-reference`, and Mermaid UI in `features/diagrams`. Keep `app/` focused on route composition and framework handlers.
+Home UI lives in `features/home`, API rendering in `features/api-reference`, and Mermaid UI in `features/diagrams`. The docs homepage and global navigation send first-time readers to the platform overview before service-specific setup. The global SDK landing collects Auth, Remote Config, Upload, and Analytics guides. Keep `app/` focused on route composition and framework handlers.
 
 ## Shared code boundaries
 

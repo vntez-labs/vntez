@@ -17,8 +17,10 @@
     "diagramExitFullscreen": "全画面表示を終了"
   },
   "nav": {
+    "startHere": "はじめに",
     "cloud": "クラウド",
     "guides": "ガイド",
+    "sdk": "SDK",
     "api": "API リファレンス"
   },
   "metadata": {
@@ -28,18 +30,23 @@
     "previewFooter": "API · ガイド · SDK"
   },
   "home": {
-    "heroTitle": "本当に価値のあるものをつくる。",
-    "heroDescription": "VNTEZ を活用して、ID、ストレージ、デジタルサービスをアプリに統合できます。",
+    "heroTitle": "必要な VNTEZ サービスから連携を始める。",
+    "heroDescription": "各サービスの役割を知り、アプリに必要な機能を選んで対応するガイドに進みます。",
     "search": "ドキュメント、エンドポイント、ガイドを検索…",
-    "getStarted": "利用を開始",
+    "getStarted": "概要から始める",
     "apiReference": "API リファレンス",
     "taskHeading": "何を構築していますか？",
     "taskDescription": "検証済みサービスに基づく、目的別の技術ガイドをすぐに確認できます。",
     "allGuides": "すべての連携ガイドを見る →",
-    "integrateHeading": "標準 HTTP で連携できます。",
-    "integrateDescription": "VNTEZ IAM と Edge Storage は、標準の OAuth 2.0 PKCE（S256）と REST API を採用しています。専用 SDK を導入せず、fetch、cURL、Python requests、Go net/http から連携できます。",
-    "quickstart": "クイックスタートを読む →",
-    "playground": "Playground で試す →",
+    "startPath": {
+      "heading": "VNTEZ を初めて使う方へ",
+      "description": "すべてのページを読む必要はありません。サービスを理解し、アプリに必要な機能を選んで対応ガイドを開きます。",
+      "steps": [
+        { "title": "各サービスを理解する", "description": "IAM、Remote Config、Edge Storage、Analytics の役割を確認します。", "action": "プラットフォーム概要を読む" },
+        { "title": "必要な機能を選ぶ", "description": "ログインと role、runtime 設定、ファイル upload、browser event collection。", "action": "Cloud サービスを見る" },
+        { "title": "連携ガイドに進む", "description": "一般的な連携には SDK ガイド、HTTP を直接使う場合は API Reference を参照します。", "action": "連携ガイドを見る" }
+      ]
+    },
     "cloudHeading": "クラウド基盤",
     "cloudDescription": "開発者向けの基盤サービス、連携ガイド、API リファレンス、ダウンロード可能な OpenAPI 仕様を提供します。",
     "cloudOverview": "クラウドの概要 →",
@@ -74,26 +81,55 @@
     },
     "guidesPage": {
       "eyebrow": "ガイド",
-      "title": "連携ガイドとアーキテクチャ",
-      "description": "標準 HTTP クライアントと検証済みバックエンド仕様に基づく、タスク別ガイドです。",
+      "title": "連携ガイドを選ぶ",
+      "description": "プラットフォーム概要を確認してから、アプリに必要なサービスのガイドを開きます。",
       "items": [
         {
-          "title": "VNTEZ の利用を始める",
-          "description": "VNTEZ Cloud サービスを導入するための推奨手順です。"
+          "title": "最初に読む：VNTEZ 概要",
+          "description": "各サービスの役割を知り、適切な連携方法を選びます。"
+        },
+        {
+          "title": "IAM Quickstart",
+          "description": "アプリを登録し、PKCE login と session を設定します。"
+        },
+        {
+          "title": "SDK で Remote Config を読む",
+          "description": "登録済みアプリの公開 runtime 設定を読み込みます。"
+        },
+        {
+          "title": "SDK でファイルを Upload",
+          "description": "Edge Storage に単一ファイルまたは multipart file を送ります。"
+        },
+        {
+          "title": "Analytics SDK ingestion",
+          "description": "アプリが明示的に記録した browser event を収集します。"
         },
         {
           "title": "エコシステムアーキテクチャ",
-          "description": "アプリ、IAM、Edge Storage 間で検証済みのサービス境界を説明します。"
+          "description": "アプリと IAM、Edge Storage、その他のサービスの接続を確認します。"
         },
         {
-          "title": "Web アプリ認証",
-          "description": "OAuth 2.0 PKCE（S256）によるログインとアプリ単位の RBAC 取得を実装します。"
-        },
-        {
-          "title": "Edge Storage の単一・分割アップロード",
-          "description": "バイナリファイルや大容量オブジェクトを Cloudflare R2 にアップロードします。"
+          "title": "HTTP による Web 認証",
+          "description": "SDK を使わず OAuth 2.0 PKCE を直接実装する場合に参照します。"
         }
       ]
+    },
+    "sdkPage": {
+      "eyebrow": "SDK",
+      "title": "VNTEZ SDK で連携する",
+      "description": "@vntez/sdk を一度 install し、IAM login、Remote Config、Edge Storage upload、Analytics など必要な module を使います。",
+      "installLabel": "最新 release を install",
+      "installCommand": "bun add @vntez/sdk",
+      "modulesHeading": "タスクからガイドを選ぶ",
+      "items": [
+        { "title": "SDK API reference", "description": "package entry point、設定、server helper、安全上の注意を確認します。" },
+        { "title": "IAM でサインイン", "description": "アプリを登録し、認証、callback、session を設定します。" },
+        { "title": "Remote Config を読む", "description": "Console でアプリに設定した公開 JSON を取得します。" },
+        { "title": "Edge Storage にファイルを Upload", "description": "認証付き SDK module で単一または multipart upload を行います。" },
+        { "title": "Analytics event を送信する", "description": "Analytics module で browser event collection を設定します。" }
+      ],
+      "newToVntez": "どのサービスから始めるか迷っていますか？",
+      "overviewLink": "先に VNTEZ の概要を読みます。"
     },
     "footer": {
       "apiTitle": "API と仕様",
@@ -110,7 +146,7 @@
       "beta": "ベータ版"
     },
     "serviceDescriptions": {
-      "vntez-iam": "OAuth 2.0 PKCE（S256）、OpenID Connect Discovery、セッションログアウト、アプリ単位の RBAC に対応する認証サービスです。",
+      "vntez-iam": "OAuth 2.0 PKCE 認証、アプリ単位の RBAC、公開 Remote Config を提供します。",
       "edge-storage": "Cloudflare R2 を基盤とする S3 互換ストレージ。単一バイナリ、multipart/form-data、4 段階の分割アップロードに対応します。",
       "vntez-analytics": "ブラウザーイベントの明示的な収集、プロジェクトとキーの管理、イベント受信 API を提供します。"
     }

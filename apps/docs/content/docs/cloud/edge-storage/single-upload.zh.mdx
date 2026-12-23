@@ -1,7 +1,11 @@
 ---
-title: 单次上传
-description: 使用 multipart/form-data 或 application/octet-stream 直接上传文件。
+title: 单次上传 API
+description: 使用 SDK 上传单个文件，或直接调用 HTTP endpoint。
 ---
+
+应用集成建议从[使用 SDK 上传文件](/zh/docs/cloud/edge-storage/sdk)开始。SDK 会从同一 app 读取当前 IAM access token。本页示例展示自行发送 request 时使用的直接 HTTP endpoint。
+
+## 直接 HTTP endpoint
 
 `POST /upload/single` 支持两种内容类型：
 

@@ -1,6 +1,6 @@
 ---
 title: Giới thiệu IAM
-description: Dịch vụ xác thực OAuth 2.0 PKCE (S256), khám phá OpenID Connect và phân quyền RBAC theo từng ứng dụng.
+description: Dịch vụ xác thực OAuth 2.0 PKCE, phân quyền RBAC và Remote Config công khai theo từng ứng dụng.
 ---
 
 IAM cung cấp định danh tập trung và phân quyền độc lập theo ứng dụng cho toàn bộ hệ sinh thái VNTEZ. Các ứng dụng tích hợp qua chuẩn **OAuth 2.0 Authorization Code + PKCE (`S256`)** bằng HTTP tiêu chuẩn mà không bắt buộc phụ thuộc SDK độc quyền.
@@ -35,6 +35,7 @@ Việc gắn mã ủy quyền với `code_verifier` do client tạo ra giúp gi�
 ## Bước tiếp theo
 
 - Xem [Quickstart](/vi/docs/cloud/vntez-iam/quickstart) để đăng ký ứng dụng và trao đổi mã ủy quyền đầu tiên.
+- Dùng [Remote Config bằng SDK](/vi/docs/cloud/vntez-iam/remote-config-sdk) để đọc tham số runtime công khai đã cấu hình cho ứng dụng.
 - Đọc [Tham chiếu @vntez/sdk](/vi/docs/cloud/vntez-iam/sdk) để hiểu cấu hình từng trường, module và xác minh JWT offline.
 - Tìm hiểu [VNTEZ Analytics](/vi/docs/cloud/vntez-analytics) về batch event và cách hệ thống hoạt động khi IAM gián đoạn.
 - Mở [Tài liệu OpenAPI tương tác](/vi/api-reference/vntez-iam) để xem schema và thử gọi endpoint trực tiếp.

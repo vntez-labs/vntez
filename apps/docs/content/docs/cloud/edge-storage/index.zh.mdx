@@ -5,6 +5,8 @@ description: 由 Cloudflare R2 支持、兼容 S3 的上传服务，并通过 VN
 
 VNTEZ Edge Storage 提供 HTTP API，将文件保存到 Cloudflare R2。上传请求需要在 `Authorization: Bearer ...` header 中携带 IAM access token。该 token 证明调用方已登录；它不是 Analytics project key。
 
+应用代码建议从[使用 SDK 上传文件](/zh/docs/cloud/edge-storage/sdk)开始。本页介绍直接 HTTP 上传流程，并链接到 endpoint contract。
+
 ## 上传流程
 
 <Mermaid

@@ -2,9 +2,9 @@
   "title": "Edge Storage",
   "pages": [
     "index",
+    "sdk",
     "single-upload",
     "multipart-upload",
-    "sdk",
     "[Interactive OpenAPI Reference](/api-reference/edge-storage)"
   ]
 }

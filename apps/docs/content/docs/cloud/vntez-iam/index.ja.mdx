@@ -1,6 +1,6 @@
 ---
 title: IAM の概要
-description: OAuth 2.0 PKCE、OpenID Connect、アプリ単位の RBAC による認証と認可。
+description: OAuth 2.0 PKCE、アプリ単位の RBAC、公開 Remote Config を提供します。
 ---
 
 IAM は、VNTEZ エコシステムのアプリに共通ログインとアプリごとの認可を提供します。標準の OAuth 2.0 Authorization Code と **PKCE (`S256`)** を使います。PKCE は一度だけ使う認可コードを元のログイン要求に結び付けるため、ブラウザーやモバイルアプリでコードを盗まれても、そのまま token に交換されるリスクを下げます。
@@ -26,5 +26,7 @@ IAM は、VNTEZ エコシステムのアプリに共通ログインとアプリ�
 />
 
 初めて連携する場合は [Quickstart](/ja/docs/cloud/vntez-iam/quickstart) を進めてください。VNTEZ Console でアプリを登録し、OAuth クライアント種別を選び、SDK コードをコピーします。ブラウザーとモバイルアプリは **Public (PKCE)** を選び、client secret は設定しません。秘密情報を保持できるサーバーは **Confidential** を選べます。
+
+アプリの公開 runtime 設定を読み込む場合は [SDK Remote Config guide](/ja/docs/cloud/vntez-iam/remote-config-sdk)を使います。
 
 ロールと権限はアプリごとに分離されています。[ロールと権限](/ja/docs/cloud/vntez-iam/roles-permissions) または [IAM API Reference](/ja/api-reference/vntez-iam) を参照してください。

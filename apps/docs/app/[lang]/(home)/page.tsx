@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { IconActivity as Activity, IconArrowRight as ArrowRight, IconDownload as Download, IconServer as HardDrive, IconShield as Shield } from "@workspace/ui/icons"
 import { getDocsMessages } from "@workspace/langs/docs";
-import { QuickstartShowcase } from "@/features/home/ui/QuickstartShowcase";
 import { DocsHomeHero } from "@/features/home/ui/DocsHomeHero";
 import { DocsHomeFooter } from "@/features/home/ui/DocsHomeFooter";
 import { getHomeTasks } from "@/features/home/ui/home-tasks";
@@ -19,10 +18,31 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const { home: copy } = await getDocsMessages(locale);
   const cloudProducts = getProductsByCategory("cloud");
   const tasks = getHomeTasks(locale, copy.tasks);
+  const startPaths = ["/docs/guides", "/cloud", "/guides"] as const;
 
   return (
     <main className="w-full pb-24">
       <DocsHomeHero locale={locale} copy={copy} />
+      <section className="mx-auto max-w-[1360px] px-6 py-12 sm:px-10 sm:py-14 lg:px-12">
+        <div className="max-w-3xl">
+          <h2 className="text-2xl font-bold text-fd-foreground sm:text-3xl">{copy.startPath.heading}</h2>
+          <p className="mt-3 text-sm leading-relaxed text-fd-secondary-foreground sm:text-base">{copy.startPath.description}</p>
+        </div>
+        <div className="mt-8 grid grid-cols-1 border-y border-fd-border md:grid-cols-3">
+          {copy.startPath.steps.map((step, index) => (
+            <Link
+              key={step.title}
+              href={withLocale(startPaths[index] ?? "/docs/guides", locale)}
+              className="group border-b border-fd-border py-6 pr-6 last:border-b-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fd-primary md:border-r md:border-b-0 md:pl-6 md:first:pl-0 md:last:border-r-0"
+            >
+              <span className="text-sm font-semibold text-fd-primary">{index + 1}</span>
+              <h3 className="mt-3 font-semibold text-fd-foreground group-hover:text-fd-primary">{step.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-fd-secondary-foreground">{step.description}</p>
+              <span className="mt-4 inline-block text-sm font-medium text-fd-primary">{step.action}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
       <section className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12 py-14 sm:py-16">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div><h2 className="text-2xl sm:text-3xl font-bold text-fd-foreground">{copy.taskHeading}</h2><p className="mt-2 text-sm sm:text-base text-fd-secondary-foreground">{copy.taskDescription}</p></div>
@@ -33,12 +53,6 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             <span className="font-mono text-xs text-fd-primary pt-1 shrink-0">{task.index}</span>
             <div className="min-w-0"><div className="font-semibold text-fd-foreground group-hover:text-fd-primary transition-colors flex items-center gap-1.5"><span>{task.title}</span><ArrowRight className="h-3.5 w-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" /></div><p className="mt-1 text-sm text-fd-secondary-foreground leading-relaxed">{task.desc}</p></div>
           </Link>)}
-        </div>
-      </section>
-      <section className="w-full bg-fd-secondary/60 py-14 sm:py-16 my-4">
-        <div className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-5 space-y-5"><h2 className="text-2xl sm:text-3xl font-bold text-fd-foreground">{copy.integrateHeading}</h2><p className="text-sm sm:text-base text-fd-secondary-foreground leading-relaxed">{copy.integrateDescription}</p><div className="flex flex-wrap items-center gap-5 pt-2 text-sm font-medium"><Link href={withLocale("/docs/cloud/vntez-iam/quickstart", locale)} className="text-fd-primary hover:underline">{copy.quickstart}</Link><Link href={withLocale("/api-reference/oauth/exchangeAuthorizationCode", locale)} className="text-fd-secondary-foreground hover:text-fd-foreground transition-colors">{copy.playground}</Link></div></div>
-          <div className="lg:col-span-7 min-w-0"><QuickstartShowcase /></div>
         </div>
       </section>
       <section className="mx-auto max-w-[1360px] px-6 sm:px-10 lg:px-12 py-14 sm:py-16">
