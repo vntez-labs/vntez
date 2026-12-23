@@ -11,7 +11,7 @@ export function LoginButton() {
       setIsLoading(true)
       window.location.assign(`/api/auth/login${window.location.search}`)
     } catch (err) {
-      console.error("VNTEZ IAM sign in failed:", err)
+      console.error("IAM sign in failed:", err)
       setIsLoading(false)
     }
   }
@@ -31,8 +31,8 @@ export function LoginButton() {
         )}
         <span>
           {isLoading
-            ? "Redirecting to VNTEZ IAM..."
-            : "Continue with VNTEZ IAM"}
+            ? "Redirecting to IAM..."
+            : "Continue with IAM"}
         </span>
       </span>
       <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />

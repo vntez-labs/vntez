@@ -10,7 +10,11 @@
     "nextPage": "次のページ",
     "previousPage": "前のページ",
     "chooseTheme": "テーマ",
-    "editOnGithub": "GitHub で編集"
+    "editOnGithub": "GitHub で編集",
+    "diagramZoomOut": "縮小",
+    "diagramZoomIn": "拡大",
+    "diagramFullscreen": "全画面で表示",
+    "diagramExitFullscreen": "全画面表示を終了"
   },
   "nav": {
     "cloud": "クラウド",

@@ -1,9 +1,9 @@
 ---
-title: VNTEZ IAM 简介
+title: IAM 简介
 description: 使用 OAuth 2.0 PKCE、OpenID Connect 和按应用隔离的 RBAC 进行身份验证与授权。
 ---
 
-VNTEZ IAM 为 VNTEZ 生态中的应用提供统一登录和独立授权。应用通过标准 OAuth 2.0 Authorization Code + **PKCE (`S256`)** 接入。PKCE 会把一次性授权码绑定到发起登录的请求，降低浏览器或移动应用中的授权码被截获后滥用的风险。
+IAM 为 VNTEZ 生态中的应用提供统一登录和独立授权。应用通过标准 OAuth 2.0 Authorization Code + **PKCE (`S256`)** 接入。PKCE 会把一次性授权码绑定到发起登录的请求，降低浏览器或移动应用中的授权码被截获后滥用的风险。
 
 ## 登录过程
 
@@ -12,7 +12,7 @@ VNTEZ IAM 为 VNTEZ 生态中的应用提供统一登录和独立授权。应用
   chart={`sequenceDiagram
   autonumber
   participant App as 应用 / 浏览器
-  participant IAM as VNTEZ IAM
+  participant IAM as IAM
   participant UI as VNTEZ 登录界面
   Note over App: 生成 code_verifier 和<br/>code_challenge = BASE64URL(SHA256)
   App->>IAM: GET /oauth/authorize?client_id&code_challenge&code_challenge_method=S256

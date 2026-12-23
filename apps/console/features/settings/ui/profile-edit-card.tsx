@@ -164,7 +164,7 @@ export function ProfileEditCard() {
               Email
             </label>
             <span className="font-mono text-[11px] text-muted-foreground">
-              VNTEZ IAM
+              IAM
             </span>
           </div>
           <Input

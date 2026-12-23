@@ -10,18 +10,17 @@ function IntegrationSnippet({ projectKey }: { projectKey: string }) {
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Vntez } from "@vntez/sdk";
+import { initializeApp } from "@vntez/sdk/app";
+import { getAnalytics } from "@vntez/sdk/analytics";
 
-const vntez = new Vntez({
+const app = initializeApp({
   analytics: {
     endpoint: ${JSON.stringify(ANALYTICS_ENDPOINT)},
     projectKey: ${JSON.stringify(projectKey)},
   },
 });
 
-function getAnalyticsClient() {
-  return vntez.analytics;
-}
+const analytics = getAnalytics(app);
 
 export function AnalyticsTracker() {
   const pathname = usePathname();
@@ -30,7 +29,7 @@ export function AnalyticsTracker() {
   useEffect(() => {
     if (!pathname || pathname === lastSentPath.current) return;
     lastSentPath.current = pathname;
-    getAnalyticsClient().page(pathname);
+    analytics.page(pathname);
   }, [pathname]);
 
   return null;
@@ -42,7 +41,7 @@ export function AddToCartButton() {
   function handleAddToCart() {
     // Demo action. In a real app, track after the cart request succeeds.
     setAdded(true);
-    getAnalyticsClient().track("product_added_to_cart", {
+    analytics.track("product_added_to_cart", {
       product_id: "sku-123",
       quantity: 1,
     });
@@ -70,7 +69,7 @@ export function AddToCartButton() {
         <Button type="button" size="xs" variant="outline" onClick={copy}>Copy code</Button>
       </div>
       <div className="px-4 pb-3 text-xs text-muted-foreground">
-        Install: <code>bun add @vntez/sdk@0.3.1</code> or <code>npm install @vntez/sdk@0.3.1</code>
+        Install: <code>bun add @vntez/sdk</code> or <code>npm install @vntez/sdk</code>
       </div>
       <SyntaxHighlightedCode source={source} language="typescript" />
       <p className="bg-secondary/50 px-4 py-3 text-xs text-muted-foreground">
@@ -94,7 +93,7 @@ export function AnalyticsSnippet({
       <div>
         <h2 className="console-panel-heading">Connect your app</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Install the SDK and add the tracker after consent to record page views. Call <code>getAnalyticsClient().track()</code> after a product action succeeds, such as adding an item to a cart.
+          Install the SDK and add the tracker after consent to record page views. Call <code>analytics.track()</code> after a product action succeeds, such as adding an item to a cart.
         </p>
       </div>
 

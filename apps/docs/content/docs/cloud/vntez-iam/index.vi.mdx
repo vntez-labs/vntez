@@ -1,9 +1,9 @@
 ---
-title: Giới thiệu VNTEZ IAM
+title: Giới thiệu IAM
 description: Dịch vụ xác thực OAuth 2.0 PKCE (S256), khám phá OpenID Connect và phân quyền RBAC theo từng ứng dụng.
 ---
 
-VNTEZ IAM cung cấp định danh tập trung và phân quyền độc lập theo ứng dụng cho toàn bộ hệ sinh thái VNTEZ. Các ứng dụng tích hợp qua chuẩn **OAuth 2.0 Authorization Code + PKCE (`S256`)** bằng HTTP tiêu chuẩn mà không bắt buộc phụ thuộc SDK độc quyền.
+IAM cung cấp định danh tập trung và phân quyền độc lập theo ứng dụng cho toàn bộ hệ sinh thái VNTEZ. Các ứng dụng tích hợp qua chuẩn **OAuth 2.0 Authorization Code + PKCE (`S256`)** bằng HTTP tiêu chuẩn mà không bắt buộc phụ thuộc SDK độc quyền.
 
 ## Luồng xác thực OAuth 2.0 PKCE
 
@@ -14,7 +14,7 @@ Việc gắn mã ủy quyền với `code_verifier` do client tạo ra giúp gi�
   chart={`sequenceDiagram
   autonumber
   participant App as Ứng dụng / Trình duyệt
-  participant IAM as VNTEZ IAM Worker
+  participant IAM as IAM Worker
   participant UI as Giao diện đăng nhập VNTEZ
 
   Note over App: Tạo code_verifier &<br/>code_challenge = BASE64URL(SHA256)
@@ -29,7 +29,7 @@ Việc gắn mã ủy quyền với `code_verifier` do client tạo ra giúp gi�
 />
 
 <Callout type="info" title="Phạm vi hỗ trợ hiện tại">
-  VNTEZ IAM hiện hỗ trợ `grant_type=authorization_code` kèm `code_challenge_method=S256`. Các ứng dụng server-side (confidential client) có thể gửi thêm `client_secret` qua body hoặc HTTP Basic auth.
+  IAM hiện hỗ trợ `grant_type=authorization_code` kèm `code_challenge_method=S256`. Các ứng dụng server-side (confidential client) có thể gửi thêm `client_secret` qua body hoặc HTTP Basic auth.
 </Callout>
 
 ## Bước tiếp theo

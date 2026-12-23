@@ -32,7 +32,6 @@ description: Analytics report の意味、期間の指定方法、response の�
 これはデータの見方を示す例で、現在の Console 画面ではありません。
 
 これは response data の形で、Console に今ある画面ではありません。page view report は `page()` で送信した path を参照し、event report は `track()` でアプリが送信した action を参照します。
-これは response data の形で、Console に今ある画面ではありません。page view report は `page()` で送信した path を参照し、event report は `track()` でアプリが送信した action を参照します。
 
 ## 日付範囲を選ぶ
 
@@ -43,6 +42,27 @@ source contract で7日分の日別 series を読む例：
 ```text
 GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
 ```
+
+route が有効になったら、ログイン中ユーザーの IAM access token を使って server から呼び出します。`projectId` は Console に表示される Analytics project ID です。server route から日別 series を取得する例：
+
+```ts
+const url = new URL(
+  `/v1/projects/${encodeURIComponent(projectId)}/timeseries`,
+  "https://analytics.hnamhocit.workers.dev",
+);
+url.search = new URLSearchParams({ from, to }).toString();
+
+const response = await fetch(url, {
+  headers: { Authorization: `Bearer ${iamAccessToken}` },
+  cache: "no-store",
+});
+if (!response.ok) {
+  throw new Error(`Analytics report request failed (${response.status})`);
+}
+const report = await response.json();
+```
+
+これは予定されている request 形式で、現在の production ではまだ利用できません。Worker router と database migration が deploy されていないため、report route は現在 `404` を返します。browser SDK の public project key は event 送信専用で、report は読めません。
 
 Overview の `WAU` と `MAU` は別の指標です。query に含まれる最後の local date までの直近7日 / 30 calendar day に活動した unique visitor を数えます。report range を7日 / 30日にすることと同じ意味ではありません。
 

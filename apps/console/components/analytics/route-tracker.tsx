@@ -2,17 +2,18 @@
 
 import { useEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
-import { Vntez } from "@vntez/sdk"
+import { initializeApp } from "@vntez/sdk/app"
+import { getAnalytics } from "@vntez/sdk/analytics"
 import { ANALYTICS_ENDPOINT } from "@/lib/analytics"
 
 const projectKey = process.env.NEXT_PUBLIC_VNTEZ_ANALYTICS_KEY?.trim()
 const analytics = projectKey
-  ? new Vntez({
+  ? getAnalytics(initializeApp({
       analytics: {
         endpoint: ANALYTICS_ENDPOINT,
         projectKey,
       },
-    })
+    }))
   : null
 
 export function AnalyticsRouteTracker() {
@@ -23,7 +24,7 @@ export function AnalyticsRouteTracker() {
     if (!analytics || !pathname || lastTrackedPath.current === pathname) return
 
     lastTrackedPath.current = pathname
-    analytics.analytics.page(pathname)
+    analytics.page(pathname)
   }, [pathname])
 
   return null

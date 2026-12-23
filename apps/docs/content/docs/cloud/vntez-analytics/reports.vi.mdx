@@ -43,6 +43,27 @@ Ví dụ contract source cho chuỗi theo ngày trong 7 ngày:
 GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
 ```
 
+Khi các route này được bật, hãy gọi từ server bằng IAM access token của người dùng đã đăng nhập. `projectId` là ID Analytics project hiển thị trong Console. Ví dụ route phía server có thể lấy chuỗi theo ngày như sau:
+
+```ts
+const url = new URL(
+  `/v1/projects/${encodeURIComponent(projectId)}/timeseries`,
+  "https://analytics.hnamhocit.workers.dev",
+);
+url.search = new URLSearchParams({ from, to }).toString();
+
+const response = await fetch(url, {
+  headers: { Authorization: `Bearer ${iamAccessToken}` },
+  cache: "no-store",
+});
+if (!response.ok) {
+  throw new Error(`Analytics report request failed (${response.status})`);
+}
+const report = await response.json();
+```
+
+Đây là dạng request dự kiến, chưa gọi được ở production: các route báo cáo hiện trả `404` vì router Worker và database migration chưa được deploy. Public project key của SDK trên browser chỉ cho phép gửi event, không đọc được báo cáo.
+
 `WAU` và `MAU` là chỉ số riêng trong overview. Chúng đếm visitor hoạt động duy nhất trong 7 và 30 ngày lịch gần nhất, kết thúc ở ngày địa phương cuối cùng được tính trong query. Chúng không phải cùng khái niệm với việc chọn khoảng báo cáo 7 hoặc 30 ngày.
 
 ## Visitor và session nghĩa là gì?

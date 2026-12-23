@@ -3,7 +3,7 @@ title: "@vntez/sdk Reference"
 description: Complete configuration and API reference for the modular VNTEZ SDK, Next.js sessions, analytics batching, and local JWT verification.
 ---
 
-This page is the API reference for local `@vntez/sdk` v0.4.0 source, which is not published yet. Examples using `/app`, `/auth`, and `/analytics` require that source. npm currently serves v0.3.1: the Console-generated examples use that version's root `Vntez` import, while `/next` and `/verify` are available as package subpaths. The root examples on this page use v0.4.0's `clientId`; v0.3.1 uses `appId`. For code you can install from npm today, use the [IAM Quickstart](/docs/cloud/vntez-iam/quickstart) and [Analytics SDK guide](/docs/cloud/vntez-analytics/sdk-ingestion).
+This page documents the `@vntez/sdk@0.5.0` API. New integrations should use the modular `/app`, `/auth`, `/analytics`, `/config`, and `/upload` entry points. The root `Vntez` API remains available for compatibility with existing applications. `createAuthHandler` is the canonical Next.js handler name; `createVntezAuthHandler` remains as a deprecated alias.
 
 ## Import paths (entry points)
 
@@ -15,13 +15,15 @@ An entry point is the package path imported in code. Each path below exposes one
 | `@vntez/sdk/app` | Browser / universal | `initializeApp`, `getApp`, and `getApps`; app configuration and registry only. |
 | `@vntez/sdk/auth` | Browser / universal | `getAuth(app)` and the `AuthModule` type/class. |
 | `@vntez/sdk/analytics` | Browser / universal | `getAnalytics(app)` and the `AnalyticsModule` type/class. |
+| `@vntez/sdk/config` | Browser / universal | `getConfig(app)` and the `ConfigModule` type/class. |
+| `@vntez/sdk/upload` | Browser | `getUpload(app)` and the `UploadModule` type/class. |
 | `@vntez/sdk/next` | Server only | Next.js auth route handler and request-based login/permission/role checks. |
 | `@vntez/sdk/server` | Server only | OAuth helpers, encrypted cookie helpers, role/permission checks, and token verification. |
 | `@vntez/sdk/verify` | Server only | Dedicated Web Crypto RS256 verifier for VNTEZ access tokens. |
 
 ## Initialize the app configuration from Console
 
-The Console fills the same Analytics endpoint and project key into its snippet. The code below shows the local v0.4.0 modular API: initialize one app, then get its Analytics module. `initializeApp` stores the configuration; `getAnalytics` creates the browser tracker the first time it is called and returns that same tracker on later calls.
+The Console fills the same Analytics endpoint and project key into its snippet. Initialize one app, then get its Analytics module. `initializeApp` stores the configuration; `getAnalytics` creates the browser tracker the first time it is called and returns that same tracker on later calls.
 
 ```ts
 import { initializeApp } from '@vntez/sdk/app';
@@ -34,12 +36,10 @@ const app = initializeApp({
   },
 });
 
-export function getAnalyticsClient() {
-  return getAnalytics(app);
-}
+const analytics = getAnalytics(app);
 ```
 
-`endpoint` and `projectKey` are both required strings inside `analytics`. `clientId` is not needed for Analytics alone. If the same app also uses IAM Auth, Remote Config, or Upload, add `clientId: 'your-registered-client-id'` to the outer object and call `getAuth(app)` where needed. `clientId` is an application identifier, not a secret. `appId` is the old name kept for compatibility; use `clientId` in new code.
+`endpoint` and `projectKey` are both required strings inside `analytics`. `clientId` is not needed for Analytics alone. If the same app also uses IAM Auth, Remote Config, or Upload, add `clientId: 'your-registered-client-id'` to the outer object and call the matching `getAuth(app)`, `getConfig(app)`, or `getUpload(app)` factory. `clientId` is an application identifier, not a secret. `appId` is the old name kept for compatibility; use `clientId` in new code.
 
 `initializeApp(config)` creates or returns the default app. Pass a second string to give it a name, use `getApp(name?)` to retrieve an initialized app, and use `getApps()` to list initialized apps. Repeating the same name with the same options returns the existing app; using that name with different options throws.
 
@@ -53,11 +53,11 @@ export function getAnalyticsClient() {
 | `uploadUrl` | `string` | No | Upload service base URL; defaults to `https://upload.vntez.com`. |
 | `analytics` | `VntezAnalyticsConfig` object | When using Analytics | Contains required `endpoint` and `projectKey` strings, plus optional numeric queue settings below. |
 
-Analytics-only applications can omit `clientId`. Auth and the older Remote Config/Upload modules need it.
+Analytics-only applications can omit `clientId`. Auth, Remote Config, and Upload require it.
 
 ### Legacy root client
 
-Existing applications may continue using the root API. It uses the same capability modules and remains supported for compatibility:
+Existing applications may continue using the root API. It uses the same capability modules and remains supported for compatibility. New integrations can use the matching modular entry point for each capability:
 
 ```ts
 import { Vntez } from '@vntez/sdk';
@@ -79,9 +79,9 @@ const auth = vntez.auth;
 Create one route at `app/api/auth/[...vntez]/route.ts`:
 
 ```ts
-import { createVntezAuthHandler } from '@vntez/sdk/next';
+import { createAuthHandler } from '@vntez/sdk/next';
 
-export const auth = createVntezAuthHandler({
+export const auth = createAuthHandler({
   clientId: process.env.VNTEZ_CLIENT_ID!,
   clientSecret: process.env.VNTEZ_CLIENT_SECRET, // omit for public clients
   iamUrl: process.env.VNTEZ_IAM_URL,
@@ -140,20 +140,22 @@ export async function POST(request: Request) {
 ## Browser modules
 
 ```ts
-import { Vntez } from '@vntez/sdk';
+import { initializeApp } from '@vntez/sdk/app';
+import { getAuth } from '@vntez/sdk/auth';
 
-const vntez = new Vntez({ appId: 'your-registered-client-id' });
-await vntez.auth.signIn({ redirectUri: '/callback', prompt: 'select_account' });
-const { accessToken, user } = await vntez.auth.handleCallback();
-await vntez.auth.refresh();
-vntez.auth.can('apps:write');
-vntez.auth.hasRole('admin');
-vntez.auth.signOut('/login');
+const app = initializeApp({ clientId: 'your-registered-client-id' });
+const auth = getAuth(app);
+await auth.signIn({ redirectUri: '/callback', prompt: 'select_account' });
+const { accessToken, user } = await auth.handleCallback();
+await auth.refresh();
+auth.can('apps:write');
+auth.hasRole('admin');
+await auth.signOut('/login');
 ```
 
-The root also exposes `vntez.config.get<T>()` for remote config and `vntez.upload` for single or multipart R2 uploads. Both modules use the root `appId`; uploads read the current auth token when present.
+`getAuth(app)` returns the cached Auth module for the initialized app. `signIn` saves a PKCE transaction and redirects to IAM. `handleCallback` reads the callback URL, exchanges the code, and stores a session. `refresh` rotates tokens; `signOut` clears the local session, attempts refresh-token revocation, and redirects to IAM logout. Call Auth methods in browser code. Server routes should use the `/next` guards.
 
-`Vntez` can be constructed at module scope during server rendering because modules are created lazily. Access browser `vntez.auth` only in browser code; Next.js server routes should use `@vntez/sdk/next` guards instead.
+Browser Auth stores access and refresh tokens in `localStorage`. Any script running on the same origin can read them, so an XSS flaw can expose the session. Prevent script injection; use the `/next` server handler when an HttpOnly session cookie is a better fit.
 
 ## Analytics module: explicit events and batches
 
@@ -182,14 +184,14 @@ Here, `page()` reports that `/pricing` became active. `track()` asks the SDK to 
 'use client';
 
 import { useState } from 'react';
-import { getAnalyticsClient } from '@/app/lib/analytics-client';
+import { analytics } from '@/app/lib/analytics-client';
 
 export function AddToCartButton() {
   const [added, setAdded] = useState(false);
 
   function handleAddToCart() {
     setAdded(true); // Demo action. In a real app, wait for the cart request to succeed.
-    getAnalyticsClient().track('product_added_to_cart', {
+    analytics.track('product_added_to_cart', {
       product_id: 'sku-123',
       quantity: 1,
     });
@@ -236,9 +238,7 @@ const app = initializeApp({
   },
 });
 
-export function getAnalyticsClient() {
-  return getAnalytics(app);
-}
+const analytics = getAnalytics(app);
 ```
 
 Use a small Client Component to report pathname changes. The ref avoids duplicate page events when React replays an effect in development:
@@ -248,7 +248,7 @@ Use a small Client Component to report pathname changes. The ref avoids duplicat
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { getAnalyticsClient } from '@/app/lib/analytics-client';
+import { analytics } from '@/app/lib/analytics-client';
 
 export function AnalyticsPageView() {
   const pathname = usePathname();
@@ -257,14 +257,14 @@ export function AnalyticsPageView() {
   useEffect(() => {
     if (!pathname || pathname === lastSentPath.current) return;
     lastSentPath.current = pathname;
-    getAnalyticsClient().page(pathname);
+    analytics.page(pathname);
   }, [pathname]);
 
   return null;
 }
 ```
 
-Render this component once in the root layout after consent. It calls `getAnalyticsClient()` inside the effect, so the SDK does not create browser storage before the tracker mounts. In a UI handler, call `getAnalyticsClient().track('report_exported', { format: 'csv' })` only after the export succeeds. Avoid query strings, user IDs, or raw input in properties.
+Render this component once from the root layout after consent and load the Analytics client module only after consent. In a UI handler, call `analytics.track('report_exported', { format: 'csv' })` only after the export succeeds. Avoid query strings, user IDs, or raw input in properties.
 
 ### Protected report API calls
 
@@ -356,6 +356,28 @@ sequenceDiagram
   API->>API: Verify signature, issuer, audience, and expiry
   Note over API,IAM: No IAM call is needed for each token verification
 ```
+
+## Remote Config and Upload modules
+
+Both capabilities use the same initialized app. `getConfig(app).get<T>()` returns `{ enabled, config }`. `getUpload(app)` returns the upload client and reads the current access token from that app's Auth module when a request needs it.
+
+```ts
+import { initializeApp } from '@vntez/sdk/app';
+import { getConfig } from '@vntez/sdk/config';
+import { getUpload } from '@vntez/sdk/upload';
+
+const app = initializeApp({ clientId: 'your-registered-client-id' });
+const remoteConfig = await getConfig(app).get<{ banner?: string }>();
+
+const upload = getUpload(app);
+const file = document.querySelector<HTMLInputElement>('#avatar')?.files?.[0];
+if (!file) throw new Error('Choose a file first');
+const result = await upload.single(file, 'avatar.png');
+```
+
+The root `Vntez` API still exposes `vntez.config` and `vntez.upload` for existing applications.
+
+For larger files, `UploadModule` also provides `createMultipart`, `uploadPart`, `completeMultipart`, and `abortMultipart`. `delete(key)` removes an uploaded file, `getInfo(key)` reads its metadata, and `getUppyCompanion()` returns the URL and authorization headers for Uppy Companion.
 
 ## Role and permission checks (RBAC)
 

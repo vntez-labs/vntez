@@ -7,7 +7,7 @@ import { LoginButton } from "./login-button"
 
 export const metadata: Metadata = {
   title: "Sign In",
-  description: "Authenticate via VNTEZ IAM Single Sign-On",
+  description: "Authenticate via IAM Single Sign-On",
 }
 
 interface LoginPageProps {
@@ -124,7 +124,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             </span>
             <h1 className="pt-1">Sign in to Console</h1>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Access is restricted to root VNTEZ IAM administrators. Continue
+              Access is restricted to root IAM administrators. Continue
               with your organization identity to open the control plane.
             </p>
           </div>
@@ -160,7 +160,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
         <footer className="flex items-center justify-between text-xs text-muted-foreground">
           <span className="font-mono">VNTEZ Ecosystem &copy; 2026</span>
-          <span className="hidden sm:inline">Protected by VNTEZ IAM</span>
+          <span className="hidden sm:inline">Protected by IAM</span>
         </footer>
       </div>
     </div>

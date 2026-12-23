@@ -1,6 +1,6 @@
 ---
 title: Quickstart
-description: 在 VNTEZ Console 创建应用，复制 SDK 代码，并接入 VNTEZ IAM 登录。
+description: 在 VNTEZ Console 创建应用，复制 SDK 代码，并接入 IAM 登录。
 ---
 
 <Steps>
@@ -52,12 +52,12 @@ description: 在 VNTEZ Console 创建应用，复制 SDK 代码，并接入 VNTE
 ### 安装当前已发布的 SDK
 
 ```bash
-bun add @vntez/sdk@0.3.1
+bun add @vntez/sdk
 # 或
-npm install @vntez/sdk@0.3.1
+npm install @vntez/sdk
 ```
 
-这是 npm 上已发布的 `v0.3.1`。Console 的 **Auth SDK** 标签使用该版本的根导入；**Next.js** 和 **JWT Verify** 使用该版本已有的 `/next`、`/verify` 子路径。SDK Reference 里的 `@vntez/sdk/app`、`/auth`、`/analytics` 模块导入属于尚未发布的本地 `v0.4.0`，不能和上面的安装命令混用。
+此命令安装当前已发布的 SDK。新集成应使用 `initializeApp` 和 `getAuth` 或 `getAnalytics`；root `Vntez` API 仍为兼容旧代码而保留。Next.js handler 是 `@vntez/sdk/next` 中的 `createAuthHandler`，token verifier 仍可从 `@vntez/sdk/verify` 使用。
 </Step>
 
 <Step>
@@ -66,9 +66,9 @@ npm install @vntez/sdk@0.3.1
 创建唯一的 catch-all 文件 `app/api/auth/[...vntez]/route.ts`。Catch-all 表示同一文件处理登录、回调和退出等多个路径。
 
 ```ts
-import { createVntezAuthHandler } from '@vntez/sdk/next';
+import { createAuthHandler } from '@vntez/sdk/next';
 
-export const auth = createVntezAuthHandler({
+export const auth = createAuthHandler({
   clientId: process.env.VNTEZ_CLIENT_ID!,
   clientSecret: process.env.VNTEZ_CLIENT_SECRET, // Public client 不填写
   iamUrl: process.env.VNTEZ_IAM_URL || 'https://vntez-iam.vercel.app',

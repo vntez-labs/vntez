@@ -3,12 +3,12 @@ title: 使用 SDK 发送事件
 description: 安装 Analytics SDK、设置批量发送，并了解重试和浏览器发送限制。
 ---
 
-本指南使用当前已发布、可以安装运行的 SDK `@vntez/sdk@0.3.1`。浏览器 Analytics 从包根目录的 `Vntez` 对象访问。SDK Reference 中的 `/app` 和 `/analytics` 模块导入属于尚未发布的本地 `v0.4.0`。
+本指南使用已发布的模块化 API `@vntez/sdk`。
 
 ```bash
-bun add @vntez/sdk@0.3.1
+bun add @vntez/sdk
 # 或
-npm install @vntez/sdk@0.3.1
+npm install @vntez/sdk
 ```
 
 ## 初始化 Analytics
@@ -18,21 +18,20 @@ npm install @vntez/sdk@0.3.1
 ```ts
 'use client';
 
-import { Vntez } from '@vntez/sdk';
+import { initializeApp } from '@vntez/sdk/app';
+import { getAnalytics } from '@vntez/sdk/analytics';
 
-const vntez = new Vntez({
+const app = initializeApp({
   analytics: {
     endpoint: 'https://analytics.hnamhocit.workers.dev',
     projectKey: 'vntez_pk_public_project_key',
   },
 });
 
-export function getAnalyticsClient() {
-  return vntez.analytics;
-}
+export const analytics = getAnalytics(app);
 ```
 
-`endpoint` 和 `projectKey` 都是字符串。project key 是公开值：它只允许向一个项目提交事件，不能读取报表或管理 key。首次访问 `vntez.analytics` 时 SDK 才创建浏览器存储和定时器，因此可以像上例一样延迟创建。IAM client secret、session secret、Supabase secret 和管理 token 都不能放进浏览器代码。
+`initializeApp` 注册配置。`getAnalytics(app)` 返回该 app 缓存的 Analytics 模块，因此只需导出一次，然后直接调用 `analytics.page()` 或 `analytics.track()`。`endpoint` 和 `projectKey` 都是字符串。project key 是公开值：它只允许向一个项目提交事件，不能读取报表或管理 key。请在用户同意后再加载这个客户端模块。IAM client secret、session secret、Supabase secret 和管理 token 都不能放进浏览器代码。
 
 ## 页面浏览和按钮操作
 
@@ -43,7 +42,7 @@ export function getAnalyticsClient() {
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { getAnalyticsClient } from '@/app/lib/analytics-client';
+import { analytics } from '@/app/lib/analytics-client';
 
 export function AnalyticsPageView() {
   const pathname = usePathname();
@@ -52,7 +51,7 @@ export function AnalyticsPageView() {
   useEffect(() => {
     if (!pathname || pathname === lastSentPath.current) return;
     lastSentPath.current = pathname;
-    getAnalyticsClient().page(pathname);
+    analytics.page(pathname);
   }, [pathname]);
 
   return null;
@@ -67,14 +66,14 @@ export function AnalyticsPageView() {
 'use client';
 
 import { useState } from 'react';
-import { getAnalyticsClient } from '@/app/lib/analytics-client';
+import { analytics } from '@/app/lib/analytics-client';
 
 export function AddToCartButton() {
   const [added, setAdded] = useState(false);
 
   function handleAddToCart() {
     setAdded(true);
-    getAnalyticsClient().track('product_added_to_cart', {
+    analytics.track('product_added_to_cart', {
       product_id: 'sku-123',
       quantity: 1,
     });
@@ -116,6 +115,21 @@ SDK 不读取 IAM 用户 ID、不哈希账号、不做设备指纹，也不检�
 
 SDK 在达到阈值或定时器到期时发送一个 batch。Worker 验证 key、ID、时间和属性后，通过一个数据库事务写入事件。打包减少 HTTP 请求数量，但每个事件仍分别保存。队列只在内存中；刷新页面或进程退出会丢失。`fetch` 失败时 SDK 使用相同事件 ID 重试，方便服务器识别重复项。页面关闭时会尝试 `sendBeacon`，但没有送达确认。
 
+### Supabase RPC 的作用
+
+RPC 是远程过程调用：Worker 请求 Supabase 使用指定参数运行一个 Postgres 函数。本服务通过 `supabase.rpc("ingest_event_batch", { p_project_id, p_events })` 传入 public key 对应的 project ID 和已验证的事件数组。只有 Worker 的 service role 可以调用；浏览器不能调用该函数，也不能获得 Supabase secret。参阅 [Supabase Database Functions 文档](https://supabase.com/docs/guides/database/functions) 和 [JavaScript `rpc()` 方法](https://supabase.com/docs/reference/javascript/rpc)。
+
+Postgres 在一个 transaction 中处理每个 event：保存 event、更新 visitor 和 session、为 `page_view` 创建 page-view 行，并把非 heartbeat 活动加入每日 visitor 集合。函数返回 accepted 和 duplicate 数量。重复 event ID 计为 duplicate。如果函数失败，transaction 会 rollback；Worker 等 RPC 完成后才返回成功。
+
+| 数据 | 存储位置 | 页面 reload 后 |
+|---|---|---|
+| 等待发送的 event | 浏览器 RAM 中的 SDK queue | 会丢失；queue 不是 cache，也不是持久存储。 |
+| Visitor ID | 浏览器 `localStorage` | 同一 origin 和 profile 中通常会保留。 |
+| 当前 tab 的 session ID | 浏览器 `sessionStorage` | 当前 tab 可继续使用；新 tab 有自己的 session。 |
+| IAM token 验证和 permission 结果 | Worker isolate RAM，最多 60 秒且不会超过 token 有效期 | token 到期、isolate 重启或 cache 清除后可能重新验证。这是管理 route 的 cache，与 event queue 无关。 |
+
+数据库 transaction commit 后，event 数据才保存在 Supabase。SDK 不会把待发送的 batch 存在那里；如果 browser 在 `fetch` 成功确认前关闭，待发送 event 仍可能丢失。
+
 ## 哪些情况不会记录事件
 
 | 情况 | SDK 行为 | 结果 |
@@ -128,10 +142,10 @@ SDK 在达到阈值或定时器到期时发送一个 batch。Worker 验证 key�
 | 触发 `pagehide` | 尝试 `sendBeacon`；浏览器接受后 SDK 会移除该 batch，但没有服务端确认。 | 只能尽力发送，不保证数据库已提交。 |
 
 ```ts
-getAnalyticsClient().page('/pricing');
-getAnalyticsClient().track('checkout_started', { plan: 'pro' });
-getAnalyticsClient().track('checkout_completed', { plan: 'pro' });
-getAnalyticsClient().track('report_exported', { format: 'csv' });
+analytics.page('/pricing');
+analytics.track('checkout_started', { plan: 'pro' });
+analytics.track('checkout_completed', { plan: 'pro' });
+analytics.track('report_exported', { format: 'csv' });
 ```
 
 首个调用创建 `page_view`，其余只记录命名动作。`checkout_started` 在结账开始时发送；只有付款成功后才发送 `checkout_completed`。调用 `track()` 表示事件进入本地队列，不表示 Worker 已保存。详见[事件字段和隐私规则](/zh/docs/cloud/vntez-analytics/data-model)。

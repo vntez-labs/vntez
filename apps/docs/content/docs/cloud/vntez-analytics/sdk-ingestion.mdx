@@ -3,12 +3,12 @@ title: Send events with the SDK
 description: Install the Analytics module, configure batching, and understand retries and browser delivery limits.
 ---
 
-This guide uses the published SDK API so the examples can be installed and run today. The current npm release is `@vntez/sdk@0.3.1`; its browser Analytics module is accessed through `Vntez` from the package root. The modular `/app` and `/analytics` imports in the [SDK Reference](/docs/cloud/vntez-iam/sdk) belong to local SDK `v0.4.0` and are not published.
+This guide uses the published modular API in `@vntez/sdk`.
 
 ```bash
-bun add @vntez/sdk@0.3.1
+bun add @vntez/sdk
 # or
-npm install @vntez/sdk@0.3.1
+npm install @vntez/sdk
 ```
 
 ## Initialize Analytics
@@ -16,21 +16,20 @@ npm install @vntez/sdk@0.3.1
 ```ts filename="app/lib/analytics-client.ts"
 'use client';
 
-import { Vntez } from '@vntez/sdk';
+import { initializeApp } from '@vntez/sdk/app';
+import { getAnalytics } from '@vntez/sdk/analytics';
 
-const vntez = new Vntez({
+const app = initializeApp({
   analytics: {
     endpoint: 'https://analytics.hnamhocit.workers.dev',
     projectKey: 'vntez_pk_public_project_key',
   },
 });
 
-export function getAnalyticsClient() {
-  return vntez.analytics;
-}
+export const analytics = getAnalytics(app);
 ```
 
-The Console-generated snippet passes `analytics.endpoint` and `analytics.projectKey` to `new Vntez()`. Both are strings. The project key is public: it lets this app send events to one project, but does not let browser code read reports or manage keys. The SDK creates its browser storage and timer when `vntez.analytics` is first accessed, so the function above delays that work until a component asks for the module. Never put an IAM client secret, session secret, Supabase secret, or management token in browser code.
+`initializeApp` registers the configuration. `getAnalytics(app)` returns the cached Analytics module for that app, so export it once and call `analytics.page()` or `analytics.track()` directly. Both `endpoint` and `projectKey` are strings. The project key is public: it lets this app send events to one project, but does not let browser code read reports or manage keys. Load this client module only after consent. Never put an IAM client secret, session secret, Supabase secret, or management token in browser code.
 
 ## Track page views and UI actions in Next.js
 
@@ -41,7 +40,7 @@ The Console-generated snippet passes `analytics.endpoint` and `analytics.project
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { getAnalyticsClient } from '@/app/lib/analytics-client';
+import { analytics } from '@/app/lib/analytics-client';
 
 export function AnalyticsPageView() {
   const pathname = usePathname();
@@ -50,7 +49,7 @@ export function AnalyticsPageView() {
   useEffect(() => {
     if (!pathname || pathname === lastSentPath.current) return;
     lastSentPath.current = pathname;
-    getAnalyticsClient().page(pathname);
+    analytics.page(pathname);
   }, [pathname]);
 
   return null;
@@ -65,14 +64,14 @@ This button example updates local UI state, then records the action. In a real c
 'use client';
 
 import { useState } from 'react';
-import { getAnalyticsClient } from '@/app/lib/analytics-client';
+import { analytics } from '@/app/lib/analytics-client';
 
 export function AddToCartButton() {
   const [added, setAdded] = useState(false);
 
   function handleAddToCart() {
     setAdded(true);
-    getAnalyticsClient().track('product_added_to_cart', {
+    analytics.track('product_added_to_cart', {
       product_id: 'sku-123',
       quantity: 1,
     });
@@ -148,6 +147,21 @@ So a “unique visitors” count means distinct `visitor_id` values in a selecte
 
 Batching reduces HTTP request overhead; every accepted event is still stored. The queue is only in memory and is lost on reload or process exit. Failed `fetch` requests retry with the same event IDs so the server can deduplicate them. `pagehide` uses best-effort `sendBeacon`, which has no acknowledgement.
 
+### What the Supabase RPC does
+
+RPC means remote procedure call: the Worker asks Supabase to run a named Postgres function with arguments. In this service, the Worker calls `supabase.rpc("ingest_event_batch", { p_project_id, p_events })` with the project ID resolved from the public key and the validated event array. The function is private to the Worker service role; browser code must never call it or receive the Supabase secret. See [Supabase Database Functions](https://supabase.com/docs/guides/database/functions) and [the JavaScript `rpc()` method](https://supabase.com/docs/reference/javascript/rpc).
+
+Postgres processes each event inside one transaction. It records the event, updates its visitor and session, creates a page-view row for `page_view`, and adds non-heartbeat activity to the daily visitor set. It returns accepted and duplicate counts. Repeated event IDs count as duplicates. If the function fails, the transaction rolls back; the Worker returns success only after the RPC completes.
+
+| Data | Where it lives | What happens on reload |
+|---|---|---|
+| Events waiting to send | SDK queue in browser RAM | Lost; the queue is not a cache or durable store. |
+| Visitor ID | Browser `localStorage` | Usually survives reload in that origin and profile. |
+| Current tab's session ID | Browser `sessionStorage` | Available to that tab; a new tab has its own session. |
+| IAM token verification and permission result | Worker isolate RAM, for up to 60 seconds and never past token expiry | May be checked again after expiry, an isolate restart, or cache eviction. This is for management requests, not the event queue. |
+
+After the database transaction commits, the event data is stored in Supabase. The SDK does not persist its pending batch there; pending events can still be lost if the browser closes before a confirmed `fetch` succeeds.
+
 Use `optOut()` when a user withdraws consent, and call `optIn()` only after consent is available. See [the event contract and privacy rules](/docs/cloud/vntez-analytics/data-model).
 
 ## When an event is not recorded
@@ -164,10 +178,10 @@ Use `optOut()` when a user withdraws consent, and call `optIn()` only after cons
 ## Practical event examples
 
 ```ts
-getAnalyticsClient().page('/pricing');
-getAnalyticsClient().track('checkout_started', { plan: 'pro' });
-getAnalyticsClient().track('checkout_completed', { plan: 'pro' });
-getAnalyticsClient().track('report_exported', { format: 'csv' });
+analytics.page('/pricing');
+analytics.track('checkout_started', { plan: 'pro' });
+analytics.track('checkout_completed', { plan: 'pro' });
+analytics.track('report_exported', { format: 'csv' });
 ```
 
 The first call creates a `page_view`; the others record only the named actions. For example, call `checkout_started` when checkout begins and `checkout_completed` only after payment succeeds. Calling `track()` adds the event to the SDK's in-memory queue; it does not mean the Worker has already stored it. The SDK later sends a group of waiting events, retries failed requests, and can lose pending events if the page closes before delivery. The report endpoints are not callable yet; see [Reports and metrics](/docs/cloud/vntez-analytics/reports) for their planned data and availability.

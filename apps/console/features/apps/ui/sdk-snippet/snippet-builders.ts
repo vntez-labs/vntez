@@ -24,11 +24,13 @@ export function generateSessionSecret(): string {
 export function buildBrowserAuthSnippet(appId: string, redirectUri?: string): string {
   const safeId = appId.trim() || "my-application"
   const callback = redirectUri?.trim() || "https://your-app.com/callback"
-  return `import { Vntez } from "@vntez/sdk";
+  return `import { initializeApp } from "@vntez/sdk/app";
+import { getAuth } from "@vntez/sdk/auth";
 
-const auth = new Vntez({
-  appId: ${JSON.stringify(safeId)},
-}).auth;
+const app = initializeApp({
+  clientId: ${JSON.stringify(safeId)},
+});
+const auth = getAuth(app);
 
 // Call from the sign-in button handler.
 export function signIn() {
@@ -47,9 +49,9 @@ export function buildNextRouteSnippet(clientType: AppClientType): string {
       ? "  clientSecret: process.env.VNTEZ_CLIENT_SECRET,\n"
       : ""
 
-  return `import { createVntezAuthHandler } from "@vntez/sdk/next";
+  return `import { createAuthHandler } from "@vntez/sdk/next";
 
-export const { GET, POST } = createVntezAuthHandler({
+export const { GET, POST } = createAuthHandler({
   clientId: process.env.VNTEZ_CLIENT_ID!,
 ${secretLine}  sessionSecret: process.env.VNTEZ_SESSION_SECRET!,
   basePath: "/api/auth",

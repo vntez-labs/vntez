@@ -43,6 +43,27 @@ Example of the source contract for a 7-day daily series:
 GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
 ```
 
+When these routes are enabled, call them from your server with the signed-in user's IAM access token. `projectId` is the ID of the Analytics project shown in Console. For example, a server route can request a daily series like this:
+
+```ts
+const url = new URL(
+  `/v1/projects/${encodeURIComponent(projectId)}/timeseries`,
+  "https://analytics.hnamhocit.workers.dev",
+);
+url.search = new URLSearchParams({ from, to }).toString();
+
+const response = await fetch(url, {
+  headers: { Authorization: `Bearer ${iamAccessToken}` },
+  cache: "no-store",
+});
+if (!response.ok) {
+  throw new Error(`Analytics report request failed (${response.status})`);
+}
+const report = await response.json();
+```
+
+This is the intended request shape, not a working production call yet: these report routes currently return `404` because the Worker router and database migration are not deployed. The browser SDK's public project key can submit events; it cannot read reports.
+
 `WAU` and `MAU` are separate metrics in the overview. They count distinct active visitors over the trailing 7 and 30 calendar days ending on the last project-local date included in the query. They are not the same thing as selecting a 7-day or 30-day report range.
 
 ## Visitor and session terms

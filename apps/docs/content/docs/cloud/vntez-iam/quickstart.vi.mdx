@@ -12,7 +12,7 @@ Mở [VNTEZ Console](https://vntez-console.vercel.app), đăng nhập, mở **Ap
 
 Trong **App details**:
 
-1. Nhập tên ứng dụng. Console tự điền **App ID (slug / client_id)** dựa trên tên; bạn có thể sửa ID này. Đây là mã để VNTEZ IAM nhận diện ứng dụng, không phải mật khẩu. Console kiểm tra ID có bị dùng chưa ngay khi bạn nhập. Hãy đợi trạng thái **This ID is available** rồi mới tiếp tục.
+1. Nhập tên ứng dụng. Console tự điền **App ID (slug / client_id)** dựa trên tên; bạn có thể sửa ID này. Đây là mã để IAM nhận diện ứng dụng, không phải mật khẩu. Console kiểm tra ID có bị dùng chưa ngay khi bạn nhập. Hãy đợi trạng thái **This ID is available** rồi mới tiếp tục.
 2. Tải logo ứng dụng lên. Logo là trường bắt buộc để đăng ký app. Mô tả ngắn là tùy chọn.
 3. Chọn **Continue**.
 
@@ -56,12 +56,12 @@ Nếu đã rời màn hình này, mở app trong **Applications**, rồi chọn 
 ### Cài `@vntez/sdk`
 
 ```bash
-bun add @vntez/sdk@0.3.1
+bun add @vntez/sdk
 # hoặc
-npm install @vntez/sdk@0.3.1
+npm install @vntez/sdk
 ```
 
-Lệnh này cài bản `v0.3.1` đã phát hành. Tab **Auth SDK** trong Console dùng import root đã có trong package; tab **Next.js** và **JWT Verify** dùng `/next` và `/verify`. Cả ba đều có trong `v0.3.1`. Các import module `@vntez/sdk/app`, `/auth` và `/analytics` ở trang Tham chiếu SDK cần source `v0.4.0` local chưa phát hành. Không dùng ví dụ module đó với lệnh npm ở trên.
+Lệnh này cài bản SDK hiện được publish. Tích hợp mới nên dùng `initializeApp` cùng `getAuth` hoặc `getAnalytics`; root API `Vntez` vẫn được giữ để tương thích. Next.js handler là `createAuthHandler` từ `@vntez/sdk/next`; token verifier vẫn có trong `@vntez/sdk/verify`.
 </Step>
 
 <Step>
@@ -71,9 +71,9 @@ Tạo duy nhất file `app/api/auth/[...vntez]/route.ts`. Catch-all route là m�
 
 ```typescript
 // app/api/auth/[...vntez]/route.ts
-import { createVntezAuthHandler } from "@vntez/sdk/next";
+import { createAuthHandler } from "@vntez/sdk/next";
 
-export const auth = createVntezAuthHandler({
+export const auth = createAuthHandler({
   clientId: process.env.VNTEZ_CLIENT_ID!,
   clientSecret: process.env.VNTEZ_CLIENT_SECRET, // bỏ dòng này với public client
   iamUrl: process.env.VNTEZ_IAM_URL || "https://vntez-iam.vercel.app",

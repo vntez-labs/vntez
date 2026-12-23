@@ -1,17 +1,28 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { IconArrowsMaximize, IconArrowsMinimize, IconMinus, IconPlus } from "@workspace/ui/icons";
+import { Button } from "@workspace/ui/components/button";
 
 interface MermaidProps {
   chart: string;
   caption?: string;
+  labels: {
+    diagramZoomOut: string;
+    diagramZoomIn: string;
+    diagramFullscreen: string;
+    diagramExitFullscreen: string;
+  };
 }
 
-export function Mermaid({ chart, caption }: MermaidProps) {
+export function Mermaid({ chart, caption, labels }: MermaidProps) {
   const id = useId().replace(/:/g, "");
+  const figureRef = useRef<HTMLElement>(null);
   const [svg, setSvg] = useState<string>("");
   const [error, setError] = useState<string>("");
   const [isDark, setIsDark] = useState<boolean>(false);
+  const [zoom, setZoom] = useState(1);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
     const sync = () =>
@@ -24,6 +35,27 @@ export function Mermaid({ chart, caption }: MermaidProps) {
     });
     return () => obs.disconnect();
   }, []);
+
+  useEffect(() => {
+    const sync = () => setIsFullscreen(document.fullscreenElement === figureRef.current);
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+
+  const changeZoom = (amount: number) => {
+    setZoom((current) => Math.min(2.5, Math.max(0.5, current + amount)));
+  };
+
+  const toggleFullscreen = async () => {
+    const figure = figureRef.current;
+    if (!figure) return;
+    try {
+      if (document.fullscreenElement === figure) await document.exitFullscreen();
+      else await figure.requestFullscreen();
+    } catch {
+      setIsFullscreen(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -53,21 +85,41 @@ export function Mermaid({ chart, caption }: MermaidProps) {
   }, [chart, id, isDark]);
 
   return (
-    <figure className="my-8 w-full overflow-x-auto rounded-xl bg-fd-secondary/40 p-5">
-      {caption && (
-        <figcaption className="mb-4 font-mono text-xs uppercase tracking-wider text-fd-muted-foreground">
-          {caption}
-        </figcaption>
-      )}
+    <figure
+      ref={figureRef}
+      className={`my-8 w-full rounded-xl bg-fd-secondary/40 p-5 ${isFullscreen ? "fixed inset-0 z-[100] m-0 flex h-screen w-screen flex-col overflow-hidden rounded-none bg-fd-background p-6" : "overflow-hidden"}`}
+    >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        {caption ? (
+          <figcaption className="min-w-0 font-mono text-xs uppercase tracking-wider text-fd-muted-foreground">
+            {caption}
+          </figcaption>
+        ) : <span />}
+        <div role="group" aria-label="Diagram controls" className="flex items-center gap-1">
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={labels.diagramZoomOut} title={labels.diagramZoomOut} disabled={zoom <= 0.5} onClick={() => changeZoom(-0.25)}>
+            <IconMinus className="size-4" />
+          </Button>
+          <span className="min-w-12 text-center text-xs tabular-nums text-fd-muted-foreground">{Math.round(zoom * 100)}%</span>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={labels.diagramZoomIn} title={labels.diagramZoomIn} disabled={zoom >= 2.5} onClick={() => changeZoom(0.25)}>
+            <IconPlus className="size-4" />
+          </Button>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={isFullscreen ? labels.diagramExitFullscreen : labels.diagramFullscreen} title={isFullscreen ? labels.diagramExitFullscreen : labels.diagramFullscreen} onClick={() => void toggleFullscreen()}>
+            {isFullscreen ? <IconArrowsMinimize className="size-4" /> : <IconArrowsMaximize className="size-4" />}
+          </Button>
+        </div>
+      </div>
       {error ? (
         <pre className="text-xs text-red-600 dark:text-red-400">{error}</pre>
       ) : svg ? (
-        <div
-          className="mermaid-chart flex justify-center [&_svg]:max-w-full [&_svg]:h-auto"
-          dangerouslySetInnerHTML={{ __html: svg }}
-        />
+        <div className={isFullscreen ? "min-h-0 flex-1 overflow-auto" : "overflow-auto"}>
+          <div
+            className="mermaid-chart flex w-full justify-center [&_svg]:h-auto [&_svg]:max-w-full"
+            style={{ zoom }}
+            dangerouslySetInnerHTML={{ __html: svg }}
+          />
+        </div>
       ) : (
-        <div className="h-48 w-full animate-pulse rounded-lg bg-fd-secondary/60" />
+        <div className={isFullscreen ? "h-full min-h-48 w-full animate-pulse rounded-lg bg-fd-secondary/60" : "h-48 w-full animate-pulse rounded-lg bg-fd-secondary/60"} />
       )}
     </figure>
   );

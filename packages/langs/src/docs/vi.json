@@ -10,7 +10,11 @@
     "nextPage": "Trang tiếp theo",
     "previousPage": "Trang trước",
     "chooseTheme": "Giao diện",
-    "editOnGithub": "Chỉnh sửa trên GitHub"
+    "editOnGithub": "Chỉnh sửa trên GitHub",
+    "diagramZoomOut": "Thu nhỏ",
+    "diagramZoomIn": "Phóng to",
+    "diagramFullscreen": "Xem toàn màn hình",
+    "diagramExitFullscreen": "Thoát toàn màn hình"
   },
   "nav": {
     "cloud": "Cloud",

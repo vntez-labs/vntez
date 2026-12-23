@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@workspace/ui/components/button";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { toast } from "@workspace/ui/components/toaster";
-import { api } from "@workspace/ui/lib/api-client";
+import { ApiError, api } from "@workspace/ui/lib/api-client";
 import type { AnalyticsCreateResponse, AnalyticsProjectResponse } from "../model/types";
 import { AnalyticsCreateForm } from "./analytics-create-form";
 import { AnalyticsSnippet } from "./analytics-snippet";
@@ -39,11 +39,17 @@ export function AnalyticsSetup() {
 
   if (projectQuery.isLoading) return <Skeleton className="h-64 w-full rounded-xl" />;
   if (projectQuery.isError) {
+    const missingPermission =
+      projectQuery.error instanceof ApiError && projectQuery.error.status === 403;
     return (
       <div className="console-panel p-5" role="alert">
         <p className="font-medium">Could not load Analytics setup.</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {projectQuery.error instanceof Error ? projectQuery.error.message : "Check the IAM analytics permissions and Worker status, then retry."}
+          {missingPermission
+            ? "Assign analytics:read and analytics:write to your role for this Console application in IAM, then retry."
+            : projectQuery.error instanceof Error
+              ? projectQuery.error.message
+              : "Check the IAM permissions and Analytics service status, then retry."}
         </p>
         <Button className="mt-4" size="sm" variant="outline" onClick={() => void projectQuery.refetch()}>Retry</Button>
       </div>

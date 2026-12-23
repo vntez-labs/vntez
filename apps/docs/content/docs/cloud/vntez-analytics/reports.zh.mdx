@@ -43,6 +43,27 @@ description: Analytics 报表的含义、日期范围的计算方式，以及如
 GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
 ```
 
+这些 route 启用后，应在服务器端使用已登录用户的 IAM access token 调用。`projectId` 是 Console 中显示的 Analytics project ID。服务器 route 可以这样请求每日序列：
+
+```ts
+const url = new URL(
+  `/v1/projects/${encodeURIComponent(projectId)}/timeseries`,
+  "https://analytics.hnamhocit.workers.dev",
+);
+url.search = new URLSearchParams({ from, to }).toString();
+
+const response = await fetch(url, {
+  headers: { Authorization: `Bearer ${iamAccessToken}` },
+  cache: "no-store",
+});
+if (!response.ok) {
+  throw new Error(`Analytics report request failed (${response.status})`);
+}
+const report = await response.json();
+```
+
+这是预期的请求格式，目前还不能在生产环境使用：Worker router 和数据库 migration 尚未部署，因此这些报表 route 现在会返回 `404`。浏览器 SDK 的 public project key 只能提交事件，不能读取报表。
+
 Overview 中的 `WAU` 和 `MAU` 是单独的指标，分别统计截至 query 最后一个本地日期的过去 7 和 30 个日历日内活跃的不同 visitor。它们不等于选择一个 7 天或 30 天的报表范围。
 
 ## Visitor 和 session 术语

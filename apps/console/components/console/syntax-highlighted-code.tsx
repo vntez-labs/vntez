@@ -1,7 +1,7 @@
 type SyntaxLanguage = "typescript" | "dotenv"
 
 const TOKEN_PATTERN =
-  /(\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:import|from|export|const|function|return|async|await|as)\b|\b(?:process|env|createVntezAuthHandler|createVntezJwtVerifier|initializeApp|getAuth|getAnalytics|GET|POST)\b|\b(?:true|false|null|undefined)\b|\b\d+\b|[{}()[\].,:;!?])/g
+  /(\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:import|from|export|const|function|return|async|await|as)\b|\b(?:process|env|createAuthHandler|createVntezJwtVerifier|initializeApp|getAuth|getAnalytics|GET|POST)\b|\b(?:true|false|null|undefined)\b|\b\d+\b|[{}()[\].,:;!?])/g
 const TOKEN_MATCHER = new RegExp(TOKEN_PATTERN.source)
 
 function tokenClass(token: string): string {
@@ -10,7 +10,7 @@ function tokenClass(token: string): string {
   if (/^(import|from|export|const|function|return|async|await|as)$/.test(token)) {
     return "text-violet-300"
   }
-  if (/^(process|env|createVntezAuthHandler|createVntezJwtVerifier|initializeApp|getAuth|getAnalytics|GET|POST)$/.test(token)) {
+  if (/^(process|env|createAuthHandler|createVntezJwtVerifier|initializeApp|getAuth|getAnalytics|GET|POST)$/.test(token)) {
     return "text-sky-300"
   }
   if (/^(true|false|null|undefined|\d+)$/.test(token)) {

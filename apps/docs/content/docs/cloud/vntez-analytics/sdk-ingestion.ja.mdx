@@ -3,12 +3,12 @@ title: SDK でイベントを送信する
 description: Analytics SDK の導入、batch 設定、retry とブラウザー配信の制約。
 ---
 
-このガイドは、現在 npm から install して実行できる `@vntez/sdk@0.3.1` を使います。browser Analytics は package root から import した `Vntez` 経由で利用します。SDK Reference の `/app` と `/analytics` は未公開のローカル `v0.4.0` 用です。
+このガイドでは、公開済みの modular API `@vntez/sdk` を使います。
 
 ```bash
-bun add @vntez/sdk@0.3.1
+bun add @vntez/sdk
 # または
-npm install @vntez/sdk@0.3.1
+npm install @vntez/sdk
 ```
 
 ## Analytics を初期化
@@ -18,21 +18,20 @@ Console で Analytics project と public key を作り、SDK 設定に入れま�
 ```ts
 'use client';
 
-import { Vntez } from '@vntez/sdk';
+import { initializeApp } from '@vntez/sdk/app';
+import { getAnalytics } from '@vntez/sdk/analytics';
 
-const vntez = new Vntez({
+const app = initializeApp({
   analytics: {
     endpoint: 'https://analytics.hnamhocit.workers.dev',
     projectKey: 'vntez_pk_public_project_key',
   },
 });
 
-export function getAnalyticsClient() {
-  return vntez.analytics;
-}
+export const analytics = getAnalytics(app);
 ```
 
-`endpoint` と `projectKey` はどちらも `string` です。project key は公開値で、このアプリから1つの project に event を送る権限だけを持ちます。report の読み取りや key 管理はできません。`vntez.analytics` を最初に参照したときに browser storage と timer が作られるため、上例のように必要になった時点で初期化できます。IAM client secret、session secret、Supabase secret、management token は browser code に含めないでください。
+`initializeApp` は config を登録します。`getAnalytics(app)` は app に cache された Analytics module を返すため、一度だけ export して `analytics.page()` / `analytics.track()` を直接呼び出します。`endpoint` と `projectKey` はどちらも string です。project key は公開値で、このアプリから1つの project に event を送る権限だけを持ちます。report の読み取りや key 管理はできません。ユーザーの同意後に client module を読み込んでください。IAM client secret、session secret、Supabase secret、management token は browser code に含めないでください。
 
 ## page view とボタン操作を記録
 
@@ -43,7 +42,7 @@ export function getAnalyticsClient() {
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { getAnalyticsClient } from '@/app/lib/analytics-client';
+import { analytics } from '@/app/lib/analytics-client';
 
 export function AnalyticsPageView() {
   const pathname = usePathname();
@@ -52,7 +51,7 @@ export function AnalyticsPageView() {
   useEffect(() => {
     if (!pathname || pathname === lastSentPath.current) return;
     lastSentPath.current = pathname;
-    getAnalyticsClient().page(pathname);
+    analytics.page(pathname);
   }, [pathname]);
 
   return null;
@@ -67,14 +66,14 @@ export function AnalyticsPageView() {
 'use client';
 
 import { useState } from 'react';
-import { getAnalyticsClient } from '@/app/lib/analytics-client';
+import { analytics } from '@/app/lib/analytics-client';
 
 export function AddToCartButton() {
   const [added, setAdded] = useState(false);
 
   function handleAddToCart() {
     setAdded(true);
-    getAnalyticsClient().track('product_added_to_cart', {
+    analytics.track('product_added_to_cart', {
       product_id: 'sku-123',
       quantity: 1,
     });
@@ -116,6 +115,21 @@ SDK は IAM user ID を読み取らず、account ID を hash せず、端末 fin
 
 SDK は件数 threshold または timer 到達時に batch を送信します。Worker は key、ID、時間、properties を検証し、DB transaction で保存します。batch は HTTP request 数を減らしますが、各 event はそれぞれ保存されます。queue は memory のみなので reload や process 終了で失われます。`fetch` 失敗時は同じ event ID で retry し、server が重複を識別できるようにします。pagehide では応答確認のない best-effort `sendBeacon` を試します。
 
+### Supabase RPC の役割
+
+RPC は remote procedure call です。Worker が Supabase に名前付きの Postgres function と引数を渡して実行を依頼します。この service では、public key から解決した project ID と検証済み event 配列を `supabase.rpc("ingest_event_batch", { p_project_id, p_events })` で渡します。呼び出せるのは Worker の service role だけです。browser から function を呼んだり Supabase secret を client に置いたりしないでください。[Supabase Database Functions](https://supabase.com/docs/guides/database/functions) と [JavaScript `rpc()` method](https://supabase.com/docs/reference/javascript/rpc) を参照してください。
+
+Postgres は1つの transaction 内で event ごとに保存します。event を記録し、visitor と session を更新し、`page_view` なら page-view row を作り、heartbeat 以外の活動を日別 visitor 集合に追加します。function は accepted と duplicate の件数を返します。同じ event ID は duplicate として数えます。function が失敗すると transaction は rollback され、Worker は RPC 完了後に成功を返します。
+
+| データ | 保存場所 | reload 後 |
+|---|---|---|
+| 送信待ち event | browser RAM 上の SDK queue | queue は cache や永続 storage ではないため失われます。 |
+| Visitor ID | browser `localStorage` | 同じ origin と profile では通常残ります。 |
+| 現在の tab の session ID | browser `sessionStorage` | 同じ tab で利用されます。新しい tab は別 session です。 |
+| IAM token 検証と permission の結果 | Worker isolate の RAM。最大60秒、token 有効期限を超えません | 期限切れ、isolate 再起動、cache eviction 後に再検証する場合があります。management request の cache であり event queue とは別です。 |
+
+database transaction が commit した後に event data が Supabase に保存されます。SDK は送信待ち batch を Supabase に保存しません。`fetch` の成功確認前に browser を閉じると、未送信 event は失われる可能性があります。
+
 ## 記録されない場合
 
 | 状況 | SDK の動作 | 結果 |
@@ -128,10 +142,10 @@ SDK は件数 threshold または timer 到達時に batch を送信します。
 | `pagehide` | `sendBeacon` を試します。browser が受理すると SDK は確認なしで batch を queue から外します。 | best effort であり、DB commit を保証しません。 |
 
 ```ts
-getAnalyticsClient().page('/pricing');
-getAnalyticsClient().track('checkout_started', { plan: 'pro' });
-getAnalyticsClient().track('checkout_completed', { plan: 'pro' });
-getAnalyticsClient().track('report_exported', { format: 'csv' });
+analytics.page('/pricing');
+analytics.track('checkout_started', { plan: 'pro' });
+analytics.track('checkout_completed', { plan: 'pro' });
+analytics.track('report_exported', { format: 'csv' });
 ```
 
 最初の呼び出しは `page_view`、残りは名前を付けた action です。checkout 開始時に `checkout_started`、支払い成功後だけ `checkout_completed` を送ります。`track()` は local queue への追加で、Worker への保存完了ではありません。詳細は[イベント形式とプライバシー](/ja/docs/cloud/vntez-analytics/data-model)を参照してください。

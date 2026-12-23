@@ -1,6 +1,6 @@
 ---
 title: Quickstart
-description: VNTEZ Console でアプリを作成し、SDK コードをコピーして VNTEZ IAM ログインを設定します。
+description: VNTEZ Console でアプリを作成し、SDK コードをコピーして IAM ログインを設定します。
 ---
 
 <Steps>
@@ -52,12 +52,12 @@ SPA（ブラウザーで動く単一ページアプリ）とネイティブモ�
 ### 公開済み SDK をインストール
 
 ```bash
-bun add @vntez/sdk@0.3.1
+bun add @vntez/sdk
 # または
-npm install @vntez/sdk@0.3.1
+npm install @vntez/sdk
 ```
 
-`v0.3.1` は npm で公開済みです。Console の **Auth SDK** はこの版の root import を使い、**Next.js** と **JWT Verify** も公開済みの `/next`、`/verify` を使います。SDK Reference にある `@vntez/sdk/app`、`/auth`、`/analytics` は未公開のローカル `v0.4.0` の import です。上の npm install と一緒には使えません。
+これは現在公開されている SDK を install します。新しい integration では `initializeApp` と `getAuth` または `getAnalytics` を使用します。root `Vntez` API も互換性のため残っています。Next.js handler は `@vntez/sdk/next` の `createAuthHandler`、token verifier は `@vntez/sdk/verify` から利用できます。
 </Step>
 
 <Step>
@@ -66,9 +66,9 @@ npm install @vntez/sdk@0.3.1
 `app/api/auth/[...vntez]/route.ts` を1つ作成します。catch-all route は同じファイルで login、callback、logout など複数のパスを処理します。
 
 ```ts
-import { createVntezAuthHandler } from '@vntez/sdk/next';
+import { createAuthHandler } from '@vntez/sdk/next';
 
-export const auth = createVntezAuthHandler({
+export const auth = createAuthHandler({
   clientId: process.env.VNTEZ_CLIENT_ID!,
   clientSecret: process.env.VNTEZ_CLIENT_SECRET, // Public client は省略
   iamUrl: process.env.VNTEZ_IAM_URL || 'https://vntez-iam.vercel.app',

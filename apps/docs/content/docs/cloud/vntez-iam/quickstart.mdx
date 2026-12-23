@@ -1,6 +1,6 @@
 ---
 title: Quickstart
-description: Integrate VNTEZ IAM using the modular @vntez/sdk root, Next.js auth route, and server-side RBAC guards.
+description: Integrate IAM using modular @vntez/sdk entry points, the Next.js auth route, and server-side RBAC guards.
 ---
 
 <Steps>
@@ -12,7 +12,7 @@ Open [VNTEZ Console](https://vntez-console.vercel.app), sign in, open **Applicat
 
 In **App details**:
 
-1. Enter the application name. Console fills **App ID (slug / client_id)** from the name; you can edit it. This ID identifies the application to VNTEZ IAM and is not a password. Console checks whether the ID is already in use while you type. Wait for **This ID is available** before continuing.
+1. Enter the application name. Console fills **App ID (slug / client_id)** from the name; you can edit it. This ID identifies the application to IAM and is not a password. Console checks whether the ID is already in use while you type. Wait for **This ID is available** before continuing.
 2. Upload an application logo. It is required to register the app. A short description is optional.
 3. Select **Continue**.
 
@@ -56,12 +56,12 @@ If you leave this screen, open the application from **Applications**, then selec
 ### Install `@vntez/sdk`
 
 ```bash
-bun add @vntez/sdk@0.3.1
+bun add @vntez/sdk
 # or
-npm install @vntez/sdk@0.3.1
+npm install @vntez/sdk
 ```
 
-This installs the published `v0.3.1` release. The Console's **Auth SDK** tab uses the published root import, and its **Next.js** and **JWT Verify** tabs use `/next` and `/verify`; all three are available in `v0.3.1`. The modular imports `@vntez/sdk/app`, `/auth`, and `/analytics` shown in the SDK Reference require the local, unpublished `v0.4.0` source. Do not use those modular examples with the npm install command above.
+The `0.5.0` SDK API uses `initializeApp` with `getAuth`, `getAnalytics`, `getConfig`, or `getUpload`; the root `Vntez` API remains available for compatibility. The Next.js handler is `createAuthHandler` from `@vntez/sdk/next`, and the token verifier remains available from `@vntez/sdk/verify`. This install command follows npm's `latest` tag.
 </Step>
 
 <Step>
@@ -71,9 +71,9 @@ Create **one** file at `app/api/auth/[...vntez]/route.ts`. A catch-all route is 
 
 ```typescript
 // app/api/auth/[...vntez]/route.ts
-import { createVntezAuthHandler } from "@vntez/sdk/next";
+import { createAuthHandler } from "@vntez/sdk/next";
 
-export const auth = createVntezAuthHandler({
+export const auth = createAuthHandler({
   clientId: process.env.VNTEZ_CLIENT_ID!,
   clientSecret: process.env.VNTEZ_CLIENT_SECRET, // omit for public clients
   iamUrl: process.env.VNTEZ_IAM_URL || "https://vntez-iam.vercel.app",

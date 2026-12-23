@@ -3,12 +3,12 @@ title: Gửi event bằng SDK
 description: Cài Analytics module, cấu hình batch, retry và giới hạn gửi từ trình duyệt.
 ---
 
-Hướng dẫn này dùng API đã phát hành để bạn có thể cài và chạy ví dụ ngay. Bản npm hiện tại là `@vntez/sdk@0.3.1`; module Analytics trong browser được lấy qua `Vntez` từ package root. Import module `/app` và `/analytics` ở [Tham chiếu SDK](/vi/docs/cloud/vntez-iam/sdk) thuộc source SDK `v0.4.0` local và chưa được publish.
+Hướng dẫn này dùng API module đã phát hành trong `@vntez/sdk`.
 
 ```bash
-bun add @vntez/sdk@0.3.1
+bun add @vntez/sdk
 # hoặc
-npm install @vntez/sdk@0.3.1
+npm install @vntez/sdk
 ```
 
 ## Khởi tạo Analytics
@@ -16,21 +16,20 @@ npm install @vntez/sdk@0.3.1
 ```ts filename="app/lib/analytics-client.ts"
 'use client';
 
-import { Vntez } from '@vntez/sdk';
+import { initializeApp } from '@vntez/sdk/app';
+import { getAnalytics } from '@vntez/sdk/analytics';
 
-const vntez = new Vntez({
+const app = initializeApp({
   analytics: {
     endpoint: 'https://analytics.hnamhocit.workers.dev',
     projectKey: 'vntez_pk_public_project_key',
   },
 });
 
-export function getAnalyticsClient() {
-  return vntez.analytics;
-}
+export const analytics = getAnalytics(app);
 ```
 
-Snippet do Console tạo truyền `analytics.endpoint` và `analytics.projectKey` cho `new Vntez()`. Cả hai đều là chuỗi (`string`). Project key là mã public: nó cho phép ứng dụng gửi event vào một project, nhưng không cho browser đọc báo cáo hoặc quản lý key. SDK chỉ tạo storage và timer trong browser khi lần đầu truy cập `vntez.analytics`, nên function ở trên trì hoãn việc đó đến khi component yêu cầu module. Không đưa IAM client secret, session secret, Supabase secret hoặc management token vào browser.
+`initializeApp` đăng ký config. `getAnalytics(app)` trả về Analytics module đã cache của app đó, vì vậy hãy export module một lần rồi gọi trực tiếp `analytics.page()` hoặc `analytics.track()`. `endpoint` và `projectKey` đều là chuỗi. Project key là mã public: nó chỉ cho phép ứng dụng gửi event vào một project, không cho browser đọc báo cáo hay quản lý key. Chỉ tải module client này sau khi đã có consent. Không đưa IAM client secret, session secret, Supabase secret hoặc management token vào browser.
 
 ## Ghi page view và thao tác UI trong Next.js
 
@@ -41,7 +40,7 @@ Snippet do Console tạo truyền `analytics.endpoint` và `analytics.projectKey
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { getAnalyticsClient } from '@/app/lib/analytics-client';
+import { analytics } from '@/app/lib/analytics-client';
 
 export function AnalyticsPageView() {
   const pathname = usePathname();
@@ -50,7 +49,7 @@ export function AnalyticsPageView() {
   useEffect(() => {
     if (!pathname || pathname === lastSentPath.current) return;
     lastSentPath.current = pathname;
-    getAnalyticsClient().page(pathname);
+    analytics.page(pathname);
   }, [pathname]);
 
   return null;
@@ -65,14 +64,14 @@ Ví dụ button dưới đây đổi UI state trong app rồi ghi event. Với g
 'use client';
 
 import { useState } from 'react';
-import { getAnalyticsClient } from '@/app/lib/analytics-client';
+import { analytics } from '@/app/lib/analytics-client';
 
 export function AddToCartButton() {
   const [added, setAdded] = useState(false);
 
   function handleAddToCart() {
     setAdded(true);
-    getAnalyticsClient().track('product_added_to_cart', {
+    analytics.track('product_added_to_cart', {
       product_id: 'sku-123',
       quantity: 1,
     });
@@ -148,6 +147,21 @@ Vì vậy, “unique visitors” là số `visitor_id` khác nhau trong một kh
 
 Batching giảm overhead HTTP; mỗi event được chấp nhận vẫn được lưu. Queue chỉ nằm trong memory nên mất khi reload hoặc process kết thúc. Khi `fetch` thất bại, SDK retry bằng event ID cũ để server loại bản ghi trùng. `pagehide` dùng `sendBeacon` best effort và không có xác nhận.
 
+### Supabase RPC làm gì?
+
+RPC là lời gọi hàm từ xa: Worker yêu cầu Supabase chạy một hàm Postgres có tên và tham số. Service này gọi `supabase.rpc("ingest_event_batch", { p_project_id, p_events })` với project ID suy ra từ public key và mảng event đã validate. Chỉ Worker với service role mới được gọi hàm; không gọi từ browser và không đưa Supabase secret vào client. Xem [tài liệu Database Functions của Supabase](https://supabase.com/docs/guides/database/functions) và [hàm JavaScript `rpc()`](https://supabase.com/docs/reference/javascript/rpc).
+
+Postgres xử lý từng event trong cùng một transaction: lưu event, cập nhật visitor và session, tạo dòng page view nếu là `page_view`, rồi thêm hoạt động không phải heartbeat vào tập visitor theo ngày. Hàm trả số event được nhận và số event trùng. Event ID lặp được tính là duplicate. Nếu hàm lỗi, transaction rollback; Worker chỉ trả thành công sau khi RPC chạy xong.
+
+| Dữ liệu | Nằm ở đâu | Khi reload |
+|---|---|---|
+| Event đang chờ gửi | Queue SDK trong RAM của browser | Bị mất; queue không phải cache hay nơi lưu bền. |
+| Visitor ID | `localStorage` của browser | Thường còn sau reload trong cùng origin và profile. |
+| Session ID của tab hiện tại | `sessionStorage` của browser | Tab đó dùng lại; tab mới có session riêng. |
+| Kết quả xác minh IAM token và permission | RAM của Worker isolate, tối đa 60 giây và không quá hạn token | Có thể phải xác minh lại sau khi hết hạn, isolate khởi động lại hoặc cache bị xóa. Đây là cache cho route quản lý, không phải queue event. |
+
+Sau khi transaction database commit, dữ liệu event được lưu trong Supabase. SDK không lưu batch đang chờ ở đó; event chưa gửi vẫn có thể mất nếu browser đóng trước khi `fetch` thành công.
+
 Dùng `optOut()` khi người dùng rút consent; chỉ gọi lại `optIn()` sau khi có consent. Xem [payload và quy tắc riêng tư](/vi/docs/cloud/vntez-analytics/data-model).
 
 ## Khi nào event không được ghi
@@ -164,10 +178,10 @@ Dùng `optOut()` khi người dùng rút consent; chỉ gọi lại `optIn()` sa
 ## Ví dụ event thực tế
 
 ```ts
-getAnalyticsClient().page('/pricing');
-getAnalyticsClient().track('checkout_started', { plan: 'pro' });
-getAnalyticsClient().track('checkout_completed', { plan: 'pro' });
-getAnalyticsClient().track('report_exported', { format: 'csv' });
+analytics.page('/pricing');
+analytics.track('checkout_started', { plan: 'pro' });
+analytics.track('checkout_completed', { plan: 'pro' });
+analytics.track('report_exported', { format: 'csv' });
 ```
 
 Lời gọi đầu tạo `page_view`; các lời gọi sau chỉ ghi hành động đã đặt tên. Ví dụ, gọi `checkout_started` khi bắt đầu checkout và chỉ gọi `checkout_completed` sau khi thanh toán thành công. `track()` thêm event vào queue trong memory của SDK; điều đó chưa có nghĩa Worker đã lưu event. SDK sẽ gửi nhóm event đang chờ, thử lại khi request lỗi, và có thể mất event đang chờ nếu trang đóng trước khi gửi xong. Route báo cáo hiện chưa gọi được; xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để biết dữ liệu dự kiến và trạng thái.

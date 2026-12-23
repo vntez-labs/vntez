@@ -3,7 +3,7 @@ title: "@vntez/sdk 参考"
 description: VNTEZ SDK 的导入路径、初始化配置、Next.js 会话、Analytics 收集与 JWT 验证。
 ---
 
-本页描述本地 `@vntez/sdk` `v0.4.0`，该版本尚未发布到 npm。当前 npm 版本为 `v0.3.1`：Console 生成的代码使用该版本的根 `Vntez` API，`/next` 和 `/verify` 子路径也已发布。本文中的 `/app`、`/auth`、`/analytics` 需要未发布的本地源码。本文新模块示例使用 `clientId`；`v0.3.1` 的根 `Vntez` 构造函数使用兼容字段 `appId`。若要复制 npm 目前可运行的示例，请看 [Quickstart](/zh/docs/cloud/vntez-iam/quickstart) 和 [Analytics SDK 指南](/zh/docs/cloud/vntez-analytics/sdk-ingestion)。
+本页介绍 `@vntez/sdk@0.5.0` API。新集成应使用 `/app`、`/auth`、`/analytics`、`/config` 和 `/upload` 模块入口。root `Vntez` API 仍为兼容现有应用而保留。Next.js handler 的标准名称是 `createAuthHandler`；`createVntezAuthHandler` 仍作为 deprecated alias 提供。
 
 ## 导入路径
 
@@ -15,6 +15,8 @@ description: VNTEZ SDK 的导入路径、初始化配置、Next.js 会话、Anal
 | `@vntez/sdk/app` | 浏览器 / 通用 | `initializeApp`、`getApp`、`getApps`，只负责应用配置与注册。 |
 | `@vntez/sdk/auth` | 浏览器 / 通用 | `getAuth(app)` 与 Auth module。 |
 | `@vntez/sdk/analytics` | 浏览器 / 通用 | `getAnalytics(app)` 与 Analytics module。 |
+| `@vntez/sdk/config` | 浏览器 / 通用 | `getConfig(app)` 与 `ConfigModule`。 |
+| `@vntez/sdk/upload` | 浏览器 | `getUpload(app)` 与 `UploadModule`。 |
 | `@vntez/sdk/next` | 服务器 | Next.js 认证路由和请求级权限检查。 |
 | `@vntez/sdk/server` | 服务器 | OAuth 请求、加密 cookie、RBAC 和 token 工具。 |
 | `@vntez/sdk/verify` | 服务器 | 使用 Web Crypto 验证 RS256 access token。 |
@@ -45,7 +47,7 @@ const analytics = getAnalytics(app);
 | `uploadUrl` | `string` | 否 | Upload 服务地址，默认 `https://upload.vntez.com`。 |
 | `analytics` | `VntezAnalyticsConfig` | 使用 Analytics 时 | 需要 `endpoint`、`projectKey`；还可设置下表的数字参数。 |
 
-只用 Analytics 时不需要 `clientId`。Auth、Remote Config、Upload 需要 `clientId`。
+只用 Analytics 时不需要 `clientId`。Auth、Remote Config 和 Upload 都需要 `clientId`。
 
 | Analytics 字段 | 类型 | 默认值 | 作用与限制 |
 |---|---|---:|---|
@@ -63,9 +65,9 @@ const analytics = getAnalytics(app);
 在 `app/api/auth/[...vntez]/route.ts` 中创建一个 catch-all 路由：
 
 ```ts
-import { createVntezAuthHandler } from '@vntez/sdk/next';
+import { createAuthHandler } from '@vntez/sdk/next';
 
-export const auth = createVntezAuthHandler({
+export const auth = createAuthHandler({
   clientId: process.env.VNTEZ_CLIENT_ID!,
   clientSecret: process.env.VNTEZ_CLIENT_SECRET,
   iamUrl: process.env.VNTEZ_IAM_URL,
@@ -118,18 +120,22 @@ export async function POST(request: Request) {
 ## 浏览器 Auth
 
 ```ts
-import { Vntez } from '@vntez/sdk';
+import { initializeApp } from '@vntez/sdk/app';
+import { getAuth } from '@vntez/sdk/auth';
 
-const vntez = new Vntez({ clientId: 'your-registered-client-id' });
-await vntez.auth.signIn({ redirectUri: '/callback', prompt: 'select_account' });
-const { accessToken, user } = await vntez.auth.handleCallback();
-await vntez.auth.refresh();
-vntez.auth.can('apps:write');
-vntez.auth.hasRole('admin');
-vntez.auth.signOut('/login');
+const app = initializeApp({ clientId: 'your-registered-client-id' });
+const auth = getAuth(app);
+await auth.signIn({ redirectUri: '/callback', prompt: 'select_account' });
+const { accessToken, user } = await auth.handleCallback();
+await auth.refresh();
+auth.can('apps:write');
+auth.hasRole('admin');
+await auth.signOut('/login');
 ```
 
-`signIn` 保存 PKCE 事务并跳转 IAM；`handleCallback` 读取 callback URL、交换 code 并保存 session；`refresh` 轮换 token；`signOut` 清除本地 session 并跳到 IAM logout。Auth 方法在浏览器中调用。服务器 route 应使用 `/next` guard。
+`getAuth(app)` 返回该 app 缓存的 Auth module。`signIn` 保存 PKCE 事务并跳转 IAM；`handleCallback` 读取 callback URL、交换 code 并保存 session；`refresh` 轮换 token；`signOut` 清除本地 session、尝试撤销 refresh token，然后跳到 IAM logout。Auth 方法在浏览器中调用。服务器 route 应使用 `/next` guard。
+
+浏览器 Auth 会把 access token 和 refresh token 存在 `localStorage` 中。同源脚本可以读取这些 token，因此 XSS 漏洞可能导致 session 泄露。应阻止不受信任的脚本运行；需要服务器 session 时，可使用 `/next` handler 设置 `HttpOnly` cookie。
 
 ## Analytics：显式发送事件
 
@@ -156,4 +162,19 @@ async function onCheckout() {
 
 ## Remote Config、Upload 与服务器验证
 
-根 `Vntez` API 仍支持 `vntez.config.get<T>()`、`vntez.upload.single(file, name?)`、multipart 上传，以及 `upload.delete(key)` / `upload.getInfo(key)`。低层 OAuth 与 cookie 工具从 `@vntez/sdk/server` 导入；这个入口只允许服务器使用。`@vntez/sdk/verify` 的 `createVntezJwtVerifier({ issuer, audience, jwksUrl?, jwks?, ... })` 只验证 RS256 token，默认读取 `<issuer>/.well-known/jwks.json`，并检查签名、issuer、audience 和有效时间。离线验证需要可用的公开 JWKS；它不能创建或续期 token。
+Remote Config 使用 IAM Application ID 读取配置；Upload 从同一 app 的 Auth module 读取当前 access token：
+
+```ts
+import { initializeApp } from '@vntez/sdk/app';
+import { getConfig } from '@vntez/sdk/config';
+import { getUpload } from '@vntez/sdk/upload';
+
+const app = initializeApp({ clientId: 'your-registered-client-id' });
+const { enabled, config } = await getConfig(app).get<{ banner: string }>();
+const upload = getUpload(app);
+const file = document.querySelector<HTMLInputElement>('#avatar')?.files?.[0];
+if (!file) throw new Error('Choose a file first');
+const result = await upload.single(file, 'avatar.png'); // file is a File or Blob
+```
+
+现有应用仍可通过 root `Vntez` API 使用 `vntez.config` 和 `vntez.upload`。大文件可使用 `UploadModule` 的 `createMultipart`、`uploadPart`、`completeMultipart` 和 `abortMultipart`；`delete(key)` 用于删除文件，`getInfo(key)` 用于读取 metadata，`getUppyCompanion()` 会返回 Uppy Companion 所需的 URL 与授权 header。低层 OAuth 和 cookie helper 从仅限服务器的 `@vntez/sdk/server` 导入。`@vntez/sdk/verify` 提供 `createVntezJwtVerifier({ issuer, audience, jwksUrl?, jwks?, ... })`，使用公开 JWKS 验证 RS256 token；它不能签发或续期 token。

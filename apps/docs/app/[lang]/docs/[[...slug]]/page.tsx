@@ -33,7 +33,7 @@ export default async function Page({
       <DocsDescription>{page.data.description}</DocsDescription>
       {isFallbackTranslation && <SourceLanguageNotice locale={lang} copy={messages.home} />}
       <DocsBody>
-        <MDX components={getMDXComponents()} />
+        <MDX components={getMDXComponents(undefined, messages.ui)} />
       </DocsBody>
     </DocsPage>
   );

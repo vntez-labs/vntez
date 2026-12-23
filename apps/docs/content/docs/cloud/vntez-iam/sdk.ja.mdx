@@ -3,7 +3,7 @@ title: "@vntez/sdk リファレンス"
 description: VNTEZ SDK の import、初期設定、Next.js session、Analytics 収集、JWT 検証。
 ---
 
-このページはローカルの `@vntez/sdk` `v0.4.0` を説明します。この版は npm 未公開で、npm の現行版は `v0.3.1` です。Console が生成するコードは公開済み版の root `Vntez` API を使い、`/next` と `/verify` も `v0.3.1` に含まれます。以下の `/app`、`/auth`、`/analytics` は未公開のローカルソース用です。このページの新しい modular API では `clientId` を使いますが、`v0.3.1` の root `Vntez` では互換フィールド `appId` を使います。npm で現在動く例は [Quickstart](/ja/docs/cloud/vntez-iam/quickstart) と [Analytics SDK ガイド](/ja/docs/cloud/vntez-analytics/sdk-ingestion) を参照してください。
+このページでは `@vntez/sdk@0.5.0` API を説明します。新しい integration では `/app`、`/auth`、`/analytics`、`/config`、`/upload` の module entry point を使います。既存アプリとの互換性のため root `Vntez` API も引き続き利用できます。Next.js handler の標準名は `createAuthHandler` です。`createVntezAuthHandler` は deprecated alias として残っています。
 
 ## Import path
 
@@ -15,6 +15,8 @@ Package の import path はコードの `from` に指定する値です。entry 
 | `@vntez/sdk/app` | Browser / 共通 | `initializeApp`、`getApp`、`getApps`。アプリ設定のみ。 |
 | `@vntez/sdk/auth` | Browser / 共通 | `getAuth(app)` と Auth module。 |
 | `@vntez/sdk/analytics` | Browser / 共通 | `getAnalytics(app)` と Analytics module。 |
+| `@vntez/sdk/config` | Browser / 共通 | `getConfig(app)` と `ConfigModule`。 |
+| `@vntez/sdk/upload` | Browser | `getUpload(app)` と `UploadModule`。 |
 | `@vntez/sdk/next` | Server | Next.js 認証 route と request 単位の権限チェック。 |
 | `@vntez/sdk/server` | Server | OAuth request、暗号化 cookie、RBAC、token helper。 |
 | `@vntez/sdk/verify` | Server | Web Crypto による RS256 access token 検証。 |
@@ -45,7 +47,7 @@ const analytics = getAnalytics(app);
 | `uploadUrl` | `string` | いいえ | Upload service URL。既定値は `https://upload.vntez.com`。 |
 | `analytics` | `VntezAnalyticsConfig` | Analytics を使う場合 | `endpoint` と `projectKey` が必須。下表の数値設定は任意です。 |
 
-Analytics だけを使う場合、`clientId` は不要です。Auth、Remote Config、Upload は `clientId` を必要とします。
+Analytics だけを使う場合、`clientId` は不要です。Auth、Remote Config、Upload は `clientId` が必要です。
 
 | Analytics 設定 | 型 | 既定値 | 役割・制限 |
 |---|---|---:|---|
@@ -63,9 +65,9 @@ Analytics だけを使う場合、`clientId` は不要です。Auth、Remote Con
 `app/api/auth/[...vntez]/route.ts` に catch-all route を1つ作成します。
 
 ```ts
-import { createVntezAuthHandler } from '@vntez/sdk/next';
+import { createAuthHandler } from '@vntez/sdk/next';
 
-export const auth = createVntezAuthHandler({
+export const auth = createAuthHandler({
   clientId: process.env.VNTEZ_CLIENT_ID!,
   clientSecret: process.env.VNTEZ_CLIENT_SECRET,
   iamUrl: process.env.VNTEZ_IAM_URL,
@@ -118,18 +120,22 @@ export async function POST(request: Request) {
 ## Browser Auth
 
 ```ts
-import { Vntez } from '@vntez/sdk';
+import { initializeApp } from '@vntez/sdk/app';
+import { getAuth } from '@vntez/sdk/auth';
 
-const vntez = new Vntez({ clientId: 'your-registered-client-id' });
-await vntez.auth.signIn({ redirectUri: '/callback', prompt: 'select_account' });
-const { accessToken, user } = await vntez.auth.handleCallback();
-await vntez.auth.refresh();
-vntez.auth.can('apps:write');
-vntez.auth.hasRole('admin');
-vntez.auth.signOut('/login');
+const app = initializeApp({ clientId: 'your-registered-client-id' });
+const auth = getAuth(app);
+await auth.signIn({ redirectUri: '/callback', prompt: 'select_account' });
+const { accessToken, user } = await auth.handleCallback();
+await auth.refresh();
+auth.can('apps:write');
+auth.hasRole('admin');
+await auth.signOut('/login');
 ```
 
-`signIn` は PKCE transaction を保存して IAM に移動します。`handleCallback` は URL から code を読み、token と user を取得して session を保存します。`refresh` は token を更新し、`signOut` は local session を消して IAM logout に移動します。Auth method は browser 内で実行します。server route では `/next` guard を使ってください。
+`getAuth(app)` は app に cache された Auth module を返します。`signIn` は PKCE transaction を保存して IAM に移動します。`handleCallback` は URL から code を読み、token と user を取得して session を保存します。`refresh` は token を更新し、`signOut` は local session を消して refresh token の revoke を試みてから IAM logout に移動します。Auth method は browser 内で実行します。server route では `/next` guard を使ってください。
+
+Browser Auth は access token と refresh token を `localStorage` に保存します。同じ origin で動く script は token を読み取れるため、XSS の脆弱性によって session が漏れる可能性があります。信頼できない script を実行させないでください。server session が適する場合は `/next` handler の HttpOnly cookie を使います。
 
 ## Analytics：明示的なイベント収集
 
@@ -156,4 +162,19 @@ async function onCheckout() {
 
 ## Remote Config、Upload、サーバー検証
 
-互換 root `Vntez` は `vntez.config.get<T>()`、`vntez.upload.single(file, name?)`、multipart upload、`upload.delete(key)`、`upload.getInfo(key)` に対応します。低レベル OAuth / cookie helper は browser bundle から分離された `@vntez/sdk/server` から import します。`@vntez/sdk/verify` の `createVntezJwtVerifier({ issuer, audience, jwksUrl?, jwks?, ... })` は RS256 token のみ検証します。既定では `<issuer>/.well-known/jwks.json` を取得し、署名、issuer、audience、有効期限を確認します。公開 JWKS が必要で、token の発行や更新は行いません。
+Remote Config は IAM Application ID で設定を読み込みます。Upload は同じ app の Auth module から現在の access token を取得します。
+
+```ts
+import { initializeApp } from '@vntez/sdk/app';
+import { getConfig } from '@vntez/sdk/config';
+import { getUpload } from '@vntez/sdk/upload';
+
+const app = initializeApp({ clientId: 'your-registered-client-id' });
+const { enabled, config } = await getConfig(app).get<{ banner: string }>();
+const upload = getUpload(app);
+const file = document.querySelector<HTMLInputElement>('#avatar')?.files?.[0];
+if (!file) throw new Error('Choose a file first');
+const result = await upload.single(file, 'avatar.png'); // file is a File or Blob
+```
+
+既存アプリでは root `Vntez` の `vntez.config` と `vntez.upload` も引き続き利用できます。大きなファイルには `createMultipart`、`uploadPart`、`completeMultipart`、`abortMultipart` を使えます。`delete(key)` はファイルを削除し、`getInfo(key)` は metadata を読み、`getUppyCompanion()` は Uppy Companion 用の URL と認証 header を返します。低レベル OAuth / cookie helper は server-only の `@vntez/sdk/server` から import します。`@vntez/sdk/verify` の `createVntezJwtVerifier({ issuer, audience, jwksUrl?, jwks?, ... })` は公開 JWKS を使って RS256 token を検証します。token の発行や更新は行いません。

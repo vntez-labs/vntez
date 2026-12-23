@@ -87,7 +87,7 @@ export function SdkSnippetPanel({
     <div className="space-y-3">
       {!active && (
         <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
-          Set status to <strong>Active</strong> before using this client with VNTEZ IAM.
+          Set status to <strong>Active</strong> before using this client with IAM.
         </p>
       )}
 

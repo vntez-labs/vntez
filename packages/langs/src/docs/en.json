@@ -10,7 +10,11 @@
     "nextPage": "Next page",
     "previousPage": "Previous page",
     "chooseTheme": "Theme",
-    "editOnGithub": "Edit on GitHub"
+    "editOnGithub": "Edit on GitHub",
+    "diagramZoomOut": "Zoom out",
+    "diagramZoomIn": "Zoom in",
+    "diagramFullscreen": "View full screen",
+    "diagramExitFullscreen": "Exit full screen"
   },
   "nav": {
     "cloud": "Cloud",

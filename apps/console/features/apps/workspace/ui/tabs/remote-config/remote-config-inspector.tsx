@@ -17,13 +17,15 @@ export function RemoteConfigInspector({
   onCopy,
 }: RemoteConfigInspectorProps) {
   const appId = endpointUrl.split("/")[3] || "my-app"
-  const sdkSnippet = `import { Vntez } from "@vntez/sdk";
+  const sdkSnippet = `import { initializeApp } from "@vntez/sdk/app";
+import { getConfig } from "@vntez/sdk/config";
 
-const vntez = Vntez.configure({
+const app = initializeApp({
   clientId: ${JSON.stringify(appId)},
 });
 
-const { config } = await vntez.config.get();
+const { enabled, config } = await getConfig(app).get();
+console.log(enabled);
 console.log(config);`
 
   return (

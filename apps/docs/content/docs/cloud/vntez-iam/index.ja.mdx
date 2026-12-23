@@ -1,9 +1,9 @@
 ---
-title: VNTEZ IAM の概要
+title: IAM の概要
 description: OAuth 2.0 PKCE、OpenID Connect、アプリ単位の RBAC による認証と認可。
 ---
 
-VNTEZ IAM は、VNTEZ エコシステムのアプリに共通ログインとアプリごとの認可を提供します。標準の OAuth 2.0 Authorization Code と **PKCE (`S256`)** を使います。PKCE は一度だけ使う認可コードを元のログイン要求に結び付けるため、ブラウザーやモバイルアプリでコードを盗まれても、そのまま token に交換されるリスクを下げます。
+IAM は、VNTEZ エコシステムのアプリに共通ログインとアプリごとの認可を提供します。標準の OAuth 2.0 Authorization Code と **PKCE (`S256`)** を使います。PKCE は一度だけ使う認可コードを元のログイン要求に結び付けるため、ブラウザーやモバイルアプリでコードを盗まれても、そのまま token に交換されるリスクを下げます。
 
 ## ログインの流れ
 
@@ -12,7 +12,7 @@ VNTEZ IAM は、VNTEZ エコシステムのアプリに共通ログインとア�
   chart={`sequenceDiagram
   autonumber
   participant App as アプリ / ブラウザー
-  participant IAM as VNTEZ IAM
+  participant IAM as IAM
   participant UI as VNTEZ ログイン画面
   Note over App: code_verifier を生成<br/>code_challenge = BASE64URL(SHA256)
   App->>IAM: GET /oauth/authorize?client_id&code_challenge&code_challenge_method=S256

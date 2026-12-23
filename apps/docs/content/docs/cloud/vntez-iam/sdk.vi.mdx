@@ -3,7 +3,7 @@ title: Tham chiếu @vntez/sdk
 description: Giải thích cấu hình từng trường, module Vntez, Analytics batching, route Next.js và xác minh JWT offline.
 ---
 
-Trang này là tài liệu API cho source local `@vntez/sdk` v0.4.0, chưa được publish. Ví dụ dùng `/app`, `/auth` và `/analytics` cần source đó. Npm hiện có v0.3.1: snippet Console dùng import root `Vntez` của version này; `/next` và `/verify` cũng có sẵn dưới dạng package subpath. Ví dụ root trong trang này dùng `clientId` của v0.4.0; v0.3.1 dùng `appId`. Để lấy code có thể cài từ npm hiện nay, xem [Quickstart IAM](/vi/docs/cloud/vntez-iam/quickstart) và [hướng dẫn SDK Analytics](/vi/docs/cloud/vntez-analytics/sdk-ingestion).
+Trang này mô tả API `@vntez/sdk@0.5.0`. Tích hợp mới nên dùng các entry point module `/app`, `/auth`, `/analytics`, `/config` và `/upload`. Root API `Vntez` vẫn được hỗ trợ để tương thích ứng dụng hiện có. `createAuthHandler` là tên chuẩn cho Next.js; `createVntezAuthHandler` vẫn được giữ làm alias deprecated.
 
 ## Đường dẫn import (entry point)
 
@@ -15,13 +15,15 @@ Entry point là đường dẫn package được ghi trong câu lệnh `import`.
 | `@vntez/sdk/app` | `initializeApp`, `getApp`, `getApps`; registry và cấu hình app. |
 | `@vntez/sdk/auth` | `getAuth(app)` và `AuthModule`. |
 | `@vntez/sdk/analytics` | `getAnalytics(app)` và `AnalyticsModule`. |
+| `@vntez/sdk/config` | `getConfig(app)` và `ConfigModule`. |
+| `@vntez/sdk/upload` | `getUpload(app)` và `UploadModule`. |
 | `@vntez/sdk/next` | Route đăng nhập Next.js và hàm kiểm tra đăng nhập/permission/role phía server. |
 | `@vntez/sdk/server` | OAuth, cookie mã hóa, hàm kiểm tra role/permission và xác minh token phía server. |
 | `@vntez/sdk/verify` | Verifier RS256 Web Crypto phía server. |
 
 ## Khởi tạo config do Console tạo
 
-Console điền cùng Analytics endpoint và project key vào snippet. Code dưới đây minh họa API module của v0.4.0 local: khởi tạo một app rồi lấy Analytics module từ app đó. `initializeApp` lưu config; `getAnalytics` tạo tracker trong browser ở lần gọi đầu tiên và trả lại cùng tracker ở các lần gọi sau.
+Console điền cùng Analytics endpoint và project key vào snippet. Khởi tạo một app rồi lấy Analytics module từ app đó. `initializeApp` lưu config; `getAnalytics` tạo tracker trong browser ở lần gọi đầu tiên và trả lại cùng tracker ở các lần gọi sau.
 
 ```ts
 import { initializeApp } from '@vntez/sdk/app';
@@ -34,12 +36,10 @@ const app = initializeApp({
   },
 });
 
-export function getAnalyticsClient() {
-  return getAnalytics(app);
-}
+const analytics = getAnalytics(app);
 ```
 
-`endpoint` và `projectKey` là hai chuỗi bắt buộc bên trong `analytics`. Chỉ dùng Analytics thì không cần `clientId`. Nếu cùng app dùng IAM Auth, Remote Config hoặc Upload, thêm `clientId: 'your-registered-client-id'` vào object ngoài rồi gọi `getAuth(app)` tại nơi cần. `clientId` là mã ứng dụng, không phải secret. `appId` là tên cũ còn được hỗ trợ; code mới dùng `clientId`.
+`endpoint` và `projectKey` là hai chuỗi bắt buộc bên trong `analytics`. Chỉ dùng Analytics thì không cần `clientId`. Nếu cùng app dùng IAM Auth, Remote Config hoặc Upload, thêm `clientId: 'your-registered-client-id'` vào object ngoài rồi gọi factory tương ứng `getAuth(app)`, `getConfig(app)` hoặc `getUpload(app)`. `clientId` là mã ứng dụng, không phải secret. `appId` là tên cũ còn được hỗ trợ; code mới dùng `clientId`.
 
 `initializeApp(config)` tạo hoặc trả default app. Truyền chuỗi ở tham số thứ hai để đặt tên app; dùng `getApp(name?)` để lấy app đã khởi tạo và `getApps()` để liệt kê. Cùng tên và cùng option sẽ trả instance hiện có; cùng tên nhưng option khác sẽ báo lỗi.
 
@@ -53,11 +53,11 @@ export function getAnalyticsClient() {
 | `uploadUrl` | `string` | Không | URL gốc Upload; mặc định `https://upload.vntez.com`. |
 | `analytics` | Object `VntezAnalyticsConfig` | Khi dùng Analytics | Có `endpoint` và `projectKey` kiểu `string` bắt buộc, cùng các giới hạn queue kiểu `number` tùy chọn bên dưới. |
 
-App chỉ dùng Analytics có thể bỏ `clientId`. Auth và các module Remote Config/Upload cần ID này.
+App chỉ dùng Analytics có thể bỏ `clientId`. Auth, Remote Config và Upload đều cần ID này.
 
 ### Root client cũ
 
-Ứng dụng đang dùng root API có thể tiếp tục dùng; `VntezClient` vẫn là alias deprecated:
+Ứng dụng đang dùng root API có thể tiếp tục dùng; `VntezClient` vẫn là alias deprecated. Tích hợp mới có thể lấy từng module bằng factory modular tương ứng:
 
 ```ts
 import { Vntez } from '@vntez/sdk';
@@ -73,9 +73,9 @@ await vntez.auth.signIn();
 Tạo một file `app/api/auth/[...vntez]/route.ts`:
 
 ```ts
-import { createVntezAuthHandler } from '@vntez/sdk/next';
+import { createAuthHandler } from '@vntez/sdk/next';
 
-export const auth = createVntezAuthHandler({
+export const auth = createAuthHandler({
   clientId: process.env.VNTEZ_CLIENT_ID!,
   clientSecret: process.env.VNTEZ_CLIENT_SECRET, // bỏ qua với public client
   iamUrl: process.env.VNTEZ_IAM_URL,
@@ -115,6 +115,24 @@ Hai trường luôn bắt buộc là `clientId` và `sessionSecret`. `clientSecr
 
 Cookie session là `HttpOnly`, `SameSite=Lax`, và thêm `Secure` trên HTTPS. Refresh token được giữ trong cookie đã mã hóa. Nếu refresh lỗi, token hiện tại chỉ dùng được đến thời điểm `exp`; token đã hết hạn không thể dùng khi IAM offline. Logout luôn xóa cookie; `revoked: false` nghĩa là IAM chưa xác nhận revoke.
 
+## Browser Auth
+
+```ts
+import { initializeApp } from '@vntez/sdk/app';
+import { getAuth } from '@vntez/sdk/auth';
+
+const app = initializeApp({ clientId: 'your-registered-client-id' });
+const auth = getAuth(app);
+await auth.signIn({ redirectUri: '/callback', prompt: 'select_account' });
+const { accessToken, user } = await auth.handleCallback();
+await auth.refresh();
+auth.can('apps:write');
+auth.hasRole('admin');
+await auth.signOut('/login');
+```
+
+`getAuth(app)` trả về module Auth đã cache cho app. Auth trong browser lưu access token và refresh token trong `localStorage`; JavaScript chạy cùng origin có thể đọc chúng, nên lỗ hổng XSS có thể làm lộ session. Hãy ngăn script không tin cậy chạy trên trang. Dùng route `/next` để giữ token trong cookie `HttpOnly` khi cần session phía server.
+
 ## Analytics: event tường minh và gửi theo batch
 
 SDK không tự nhìn vào click, form hay DOM. Gọi `page()` khi route đổi; gọi `track()` từ code của app để ghi một hành động có tên:
@@ -142,14 +160,14 @@ await analytics.flush();
 'use client';
 
 import { useState } from 'react';
-import { getAnalyticsClient } from '@/app/lib/analytics-client';
+import { analytics } from '@/app/lib/analytics-client';
 
 export function AddToCartButton() {
   const [added, setAdded] = useState(false);
 
   function handleAddToCart() {
     setAdded(true); // Chỉ là thao tác demo; app thật cần đợi request thêm giỏ thành công.
-    getAnalyticsClient().track('product_added_to_cart', {
+    analytics.track('product_added_to_cart', {
       product_id: 'sku-123',
       quantity: 1,
     });
@@ -196,9 +214,7 @@ const app = initializeApp({
   },
 });
 
-export function getAnalyticsClient() {
-  return getAnalytics(app);
-}
+const analytics = getAnalytics(app);
 ```
 
 Một Client Component nhỏ theo dõi pathname. `useRef` chặn event lặp khi React replay effect ở development:
@@ -208,7 +224,7 @@ Một Client Component nhỏ theo dõi pathname. `useRef` chặn event lặp khi
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { getAnalyticsClient } from '@/app/lib/analytics-client';
+import { analytics } from '@/app/lib/analytics-client';
 
 export function AnalyticsPageView() {
   const pathname = usePathname();
@@ -217,14 +233,14 @@ export function AnalyticsPageView() {
   useEffect(() => {
     if (!pathname || pathname === lastSentPath.current) return;
     lastSentPath.current = pathname;
-    getAnalyticsClient().page(pathname);
+    analytics.page(pathname);
   }, [pathname]);
 
   return null;
 }
 ```
 
-Render component một lần trong root layout sau khi consent hợp lệ. Effect gọi `getAnalyticsClient()` khi tracker đã mount, nên SDK chưa tạo browser storage trước đó. Trong handler của UI, gọi `getAnalyticsClient().track('report_exported', { format: 'csv' })` sau khi export thành công. Không gửi query string, user ID hoặc nội dung người dùng nhập.
+Render component một lần trong root layout sau khi có consent và chỉ tải module Analytics sau thời điểm đó. Trong handler của UI, gọi `analytics.track('report_exported', { format: 'csv' })` sau khi export thành công. Không gửi query string, user ID hoặc nội dung người dùng nhập.
 
 ### Gọi API báo cáo có quyền
 
@@ -274,6 +290,28 @@ flowchart LR
 ```
 
 Batching làm giảm số HTTP request và overhead mạng, không làm giảm số event đã chấp nhận hay số record lưu. Queue chỉ ở memory, không phục hồi sau reload. `sendBeacon` không có response xác nhận transaction đã commit. Retry dùng lại event IDs; `optOut()` dừng thu thập và xóa queue; `close()` gỡ listener/timer và mặc định flush. SDK chỉ gửi pathname, bỏ query string và fragment. Không gửi credential, email, số điện thoại, raw IP hoặc nội dung form.
+
+## Module Remote Config và Upload
+
+Hai module dùng chung app đã khởi tạo. `getConfig(app).get<T>()` trả `{ enabled, config }`. `getUpload(app)` trả upload client và đọc access token hiện tại từ Auth module của app khi gửi request cần token.
+
+```ts
+import { initializeApp } from '@vntez/sdk/app';
+import { getConfig } from '@vntez/sdk/config';
+import { getUpload } from '@vntez/sdk/upload';
+
+const app = initializeApp({ clientId: 'your-registered-client-id' });
+const remoteConfig = await getConfig(app).get<{ banner?: string }>();
+
+const upload = getUpload(app);
+const file = document.querySelector<HTMLInputElement>('#avatar')?.files?.[0];
+if (!file) throw new Error('Choose a file first');
+const result = await upload.single(file, 'avatar.png');
+```
+
+Root API `Vntez` vẫn giữ `vntez.config` và `vntez.upload` để tương thích ứng dụng hiện có.
+
+Với file lớn, `UploadModule` còn có `createMultipart`, `uploadPart`, `completeMultipart` và `abortMultipart`. `delete(key)` xóa file, `getInfo(key)` đọc metadata và `getUppyCompanion()` trả URL cùng authorization header cho Uppy Companion.
 
 ## Kiểm tra role và permission (RBAC)
 

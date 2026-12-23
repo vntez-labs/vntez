@@ -1,10 +1,10 @@
-import { createVntezAuthHandler } from "@vntez/sdk/next";
+import { createAuthHandler } from "@vntez/sdk/next";
 import { requireEnv } from "@workspace/common/env";
 import { PUBLIC_CONFIG } from "@workspace/common/public-config";
 
 export const runtime = "nodejs";
 
-export const auth = createVntezAuthHandler({
+export const auth = createAuthHandler({
   clientId: requireEnv("VNTEZ_CLIENT_ID", process.env.VNTEZ_CLIENT_ID),
   clientSecret: process.env.VNTEZ_CLIENT_SECRET,
   iamUrl: PUBLIC_CONFIG.urls.iamIssuer,

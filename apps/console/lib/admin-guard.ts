@@ -14,7 +14,7 @@ export async function verifyAdminSession(): Promise<AdminSessionResult> {
       return {
         authorized: false,
         status: 401,
-        error: "Vui lòng đăng nhập qua VNTEZ IAM",
+        error: "Vui lòng đăng nhập qua IAM",
       };
     }
 
