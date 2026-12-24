@@ -5,11 +5,11 @@ description: Ý nghĩa từng báo cáo Analytics, cách chọn khoảng ngày v
 
 ## Xem Analytics trong Console
 
-Report API và metrics migration đã hoạt động trên production. Server có thể đọc report bằng IAM token app-scoped với quyền `analytics:read`. Console dùng route admin riêng để setup project, cấp public collection key và hiện dashboard; production Worker hiện trả `404` cho route đó, nên cần deploy Worker admin route trước khi dùng luồng Console. Key đầy đủ chỉ hiện một lần khi tạo.
+Report API, metrics migration và route admin theo app của Console đã hoạt động trên production. Server có thể đọc report bằng IAM token app-scoped với quyền `analytics:read`. Console dùng route admin riêng để setup project, cấp public collection key và hiện dashboard; luồng này cần quyền `analytics:admin`, chỉ cấp cho platform Console admin. Key đầy đủ chỉ hiện một lần khi tạo.
 
 Dashboard hỗ trợ khoảng 7, 30 và 90 ngày; tổng visitor/session/page view/event; engagement và bounce; chuỗi theo ngày; top page; event có tên; retention D1/D7/D30. Chỉ số trống nghĩa là app chưa gửi event tương ứng. SDK chỉ ghi page view khi app gọi `analytics.page()` và chỉ ghi hành động khi app gọi `analytics.track()`.
 
-Report API app-scoped cần IAM access token có quyền `analytics:read`. Route admin Console đọc dữ liệu theo app yêu cầu `analytics:admin`; chỉ cấp quyền này cho IAM role của platform Console admin. Gọi report từ server và không đưa access token vào code trình duyệt. Worker production hiện chưa phục vụ route admin Console, nên dùng report API trực tiếp cho tới khi route đó được deploy. Xem [Endpoint API và response](/vi/docs/cloud/vntez-analytics/api).
+Report API app-scoped cần IAM access token có quyền `analytics:read`. Route admin Console đọc dữ liệu theo app yêu cầu `analytics:admin`; chỉ cấp quyền này cho IAM role của platform Console admin. Gọi report từ server và không đưa access token vào code trình duyệt. Xem [Endpoint API và response](/vi/docs/cloud/vntez-analytics/api).
 
 ## Các báo cáo trả lời câu hỏi gì?
 

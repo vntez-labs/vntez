@@ -3,7 +3,7 @@ title: Endpoint API và response
 description: Endpoint Analytics production, quyền truy cập và yêu cầu request.
 ---
 
-[API Reference tương tác](/vi/api-reference/vntez-analytics) và production Worker tại `https://analytics.hnamhocit.workers.dev` cung cấp collection, quản lý project/key và report route. Metrics migration đã được apply. Route admin riêng của Console vẫn chưa có trên production Worker.
+[API Reference tương tác](/vi/api-reference/vntez-analytics) và production Worker tại `https://analytics.hnamhocit.workers.dev` cung cấp collection, quản lý project/key, report route và route admin theo app mà Console sử dụng. Metrics migration đã được apply.
 
 ## Route công khai
 
@@ -83,7 +83,7 @@ Response báo cáo có dạng `{ project_id, timezone, from, to, data }`. Worker
 
 ## Route admin của Console theo app
 
-Analytics section trong Console gọi các route này từ server. Chúng cần quyền `analytics:admin`, chỉ cấp cho IAM role dùng bởi platform Console admin. Server Console cũng kiểm tra global admin session trước khi proxy. Production Worker hiện trả `404` cho route admin này; cần deploy bản Worker có route dưới đây trước khi luồng setup/dashboard trong Console hoạt động.
+Analytics section trong Console gọi các route này từ server. Chúng cần quyền `analytics:admin`, chỉ cấp cho IAM role dùng bởi platform Console admin. Server Console cũng kiểm tra global admin session trước khi proxy. Route đã được deploy; request không có access token hợp lệ sẽ bị từ chối với `401`.
 
 | Method | Path | Tác dụng |
 |---|---|---|

@@ -27,7 +27,7 @@ Analytics nhận page view và event tùy chỉnh do ứng dụng chủ động 
 
 Mở **Applications → app của bạn → Analytics** trong Console để tạo Analytics project và public collection key, copy SDK snippet và xem report theo app. Dashboard hiển thị dữ liệu mà app gửi rõ ràng qua `analytics.page()` và `analytics.track()`. Worker production nhận batch event.
 
-Report API và metrics migration đang hoạt động trên production. Route admin riêng mà Console dùng để thiết lập Analytics theo app vẫn cần được deploy lên Worker. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để biết cách gọi report API và định nghĩa metric.
+Report API, metrics migration và route admin theo app mà Console sử dụng đã được deploy lên production. Luồng Console cần IAM permission phù hợp; dashboard sẽ có dữ liệu sau khi app gửi event tương ứng. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để biết cách gọi report API và định nghĩa metric.
 
 ## Bắt đầu từ đây
 

@@ -3,7 +3,7 @@ title: API endpoint 与 response
 description: Production Analytics endpoint、访问权限和请求要求。
 ---
 
-[交互式 OpenAPI Reference](/zh/api-reference/vntez-analytics) 和 production Worker `https://analytics.hnamhocit.workers.dev` 提供 collection、project/key 管理和 report route。Metrics migration 已应用。Console 专用 admin route 尚未部署到 production Worker。
+[交互式 OpenAPI Reference](/zh/api-reference/vntez-analytics) 和 production Worker `https://analytics.hnamhocit.workers.dev` 提供 collection、project/key 管理、report route 以及 Console 使用的 app-scoped admin route。Metrics migration 已应用。
 
 ## 公开路由
 
@@ -81,7 +81,7 @@ Production router 在 `/v1/projects/:projectId` 下提供这些读取 route。�
 
 ## Console 的 app-scoped admin route
 
-Console Analytics section 从自己的 server route 调用这些 endpoint。它们需要 `analytics:admin`，仅授予 platform Console 管理员使用的 IAM role。Console server proxy 前还会验证 global admin session。Production Worker 当前对这些 endpoint 返回 `404`；使用 Console 的 setup/dashboard 前需要先部署 admin route。
+Console Analytics section 从自己的 server route 调用这些 endpoint。它们需要 `analytics:admin`，仅授予 platform Console 管理员使用的 IAM role。Console server proxy 前还会验证 global admin session。Admin route 已部署到 production；没有有效 access token 的请求会返回 `401`。
 
 | 方法 | 路径 | 作用 |
 |---|---|---|

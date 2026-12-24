@@ -50,6 +50,6 @@ GET /ready
 {"status":"ready","database":"connected"}
 ```
 
-report API は production で利用できます。`/ready` は database table への接続を確認しますが、ingest RPC や個々の report query は実行しません。Console 専用 admin route はまだ deploy されていません。定義と query 例は[レポートと指標](/ja/docs/cloud/vntez-analytics/reports)を参照してください。
+report API と Console 専用 admin route は production で利用できます。`/ready` は database table への接続を確認しますが、ingest RPC や個々の report query は実行しません。admin route は IAM 認証を必要とします。定義と query 例は[レポートと指標](/ja/docs/cloud/vntez-analytics/reports)を参照してください。
 
 不正 event batch は書き込み前に拒否され、無効な management token は IAM に拒否されます。collection は public project key を使い、project/key 管理と app-scoped report は適切な permission を持つ IAM token を使います。

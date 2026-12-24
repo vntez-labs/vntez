@@ -3,7 +3,7 @@ title: API endpoint と response
 description: production Analytics endpoint、アクセス権、request 条件を説明します。
 ---
 
-[Interactive OpenAPI Reference](/ja/api-reference/vntez-analytics) と production Worker `https://analytics.hnamhocit.workers.dev` は collection、project/key 管理、report route を提供します。metrics migration は適用済みです。Console 専用 admin route は production Worker にまだありません。
+[Interactive OpenAPI Reference](/ja/api-reference/vntez-analytics) と production Worker `https://analytics.hnamhocit.workers.dev` は collection、project/key 管理、report route、Console が使う app-scoped admin route を提供します。metrics migration は適用済みです。
 
 ## Public route
 
@@ -81,7 +81,7 @@ Report response は `{ project_id, timezone, from, to, data }` です。query �
 
 ## Console の app-scoped admin route
 
-Console の Analytics section は自身の server route 経由で次の endpoint を呼び出します。`analytics:admin` が必要で、platform Console admin の IAM role のみに付与してください。Console server は proxy 前に global admin session も確認します。production Worker は現在これらの endpoint に `404` を返すため、Console の setup/dashboard を使うには admin route を deploy する必要があります。
+Console の Analytics section は自身の server route 経由で次の endpoint を呼び出します。`analytics:admin` が必要で、platform Console admin の IAM role のみに付与してください。Console server は proxy 前に global admin session も確認します。route は production に deploy 済みです。有効な access token がない request は `401` になります。
 
 | Method | Path | Effect |
 |---|---|---|

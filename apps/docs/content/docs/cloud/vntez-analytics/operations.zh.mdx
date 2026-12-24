@@ -50,6 +50,6 @@ GET /ready
 {"status":"ready","database":"connected"}
 ```
 
-production report API 已可用。`/ready` 只检查 database table 连接，不会运行 ingest RPC 或验证每个 report query。Console 专用 admin route 尚未部署，因此 app Analytics 页面可能提示 route 缺失。报表定义和 query 示例见[报表与指标](/zh/docs/cloud/vntez-analytics/reports)。
+production report API 和 Console 专用 admin route 均已部署。`/ready` 只检查 database table 连接，不会运行 ingest RPC 或验证每个 report query。Console admin route 需要 IAM 身份验证。报表定义和 query 示例见[报表与指标](/zh/docs/cloud/vntez-analytics/reports)。
 
 无效事件 batch 会在写入前拒绝，错误的管理 token 会被 IAM 拒绝。Collection 使用 public project key；项目、key 和 app-scoped report 管理需要具有相应 permission 的 IAM token。

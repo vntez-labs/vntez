@@ -29,9 +29,9 @@ Session ID được lưu trong `sessionStorage` của tab hiện tại. Session 
 
 ## Có thể xem báo cáo Analytics ở đâu?
 
-Worker production nhận batch event, cung cấp API quản lý project/key và phục vụ report route. Report API dùng migration metrics đã apply. Route admin riêng cho dashboard Console vẫn cần deploy lên Worker.
+Worker production nhận batch event, cung cấp API quản lý project/key và phục vụ report route. Report API dùng migration metrics đã apply. Route admin theo app cho dashboard Console đã được deploy và yêu cầu quyền `analytics:admin`.
 
-[API Reference tương tác](/vi/api-reference/vntez-analytics) gồm collection, project, key và report route đang chạy trên production. Route admin riêng của Console chưa được đưa vào API Reference vì Worker production hiện chưa có route đó. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để xem định nghĩa report và dạng response.
+[API Reference tương tác](/vi/api-reference/vntez-analytics) gồm collection, project, key và report route đang chạy trên production. Route admin của Console được mô tả riêng trong [API docs](/vi/docs/cloud/vntez-analytics/api) và chỉ nên được gọi từ server proxy của Console. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để xem định nghĩa report và dạng response.
 
 ## Payload event
 

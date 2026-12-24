@@ -5,7 +5,7 @@ description: What each Analytics report means, how date ranges work, and how rep
 
 ## View analytics in Console
 
-Production report routes and the metrics migration are active. An app-scoped server request can read reports with an IAM token that has `analytics:read`. The per-app Console setup and dashboard use separate admin routes; the production Worker currently returns `404` for those routes, so the Console flow needs the Worker admin-route update deployed first. The full public collection key is shown once when created.
+Production report routes, the metrics migration, and the per-app Console admin routes are active. An app-scoped server request can read reports with an IAM token that has `analytics:read`. Console setup and cross-app reports require `analytics:admin`, reserved for the platform Console administrator role. The full public collection key is shown once when created.
 
 The dashboard offers 7-, 30-, and 90-day ranges, visitor/session/page-view/event totals, engagement and bounce rates, a selectable daily trend, top pages, named events, and D1/D7/D30 retention. Empty reports mean the app has not sent matching events yet. The SDK records page views only when your app calls `analytics.page()` and records named actions only when it calls `analytics.track()`.
 

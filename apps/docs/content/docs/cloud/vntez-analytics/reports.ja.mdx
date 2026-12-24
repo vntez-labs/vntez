@@ -5,11 +5,11 @@ description: Analytics report の意味、期間の指定方法、response の�
 
 ## Console で Analytics を見る
 
-report API と適用済み metrics migration は production で利用できます。app-scoped server request は `analytics:read` を持つ IAM token で report を読み取れます。Console の project setup と dashboard は別の admin route を使いますが、production Worker は現在 `404` を返します。Console flow の利用には Worker admin route の deploy が必要です。full public key は作成時に一度だけ表示されます。
+report API、適用済み metrics migration、Console の project setup と dashboard が使う admin route は production で利用できます。app-scoped server request は `analytics:read` を持つ IAM token で report を読み取れます。Console admin route には `analytics:admin` が必要です。full public key は作成時に一度だけ表示されます。
 
 dashboard は 7、30、90 日の範囲、visitor / session / page view / event、engagement と bounce、日別 series、top pages、named events、D1 / D7 / D30 retention を表示します。空の値は対応する event がまだ送られていないことを示します。SDK は `analytics.page()` と `analytics.track()` を明示的に呼んだ場合だけ記録します。
 
-app scoped report には `analytics:read` が必要です。Console の cross app admin route には `analytics:admin` が必要で、platform Console admin の IAM role のみに付与してください。report request は server から送り、access token を browser code に入れないでください。現在 production Worker に admin route がないため、report API を直接利用してください。[API endpoint と response](/ja/docs/cloud/vntez-analytics/api)を参照してください。
+app scoped report には `analytics:read` が必要です。Console の cross app admin route には `analytics:admin` が必要で、platform Console admin の IAM role のみに付与してください。report request は server から送り、access token を browser code に入れないでください。[API endpoint と response](/ja/docs/cloud/vntez-analytics/api)を参照してください。
 
 ## 各 report で分かること
 

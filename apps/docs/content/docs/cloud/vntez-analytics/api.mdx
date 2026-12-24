@@ -3,7 +3,7 @@ title: API endpoints and responses
 description: Production Analytics endpoints, access rules, and request requirements.
 ---
 
-The [interactive OpenAPI Reference](/api-reference/vntez-analytics) and production Worker at `https://analytics.hnamhocit.workers.dev` provide collection, project/key management, and report routes. The metrics migration is applied. The separate admin route used by Console's per-app setup flow is not available in the production Worker yet.
+The [interactive OpenAPI Reference](/api-reference/vntez-analytics) and production Worker at `https://analytics.hnamhocit.workers.dev` provide collection, project/key management, report routes, and the per-app admin routes used by Console. The metrics migration is applied.
 
 ## Public routes
 
@@ -83,7 +83,7 @@ All report responses use `{ project_id, timezone, from, to, data }`. Queries are
 
 ## Per-app Console admin routes
 
-Console's Analytics section calls these routes through its own server route. They require `analytics:admin`, which should be assigned only to the IAM role used by platform Console administrators. The Console server also verifies its global admin session before proxying. The production Worker currently returns `404` for these admin routes; deploy the Worker update before using the Console setup/dashboard flow.
+Console's Analytics section calls these routes through its own server route. They require `analytics:admin`, which should be assigned only to the IAM role used by platform Console administrators. The Console server also verifies its global admin session before proxying. The production routes are deployed; requests without a valid access token are rejected with `401`.
 
 | Method | Path | Effect |
 |---|---|---|
