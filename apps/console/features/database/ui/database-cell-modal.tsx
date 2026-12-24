@@ -151,7 +151,7 @@ export function DatabaseCellModal({
             }}
             rows={14}
             placeholder={readOnly ? "NULL" : "Enter value (leave empty for NULL)..."}
-            className="w-full resize-y rounded-lg border border-input bg-background p-3 font-mono text-[13px] leading-relaxed text-foreground outline-none focus:border-primary"
+            className="w-full resize-y rounded-lg border border-input bg-background p-3 font-mono text-base leading-relaxed text-foreground outline-none focus:border-primary"
           />
           {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
         </div>

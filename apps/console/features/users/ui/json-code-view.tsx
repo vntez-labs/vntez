@@ -94,12 +94,12 @@ export function JsonCodeView({ data }: JsonCodeViewProps) {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col rounded-2xl bg-secondary/30 dark:bg-zinc-950/60 border border-border/60 overflow-hidden">
-      <div className="flex-1 overflow-auto p-4 font-mono text-xs leading-relaxed select-text">
+      <div className="flex-1 overflow-auto p-4 font-mono text-base leading-relaxed select-text">
         <table className="w-full border-collapse">
           <tbody>
             {lines.map((line, idx) => (
               <tr key={idx} className="hover:bg-primary/5 transition-colors">
-                <td className="w-8 pr-3 text-right text-muted-foreground/40 select-none align-top font-mono text-[11px] border-r border-border/40">
+                <td className="w-8 pr-3 text-right text-muted-foreground/40 select-none align-top font-mono text-base border-r border-border/40">
                   {idx + 1}
                 </td>
                 <td className="pl-4 whitespace-pre font-mono align-top text-foreground">

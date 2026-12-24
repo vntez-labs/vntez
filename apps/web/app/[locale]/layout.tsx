@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Inter, JetBrains_Mono, Manrope } from "next/font/google"
+import { Inter, Manrope } from "next/font/google"
 import { notFound } from "next/navigation"
 import { hasLocale, NextIntlClientProvider } from "next-intl"
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server"
@@ -25,13 +25,6 @@ const manrope = Manrope({
   weight: ["500", "600", "700", "800"],
   subsets: ["latin", "vietnamese"],
   variable: "--font-manrope",
-  display: "swap",
-})
-
-const jetbrainsMono = JetBrains_Mono({
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-jetbrains-mono",
   display: "swap",
 })
 
@@ -152,7 +145,6 @@ export default async function LocaleLayout({
       className={cn(
         inter.variable,
         manrope.variable,
-        jetbrainsMono.variable,
         "font-sans antialiased selection:bg-primary/20 selection:text-primary"
       )}
     >

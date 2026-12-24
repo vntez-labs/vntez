@@ -152,7 +152,7 @@ export function DatabaseRowModal({
                       rows={3}
                       value={typeof val === "object" ? JSON.stringify(val, null, 2) : String(val ?? "")}
                       onChange={(e) => handleFieldChange(col.name, e.target.value, col.type)}
-                      className="w-full rounded-xl bg-zinc-50 dark:bg-zinc-900/60 p-2.5 text-xs font-mono text-foreground border border-zinc-200/80 dark:border-zinc-800 focus:outline-none focus:border-primary resize-y"
+                      className="w-full rounded-xl bg-zinc-50 dark:bg-zinc-900/60 p-2.5 text-base font-mono text-foreground border border-zinc-200/80 dark:border-zinc-800 focus:outline-none focus:border-primary resize-y"
                     />
                   ) : col.type === "boolean" ? (
                     <div className="flex items-center gap-3 pt-1">

@@ -27,10 +27,10 @@ export function SqlCodeEditor({
   const providerRef = useRef<any>(null);
   const onExecuteRef = useRef(onExecute);
   onExecuteRef.current = onExecute;
-  const [fontSize, setFontSize] = useState(15);
+  const [fontSize, setFontSize] = useState(16);
 
   const zoomIn = () => setFontSize((prev) => Math.min(prev + 1, 20));
-  const zoomOut = () => setFontSize((prev) => Math.max(prev - 1, 12));
+  const zoomOut = () => setFontSize((prev) => Math.max(prev - 1, 16));
 
   useEffect(() => {
     return () => {
@@ -189,7 +189,7 @@ export function SqlCodeEditor({
           options={{
             fontSize,
             lineHeight: Math.round(fontSize * 1.65),
-            fontFamily: "var(--font-mono, 'Fira Code', 'JetBrains Mono', Menlo, Consolas, monospace)",
+            fontFamily: "var(--font-mono, 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace)",
             fontLigatures: true,
             lineNumbers: "on",
             minimap: { enabled: false },

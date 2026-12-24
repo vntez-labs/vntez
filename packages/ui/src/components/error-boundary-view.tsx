@@ -133,7 +133,7 @@ export function ErrorBoundaryView({
                     {error.name}: {error.message}
                   </div>
                   {error.stack && (
-                    <pre className="text-[11px] text-zinc-400 whitespace-pre-wrap leading-relaxed">
+                    <pre className="text-base text-zinc-400 whitespace-pre-wrap leading-relaxed">
                       {error.stack}
                     </pre>
                   )}

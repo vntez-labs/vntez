@@ -61,7 +61,7 @@ export function SqlResultsViewer({ result, isLoading }: { result: SqlQueryResult
     const isDdlError = result.error?.includes("DDL") || result.error?.includes("exec_sql")
     return <div role="alert" className="space-y-3 py-4">
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-semibold text-destructive"><span className="inline-flex items-center gap-2"><AlertTriangle className="size-4" />Query failed</span>{isDdlError && <a href="https://supabase.com/dashboard/project/stbswcnsitztbusqrdhi/sql/new" target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[13px] text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary">Open Supabase SQL editor<ExternalLink className="size-3.5" /></a>}</div>
-      <pre className="whitespace-pre-wrap break-words font-mono text-[13px] text-destructive">{result.error}</pre>
+      <pre className="whitespace-pre-wrap break-words font-mono text-base text-destructive">{result.error}</pre>
       {isDdlError && <div className="space-y-1 border-l-2 border-warning pl-3 text-[13px] text-secondary-foreground"><p className="inline-flex items-center gap-1.5 font-semibold text-foreground"><Code className="size-4 text-warning" />DDL operations</p><p>Run schema changes through Supabase Studio with the appropriate administrator access.</p></div>}
     </div>
   }

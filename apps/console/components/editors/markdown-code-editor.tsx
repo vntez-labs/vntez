@@ -52,11 +52,11 @@ export function MarkdownCodeEditor({
           onMount={handleEditorDidMount}
           options={{
             readOnly,
-            fontSize: 13.5,
+            fontSize: 16,
             lineHeight: 22,
             letterSpacing: 0,
             fontFamily:
-              "var(--font-mono, 'JetBrains Mono', 'Fira Code', Menlo, Monaco, Consolas, monospace)",
+              "var(--font-mono, 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)",
             minimap: { enabled: false },
             lineNumbers: "on",
             lineNumbersMinChars: 3,

@@ -80,7 +80,7 @@ export function BlogCodeBlock({ code, language = "typescript" }: BlogCodeBlockPr
   };
 
   return (
-    <div className="my-6 rounded-2xl border border-zinc-800 bg-[#18181B] shadow-xl overflow-hidden font-mono text-xs text-zinc-100">
+    <div className="my-6 rounded-2xl border border-zinc-800 bg-[#18181B] shadow-xl overflow-hidden font-mono text-base text-zinc-100">
       {/* Top Header */}
       <div className="flex items-center justify-between border-b border-zinc-800/80 bg-zinc-950/60 px-4 py-2.5">
         <div className="flex items-center gap-2">

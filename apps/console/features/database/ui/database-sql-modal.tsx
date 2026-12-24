@@ -133,8 +133,8 @@ export function DatabaseSqlModal({
                 : currentSql || "-- Không tìm thấy schema. Hãy tải lại danh sách bảng."}
               options={{
                 readOnly: true,
-                fontSize: 13,
-                fontFamily: "var(--font-mono, 'Fira Code', 'JetBrains Mono', Menlo, Consolas, monospace)",
+                fontSize: 16,
+                fontFamily: "var(--font-mono, 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace)",
                 lineNumbers: "on",
                 minimap: { enabled: false },
                 scrollBeyondLastLine: false,

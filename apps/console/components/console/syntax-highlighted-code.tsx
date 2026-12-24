@@ -52,7 +52,7 @@ export function SyntaxHighlightedCode({
   language: SyntaxLanguage
 }) {
   return (
-    <pre className="overflow-x-auto bg-[#0d1727] px-4 py-4 font-mono text-[13.5px] leading-6.5 text-slate-50 selection:bg-blue-400/30 sm:text-[14px]">
+    <pre className="overflow-x-auto bg-[#0d1727] px-4 py-4 font-mono text-base leading-6.5 text-slate-50 selection:bg-blue-400/30">
       <code>
         {source.split("\n").map((line, index) => (
           <span key={index} className="flex min-h-6.5 whitespace-pre">

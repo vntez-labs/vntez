@@ -6,6 +6,6 @@ export const VNTEZ_BRAND = {
   fonts: {
     sans: "Inter",
     display: "Manrope",
-    mono: "JetBrains Mono",
+    mono: "Geist Mono",
   },
 } as const;

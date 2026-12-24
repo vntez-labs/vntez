@@ -27,7 +27,7 @@ export function CodeFenceBlock({ lang, code }: { lang: string; code: string }) {
           <span>{copied ? "Đã chép" : "Sao chép"}</span>
         </button>
       </div>
-      <pre className="p-4 text-zinc-100 overflow-x-auto leading-relaxed whitespace-pre font-mono text-[13.5px] sm:text-sm selection:bg-primary/30">
+      <pre className="p-4 text-zinc-100 overflow-x-auto leading-relaxed whitespace-pre font-mono text-base selection:bg-primary/30">
         <code>{code}</code>
       </pre>
     </div>
@@ -65,7 +65,7 @@ export function AsciiDiagramBlock({ diagram }: { diagram: string }) {
           </div>
         </div>
       </div>
-      <pre className="p-4.5 text-emerald-300 overflow-x-auto whitespace-pre font-mono text-[13.5px] sm:text-sm leading-relaxed tracking-normal select-all bg-black/40">
+      <pre className="p-4.5 text-emerald-300 overflow-x-auto whitespace-pre font-mono text-base leading-relaxed tracking-normal select-all bg-black/40">
         {diagram}
       </pre>
     </div>
@@ -120,7 +120,7 @@ export function InteractiveTabbedCodeBlock({ data }: { data: TabbedCodeBlockData
       </div>
 
       {activeTab && (
-        <pre className="p-4 text-zinc-100 overflow-x-auto leading-relaxed whitespace-pre font-mono text-[13.5px] sm:text-sm selection:bg-primary/30">
+        <pre className="p-4 text-zinc-100 overflow-x-auto leading-relaxed whitespace-pre font-mono text-base selection:bg-primary/30">
           <code>{activeTab.code}</code>
         </pre>
       )}

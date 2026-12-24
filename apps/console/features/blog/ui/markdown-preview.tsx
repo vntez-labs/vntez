@@ -125,7 +125,7 @@ function RenderMarkdownBody({ content }: { content: string }) {
       if (inTable) flushTable(idx);
       if (inCode) {
         elements.push(
-          <div key={`code-${idx}`} className="my-4 rounded-xl bg-zinc-900 text-zinc-100 p-4 font-mono text-xs overflow-x-auto shadow-inner border border-zinc-800">
+          <div key={`code-${idx}`} className="my-4 rounded-xl bg-zinc-900 text-zinc-100 p-4 font-mono text-base overflow-x-auto shadow-inner border border-zinc-800">
             {codeLang && <div className="text-[10px] text-zinc-400 uppercase pb-1 mb-2 border-b border-zinc-800 font-bold">{codeLang}</div>}
             <pre className="m-0 p-0 leading-relaxed font-mono"><code>{codeLines.join("\n")}</code></pre>
           </div>
@@ -144,7 +144,7 @@ function RenderMarkdownBody({ content }: { content: string }) {
       if (line.trim().endsWith("```") && line.trim().length > 3) {
         codeLines.push(line.replace(/```$/, ""));
         elements.push(
-          <div key={`code-${idx}`} className="my-4 rounded-xl bg-zinc-900 text-zinc-100 p-4 font-mono text-xs overflow-x-auto shadow-inner border border-zinc-800">
+          <div key={`code-${idx}`} className="my-4 rounded-xl bg-zinc-900 text-zinc-100 p-4 font-mono text-base overflow-x-auto shadow-inner border border-zinc-800">
             {codeLang && <div className="text-[10px] text-zinc-400 uppercase pb-1 mb-2 border-b border-zinc-800 font-bold">{codeLang}</div>}
             <pre className="m-0 p-0 leading-relaxed font-mono"><code>{codeLines.join("\n")}</code></pre>
           </div>
@@ -219,7 +219,7 @@ function RenderMarkdownBody({ content }: { content: string }) {
   // Always flush unclosed code block so typing live doesn't truncate the preview
   if (inCode && codeLines.length > 0) {
     elements.push(
-      <div key="unclosed-code-end" className="my-4 rounded-xl bg-zinc-900 text-zinc-100 p-4 font-mono text-xs overflow-x-auto shadow-inner border border-zinc-800">
+      <div key="unclosed-code-end" className="my-4 rounded-xl bg-zinc-900 text-zinc-100 p-4 font-mono text-base overflow-x-auto shadow-inner border border-zinc-800">
         {codeLang && <div className="text-[10px] text-zinc-400 uppercase pb-1 mb-2 border-b border-zinc-800 font-bold">{codeLang}</div>}
         <pre className="m-0 p-0 leading-relaxed font-mono"><code>{codeLines.join("\n")}</code></pre>
       </div>

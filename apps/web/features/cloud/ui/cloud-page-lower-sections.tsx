@@ -57,7 +57,7 @@ export function CloudDeveloperExperience({
               )}
             </button>
           </div>
-          <pre className="overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-[#E2E8F0]">
+          <pre className="overflow-x-auto text-base font-mono leading-relaxed text-[#E2E8F0]">
             <code>{JWKS_SNIPPET}</code>
           </pre>
         </div>

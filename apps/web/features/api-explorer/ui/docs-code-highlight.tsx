@@ -62,7 +62,7 @@ export function DocsCodeHighlight({
   const lines = useMemo(() => code.split("\n"), [code])
 
   return (
-    <div className="relative font-mono text-[14px] sm:text-[15px] leading-[1.75] overflow-x-auto">
+    <div className="relative font-mono text-base leading-[1.75] overflow-x-auto">
       <style jsx global>{`
         .prism-code .token.comment,
         .prism-code .token.prolog,
@@ -106,7 +106,7 @@ export function DocsCodeHighlight({
         {showLineNumbers && (
           <div
             aria-hidden="true"
-            className="select-none pr-4 text-right text-zinc-500 font-mono text-[13px] sm:text-[14px] shrink-0 border-r border-white/10 mr-4"
+            className="select-none pr-4 text-right text-zinc-500 font-mono text-base shrink-0 border-r border-white/10 mr-4"
           >
             {lines.map((_, i) => (
               <div key={i} className="leading-[1.75]">

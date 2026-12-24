@@ -2,7 +2,7 @@ import "@/app/global.css";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { defineI18nUI } from "fumadocs-ui/i18n";
 import { getTrustMessages, trustMessagesByLocale, trustUiTranslations } from "@workspace/langs/trust";
-import { Inter, JetBrains_Mono, Manrope } from "next/font/google";
+import { Inter, Manrope } from "next/font/google";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getLocale, i18n, LOCALES } from "@/lib/i18n";
@@ -10,7 +10,6 @@ import { createTrustPageMetadata } from "@/lib/seo";
 
 const inter = Inter({ subsets: ["latin", "vietnamese"], variable: "--font-inter" });
 const manrope = Manrope({ subsets: ["latin", "vietnamese"], variable: "--font-manrope" });
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin", "vietnamese"], variable: "--font-jetbrains-mono" });
 
 const { provider } = defineI18nUI(i18n, trustUiTranslations);
 
@@ -42,7 +41,7 @@ export default async function RootLayout({
   return (
     <html
       lang={lang}
-      className={`${inter.variable} ${manrope.variable} ${jetbrainsMono.variable}`}
+      className={`${inter.variable} ${manrope.variable}`}
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col font-sans antialiased">
