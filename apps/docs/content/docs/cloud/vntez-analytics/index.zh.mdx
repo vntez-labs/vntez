@@ -26,7 +26,7 @@ Analytics 只记录你的应用通过 `@vntez/sdk` 明确发送的页面浏览�
 
 在 Console 打开 **Applications → app → Analytics**，即可为每个 app 创建 Analytics project 和公开收集 key、复制 SDK 接入代码并查看该 app 的报表。仪表盘展示应用通过 `analytics.page()` 和 `analytics.track()` 明确发送的数据。生产 Worker 接收事件 batch。
 
-本地 Worker 源码已挂载报表 route，Console 本地也有按 app 的报表页面和 proxy route。metrics SQL migration 尚未应用，Worker 更新也尚未部署，因此生产报表暂不可用。[报表与指标](/zh/docs/cloud/vntez-analytics/reports)介绍仪表盘和指标定义。
+生产环境的 report API 和 metrics migration 已可用。Console 用于按 app 设置 Analytics 的 admin route 尚未部署到 Worker。[报表与指标](/zh/docs/cloud/vntez-analytics/reports)介绍 report API 和指标定义。
 
 ## 从这里开始
 

@@ -5,11 +5,11 @@ description: Analytics report の意味、期間の指定方法、response の�
 
 ## Console で Analytics を見る
 
-Console の **Applications → app → Analytics** を開きます。app ごとの Analytics project と public collection key を作成し、SDK code をコピーして report を確認できます。full key は作成時に一度だけ表示されます。local Console と Worker source には dashboard flow があります。production report には Worker の deploy と `20261221000100_metrics_read_api.sql` migration の適用が必要です。
+report API と適用済み metrics migration は production で利用できます。app-scoped server request は `analytics:read` を持つ IAM token で report を読み取れます。Console の project setup と dashboard は別の admin route を使いますが、production Worker は現在 `404` を返します。Console flow の利用には Worker admin route の deploy が必要です。full public key は作成時に一度だけ表示されます。
 
 dashboard は 7、30、90 日の範囲、visitor / session / page view / event、engagement と bounce、日別 series、top pages、named events、D1 / D7 / D30 retention を表示します。空の値は対応する event がまだ送られていないことを示します。SDK は `analytics.page()` と `analytics.track()` を明示的に呼んだ場合だけ記録します。
 
-app scoped report には `analytics:read` が必要です。Console の cross app route には `analytics:admin` が必要で、platform Console admin の IAM role のみに付与してください。report request は server から送り、access token を browser code に入れないでください。[API endpoint と response](/ja/docs/cloud/vntez-analytics/api)で route 状態を確認できます。
+app scoped report には `analytics:read` が必要です。Console の cross app admin route には `analytics:admin` が必要で、platform Console admin の IAM role のみに付与してください。report request は server から送り、access token を browser code に入れないでください。現在 production Worker に admin route がないため、report API を直接利用してください。[API endpoint と response](/ja/docs/cloud/vntez-analytics/api)を参照してください。
 
 ## 各 report で分かること
 
@@ -25,9 +25,9 @@ page view report は `page()` で送信した path を参照し、event report �
 
 ## 日付範囲を選ぶ
 
-各 report route は ISO 8601 timestamp の `from` と `to` を受け取ります。`from` は含み、`to` は含まない `[from, to)` の範囲です。省略時は source contract で過去30日、最大90日です。日別 row と retention の日付は Analytics project の timezone を使い、response の `timezone` に返します。
+各 report route は ISO 8601 timestamp の `from` と `to` を受け取ります。`from` は含み、`to` は含まない `[from, to)` の範囲です。省略時は過去30日、最大90日です。日別 row と retention の日付は Analytics project の timezone を使い、response の `timezone` に返します。
 
-source contract で7日分の日別 series を読む例：
+7日分の日別 series を読む request 例：
 
 ```text
 GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
@@ -52,7 +52,7 @@ if (!response.ok) {
 const report = await response.json();
 ```
 
-これは local Worker source の request contract です。route は mount 済みですが、report query には migration の適用が必要で、production には Worker deploy も必要です。browser SDK の public project key は event 送信専用で、report は読めません。
+これは app-scoped integration の request contract です。browser SDK の public project key は event 送信専用で、report は読めません。
 
 Overview の `WAU` と `MAU` は別の指標です。query に含まれる最後の local date までの直近7日 / 30 calendar day に活動した unique visitor を数えます。report range を7日 / 30日にすることと同じ意味ではありません。
 
@@ -85,11 +85,11 @@ Overview の `WAU` と `MAU` は別の指標です。query に含まれる最後
 
 Cohort は、同じ project local calendar date に最初の heartbeat 以外の event があった visitor ID の集まりです。`cohort_size` はその visitor 数です。`d7_retained` は初回 activity から7日後の calendar day に活動した visitor 数で、「最初の7日間のどこかで戻った visitor」の数ではありません。rate は `d7_retained / cohort_size` です。D1 と D30 もそれぞれ1日後 / 30日後に同じルールを適用します。
 
-source contract にあるのは D1、D7、D30 です。D70 指標はありません。cohort が対象日を迎えていない場合、結果がまだ分からないため件数と rate は `null` です。
+report contract にあるのは D1、D7、D30 です。D70 指標はありません。cohort が対象日を迎えていない場合、結果がまだ分からないため件数と rate は `null` です。
 
 ## Response 形式の例
 
-次は local source contract に定義された日別 series response の例で、deploy 済み route の response ではありません。
+日別 series の response 例：
 
 ```json
 {

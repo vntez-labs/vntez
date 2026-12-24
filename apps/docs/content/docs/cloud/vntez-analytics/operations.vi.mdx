@@ -50,6 +50,6 @@ GET /ready
 {"status":"ready","database":"connected"}
 ```
 
-Hai check này không có nghĩa là đã xem được báo cáo. Source local đã mount `metrics.routes.ts`, nhưng migration report chưa apply và Worker update chưa deploy. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để biết trạng thái và định nghĩa báo cáo.
+Report API hiện có trên production. `/ready` chỉ kiểm tra kết nối bảng database, không chạy ingest RPC hoặc xác minh từng report query. Route admin riêng cho Console hiện chưa được deploy; vì vậy màn hình Analytics theo app có thể báo thiếu route. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để biết định nghĩa và ví dụ query.
 
-Batch sai định dạng bị từ chối trước khi ghi; token quản lý không hợp lệ bị IAM từ chối. Chưa xác minh end-to-end việc ingest thành công bằng public key hợp lệ và quản lý project/key bằng token có quyền.
+Batch sai định dạng bị từ chối trước khi ghi; token quản lý không hợp lệ bị IAM từ chối. Collection dùng public project key; quản lý project, key và report app-scoped dùng IAM token với permission phù hợp.

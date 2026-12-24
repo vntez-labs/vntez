@@ -5,11 +5,11 @@ description: What each Analytics report means, how date ranges work, and how rep
 
 ## View analytics in Console
 
-Open **Applications → your app → Analytics**. Console creates one Analytics project per app and can issue a public collection key for the SDK. Copy that key into the app's client-side Analytics setup; the full key is shown once. The local Console and Worker source now contain this per-app dashboard flow. Production reports need the Worker update deployed and migration `20261221000100_metrics_read_api.sql` applied.
+Production report routes and the metrics migration are active. An app-scoped server request can read reports with an IAM token that has `analytics:read`. The per-app Console setup and dashboard use separate admin routes; the production Worker currently returns `404` for those routes, so the Console flow needs the Worker admin-route update deployed first. The full public collection key is shown once when created.
 
 The dashboard offers 7-, 30-, and 90-day ranges, visitor/session/page-view/event totals, engagement and bounce rates, a selectable daily trend, top pages, named events, and D1/D7/D30 retention. Empty reports mean the app has not sent matching events yet. The SDK records page views only when your app calls `analytics.page()` and records named actions only when it calls `analytics.track()`.
 
-Report handlers are mounted in local Worker source. Report queries still require applying `20261221000100_metrics_read_api.sql`; production also needs the Worker update deployed. Cross-app Console access uses the `analytics:admin` permission; grant it only to the IAM role used by platform Console administrators. Regular app-specific report requests use `analytics:read` and remain scoped to their token's app.
+Report routes are available in production. Cross-app Console access uses the `analytics:admin` permission; grant it only to the IAM role used by platform Console administrators. App-scoped report requests use `analytics:read` and remain scoped to the token's app.
 
 ## Reports and the questions they answer
 
@@ -25,15 +25,15 @@ A page-view report only knows paths sent by `page()`; an event report only knows
 
 ## Choose a date range
 
-Every report route accepts `from` and `to` as ISO 8601 timestamps. The interval includes `from` and excludes `to`, written as `[from, to)`. If omitted, the source contract uses the previous 30 days. A range can be at most 90 days. Daily rows and retention dates use the Analytics project's timezone, returned in the response as `timezone`. The Console dashboard uses 7-, 30-, or 90-day ranges.
+Every report route accepts `from` and `to` as ISO 8601 timestamps. The interval includes `from` and excludes `to`, written as `[from, to)`. If omitted, the route uses the previous 30 days. A range can be at most 90 days. Daily rows and retention dates use the Analytics project's timezone, returned in the response as `timezone`. The Console dashboard uses 7-, 30-, or 90-day ranges.
 
-Example of the source contract for a 7-day daily series:
+Example request for a 7-day daily series:
 
 ```text
 GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
 ```
 
-When these routes are enabled, call them from your server with the signed-in user's IAM access token. `projectId` is the ID of the Analytics project shown in Console. For example, a server route can request a daily series like this:
+Call these routes from your server with the signed-in user's IAM access token. `projectId` is the ID of the Analytics project shown in Console. For example, a server route can request a daily series like this:
 
 ```ts
 const url = new URL(
@@ -52,7 +52,7 @@ if (!response.ok) {
 const report = await response.json();
 ```
 
-This is the request shape for an app-scoped server integration. The current production Worker still needs the metrics migration and deployment before these report routes return data. The browser SDK's public project key can submit events; it cannot read reports.
+This is the request shape for an app-scoped server integration. The browser SDK's public project key can submit events; it cannot read reports.
 
 `WAU` and `MAU` are separate metrics in the overview. They count distinct active visitors over the trailing 7 and 30 calendar days ending on the last project-local date included in the query. They are not the same thing as selecting a 7-day or 30-day report range.
 
@@ -85,11 +85,11 @@ For each event name, `events` counts received records, `visitors` counts distinc
 
 A cohort is the set of visitor IDs whose first non-heartbeat event happened on the same project-local calendar date. `cohort_size` is the number of visitors in that set. `d7_retained` counts how many of those visitors were active on the exact seventh calendar day after their first activity; it does not mean “returned at any time during the first seven days.” The rate is `d7_retained / cohort_size`. D1 and D30 use the same rule for day 1 and day 30.
 
-The local source contract contains D1, D7, and D30. There is no D70 metric. If a cohort has not reached a requested day yet, that count and rate are `null` because the result is not known yet.
+The report contract contains D1, D7, and D30. There is no D70 metric. If a cohort has not reached a requested day yet, that count and rate are `null` because the result is not known yet.
 
 ## Example response shape
 
-This is an example of one daily-series response as defined in local source. It is not a response from a deployed route:
+Example response shape for one daily-series request:
 
 ```json
 {

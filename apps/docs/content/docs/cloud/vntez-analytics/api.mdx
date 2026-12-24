@@ -1,9 +1,9 @@
 ---
 title: API endpoints and responses
-description: Deployed Analytics endpoints, access rules, request requirements, and report endpoint status.
+description: Production Analytics endpoints, access rules, and request requirements.
 ---
 
-The [interactive OpenAPI Reference](/api-reference/vntez-analytics) describes routes deployed at the production Worker, `https://analytics.hnamhocit.workers.dev`. The local Worker source also mounts report routes and per-app Console admin routes. Those local routes are not in the deployed API yet, and report queries need migration `20261221000100_metrics_read_api.sql` before they can return data.
+The [interactive OpenAPI Reference](/api-reference/vntez-analytics) and production Worker at `https://analytics.hnamhocit.workers.dev` provide collection, project/key management, and report routes. The metrics migration is applied. The separate admin route used by Console's per-app setup flow is not available in the production Worker yet.
 
 ## Public routes
 
@@ -65,11 +65,11 @@ These fields match the current Worker source:
 - `DELETE /v1/projects/:projectId` disables collection and returns `collection: "disabled"` plus `data_retained: true`; it does not delete existing records.
 - `POST /v1/projects/:projectId/keys` has no request body. It returns a `key` object containing metadata and the complete public key in `key.key`. Copy that value then: later key-list requests return only metadata. The generated key has the `collect:events` scope.
 
-The interactive OpenAPI Reference shows the deployed request and response shapes. The Worker team has not yet verified a successful project/key CRUD request end to end with a real authorized IAM user token.
+Project and key routes require an IAM access token with the app-scoped permission shown above. Report routes require `analytics:read` and only return data for a project owned by the token's app.
 
-## Report routes in local Worker source
+## Production report routes
 
-The local router registers these reads under `/v1/projects/:projectId`. They require `analytics:read` and a project owned by the token's app. The contract returns the project timezone and uses half-open `from` / `to` timestamps (`from` included, `to` excluded). The default range is the previous 30 days; ranges are limited to 90 days. The migration must be applied and the Worker deployed before production requests can return data.
+The production router serves these reads under `/v1/projects/:projectId`. They require `analytics:read` and a project owned by the token's app. The contract returns the project timezone and uses half-open `from` / `to` timestamps (`from` included, `to` excluded). The default range is the previous 30 days; ranges are limited to 90 days.
 
 | Method | Path | Result |
 |---|---|---|
@@ -81,9 +81,9 @@ The local router registers these reads under `/v1/projects/:projectId`. They req
 
 All report responses use `{ project_id, timezone, from, to, data }`. Queries are restricted to a verified app-owned project before calling tenant-scoped database functions.
 
-## Per-app Console routes in local Worker source
+## Per-app Console admin routes
 
-Console's Analytics section calls these routes through its own server route. They require `analytics:admin`, which should be assigned only to the IAM role used by platform Console administrators. The Console server also verifies its global admin session before proxying. These routes are mounted in local Worker source but are not in the production Worker deployment yet.
+Console's Analytics section calls these routes through its own server route. They require `analytics:admin`, which should be assigned only to the IAM role used by platform Console administrators. The Console server also verifies its global admin session before proxying. The production Worker currently returns `404` for these admin routes; deploy the Worker update before using the Console setup/dashboard flow.
 
 | Method | Path | Effect |
 |---|---|---|
@@ -91,8 +91,8 @@ Console's Analytics section calls these routes through its own server route. The
 | `POST` | `/v1/admin/apps/:appId/analytics` | Create the one Analytics project for the app. Body: `{ "name": "AniVFX Analytics", "timezone": "Asia/Ho_Chi_Minh" }`. |
 | `POST` | `/v1/admin/apps/:appId/analytics/keys` | Create a public collection key. The full key is returned once. |
 
-## Errors and unavailable APIs
+## Errors and features not included
 
 Ingestion validation failures use `400`, `413`, or `422`; database/ingestion failures use sanitized `503` responses. Management token rejection is `401`; a token without the required permission is `403`. A cold IAM permission-cache miss can also fail with `503` when IAM is unavailable.
 
-The report and per-app admin routes are local source changes and have not been deployed. Production requests still use the older route set; after deployment, report queries also need the metrics migration applied. Realtime concurrency, funnels, revenue, Web Vitals/API performance collection, and error reporting still need their own collection contracts and implementation. Revenue will require trusted server-side payment events; a public browser event is not a source of truth. See [Reports and metrics](/docs/cloud/vntez-analytics/reports) for response fields and definitions.
+Realtime concurrency, funnels, revenue, Web Vitals/API performance collection, and error reporting still need their own collection contracts and implementation. Revenue will require trusted server-side payment events; a public browser event is not a source of truth. See [Reports and metrics](/docs/cloud/vntez-analytics/reports) for response fields and definitions.

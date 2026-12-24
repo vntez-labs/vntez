@@ -50,6 +50,6 @@ GET /ready
 {"status":"ready","database":"connected"}
 ```
 
-These checks do not mean that reports are available. Local source mounts `metrics.routes.ts`, but the report migration has not been applied and the Worker update has not been deployed. See [Reports and metrics](/docs/cloud/vntez-analytics/reports) for the report status and definitions.
+Report routes are also available in production. `/ready` checks database table connectivity; it does not run the ingestion RPC or verify every report query. See [Reports and metrics](/docs/cloud/vntez-analytics/reports) for report definitions and query examples.
 
-Malformed event batches are rejected before writes, and invalid management tokens are rejected by IAM. Successful collection with a valid public key and successful project/key management with an authorized token have not yet been verified end to end.
+Malformed event batches are rejected before writes, and invalid management tokens are rejected by IAM. Collection uses a public project key; project and key management uses an IAM token with app-scoped permissions.

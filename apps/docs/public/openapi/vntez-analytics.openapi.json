@@ -3,7 +3,7 @@
   "info": {
     "title": "VNTEZ Analytics API",
     "version": "1.0.0",
-    "description": "Production contract for public event ingestion and IAM-protected project and key management. Report query routes in local Worker source are intentionally omitted until their migration is applied and the Worker is deployed."
+    "description": "Production contract for public event ingestion, IAM-protected project and key management, and app-scoped Analytics reports. Console-only cross-app admin routes are not included."
   },
   "servers": [
     {
@@ -27,6 +27,10 @@
     {
       "name": "Keys",
       "description": "Create, inspect, and revoke public collection keys"
+    },
+    {
+      "name": "Reports",
+      "description": "IAM-protected Analytics reports scoped to the verified application"
     }
   ],
   "paths": {
@@ -540,6 +544,550 @@
           }
         }
       }
+    },
+    "/v1/projects/{projectId}/overview": {
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Project ID owned by the verified token's app."
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Inclusive ISO 8601 start. Defaults to 30 days before to."
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Exclusive ISO 8601 end. Defaults to now. The range is limited to 90 days."
+        }
+      ],
+      "get": {
+        "operationId": "getAnalyticsOverview",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Get the project overview",
+        "description": "Returns visitor, session, page-view, event, engagement, bounce, growth, and stickiness metrics. Rates are decimals; undefined values are null.",
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report for the verified app-owned project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "project_id",
+                    "timezone",
+                    "from",
+                    "to",
+                    "data"
+                  ],
+                  "properties": {
+                    "project_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "timezone": {
+                      "type": "string",
+                      "description": "IANA timezone configured on the Analytics project."
+                    },
+                    "from": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "to": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OverviewReport"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/timeseries": {
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Project ID owned by the verified token's app."
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Inclusive ISO 8601 start. Defaults to 30 days before to."
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Exclusive ISO 8601 end. Defaults to now. The range is limited to 90 days."
+        }
+      ],
+      "get": {
+        "operationId": "getAnalyticsTimeseries",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Get daily activity",
+        "description": "Returns one row per project-local calendar day.",
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report for the verified app-owned project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "project_id",
+                    "timezone",
+                    "from",
+                    "to",
+                    "data"
+                  ],
+                  "properties": {
+                    "project_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "timezone": {
+                      "type": "string",
+                      "description": "IANA timezone configured on the Analytics project."
+                    },
+                    "from": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "to": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DailySeriesRow"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/pages": {
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Project ID owned by the verified token's app."
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Inclusive ISO 8601 start. Defaults to 30 days before to."
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Exclusive ISO 8601 end. Defaults to now. The range is limited to 90 days."
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getAnalyticsPages",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Get top pages",
+        "description": "Returns page views, visitors, entry and exit sessions, measured active time, and 404 views.",
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report for the verified app-owned project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "project_id",
+                    "timezone",
+                    "from",
+                    "to",
+                    "data"
+                  ],
+                  "properties": {
+                    "project_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "timezone": {
+                      "type": "string",
+                      "description": "IANA timezone configured on the Analytics project."
+                    },
+                    "from": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "to": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PageReportRow"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/events": {
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Project ID owned by the verified token's app."
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Inclusive ISO 8601 start. Defaults to 30 days before to."
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Exclusive ISO 8601 end. Defaults to now. The range is limited to 90 days."
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getAnalyticsEvents",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Get named events",
+        "description": "Returns event counts, unique visitors, and latest occurrence by event name.",
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report for the verified app-owned project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "project_id",
+                    "timezone",
+                    "from",
+                    "to",
+                    "data"
+                  ],
+                  "properties": {
+                    "project_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "timezone": {
+                      "type": "string",
+                      "description": "IANA timezone configured on the Analytics project."
+                    },
+                    "from": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "to": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EventReportRow"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/retention": {
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Project ID owned by the verified token's app."
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Inclusive ISO 8601 start. Defaults to 30 days before to."
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "Exclusive ISO 8601 end. Defaults to now. The range is limited to 90 days."
+        }
+      ],
+      "get": {
+        "operationId": "getAnalyticsRetention",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Get visitor retention",
+        "description": "Returns exact-day D1, D7, and D30 retention for cohorts. Immature cohort cells are null.",
+        "security": [
+          {
+            "iamBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report for the verified app-owned project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "project_id",
+                    "timezone",
+                    "from",
+                    "to",
+                    "data"
+                  ],
+                  "properties": {
+                    "project_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "timezone": {
+                      "type": "string",
+                      "description": "IANA timezone configured on the Analytics project."
+                    },
+                    "from": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "to": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RetentionReportRow"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/IamUnavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -985,6 +1533,202 @@
           "request_id": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "OverviewReport": {
+        "type": "object",
+        "properties": {
+          "unique_visitors": {
+            "type": "integer"
+          },
+          "new_visitors": {
+            "type": "integer"
+          },
+          "returning_visitors": {
+            "type": "integer"
+          },
+          "dau": {
+            "type": "integer"
+          },
+          "wau": {
+            "type": "integer"
+          },
+          "mau": {
+            "type": "integer"
+          },
+          "sessions": {
+            "type": "integer"
+          },
+          "page_views": {
+            "type": "integer"
+          },
+          "events": {
+            "type": "integer"
+          },
+          "engagement_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Decimal from 0 to 1."
+          },
+          "bounce_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Decimal from 0 to 1."
+          },
+          "visitor_growth_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "stickiness": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "average_session_duration_seconds": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pages_per_session": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "DailySeriesRow": {
+        "type": "object",
+        "required": [
+          "local_date",
+          "active_visitors",
+          "sessions",
+          "page_views",
+          "events"
+        ],
+        "properties": {
+          "local_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "active_visitors": {
+            "type": "integer"
+          },
+          "sessions": {
+            "type": "integer"
+          },
+          "page_views": {
+            "type": "integer"
+          },
+          "events": {
+            "type": "integer"
+          }
+        }
+      },
+      "PageReportRow": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "views": {
+            "type": "integer"
+          },
+          "visitors": {
+            "type": "integer"
+          },
+          "entry_sessions": {
+            "type": "integer"
+          },
+          "exit_sessions": {
+            "type": "integer"
+          },
+          "average_active_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "not_found_views": {
+            "type": "integer"
+          }
+        }
+      },
+      "EventReportRow": {
+        "type": "object",
+        "properties": {
+          "event_name": {
+            "type": "string"
+          },
+          "events": {
+            "type": "integer"
+          },
+          "visitors": {
+            "type": "integer"
+          },
+          "last_seen_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "RetentionReportRow": {
+        "type": "object",
+        "properties": {
+          "cohort_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "cohort_size": {
+            "type": "integer"
+          },
+          "d1_retained": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "d1_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "d7_retained": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "d7_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "d30_retained": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "d30_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
           }
         }
       }

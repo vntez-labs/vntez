@@ -1,9 +1,9 @@
 ---
 title: API endpoint 与 response
-description: 已部署的 Analytics endpoint、访问权限、请求要求和报表 endpoint 状态。
+description: Production Analytics endpoint、访问权限和请求要求。
 ---
 
-[交互式 OpenAPI Reference](/zh/api-reference/vntez-analytics) 描述生产 Worker `https://analytics.hnamhocit.workers.dev` 已部署的路由。本地 Worker 源码已挂载报表 route 和 Console per-app route；这些 route 尚未部署到 production。报表 query 还需要应用 `20261221000100_metrics_read_api.sql` migration。
+[交互式 OpenAPI Reference](/zh/api-reference/vntez-analytics) 和 production Worker `https://analytics.hnamhocit.workers.dev` 提供 collection、project/key 管理和 report route。Metrics migration 已应用。Console 专用 admin route 尚未部署到 production Worker。
 
 ## 公开路由
 
@@ -63,11 +63,11 @@ Worker 验证 key、UUID、事件名、时间戳、路径和属性，然后调�
 - `DELETE /v1/projects/:projectId` 返回 `collection: "disabled"` 和 `data_retained: true`；不会删除已有记录。
 - 创建 key 不需要 body。`POST /v1/projects/:projectId/keys` 在 `key.key` 中一次性返回完整公开值。之后列表只返回元数据。新 key 的 scope 是 `collect:events`。
 
-这些形状来自当前 Worker 源码。Worker 团队尚未用真实授权 IAM 用户 token 端到端验证成功的 project/key CRUD。
+Project/key route 需要具有 app-scoped permission 的 IAM access token。Report route 需要 `analytics:read`，并且只读取 token 对应 app 拥有的 project。
 
-## 本地 Worker 源码中的报表 route
+## Production report route
 
-本地 router 在 `/v1/projects/:projectId` 下注册这些读取 route。它们需要 `analytics:read`，且 project 必须属于 token 对应的 app。contract 返回 project timezone，并使用左闭右开 `[from, to)`（包含 `from`，不包含 `to`）；默认前 30 天，最多 90 天。报表 query 需要应用 migration；production 还需要部署 Worker 更新。
+Production router 在 `/v1/projects/:projectId` 下提供这些读取 route。它们需要 `analytics:read`，且 project 必须属于 token 对应的 app。contract 返回 project timezone，并使用左闭右开 `[from, to)`（包含 `from`，不包含 `to`）；默认前 30 天，最多 90 天。
 
 | 路由 | 数据 |
 |---|---|
@@ -79,9 +79,9 @@ Worker 验证 key、UUID、事件名、时间戳、路径和属性，然后调�
 
 报表 response 格式为 `{ project_id, timezone, from, to, data }`。查询先验证项目属于 token 对应的 app，再调用按租户隔离的数据库函数。
 
-## 本地 Worker 源码中的 Console per-app route
+## Console 的 app-scoped admin route
 
-Console Analytics section 从自己的 server route 调用这些 endpoint。它们需要 `analytics:admin`，仅授予 platform Console 管理员使用的 IAM role。Console server proxy 前还会验证 global admin session。这些 endpoint 已在本地 Worker source 挂载，尚未部署到 production。
+Console Analytics section 从自己的 server route 调用这些 endpoint。它们需要 `analytics:admin`，仅授予 platform Console 管理员使用的 IAM role。Console server proxy 前还会验证 global admin session。Production Worker 当前对这些 endpoint 返回 `404`；使用 Console 的 setup/dashboard 前需要先部署 admin route。
 
 | 方法 | 路径 | 作用 |
 |---|---|---|
@@ -89,8 +89,8 @@ Console Analytics section 从自己的 server route 调用这些 endpoint。它�
 | `POST` | `/v1/admin/apps/:appId/analytics` | 为 app 创建唯一 Analytics project，body 包含 `name` 和可选 IANA `timezone`。 |
 | `POST` | `/v1/admin/apps/:appId/analytics/keys` | 为该 app 的 project 创建 public key；完整 key 只返回一次。 |
 
-## 错误与尚未可用的 API
+## 错误与尚未实现的功能
 
 事件校验错误返回 `400`、`413` 或 `422`；数据库/写入故障返回经过清理的 `503`。管理 token 无效返回 `401`，缺少权限返回 `403`。IAM 权限缓存未命中且 IAM 不可用时也可能返回 `503`。
 
-报表和 per-app admin route 目前只是本地 source changes。production Worker 仍需部署；报表 query 也需要应用 metrics migration。实时并发、漏斗、收入、Web Vitals / API 性能收集和错误上报还没有各自完整的收集 contract。收入必须来自可信的服务器端支付 event。报表字段与定义见[报表与指标](/zh/docs/cloud/vntez-analytics/reports)。
+实时并发、漏斗、收入、Web Vitals / API 性能收集和错误上报还没有各自完整的收集 contract。收入必须来自可信的服务器端支付 event。报表字段与定义见[报表与指标](/zh/docs/cloud/vntez-analytics/reports)。

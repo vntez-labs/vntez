@@ -71,7 +71,7 @@ SDK **không** đọc IAM user ID, băm account ID, fingerprint thiết bị ho�
 - **Storage bị chặn:** nếu không đọc/ghi được `localStorage`, module giữ visitor ID trong memory nên ID không sống qua reload. Nếu `sessionStorage` không dùng được, SDK tạo session ID mới cho từng event.
 - **Đã đăng nhập:** trạng thái đăng nhập không thay đổi việc thu thập. Browser chưa đăng nhập vẫn có thể gửi event. SDK không gắn event với `AuthUser.id`.
 
-Vì vậy, “unique visitors” là số `visitor_id` khác nhau trong một khoảng thời gian. Số này gần đúng số browser profile, không phải số người đã xác minh hoặc IAM user. Worker source local đã mount report route; cần apply migration SQL để query trả dữ liệu, và production cần deploy Worker mới. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để xem dashboard Console và định nghĩa report.
+Vì vậy, “unique visitors” là số `visitor_id` khác nhau trong một khoảng thời gian. Số này gần đúng số browser profile, không phải số người đã xác minh hoặc IAM user. Report API production dùng các event này cho truy vấn server. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để biết định nghĩa.
 
 ## Cấu hình batch
 
@@ -143,4 +143,4 @@ analytics.track('checkout_completed', { plan: 'pro' });
 analytics.track('report_exported', { format: 'csv' });
 ```
 
-Lời gọi đầu tạo `page_view`; các lời gọi sau chỉ ghi hành động đã đặt tên. Ví dụ, gọi `checkout_started` khi bắt đầu checkout và chỉ gọi `checkout_completed` sau khi thanh toán thành công. `track()` thêm event vào queue trong memory của SDK; điều đó chưa có nghĩa Worker đã lưu event. SDK sẽ gửi nhóm event đang chờ, thử lại khi request lỗi, và có thể mất event đang chờ nếu trang đóng trước khi gửi xong. Worker source local đã mount route báo cáo nhưng cần apply SQL migration để query trả dữ liệu; production cũng cần deploy Worker mới. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để biết trạng thái và định nghĩa.
+Lời gọi đầu tạo `page_view`; các lời gọi sau chỉ ghi hành động đã đặt tên. Ví dụ, gọi `checkout_started` khi bắt đầu checkout và chỉ gọi `checkout_completed` sau khi thanh toán thành công. `track()` thêm event vào queue trong memory của SDK; điều đó chưa có nghĩa Worker đã lưu event. SDK sẽ gửi nhóm event đang chờ, thử lại khi request lỗi, và có thể mất event đang chờ nếu trang đóng trước khi gửi xong. Report API production dùng các event đã lưu. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để biết định nghĩa.

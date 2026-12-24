@@ -2,20 +2,21 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { IconCheck, IconCopy, IconRefresh } from "@workspace/ui/icons";
+import { IconRefresh } from "@workspace/ui/icons";
 import { Button } from "@workspace/ui/components/button";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { toast } from "@workspace/ui/components/toaster";
-import { api } from "@workspace/ui/lib/api-client";
+import { ApiError, api } from "@workspace/ui/lib/api-client";
 import { useAppWorkspaceStore } from "@/features/apps/workspace/model/app-workspace-store";
 import type {
   AppAnalyticsKeyResponse,
-  AppAnalyticsProject,
+  AnalyticsProject,
   AppAnalyticsRetentionRow,
   AppAnalyticsResponse,
 } from "../model/types";
 import { AppAnalyticsTables } from "./app-analytics-tables";
 import { AppAnalyticsTimeseries } from "./app-analytics-timeseries";
+import { AnalyticsSnippet } from "./analytics-snippet";
 
 const RANGE_OPTIONS = ["7", "30", "90"] as const;
 
@@ -35,7 +36,7 @@ function AppAnalyticsDashboard({ appId, appName }: { appId: string; appName: str
     queryFn: () => api.get<AppAnalyticsResponse>(`/api/apps/${encodeURIComponent(appId)}/analytics?days=${days}`),
   });
   const createProject = useMutation({
-    mutationFn: () => api.post<{ project: AppAnalyticsProject }>(
+    mutationFn: () => api.post<{ project: AnalyticsProject }>(
       `/api/apps/${encodeURIComponent(appId)}/analytics`,
       { action: "create_project", timezone: "Asia/Ho_Chi_Minh" },
     ),
@@ -60,11 +61,19 @@ function AppAnalyticsDashboard({ appId, appName }: { appId: string; appName: str
 
   if (analytics.isLoading) return <Skeleton className="h-[460px] w-full rounded-xl" />;
   if (analytics.isError || !analytics.data) {
+    const workerRouteMissing =
+      analytics.error instanceof ApiError &&
+      analytics.error.status === 404 &&
+      analytics.error.message.toLowerCase().includes("route not found");
     return (
       <section className="console-panel rounded-xl border border-border/80 p-6 shadow-sm" role="alert">
         <h2 className="text-base font-semibold text-foreground">Analytics could not load</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          {analytics.error instanceof Error ? analytics.error.message : "Check the Analytics Worker and report database migration, then retry."}
+          {workerRouteMissing
+            ? "The Analytics Worker is missing its per-app Console API route. Deploy the Worker update that exposes /v1/admin/apps/:appId/analytics, then retry."
+            : analytics.error instanceof Error
+              ? analytics.error.message
+              : "Check the Analytics Worker and report database migration, then retry."}
         </p>
         <Button className="mt-4" size="sm" variant="outline" onClick={() => void analytics.refetch()}>
           <IconRefresh className="size-4" aria-hidden="true" />
@@ -117,20 +126,20 @@ function AppAnalyticsDashboard({ appId, appName }: { appId: string; appName: str
             <option value="30">Last 30 days</option>
             <option value="90">Last 90 days</option>
           </select>
-          {!activeKey && (
-            <Button size="sm" disabled={createKey.isPending} onClick={() => createKey.mutate()}>
-              {createKey.isPending ? "Creating key…" : "Create collection key"}
-            </Button>
-          )}
         </div>
       </section>
 
-      {oneTimeKey && <OneTimeKey value={oneTimeKey} onDismiss={() => setOneTimeKey(null)} />}
-      {activeKey && (
+      {activeKey && !oneTimeKey && (
         <p className="px-1 text-sm text-muted-foreground">
-          Active collection key: <code className="font-mono text-base text-foreground">{activeKey.key_prefix}</code>. The full key is only shown once when created.
+          Active collection key prefix: <code className="font-mono text-base text-foreground">{activeKey.key_prefix}</code>. The full key cannot be retrieved; create a replacement to get a new copyable snippet.
         </p>
       )}
+      <AnalyticsSnippet
+        projectKey={oneTimeKey}
+        onGenerateKey={() => createKey.mutate()}
+        generating={createKey.isPending}
+        generateLabel={activeKey ? "Create replacement key" : "Generate key"}
+      />
 
       {overview ? (
         <section className="console-panel rounded-xl border border-border/80 shadow-sm">
@@ -215,32 +224,6 @@ function RetentionTable({ rows }: { rows: AppAnalyticsRetentionRow[] }) {
           </table>
         </div>
       ) : <p className="px-5 py-8 text-center text-sm text-muted-foreground">Retention cohorts appear after visitors return.</p>}
-    </section>
-  );
-}
-
-function OneTimeKey({ value, onDismiss }: { value: string; onDismiss: () => void }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    await navigator.clipboard.writeText(value);
-    setCopied(true);
-  };
-  return (
-    <section className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 className="text-sm font-semibold text-foreground">Copy your collection key</h3>
-          <p className="mt-1 text-sm text-muted-foreground">It will not be shown again after you leave this page.</p>
-        </div>
-        <Button variant="ghost" size="sm" onClick={onDismiss}>Dismiss</Button>
-      </div>
-      <div className="mt-3 flex gap-2">
-        <code className="min-w-0 flex-1 break-all rounded-lg bg-background px-3 py-2 font-mono text-base text-foreground">{value}</code>
-        <Button type="button" variant="outline" size="sm" onClick={() => void copy()}>
-          {copied ? <IconCheck className="size-4" /> : <IconCopy className="size-4" />}
-          {copied ? "Copied" : "Copy"}
-        </Button>
-      </div>
     </section>
   );
 }

@@ -83,10 +83,12 @@ export function AnalyticsSnippet({
   projectKey,
   onGenerateKey,
   generating,
+  generateLabel = "Generate key",
 }: {
   projectKey: string | null;
   onGenerateKey: () => void;
   generating: boolean;
+  generateLabel?: string;
 }) {
   return (
     <section className="console-panel space-y-5 p-5">
@@ -104,7 +106,7 @@ export function AnalyticsSnippet({
         </div>
         {!projectKey && (
           <Button type="button" size="xs" onClick={onGenerateKey} disabled={generating}>
-            {generating ? "Generating…" : "Generate key"}
+            {generating ? "Generating…" : generateLabel}
           </Button>
         )}
       </div>

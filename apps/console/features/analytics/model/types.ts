@@ -17,27 +17,6 @@ export interface AnalyticsProjectKey {
   revoked_at: string | null;
 }
 
-export interface AnalyticsProjectResponse {
-  applicationId: string;
-  project: AnalyticsProject | null;
-  keys: AnalyticsProjectKey[];
-}
-
-export interface AnalyticsCreateResponse {
-  applicationId: string;
-  project: AnalyticsProject;
-  key: string | null;
-}
-
-export interface AppAnalyticsProject {
-  id: string;
-  app_id: string;
-  name: string;
-  status: "active" | "disabled";
-  timezone: string;
-  created_at: string;
-}
-
 export interface AppAnalyticsOverview {
   unique_visitors: number;
   new_visitors: number;
@@ -100,7 +79,7 @@ export interface AppAnalyticsReports {
 }
 
 export interface AppAnalyticsResponse {
-  project: AppAnalyticsProject | null;
+  project: AnalyticsProject | null;
   keys: AnalyticsProjectKey[];
   reports: AppAnalyticsReports | null;
 }

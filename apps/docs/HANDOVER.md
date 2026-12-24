@@ -28,7 +28,7 @@ Home UI lives in `features/home`, API rendering in `features/api-reference`, and
 - VNTEZ Docs is the maintained user-facing source for SDK setup, API, security, and Analytics guidance. Keep the SDK README as a short install and navigation page. Verify public API claims against `~/Workspace/lib/vntez-sdk/src/`, package exports, and generated declarations; keep release availability explicit where it affects a feature.
 - Published SDK version is `0.5.0`. The four SDK reference pages document the published API; dedicated Remote Config and Edge Storage SDK guides show how to configure and call the modular `/config` and `/upload` entry points.
 - The SDK checkout has its own handover at `~/Workspace/lib/vntez-sdk/HANDOVER.md`.
-- Analytics collection uses the browser module and public project key. Report and management calls require server-side IAM permission checks. Local Worker source mounts the report routes and the Console per-app admin routes; the metrics migration has not been applied and these Worker changes have not been deployed. The local Console includes a per-app Analytics dashboard, but production report data requires the migration and Worker release.
+- Analytics collection uses the browser module and public project key. Production report routes are available and the metrics migration is applied. The Console per-app setup/dashboard also calls `/v1/admin/apps/:appId/analytics`, which currently returns `404` in production; deploy the Worker admin routes before that Console flow can load. Report requests require server-side IAM permission checks.
 
 ## Constraints
 

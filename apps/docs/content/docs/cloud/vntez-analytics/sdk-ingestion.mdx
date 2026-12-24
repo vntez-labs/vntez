@@ -71,7 +71,7 @@ The SDK does **not** read an IAM user ID, hash an account ID, fingerprint a devi
 - **Storage blocked:** if `localStorage` cannot be read or written, the module uses an in-memory visitor ID, so it will not survive reload. If `sessionStorage` is unavailable, the SDK falls back to a new session ID for each event.
 - **Signed-in users:** login state does not change collection. A signed-out browser can send events too. This SDK does not join events to `AuthUser.id`.
 
-So a “unique visitors” count means distinct `visitor_id` values in a selected period. That approximates browser profiles; it does not count verified human or IAM users. Report routes are mounted in local Worker source. The SQL migration must be applied before local report queries can return data, and production still needs the Worker update. See [Reports and metrics](/docs/cloud/vntez-analytics/reports) for the Console dashboard and report definitions.
+So a “unique visitors” count means distinct `visitor_id` values in a selected period. That approximates browser profiles; it does not count verified human or IAM users. Production report routes use these events for the dashboard and server queries. See [Reports and metrics](/docs/cloud/vntez-analytics/reports) for metric definitions.
 
 ## Batch settings
 
@@ -143,4 +143,4 @@ analytics.track('checkout_completed', { plan: 'pro' });
 analytics.track('report_exported', { format: 'csv' });
 ```
 
-The first call creates a `page_view`; the others record only the named actions. For example, call `checkout_started` when checkout begins and `checkout_completed` only after payment succeeds. Calling `track()` adds the event to the SDK's in-memory queue; it does not mean the Worker has already stored it. The SDK later sends a group of waiting events, retries failed requests, and can lose pending events if the page closes before delivery. Report routes are mounted in local Worker source, but need the SQL migration for data; production also needs the Worker update. See [Reports and metrics](/docs/cloud/vntez-analytics/reports) for availability and definitions.
+The first call creates a `page_view`; the others record only the named actions. For example, call `checkout_started` when checkout begins and `checkout_completed` only after payment succeeds. Calling `track()` adds the event to the SDK's in-memory queue; it does not mean the Worker has already stored it. The SDK later sends a group of waiting events, retries failed requests, and can lose pending events if the page closes before delivery. Production report routes use the stored events. See [Reports and metrics](/docs/cloud/vntez-analytics/reports) for definitions.

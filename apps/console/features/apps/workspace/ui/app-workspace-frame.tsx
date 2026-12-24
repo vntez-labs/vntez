@@ -8,8 +8,7 @@ import { ConsoleShell } from "@/components/console/shell/shell";
 import { useSaveShortcut, useUnsavedChangesGuard } from "@/lib/keyboard-utils";
 import { APP_WORKSPACE_TABS } from "../model/app-navigation";
 import { useAppWorkspaceStore } from "../model/app-workspace-store";
-import { WorkspaceHeader } from "./workspace-tabs-nav";
-import { WorkspaceNavigation } from "./workspace-navigation";
+import { WorkspaceHeader } from "./workspace-header";
 
 export function AppWorkspaceFrame({ appId, children }: { appId: string; children: ReactNode }) {
   const segment = useSelectedLayoutSegment();
@@ -47,7 +46,6 @@ export function AppWorkspaceFrame({ appId, children }: { appId: string; children
         ) : app ? (
           <div className="w-full min-w-0 space-y-3">
             <WorkspaceHeader activeTab={activeTab} />
-            <WorkspaceNavigation appId={app.id} activeTab={activeTab} />
             <div className="min-w-0">{children}</div>
           </div>
         ) : null}

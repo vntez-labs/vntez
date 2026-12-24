@@ -1,9 +1,9 @@
 ---
 title: API endpoint と response
-description: deploy 済み Analytics endpoint、アクセス権、request 条件、report endpoint の状態。
+description: production Analytics endpoint、アクセス権、request 条件を説明します。
 ---
 
-[Interactive OpenAPI Reference](/ja/api-reference/vntez-analytics) は production Worker `https://analytics.hnamhocit.workers.dev` に deploy 済みの route を説明します。local Worker source は report route と app ごとの Console route を mount していますが、production にはまだ deploy されていません。report query には `20261221000100_metrics_read_api.sql` migration の適用も必要です。
+[Interactive OpenAPI Reference](/ja/api-reference/vntez-analytics) と production Worker `https://analytics.hnamhocit.workers.dev` は collection、project/key 管理、report route を提供します。metrics migration は適用済みです。Console 専用 admin route は production Worker にまだありません。
 
 ## Public route
 
@@ -63,11 +63,11 @@ Worker は key、UUID、event 名、timestamp、path、properties を検証し�
 - `DELETE /v1/projects/:projectId` は `collection: "disabled"` と `data_retained: true` を返し、既存 record は削除しません。
 - key の作成には body は不要です。`POST /v1/projects/:projectId/keys` は完全な public key を `key.key` に入れて一度だけ返します。後の list response は metadata のみ。scope は `collect:events` です。
 
-これらは現在の Worker source の形です。実際の許可済み IAM user token を使った project/key CRUD の end-to-end 成功は、まだ検証されていません。
+project/key route には app-scoped permission を持つ IAM access token が必要です。report route は `analytics:read` を要求し、token の app が所有する project だけを読み取ります。
 
-## local Worker source の report route
+## production report route
 
-local router は `/v1/projects/:projectId` の下に report route を登録しています。`analytics:read` と、token の app に属する project が必要です。contract は project timezone を返し、時刻範囲は半開区間 `[from, to)`（from を含み、to を含まない）です。既定は過去30日、最大90日です。production で利用するには migration を適用し、Worker を deploy してください。
+production router は `/v1/projects/:projectId` の下に report route を登録しています。`analytics:read` と、token の app に属する project が必要です。contract は project timezone を返し、時刻範囲は半開区間 `[from, to)`（from を含み、to を含まない）です。既定は過去30日、最大90日です。
 
 | Route | 内容 |
 |---|---|
@@ -79,9 +79,9 @@ local router は `/v1/projects/:projectId` の下に report route を登録し�
 
 Report response は `{ project_id, timezone, from, to, data }` です。query は token の app に属する project を確認してから、tenant-scoped DB function を呼びます。
 
-## local Worker source の Console per-app route
+## Console の app-scoped admin route
 
-Console の Analytics section は自身の server route 経由で次の endpoint を呼び出します。`analytics:admin` が必要で、platform Console admin の IAM role のみに付与してください。Console server は proxy 前に global admin session も確認します。これらは local Worker source に mount 済みですが、production には未 deploy です。
+Console の Analytics section は自身の server route 経由で次の endpoint を呼び出します。`analytics:admin` が必要で、platform Console admin の IAM role のみに付与してください。Console server は proxy 前に global admin session も確認します。production Worker は現在これらの endpoint に `404` を返すため、Console の setup/dashboard を使うには admin route を deploy する必要があります。
 
 | Method | Path | Effect |
 |---|---|---|
@@ -89,8 +89,8 @@ Console の Analytics section は自身の server route 経由で次の endpoint
 | `POST` | `/v1/admin/apps/:appId/analytics` | app の Analytics project を作成します。body に `name` と任意の IANA `timezone` を指定します。 |
 | `POST` | `/v1/admin/apps/:appId/analytics/keys` | app の project 用 public key を作成し、full key を一度だけ返します。 |
 
-## Error と未提供 API
+## Error と未実装機能
 
 event validation error は `400`、`413`、`422`、DB / ingestion failure は情報を削った `503` です。無効な management token は `401`、権限不足は `403`。IAM permission cache が cold で IAM に接続できない場合も `503` になり得ます。
 
-report route と app ごとの admin route は local source の変更で、production には未 deploy です。production Worker の更新後、report query には migration の適用も必要です。realtime concurrency、funnel、revenue、Web Vitals / API performance、error reporting にはそれぞれの collection contract がまだありません。revenue には信頼できる server-side payment event が必要です。[レポートと指標](/ja/docs/cloud/vntez-analytics/reports)を参照してください。
+realtime concurrency、funnel、revenue、Web Vitals / API performance、error reporting にはそれぞれの collection contract がまだありません。revenue には信頼できる server-side payment event が必要です。[レポートと指標](/ja/docs/cloud/vntez-analytics/reports)を参照してください。

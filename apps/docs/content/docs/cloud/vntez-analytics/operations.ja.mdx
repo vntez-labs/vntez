@@ -50,6 +50,6 @@ GET /ready
 {"status":"ready","database":"connected"}
 ```
 
-この check が成功しても report が利用できるわけではありません。local source は `metrics.routes.ts` を mount していますが、migration は未適用で Worker 変更も未 deploy です。report の状態と定義は[レポートと指標](/ja/docs/cloud/vntez-analytics/reports)を参照してください。
+report API は production で利用できます。`/ready` は database table への接続を確認しますが、ingest RPC や個々の report query は実行しません。Console 専用 admin route はまだ deploy されていません。定義と query 例は[レポートと指標](/ja/docs/cloud/vntez-analytics/reports)を参照してください。
 
-不正 event batch は書き込み前に拒否され、無効な management token は IAM に拒否されます。有効な public key での収集成功と、権限を持つ IAM user による project/key 管理成功はまだ end-to-end で確認されていません。
+不正 event batch は書き込み前に拒否され、無効な management token は IAM に拒否されます。collection は public project key を使い、project/key 管理と app-scoped report は適切な permission を持つ IAM token を使います。

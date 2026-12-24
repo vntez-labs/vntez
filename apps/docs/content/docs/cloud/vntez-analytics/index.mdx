@@ -1,6 +1,6 @@
 ---
 title: Overview
-description: What Analytics collects, what reports are planned, and how to start sending events.
+description: What Analytics collects, how reports work, and how to start sending events.
 ---
 
 Analytics collects page views and custom events that your application explicitly sends through `@vntez/sdk`. It does not record every click or form automatically. A public project key lets the browser submit events; it does not let the browser read reports or manage the project.
@@ -27,7 +27,7 @@ Analytics collects page views and custom events that your application explicitly
 
 In Console, open **Applications → your app → Analytics** to create its Analytics project and public collection key, copy the SDK setup snippet, and view per-app reports. The dashboard shows data collected by explicit `analytics.page()` and `analytics.track()` calls. The deployed Worker accepts event batches.
 
-The report handlers are mounted in local Worker source, and Console's per-app routes are implemented locally. The metrics SQL migration has not been applied and the Worker changes have not been deployed, so production reporting is not available yet. [Reports and metrics](/docs/cloud/vntez-analytics/reports) covers the dashboard and report definitions.
+Production report routes are available and the metrics migration is applied. The separate admin route used by Console's per-app setup and dashboard still needs to be deployed to the Worker. [Reports and metrics](/docs/cloud/vntez-analytics/reports) explains each metric and shows a working server request for the report API.
 
 ## Start here
 

@@ -5,11 +5,11 @@ description: Ý nghĩa từng báo cáo Analytics, cách chọn khoảng ngày v
 
 ## Xem Analytics trong Console
 
-Mở **Applications → app của bạn → Analytics**. Console tạo một Analytics project cho mỗi app, cấp public collection key cho SDK và hiển thị báo cáo theo app. Copy key vào cấu hình Analytics phía client; key đầy đủ chỉ hiện một lần. Dashboard local đã có trong source Console và Worker. Để báo cáo production trả dữ liệu, cần deploy Worker mới và apply migration `20261221000100_metrics_read_api.sql`.
+Report API và metrics migration đã hoạt động trên production. Server có thể đọc report bằng IAM token app-scoped với quyền `analytics:read`. Console dùng route admin riêng để setup project, cấp public collection key và hiện dashboard; production Worker hiện trả `404` cho route đó, nên cần deploy Worker admin route trước khi dùng luồng Console. Key đầy đủ chỉ hiện một lần khi tạo.
 
 Dashboard hỗ trợ khoảng 7, 30 và 90 ngày; tổng visitor/session/page view/event; engagement và bounce; chuỗi theo ngày; top page; event có tên; retention D1/D7/D30. Chỉ số trống nghĩa là app chưa gửi event tương ứng. SDK chỉ ghi page view khi app gọi `analytics.page()` và chỉ ghi hành động khi app gọi `analytics.track()`.
 
-Report app-scoped cần IAM access token có quyền `analytics:read`. Route Console đọc dữ liệu xuyên app yêu cầu `analytics:admin`; chỉ cấp quyền này cho IAM role của platform Console admin. Gọi report từ server và không đưa access token vào code trình duyệt. Xem [Endpoint API và response](/vi/docs/cloud/vntez-analytics/api) để biết trạng thái từng route.
+Report API app-scoped cần IAM access token có quyền `analytics:read`. Route admin Console đọc dữ liệu theo app yêu cầu `analytics:admin`; chỉ cấp quyền này cho IAM role của platform Console admin. Gọi report từ server và không đưa access token vào code trình duyệt. Worker production hiện chưa phục vụ route admin Console, nên dùng report API trực tiếp cho tới khi route đó được deploy. Xem [Endpoint API và response](/vi/docs/cloud/vntez-analytics/api).
 
 ## Các báo cáo trả lời câu hỏi gì?
 
@@ -25,9 +25,9 @@ Báo cáo page view chỉ biết path được gửi qua `page()`; báo cáo eve
 
 ## Chọn khoảng ngày
 
-Mỗi route báo cáo nhận `from` và `to` là timestamp ISO 8601. Khoảng thời gian tính `from` nhưng không tính `to`, viết là `[from, to)`. Nếu bỏ trống, contract trong source lấy 30 ngày trước đó. Tối đa 90 ngày. Dòng theo ngày và ngày cohort dùng timezone của Analytics project; response trả timezone trong trường `timezone`.
+Mỗi route báo cáo nhận `from` và `to` là timestamp ISO 8601. Khoảng thời gian tính `from` nhưng không tính `to`, viết là `[from, to)`. Nếu bỏ trống, route lấy 30 ngày trước đó. Tối đa 90 ngày. Dòng theo ngày và ngày cohort dùng timezone của Analytics project; response trả timezone trong trường `timezone`.
 
-Ví dụ contract source cho chuỗi theo ngày trong 7 ngày:
+Ví dụ request chuỗi theo ngày trong 7 ngày:
 
 ```text
 GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
@@ -52,7 +52,7 @@ if (!response.ok) {
 const report = await response.json();
 ```
 
-Đây là request contract trong Worker source local. Route đã được mount, nhưng cần migration trước khi report query có dữ liệu; production cũng cần deploy Worker mới. Public project key trong browser chỉ cho phép gửi event, không đọc được báo cáo.
+Đây là request contract cho tích hợp app-scoped. Public project key trong browser chỉ cho phép gửi event, không đọc được báo cáo.
 
 `WAU` và `MAU` là chỉ số riêng trong overview. Chúng đếm visitor hoạt động duy nhất trong 7 và 30 ngày lịch gần nhất, kết thúc ở ngày địa phương cuối cùng được tính trong query. Chúng không phải cùng khái niệm với việc chọn khoảng báo cáo 7 hoặc 30 ngày.
 
@@ -85,11 +85,11 @@ Với mỗi tên event, `events` là số record đã nhận, `visitors` là s�
 
 Cohort là nhóm visitor ID có event không phải heartbeat đầu tiên trong cùng một ngày lịch theo timezone project. `cohort_size` là số visitor trong nhóm. `d7_retained` đếm số visitor trong nhóm hoạt động đúng vào ngày lịch thứ bảy sau lần hoạt động đầu tiên; nó không có nghĩa “đã quay lại vào bất kỳ lúc nào trong bảy ngày đầu”. Tỷ lệ là `d7_retained / cohort_size`. D1 và D30 áp dụng cùng quy tắc cho ngày thứ nhất và ngày thứ ba mươi.
 
-Contract source hiện có D1, D7 và D30; không có chỉ số D70. Nếu cohort chưa đến ngày cần đo, số lượng và tỷ lệ trả `null` vì chưa thể biết kết quả.
+Report contract có D1, D7 và D30; không có chỉ số D70. Nếu cohort chưa đến ngày cần đo, số lượng và tỷ lệ trả `null` vì chưa thể biết kết quả.
 
 ## Ví dụ dạng response
 
-Đây là ví dụ một response chuỗi theo ngày theo contract trong source local, không phải response từ route đã deploy:
+Ví dụ response shape cho request chuỗi theo ngày:
 
 ```json
 {
