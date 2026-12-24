@@ -2,6 +2,7 @@
 title: Send events with the SDK
 description: Install the Analytics module, configure batching, and understand retries and browser delivery limits.
 ---
+import { AnalyticsCodeExample } from "@/features/analytics/ui/analytics-code-example";
 
 This guide uses the published modular API in `@vntez/sdk`.
 
@@ -33,59 +34,17 @@ export const analytics = getAnalytics(app);
 
 ## Track page views and UI actions in Next.js
 
-`usePathname`, button handlers, and browser storage run in Client Components. Mount the tracker only after your app has consent; call `optOut()` when consent is withdrawn and `optIn()` after consent returns.
+`usePathname`, button handlers, and browser storage run in Client Components. The hook below sends one page view when the pathname changes. Mount it from the part of your app that knows whether Analytics consent has been granted.
 
-```tsx filename="app/components/analytics-page-view.tsx"
-'use client';
+<AnalyticsCodeExample example="page-tracking" />
 
-import { useEffect, useRef } from 'react';
-import { usePathname } from 'next/navigation';
-import { analytics } from '@/app/lib/analytics-client';
+Render `<AnalyticsPageViews />` once inside the client component that owns your consent state, after consent is granted. The hook records the current route when mounted and one page view for each later route change. If consent is withdrawn, unmount it and call `analytics.optOut()`; after consent is granted again, call `analytics.optIn()` and mount it again. A page view is one record that says which path became active. `track()` records a named action that your code explicitly reports; it does not watch buttons or detect success by itself.
 
-export function AnalyticsPageView() {
-  const pathname = usePathname();
-  const lastSentPath = useRef<string | null>(null);
+This button waits for the cart API to confirm the change before it records the action. The application owns the request and knows whether it succeeded:
 
-  useEffect(() => {
-    if (!pathname || pathname === lastSentPath.current) return;
-    lastSentPath.current = pathname;
-    analytics.page(pathname);
-  }, [pathname]);
+<AnalyticsCodeExample example="cart-event" />
 
-  return null;
-}
-```
-
-Render `AnalyticsPageView` once from the root layout after consent, and only render other components that call Analytics after consent too. A page view is one record that says which path became active. `track()` records a named action that your code explicitly reports; it does not watch buttons or detect success by itself.
-
-This button example updates local UI state, then records the action. In a real cart, call `track()` only after the cart API confirms that the item was added:
-
-```tsx filename="app/components/add-to-cart-button.tsx"
-'use client';
-
-import { useState } from 'react';
-import { analytics } from '@/app/lib/analytics-client';
-
-export function AddToCartButton() {
-  const [added, setAdded] = useState(false);
-
-  function handleAddToCart() {
-    setAdded(true);
-    analytics.track('product_added_to_cart', {
-      product_id: 'sku-123',
-      quantity: 1,
-    });
-  }
-
-  return (
-    <button type="button" onClick={handleAddToCart}>
-      {added ? 'Added to cart' : 'Add to cart'}
-    </button>
-  );
-}
-```
-
-Here, `product_added_to_cart` is the event name: it tells the report what happened. The object after it is `properties`: small details that help group the event, such as product ID and quantity. Do not put a person's name, email, account ID, credentials, or raw form text in these details.
+Here, `product_added_to_cart` is the event name: it tells the report what happened. The object after it is `properties`: small details that help group the event, such as product ID and quantity. In an authenticated app, the API route should validate the product and cart update; send the event only after that route succeeds. Do not put a person's name, email, account ID, credentials, or raw form text in these details.
 
 ## What does “visitor” mean here?
 
@@ -112,7 +71,7 @@ The SDK does **not** read an IAM user ID, hash an account ID, fingerprint a devi
 - **Storage blocked:** if `localStorage` cannot be read or written, the module uses an in-memory visitor ID, so it will not survive reload. If `sessionStorage` is unavailable, the SDK falls back to a new session ID for each event.
 - **Signed-in users:** login state does not change collection. A signed-out browser can send events too. This SDK does not join events to `AuthUser.id`.
 
-So a “unique visitors” count means distinct `visitor_id` values in a selected period. That approximates browser profiles; it does not count verified human or IAM users. Report route files exist in the Worker source, but the router does not mount them and the database migration is not deployed. See [Reports and metrics](/docs/cloud/vntez-analytics/reports) for what those routes are intended to return.
+So a “unique visitors” count means distinct `visitor_id` values in a selected period. That approximates browser profiles; it does not count verified human or IAM users. Report routes are mounted in local Worker source. The SQL migration must be applied before local report queries can return data, and production still needs the Worker update. See [Reports and metrics](/docs/cloud/vntez-analytics/reports) for the Console dashboard and report definitions.
 
 ## Batch settings
 
@@ -184,4 +143,4 @@ analytics.track('checkout_completed', { plan: 'pro' });
 analytics.track('report_exported', { format: 'csv' });
 ```
 
-The first call creates a `page_view`; the others record only the named actions. For example, call `checkout_started` when checkout begins and `checkout_completed` only after payment succeeds. Calling `track()` adds the event to the SDK's in-memory queue; it does not mean the Worker has already stored it. The SDK later sends a group of waiting events, retries failed requests, and can lose pending events if the page closes before delivery. The report endpoints are not callable yet; see [Reports and metrics](/docs/cloud/vntez-analytics/reports) for their planned data and availability.
+The first call creates a `page_view`; the others record only the named actions. For example, call `checkout_started` when checkout begins and `checkout_completed` only after payment succeeds. Calling `track()` adds the event to the SDK's in-memory queue; it does not mean the Worker has already stored it. The SDK later sends a group of waiting events, retries failed requests, and can lose pending events if the page closes before delivery. Report routes are mounted in local Worker source, but need the SQL migration for data; production also needs the Worker update. See [Reports and metrics](/docs/cloud/vntez-analytics/reports) for availability and definitions.

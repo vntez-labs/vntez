@@ -10,12 +10,12 @@ import {
 import { Button } from "@workspace/ui/components/button"
 import { getDocsBaseUrl } from "@/lib/portal-url"
 import { APP_WORKSPACE_TABS } from "../model/app-navigation"
+import type { WorkspaceTab } from "../model/types"
 import { useAppWorkspaceStore } from "../model/app-workspace-store"
 
-export function WorkspaceHeader() {
+export function WorkspaceHeader({ activeTab }: { activeTab: WorkspaceTab }) {
   const {
     app,
-    activeTab,
     isSaving,
     isDirty,
     copiedField,

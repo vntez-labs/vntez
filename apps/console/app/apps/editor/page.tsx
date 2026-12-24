@@ -185,7 +185,7 @@ function AppsEditorContent() {
         setActiveStep(3)
         return
       }
-      router.push(editId ? `/apps/${encodeURIComponent(editId)}?tab=oauth` : "/apps")
+      router.push(editId ? `/apps/${encodeURIComponent(editId)}/oauth` : "/apps")
     }
   }
 
@@ -238,7 +238,7 @@ function AppsEditorContent() {
                 <Button
                   type="button"
                   size="sm"
-                  onClick={() => router.push(`/apps/${encodeURIComponent(createdApplication.id)}?tab=oauth`)}
+                  onClick={() => router.push(`/apps/${encodeURIComponent(createdApplication.id)}/oauth`)}
                   className="cursor-pointer gap-1.5 text-xs font-semibold"
                 >
                   <span>Continue to console</span>

@@ -279,8 +279,9 @@ export async function GET(request: Request) {
 
 Report route có trong Worker source local; production cần áp dụng migration và deploy Worker. `projectId` phải thuộc app đã xác thực. Xem [trạng thái API và quyền Analytics](/vi/docs/cloud/vntez-analytics/api).
 
-```mermaid
-flowchart LR
+<Mermaid
+  caption="Gửi event Analytics"
+  chart={`flowchart LR
   A[Ứng dụng gọi page / track] --> Q[Queue có giới hạn trong memory]
   Q -->|20 event hoặc 5 giây| W[POST collect batch]
   Q -->|pagehide| B[sendBeacon best effort]
@@ -289,7 +290,8 @@ flowchart LR
   V --> T[Transaction database]
   T --> D[Đếm event ID trùng]
   T --> S[Visitor, session, page view, event, DAU]
-```
+`}
+/>
 
 Batching làm giảm số HTTP request và overhead mạng, không làm giảm số event đã chấp nhận hay số record lưu. Queue chỉ ở memory, không phục hồi sau reload. `sendBeacon` không có response xác nhận transaction đã commit. Retry dùng lại event IDs; `optOut()` dừng thu thập và xóa queue; `close()` gỡ listener/timer và mặc định flush. SDK chỉ gửi pathname, bỏ query string và fragment. Không gửi credential, email, số điện thoại, raw IP hoặc nội dung form.
 
@@ -311,7 +313,7 @@ if (!file) throw new Error('Choose a file first');
 const result = await upload.single(file, 'avatar.png');
 ```
 
-Root API `Vntez` vẫn giữ `vntez.config` và `vntez.upload` để tương thích ứng dụng hiện có.
+Root API `Vntez` vẫn giữ `vntez.config` và `vntez.upload` để tương thích ứng dụng hiện có. `@vntez/sdk@0.5.0` đang phát hành vẫn gọi endpoint Remote Config cũ; source SDK local hiện dùng route IAM Worker mới và hỗ trợ environment. Cần release SDK mới để dùng các thay đổi này từ registry.
 
 Với file lớn, `UploadModule` còn có `createMultipart`, `uploadPart`, `completeMultipart` và `abortMultipart`. `delete(key)` xóa file, `getInfo(key)` đọc metadata và `getUppyCompanion()` trả URL cùng authorization header cho Uppy Companion.
 

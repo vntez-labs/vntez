@@ -3,7 +3,7 @@
 import { useMemo } from "react"
 import { AutoResizeTextarea } from "@workspace/ui/components/auto-resize-textarea"
 
-function validateRedirectUri(uri: string, allowNativeScheme: boolean): string | null {
+export function validateRedirectUri(uri: string, allowNativeScheme: boolean): string | null {
   if (uri.includes("*")) {
     return "Wildcards (*) are not permitted; exact-match URIs are required."
   }
@@ -47,7 +47,7 @@ export function OAuthRedirectUrisSection({
   }, [allowNativeScheme, redirectUris])
 
   return (
-    <section className="grid grid-cols-1 gap-6 rounded-xl bg-[#f1f5f9] p-5 sm:p-6 lg:grid-cols-12 dark:bg-white/[0.04]">
+    <section className="console-panel grid grid-cols-1 gap-6 rounded-xl border border-border/80 p-5 shadow-sm sm:p-6 lg:grid-cols-12">
       <div className="lg:col-span-4">
         <h2 className="text-sm font-semibold text-foreground">Redirect URIs</h2>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">

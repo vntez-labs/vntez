@@ -25,9 +25,9 @@ Analytics collects page views and custom events that your application explicitly
 
 ## What you can do today
 
-You can create one Analytics project for an IAM application, create or revoke its public collection key, and copy the SDK setup snippet in Console. The deployed Worker accepts event batches. Console does not have a report dashboard.
+In Console, open **Applications → your app → Analytics** to create its Analytics project and public collection key, copy the SDK setup snippet, and view per-app reports. The dashboard shows data collected by explicit `analytics.page()` and `analytics.track()` calls. The deployed Worker accepts event batches.
 
-The report handlers and database migration exist in local Worker source, but `metrics.routes.ts` is not mounted by the Worker router and the migration is not deployed. You cannot call these report routes locally or in production yet. [Reports and metrics](/docs/cloud/vntez-analytics/reports) explains the intended reports and their current availability.
+The report handlers are mounted in local Worker source, and Console's per-app routes are implemented locally. The metrics SQL migration has not been applied and the Worker changes have not been deployed, so production reporting is not available yet. [Reports and metrics](/docs/cloud/vntez-analytics/reports) covers the dashboard and report definitions.
 
 ## Start here
 

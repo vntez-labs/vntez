@@ -3,39 +3,29 @@ title: Reports and metrics
 description: What each Analytics report means, how date ranges work, and how report responses can be displayed.
 ---
 
-## Can I view reports now?
+## View analytics in Console
 
-Not yet. Console currently sets up an Analytics project and collection key; it does not show report data. The deployed Worker does not expose report endpoints. Report handler files exist in the local Worker source, but `metrics.routes.ts` is not mounted in the router, and the SQL migration has not been deployed. The router maps URLs to Worker handlers; the migration is the SQL script that adds report queries to the database. This page describes the report contract in source, not a working dashboard or API.
+Open **Applications → your app → Analytics**. Console creates one Analytics project per app and can issue a public collection key for the SDK. Copy that key into the app's client-side Analytics setup; the full key is shown once. The local Console and Worker source now contain this per-app dashboard flow. Production reports need the Worker update deployed and migration `20261221000100_metrics_read_api.sql` applied.
 
-Once enabled, report requests will require a VNTEZ IAM access token with `analytics:read`. Make these requests on your server and keep the access token out of browser code. See [API endpoints and responses](/docs/cloud/vntez-analytics/api) for the other routes that are currently deployed.
+The dashboard offers 7-, 30-, and 90-day ranges, visitor/session/page-view/event totals, engagement and bounce rates, a selectable daily trend, top pages, named events, and D1/D7/D30 retention. Empty reports mean the app has not sent matching events yet. The SDK records page views only when your app calls `analytics.page()` and records named actions only when it calls `analytics.track()`.
+
+Report handlers are mounted in local Worker source. Report queries still require applying `20261221000100_metrics_read_api.sql`; production also needs the Worker update deployed. Cross-app Console access uses the `analytics:admin` permission; grant it only to the IAM role used by platform Console administrators. Regular app-specific report requests use `analytics:read` and remain scoped to their token's app.
 
 ## Reports and the questions they answer
 
 | Report | What it returns | A useful display |
 |---|---|---|
-| Overview | Visitor, session, page-view, event, engagement, bounce, growth, and stickiness totals for the selected range | A small row of metric cards, with rates formatted as percentages and durations as time |
-| Daily series | One row per project-local calendar day: active visitors, sessions, page views, and events | A line for active visitors; separate count charts for sessions, views, and events so different scales stay readable |
+| Overview | Visitor, session, page-view, event, engagement, bounce, growth, and stickiness totals for the selected range | A compact summary panel, with rates formatted as percentages and durations as time |
+| Daily series | One row per project-local calendar day: active visitors, sessions, page views, and events | Select one count to chart at a time so different scales stay readable |
 | Pages | Each path's views, distinct visitors, entry sessions, exit sessions, measured active time, and 404 views | A table sorted by views, with a bar for views and columns for entry/exit and 404 counts |
 | Events | Counts, distinct visitors, and latest occurrence for each explicitly named event | A ranked table or horizontal bars; event names come from your calls to `track()` |
 | Retention | Cohort size and retained visitor count/rate on D1, D7, and D30 | A cohort table: one row per first-visit date and columns for D1, D7, and D30 rates |
 
-One possible screen arrangement would be:
-
-```text
-[Range: 7 days | 30 days | Custom]
-[Unique visitors] [Sessions] [Page views] [Engagement]
-[Active visitors by day — line chart]
-[Top pages — table]          [Events — table]
-[Retention — cohort rows with D1, D7, D30 columns]
-```
-
-This is a reading guide, not a current Console screen.
-
-These are response shapes, not existing Console screens. A page-view report only knows paths sent by `page()`; an event report only knows actions your application sends with `track()`.
+A page-view report only knows paths sent by `page()`; an event report only knows actions your application sends with `track()`.
 
 ## Choose a date range
 
-Every report route accepts `from` and `to` as ISO 8601 timestamps. The interval includes `from` and excludes `to`, written as `[from, to)`. If omitted, the source contract uses the previous 30 days. A range can be at most 90 days. Daily rows and retention dates use the Analytics project's timezone, returned in the response as `timezone`.
+Every report route accepts `from` and `to` as ISO 8601 timestamps. The interval includes `from` and excludes `to`, written as `[from, to)`. If omitted, the source contract uses the previous 30 days. A range can be at most 90 days. Daily rows and retention dates use the Analytics project's timezone, returned in the response as `timezone`. The Console dashboard uses 7-, 30-, or 90-day ranges.
 
 Example of the source contract for a 7-day daily series:
 
@@ -62,7 +52,7 @@ if (!response.ok) {
 const report = await response.json();
 ```
 
-This is the intended request shape, not a working production call yet: these report routes currently return `404` because the Worker router and database migration are not deployed. The browser SDK's public project key can submit events; it cannot read reports.
+This is the request shape for an app-scoped server integration. The current production Worker still needs the metrics migration and deployment before these report routes return data. The browser SDK's public project key can submit events; it cannot read reports.
 
 `WAU` and `MAU` are separate metrics in the overview. They count distinct active visitors over the trailing 7 and 30 calendar days ending on the last project-local date included in the query. They are not the same thing as selecting a 7-day or 30-day report range.
 

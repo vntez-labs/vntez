@@ -25,9 +25,9 @@ Analytics nhận page view và event tùy chỉnh do ứng dụng chủ động 
 
 ## Hiện có thể làm gì
 
-Bạn có thể tạo một Analytics project cho mỗi IAM application, tạo hoặc thu hồi public collection key và sao chép snippet SDK trong Console. Worker production nhận batch event. Console chưa có dashboard báo cáo.
+Mở **Applications → app của bạn → Analytics** trong Console để tạo Analytics project và public collection key, copy SDK snippet và xem report theo app. Dashboard hiển thị dữ liệu mà app gửi rõ ràng qua `analytics.page()` và `analytics.track()`. Worker production nhận batch event.
 
-Các handler báo cáo và database migration đã có trong source Worker local, nhưng router chưa mount `metrics.routes.ts` và migration chưa được deploy. Vì vậy hiện chưa thể gọi các route báo cáo, kể cả khi chạy Worker local. [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) giải thích các báo cáo dự kiến và trạng thái hiện tại.
+Worker source local đã mount report route và Console đã có route proxy theo app. Metrics SQL migration chưa được apply và Worker update chưa deploy, nên production chưa trả dữ liệu report. [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) mô tả dashboard và định nghĩa metric.
 
 ## Bắt đầu từ đây
 

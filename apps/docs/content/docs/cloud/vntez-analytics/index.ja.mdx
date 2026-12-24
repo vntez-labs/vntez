@@ -24,9 +24,9 @@ Analytics は、アプリが `@vntez/sdk` から明示的に送るページ表�
 
 ## 現在できること
 
-IAM app ごとに1つの Analytics project を作成し、public collection key を作成・revoke して、Console から SDK integration code をコピーできます。production Worker は event batch を受け付けます。Console に report dashboard はありません。
+Console の **Applications → app → Analytics** を開くと、app ごとの Analytics project と public collection key を作成し、SDK code をコピーして report を確認できます。dashboard は `analytics.page()` と `analytics.track()` で送信したデータを表示します。production Worker は event batch を受け付けます。
 
-report handler と database migration はローカル Worker source にありますが、Worker router は `metrics.routes.ts` を mount しておらず、migration も deploy されていません。そのため、現在は local / production のどちらでも report API を呼び出せません。[レポートと指標](/ja/docs/cloud/vntez-analytics/reports) で予定されている report と現在の状態を説明します。
+local Worker source には report route が mount され、Console にも app ごとの report UI と proxy route があります。metrics SQL migration は未適用で Worker 変更も未 deploy のため、production report はまだ利用できません。[レポートと指標](/ja/docs/cloud/vntez-analytics/reports) で dashboard と指標を説明します。
 
 ## まず読むページ
 

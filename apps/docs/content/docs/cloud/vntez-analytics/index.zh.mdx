@@ -24,9 +24,9 @@ Analytics 只记录你的应用通过 `@vntez/sdk` 明确发送的页面浏览�
 
 ## 目前可以做什么
 
-你可以为每个 IAM 应用创建一个 Analytics project、创建或撤销公开收集 key，并在 Console 复制 SDK 接入代码。生产 Worker 接收事件 batch。Console 目前没有报表仪表盘。
+在 Console 打开 **Applications → app → Analytics**，即可为每个 app 创建 Analytics project 和公开收集 key、复制 SDK 接入代码并查看该 app 的报表。仪表盘展示应用通过 `analytics.page()` 和 `analytics.track()` 明确发送的数据。生产 Worker 接收事件 batch。
 
-报表 handler 和数据库 migration 已存在于本地 Worker 源码中，但 Worker router 尚未挂载 `metrics.routes.ts`，migration 也尚未部署。因此目前无法在本地或生产调用报表 API。[报表与指标](/zh/docs/cloud/vntez-analytics/reports) 说明计划提供的报表及当前状态。
+本地 Worker 源码已挂载报表 route，Console 本地也有按 app 的报表页面和 proxy route。metrics SQL migration 尚未应用，Worker 更新也尚未部署，因此生产报表暂不可用。[报表与指标](/zh/docs/cloud/vntez-analytics/reports)介绍仪表盘和指标定义。
 
 ## 从这里开始
 

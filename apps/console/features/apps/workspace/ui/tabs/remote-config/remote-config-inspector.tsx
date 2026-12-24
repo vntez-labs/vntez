@@ -1,32 +1,39 @@
 "use client"
 
+import { useState } from "react"
 import { IconCheck as Check, IconCopy as Copy } from "@workspace/ui/icons"
 import { Button } from "@workspace/ui/components/button"
 import { SyntaxHighlightedCode } from "@/components/console/syntax-highlighted-code"
 
 interface RemoteConfigInspectorProps {
-  config: Record<string, unknown> | null
+  appId: string
+  environment: "development" | "staging" | "production"
   endpointUrl: string
-  copiedField: string | null
-  onCopy: (text: string, fieldId: string) => void
 }
 
 export function RemoteConfigInspector({
+  appId,
+  environment,
   endpointUrl,
-  copiedField,
-  onCopy,
 }: RemoteConfigInspectorProps) {
-  const appId = endpointUrl.split("/")[3] || "my-app"
+  const [copied, setCopied] = useState<string | null>(null)
   const sdkSnippet = `import { initializeApp } from "@vntez/sdk/app";
 import { getConfig } from "@vntez/sdk/config";
 
 const app = initializeApp({
   clientId: ${JSON.stringify(appId)},
+  remoteConfigEnvironment: ${JSON.stringify(environment)},
 });
 
 const { enabled, config } = await getConfig(app).get();
 console.log(enabled);
 console.log(config);`
+
+  const copy = async (value: string, key: string) => {
+    await navigator.clipboard.writeText(value)
+    setCopied(key)
+    window.setTimeout(() => setCopied(null), 1600)
+  }
 
   return (
     <div className="flex h-full flex-col gap-4 p-4">
@@ -37,18 +44,14 @@ console.log(config);`
             type="button"
             variant="ghost"
             size="xs"
-            onClick={() => onCopy(endpointUrl, "rc-endpoint")}
+            onClick={() => void copy(endpointUrl, "endpoint")}
             className="h-7 cursor-pointer gap-1 !border-0 !shadow-none text-xs hover:bg-secondary"
           >
-            {copiedField === "rc-endpoint" ? (
-              <Check className="size-3.5 text-emerald-600" />
-            ) : (
-              <Copy className="size-3.5" />
-            )}
-            <span>{copiedField === "rc-endpoint" ? "Copied" : "Copy"}</span>
+            {copied === "endpoint" ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
+            <span>{copied === "endpoint" ? "Copied" : "Copy"}</span>
           </Button>
         </div>
-        <code className="block overflow-x-auto rounded-lg bg-[#f1f5f9] px-3 py-2 font-mono text-xs text-foreground dark:bg-white/[0.06]">
+        <code className="block overflow-x-auto rounded-lg border border-border/80 bg-secondary/40 px-3 py-2 font-mono text-base text-foreground">
           {endpointUrl}
         </code>
       </div>
@@ -60,15 +63,11 @@ console.log(config);`
             type="button"
             variant="ghost"
             size="xs"
-            onClick={() => onCopy(sdkSnippet, "rc-snippet")}
+            onClick={() => void copy(sdkSnippet, "snippet")}
             className="h-7 cursor-pointer gap-1 !border-0 !shadow-none text-xs hover:bg-secondary"
           >
-            {copiedField === "rc-snippet" ? (
-              <Check className="size-3.5 text-emerald-600" />
-            ) : (
-              <Copy className="size-3.5" />
-            )}
-            <span>{copiedField === "rc-snippet" ? "Copied" : "Copy code"}</span>
+            {copied === "snippet" ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
+            <span>{copied === "snippet" ? "Copied" : "Copy code"}</span>
           </Button>
         </div>
         <div className="overflow-hidden rounded-xl bg-[#0d1727]">

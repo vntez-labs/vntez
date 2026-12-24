@@ -13,7 +13,7 @@ import { NAV_ITEMS } from "@/components/console/nav/items"
 import { ConsoleAccessDenied } from "@/components/console/access/denied"
 import { ConsoleCommandMenu } from "@/components/console/command/menu"
 import { getDocsBaseUrl } from "@/lib/portal-url"
-import { getApplicationIdFromPathname } from "@/lib/navigation-context"
+import { getApplicationIdFromPathname, getApplicationWorkspaceTab } from "@/lib/navigation-context"
 import { APP_WORKSPACE_TABS } from "@/features/apps/workspace/model/app-navigation"
 import { useAppWorkspaceStore } from "@/features/apps/workspace/model/app-workspace-store"
 import { isGlobalAdmin } from "@vntez/sdk"
@@ -38,7 +38,8 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
   const { user, logout, isLoading } = useAuthStore()
   const appId = getApplicationIdFromPathname(pathname)
   const isApplicationContext = Boolean(appId)
-  const { app: workspaceApp, activeTab } = useAppWorkspaceStore()
+  const { app: workspaceApp } = useAppWorkspaceStore()
+  const activeTab = appId ? getApplicationWorkspaceTab(pathname, appId) : "general"
   const activeWorkspaceTab = APP_WORKSPACE_TABS.find((item) => item.id === activeTab)
 
   const isAdmin = isGlobalAdmin(user)

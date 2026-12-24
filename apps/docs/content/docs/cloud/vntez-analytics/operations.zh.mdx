@@ -50,6 +50,6 @@ GET /ready
 {"status":"ready","database":"connected"}
 ```
 
-这两个检查不代表报表已可用。Worker router 尚未挂载 `metrics.routes.ts`，报表 migration 也未部署。报表状态和定义见[报表与指标](/zh/docs/cloud/vntez-analytics/reports)。
+这两个检查不代表报表已可用。本地源码已挂载 `metrics.routes.ts`，但报表 migration 尚未应用，Worker 更新也尚未部署。报表状态和定义见[报表与指标](/zh/docs/cloud/vntez-analytics/reports)。
 
 无效事件 batch 会在写入前拒绝，错误的管理 token 会被 IAM 拒绝。但尚未端到端验证使用有效 public key 成功收集，也尚未验证授权用户成功执行项目/key 管理。

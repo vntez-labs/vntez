@@ -3,11 +3,13 @@ title: 报表与指标
 description: Analytics 报表的含义、日期范围的计算方式，以及如何阅读 response。
 ---
 
-## 现在可以查看报表吗？
+## 在 Console 查看 Analytics
 
-还不可以。Console 目前用于创建 Analytics project 和 collection key，不显示报表数据。生产 Worker 尚未提供报表 endpoint。本地 Worker 源码中有报表 handler 文件，但 router 尚未挂载 `metrics.routes.ts`，SQL migration 也未部署。Router 把 URL 对应到 Worker handler；migration 是向数据库添加报表 query 的 SQL 脚本。本页描述的是源码中的报表 contract，不是已运行的 dashboard 或 API。
+打开 Console 中的 **Applications → app → Analytics**。你可以为 app 创建 Analytics project 和 public collection key、复制 SDK code 并查看报表。完整 key 只在创建时显示一次。本地 Console 和 Worker source 已包含这套 dashboard 流程；生产报表还需要部署 Worker 更新并应用 `20261221000100_metrics_read_api.sql` migration。
 
-启用后，报表请求需要带有 `analytics:read` 权限的 VNTEZ IAM access token。请从服务器发起请求，不要把 access token 放在浏览器代码中。其他已部署的 route 见 [API endpoint 和 response](/zh/docs/cloud/vntez-analytics/api)。
+dashboard 提供 7、30、90 天范围，visitor/session/page view/event 总量、互动和跳出率、每日趋势、热门页面、命名 event 以及 D1/D7/D30 留存。没有数据表示应用尚未发送对应 event。SDK 只记录应用显式调用 `analytics.page()` 和 `analytics.track()` 的数据。
+
+app scoped report 需要 `analytics:read`。Console 跨 app route 需要 `analytics:admin`，仅授予 platform Console 管理员使用的 IAM role。请从服务器发起 report 请求，不要把 access token 放在浏览器代码中。route 状态见 [API endpoint 和 response](/zh/docs/cloud/vntez-analytics/api)。
 
 ## 报表能回答什么问题？
 
@@ -19,19 +21,7 @@ description: Analytics 报表的含义、日期范围的计算方式，以及如
 | Events | 按 event 名称统计的数量、不同 visitor 数和最近发生时间 | 排名表或横向条形图；名称来自应用调用 `track()` 时传入的名称 |
 | Retention | cohort 大小，以及 D1、D7、D30 当日留存人数/比例 | cohort 表格：每行一个首次活动日期，每列显示 D1、D7、D30 比例 |
 
-报表页面可以按以下方式组织：
-
-```text
-[范围：7 天 | 30 天 | 自定义]
-[不同访客] [Session] [Page view] [互动率]
-[每日活跃访客 — 折线图]
-[热门页面 — 表格]          [Event — 表格]
-[Retention — cohort 行及 D1、D7、D30 列]
-```
-
-这只是阅读数据的示意，不是目前 Console 中已有的页面。
-
-这些是 response 数据结构，不是 Console 中已经存在的页面。page view 报表只知道通过 `page()` 发送的 path；event 报表只知道应用通过 `track()` 发送的操作。
+page view 报表只读取通过 `page()` 发送的 path；event 报表只读取应用通过 `track()` 发送的操作。
 
 ## 选择日期范围
 
@@ -43,7 +33,7 @@ description: Analytics 报表的含义、日期范围的计算方式，以及如
 GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
 ```
 
-这些 route 启用后，应在服务器端使用已登录用户的 IAM access token 调用。`projectId` 是 Console 中显示的 Analytics project ID。服务器 route 可以这样请求每日序列：
+app scoped integration 应在服务器端使用已登录用户的 IAM access token 调用。`projectId` 是 Console 中显示的 Analytics project ID。Console route 需要 `analytics:admin`。服务器 route 可以这样请求每日序列：
 
 ```ts
 const url = new URL(
@@ -62,7 +52,7 @@ if (!response.ok) {
 const report = await response.json();
 ```
 
-这是预期的请求格式，目前还不能在生产环境使用：Worker router 和数据库 migration 尚未部署，因此这些报表 route 现在会返回 `404`。浏览器 SDK 的 public project key 只能提交事件，不能读取报表。
+这是本地 Worker source 中的 request contract。route 已挂载，但 report query 需要应用 migration；生产环境还需要部署 Worker。浏览器 SDK 的 public project key 只能提交事件，不能读取报表。
 
 Overview 中的 `WAU` 和 `MAU` 是单独的指标，分别统计截至 query 最后一个本地日期的过去 7 和 30 个日历日内活跃的不同 visitor。它们不等于选择一个 7 天或 30 天的报表范围。
 

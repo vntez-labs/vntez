@@ -7,8 +7,8 @@ import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { CustomSelect } from "@workspace/ui/components/custom-select"
 import { useAppWorkspaceStore } from "../../model/app-workspace-store"
-import { AppIntegrationSnippet } from "../../../ui/app-integration-snippet"
 import { OAuthRedirectUrisSection } from "./oauth-redirect-uris-section"
+import { OAuthSetupCheck } from "./oauth-setup-check"
 
 const CLIENT_TYPE_OPTIONS = [
   { value: "unset", label: "Select client type" },
@@ -37,7 +37,7 @@ export function OAuthTab() {
   return (
     <div className="w-full space-y-5">
       {/* Client Identity */}
-      <section className="grid grid-cols-1 gap-6 rounded-xl bg-[#f1f5f9] p-5 sm:p-6 lg:grid-cols-12 dark:bg-white/[0.04]">
+      <section className="console-panel grid grid-cols-1 gap-6 rounded-xl border border-border/80 p-5 shadow-sm sm:p-6 lg:grid-cols-12">
         <div className="space-y-2 lg:col-span-4">
           <h2 className="text-sm font-semibold text-foreground">
             OAuth 2.0 Credentials
@@ -185,7 +185,7 @@ export function OAuthTab() {
       />
 
       {/* Internal App Flag */}
-      <section className="grid grid-cols-1 items-center gap-6 rounded-xl bg-[#f1f5f9] p-5 sm:p-6 lg:grid-cols-12 dark:bg-white/[0.04]">
+      <section className="console-panel grid grid-cols-1 items-center gap-6 rounded-xl border border-border/80 p-5 shadow-sm sm:p-6 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <h2 className="text-sm font-semibold text-foreground">
             Internal Application
@@ -206,16 +206,10 @@ export function OAuthTab() {
         </div>
       </section>
 
-      {clientType && (
-        <section className="pt-2">
-          <AppIntegrationSnippet
-            appId={app.id}
-            clientType={clientType}
-            redirectUri={app.redirectUris?.[0]}
-            active={app.status === "active"}
-          />
-        </section>
-      )}
+      <OAuthSetupCheck
+        clientType={clientType}
+        redirectUris={app.redirectUris || []}
+      />
     </div>
   )
 }

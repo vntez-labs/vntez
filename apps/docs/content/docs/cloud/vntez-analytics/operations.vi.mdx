@@ -50,6 +50,6 @@ GET /ready
 {"status":"ready","database":"connected"}
 ```
 
-Hai check này không có nghĩa là đã xem được báo cáo. Worker router chưa mount `metrics.routes.ts` và migration báo cáo chưa deploy. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để biết trạng thái và định nghĩa báo cáo.
+Hai check này không có nghĩa là đã xem được báo cáo. Source local đã mount `metrics.routes.ts`, nhưng migration report chưa apply và Worker update chưa deploy. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để biết trạng thái và định nghĩa báo cáo.
 
 Batch sai định dạng bị từ chối trước khi ghi; token quản lý không hợp lệ bị IAM từ chối. Chưa xác minh end-to-end việc ingest thành công bằng public key hợp lệ và quản lý project/key bằng token có quyền.

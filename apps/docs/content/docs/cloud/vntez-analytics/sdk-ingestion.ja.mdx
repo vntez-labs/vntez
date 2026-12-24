@@ -2,6 +2,7 @@
 title: SDK でイベントを送信する
 description: Analytics SDK の導入、batch 設定、retry とブラウザー配信の制約。
 ---
+import { AnalyticsCodeExample } from "@/features/analytics/ui/analytics-code-example";
 
 このガイドでは、公開済みの modular API `@vntez/sdk` を使います。
 
@@ -35,59 +36,17 @@ export const analytics = getAnalytics(app);
 
 ## page view とボタン操作を記録
 
-`usePathname`、button handler、browser storage は Client Component で動きます。同意を得てから tracker を mount してください。同意が取り消されたら `optOut()`、再同意後だけ `optIn()` を呼びます。
+`usePathname`、button handler、browser storage は Client Component で動きます。次の hook は pathname が変わるたびに page view を送ります。Analytics consent の状態を管理する client component の中から呼び出してください。
 
-```tsx
-'use client';
+<AnalyticsCodeExample example="page-tracking" />
 
-import { useEffect, useRef } from 'react';
-import { usePathname } from 'next/navigation';
-import { analytics } from '@/app/lib/analytics-client';
+同意状態を持つ client component 内で、同意後に `<AnalyticsPageViews />` を一度 render します。mount 時に現在の route を記録し、以降は route が変わるたびに1件送ります。同意の取り消し時は component を unmount して `analytics.optOut()` を呼び、再同意後は `analytics.optIn()` を呼んで再 mount します。`track()` は code が明示した action を記録します。SDK はボタンを監視せず、操作の成功も自動判定しません。
 
-export function AnalyticsPageView() {
-  const pathname = usePathname();
-  const lastSentPath = useRef<string | null>(null);
+次の button は cart API が成功を返した後だけ event を記録します。request を送り成功を判断するのは app の API です。
 
-  useEffect(() => {
-    if (!pathname || pathname === lastSentPath.current) return;
-    lastSentPath.current = pathname;
-    analytics.page(pathname);
-  }, [pathname]);
+<AnalyticsCodeExample example="cart-event" />
 
-  return null;
-}
-```
-
-同意後に root layout から `AnalyticsPageView` を一度 render します。page view は「この path が表示された」とアプリが記録する1件です。`track()` はコードが明示した action を記録します。SDK はボタンを監視せず、操作の成功も自動判定しません。
-
-以下はローカルの state を更新してから記録する例です。実際の cart API を使う場合は商品追加が成功した後に `track()` を呼んでください。
-
-```tsx
-'use client';
-
-import { useState } from 'react';
-import { analytics } from '@/app/lib/analytics-client';
-
-export function AddToCartButton() {
-  const [added, setAdded] = useState(false);
-
-  function handleAddToCart() {
-    setAdded(true);
-    analytics.track('product_added_to_cart', {
-      product_id: 'sku-123',
-      quantity: 1,
-    });
-  }
-
-  return (
-    <button type="button" onClick={handleAddToCart}>
-      {added ? 'カートに追加済み' : 'カートに追加'}
-    </button>
-  );
-}
-```
-
-`product_added_to_cart` は何が起きたかを示す event 名です。後ろの object は `properties` で、商品 ID や数量などの短い補足情報です。氏名、email、account ID、認証情報、フォーム本文を入れないでください。
+`product_added_to_cart` は event 名です。後ろの object は `properties` で、商品 ID や数量などの小さな補足情報です。ログインが必要な app では、API route が商品と cart 更新を検証し、成功後にだけ event を送ってください。氏名、email、account ID、認証情報、フォーム本文を入れないでください。
 
 ## Visitor と session の意味
 

@@ -303,8 +303,9 @@ export async function GET(request: Request) {
 
 The report routes are present in the local Worker source; production use requires the documented migration and Worker deployment. The project ID must belong to the authenticated app. See [Analytics API availability and permissions](/docs/cloud/vntez-analytics/api).
 
-```mermaid
-flowchart LR
+<Mermaid
+  caption="Analytics event delivery"
+  chart={`flowchart LR
   A[App calls page or track] --> Q[Bounded in-memory queue]
   Q -->|20 events or 5 seconds| W[POST /v1/collect/batch]
   Q -->|pagehide| B[Best-effort sendBeacon]
@@ -313,7 +314,8 @@ flowchart LR
   V --> T[One database transaction]
   T --> D[Duplicate event IDs are counted]
   T --> S[Visitors, sessions, page views, events, DAU]
-```
+`}
+/>
 
 Batching reduces HTTP requests and request overhead; it does not discard accepted events or reduce the number of event rows stored. A successful batch is persisted transactionally. Retries reuse event IDs so the backend can count duplicate deliveries rather than recording a second event.
 
@@ -345,8 +347,9 @@ export async function handle(request: Request) {
 
 The verifier accepts RS256 only. It checks the signature, issuer, exact audience, `app_id === aud`, subject, issue time, not-before, and expiry. Remote JWKS are cached for five minutes by default; a fetch times out after three seconds by default (`jwksTimeoutMs`). A recent cached or configured public-key snapshot can continue verifying unexpired tokens during an IAM/JWKS outage. A cold instance without a snapshot still needs to fetch JWKS once. This validates token integrity and app audience; it does not fetch current roles or permissions. For sensitive operations, check current authorization through the appropriate server-side IAM contract.
 
-```mermaid
-sequenceDiagram
+<Mermaid
+  caption="Local access token verification"
+  chart={`sequenceDiagram
   participant Client
   participant IAM
   participant API
@@ -357,7 +360,8 @@ sequenceDiagram
   API->>Keys: Load cached or pinned public key
   API->>API: Verify signature, issuer, audience, and expiry
   Note over API,IAM: No IAM call is needed for each token verification
-```
+`}
+/>
 
 ## Remote Config and Upload modules
 
@@ -377,7 +381,7 @@ if (!file) throw new Error('Choose a file first');
 const result = await upload.single(file, 'avatar.png');
 ```
 
-The root `Vntez` API still exposes `vntez.config` and `vntez.upload` for existing applications.
+The root `Vntez` API still exposes `vntez.config` and `vntez.upload` for existing applications. The published `@vntez/sdk@0.5.0` still calls the previous Remote Config endpoint; local SDK source now targets the IAM Worker route and supports environment selection. A new SDK release is needed before those changes are available from the registry.
 
 For larger files, `UploadModule` also provides `createMultipart`, `uploadPart`, `completeMultipart`, and `abortMultipart`. `delete(key)` removes an uploaded file, `getInfo(key)` reads its metadata, and `getUppyCompanion()` returns the URL and authorization headers for Uppy Companion.
 

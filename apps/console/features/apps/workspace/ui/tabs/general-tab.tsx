@@ -33,7 +33,7 @@ export function GeneralTab() {
   }
 
   return (
-    <div className="w-full space-y-5">
+    <div className="w-full space-y-6">
       <GeneralIdentitySection
         app={app}
         copiedField={copiedField}
@@ -41,7 +41,7 @@ export function GeneralTab() {
         copyToClipboard={copyToClipboard}
       />
       <GeneralPublicListingSection app={app} onUpdate={updateApp} />
-      <section className="rounded-xl bg-[#f1f5f9] p-5 sm:p-6 dark:bg-white/[0.04]">
+      <section className="console-panel rounded-xl border border-border/80 p-5 shadow-sm sm:p-6">
         <AppIntegrationSnippet
           appId={app.id}
           clientType={app.clientType || "public"}

@@ -3,11 +3,13 @@ title: レポートと指標
 description: Analytics report の意味、期間の指定方法、response の読み方を説明します。
 ---
 
-## 現在 report を見られますか？
+## Console で Analytics を見る
 
-まだ見られません。Console では Analytics project と collection key を設定できますが、report data は表示しません。production Worker は report endpoint を公開していません。report handler file は local Worker source にありますが、router は `metrics.routes.ts` を mount しておらず、SQL migration も deploy されていません。router は URL と Worker handler を結び、migration は DB に report query を追加する SQL script です。このページは source に書かれた report contract の説明で、実際に動く dashboard / API の説明ではありません。
+Console の **Applications → app → Analytics** を開きます。app ごとの Analytics project と public collection key を作成し、SDK code をコピーして report を確認できます。full key は作成時に一度だけ表示されます。local Console と Worker source には dashboard flow があります。production report には Worker の deploy と `20261221000100_metrics_read_api.sql` migration の適用が必要です。
 
-有効化後の report request には `analytics:read` 権限を持つ VNTEZ IAM access token が必要です。server から request を送り、access token を browser code に入れないでください。現在 deploy 済みの他の route は[API endpoint と response](/ja/docs/cloud/vntez-analytics/api)を参照してください。
+dashboard は 7、30、90 日の範囲、visitor / session / page view / event、engagement と bounce、日別 series、top pages、named events、D1 / D7 / D30 retention を表示します。空の値は対応する event がまだ送られていないことを示します。SDK は `analytics.page()` と `analytics.track()` を明示的に呼んだ場合だけ記録します。
+
+app scoped report には `analytics:read` が必要です。Console の cross app route には `analytics:admin` が必要で、platform Console admin の IAM role のみに付与してください。report request は server から送り、access token を browser code に入れないでください。[API endpoint と response](/ja/docs/cloud/vntez-analytics/api)で route 状態を確認できます。
 
 ## 各 report で分かること
 
@@ -19,19 +21,7 @@ description: Analytics report の意味、期間の指定方法、response の�
 | Events | event 名ごとの件数、unique visitor、最新発生時刻 | ranking table または横 bar。event 名はアプリが `track()` に渡した名前 |
 | Retention | cohort size と D1 / D7 / D30 の retained visitor 数・比率 | 初回活動日を行に、D1 / D7 / D30 rate を列にした cohort table |
 
-画面はたとえば次のように配置できます。
-
-```text
-[期間：7日 | 30日 | カスタム]
-[Unique visitors] [Sessions] [Page views] [Engagement]
-[日別 active visitor — line chart]
-[Top pages — table]         [Events — table]
-[Retention — cohort 行と D1、D7、D30 列]
-```
-
-これはデータの見方を示す例で、現在の Console 画面ではありません。
-
-これは response data の形で、Console に今ある画面ではありません。page view report は `page()` で送信した path を参照し、event report は `track()` でアプリが送信した action を参照します。
+page view report は `page()` で送信した path を参照し、event report は `track()` でアプリが送信した action を参照します。
 
 ## 日付範囲を選ぶ
 
@@ -43,7 +33,7 @@ source contract で7日分の日別 series を読む例：
 GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
 ```
 
-route が有効になったら、ログイン中ユーザーの IAM access token を使って server から呼び出します。`projectId` は Console に表示される Analytics project ID です。server route から日別 series を取得する例：
+app scoped integration では、ログイン中ユーザーの IAM access token を使って server から呼び出します。`projectId` は Console に表示される Analytics project ID です。Console route には `analytics:admin` を使います。server route から日別 series を取得する例：
 
 ```ts
 const url = new URL(
@@ -62,7 +52,7 @@ if (!response.ok) {
 const report = await response.json();
 ```
 
-これは予定されている request 形式で、現在の production ではまだ利用できません。Worker router と database migration が deploy されていないため、report route は現在 `404` を返します。browser SDK の public project key は event 送信専用で、report は読めません。
+これは local Worker source の request contract です。route は mount 済みですが、report query には migration の適用が必要で、production には Worker deploy も必要です。browser SDK の public project key は event 送信専用で、report は読めません。
 
 Overview の `WAU` と `MAU` は別の指標です。query に含まれる最後の local date までの直近7日 / 30 calendar day に活動した unique visitor を数えます。report range を7日 / 30日にすることと同じ意味ではありません。
 

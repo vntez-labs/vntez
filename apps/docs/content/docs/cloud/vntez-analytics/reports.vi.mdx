@@ -3,11 +3,13 @@ title: Báo cáo và chỉ số
 description: Ý nghĩa từng báo cáo Analytics, cách chọn khoảng ngày và cách đọc response.
 ---
 
-## Hiện xem được báo cáo chưa?
+## Xem Analytics trong Console
 
-Chưa. Console hiện dùng để tạo Analytics project và collection key; chưa hiển thị dữ liệu báo cáo. Worker production chưa cung cấp endpoint báo cáo. Source Worker local có các file handler, nhưng router chưa mount `metrics.routes.ts` và SQL migration chưa được deploy. Router là nơi nối URL với handler xử lý request; migration là script SQL thêm query báo cáo vào database. Trang này mô tả contract trong source, không phải dashboard hoặc API đang chạy.
+Mở **Applications → app của bạn → Analytics**. Console tạo một Analytics project cho mỗi app, cấp public collection key cho SDK và hiển thị báo cáo theo app. Copy key vào cấu hình Analytics phía client; key đầy đủ chỉ hiện một lần. Dashboard local đã có trong source Console và Worker. Để báo cáo production trả dữ liệu, cần deploy Worker mới và apply migration `20261221000100_metrics_read_api.sql`.
 
-Khi được bật, request báo cáo cần VNTEZ IAM access token có quyền `analytics:read`. Hãy gọi từ server và không đưa access token vào code trình duyệt. Xem [Endpoint API và response](/vi/docs/cloud/vntez-analytics/api) để biết các route khác hiện đã deploy.
+Dashboard hỗ trợ khoảng 7, 30 và 90 ngày; tổng visitor/session/page view/event; engagement và bounce; chuỗi theo ngày; top page; event có tên; retention D1/D7/D30. Chỉ số trống nghĩa là app chưa gửi event tương ứng. SDK chỉ ghi page view khi app gọi `analytics.page()` và chỉ ghi hành động khi app gọi `analytics.track()`.
+
+Report app-scoped cần IAM access token có quyền `analytics:read`. Route Console đọc dữ liệu xuyên app yêu cầu `analytics:admin`; chỉ cấp quyền này cho IAM role của platform Console admin. Gọi report từ server và không đưa access token vào code trình duyệt. Xem [Endpoint API và response](/vi/docs/cloud/vntez-analytics/api) để biết trạng thái từng route.
 
 ## Các báo cáo trả lời câu hỏi gì?
 
@@ -19,19 +21,7 @@ Khi được bật, request báo cáo cần VNTEZ IAM access token có quyền `
 | Events | Số event, visitor riêng biệt và thời điểm gần nhất theo từng tên event | Bảng xếp hạng hoặc thanh ngang; tên event do ứng dụng gửi qua `track()` |
 | Retention | Quy mô cohort và số/tỷ lệ visitor quay lại vào D1, D7, D30 | Bảng cohort: mỗi hàng là ngày lần đầu truy cập, các cột là tỷ lệ D1, D7, D30 |
 
-Một cách sắp xếp màn hình có thể là:
-
-```text
-[Khoảng ngày: 7 ngày | 30 ngày | Tùy chọn]
-[Visitor duy nhất] [Session] [Page view] [Engagement]
-[Visitor hoạt động theo ngày — biểu đồ đường]
-[Top page — bảng]           [Event — bảng]
-[Retention — hàng cohort với cột D1, D7, D30]
-```
-
-Đây là sơ đồ đọc dữ liệu, không phải màn hình Console hiện có.
-
-Đây là dạng dữ liệu response, chưa phải màn hình có sẵn trong Console. Báo cáo page view chỉ biết path được gửi qua `page()`; báo cáo event chỉ biết hành động ứng dụng gửi bằng `track()`.
+Báo cáo page view chỉ biết path được gửi qua `page()`; báo cáo event chỉ biết hành động ứng dụng gửi bằng `track()`.
 
 ## Chọn khoảng ngày
 
@@ -43,7 +33,7 @@ Ví dụ contract source cho chuỗi theo ngày trong 7 ngày:
 GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
 ```
 
-Khi các route này được bật, hãy gọi từ server bằng IAM access token của người dùng đã đăng nhập. `projectId` là ID Analytics project hiển thị trong Console. Ví dụ route phía server có thể lấy chuỗi theo ngày như sau:
+Với tích hợp app-scoped, hãy gọi từ server bằng IAM access token của người dùng đã đăng nhập. `projectId` là ID Analytics project hiển thị trong Console. Route Console dùng `analytics:admin`; ví dụ route phía server có thể lấy chuỗi theo ngày như sau:
 
 ```ts
 const url = new URL(
@@ -62,7 +52,7 @@ if (!response.ok) {
 const report = await response.json();
 ```
 
-Đây là dạng request dự kiến, chưa gọi được ở production: các route báo cáo hiện trả `404` vì router Worker và database migration chưa được deploy. Public project key của SDK trên browser chỉ cho phép gửi event, không đọc được báo cáo.
+Đây là request contract trong Worker source local. Route đã được mount, nhưng cần migration trước khi report query có dữ liệu; production cũng cần deploy Worker mới. Public project key trong browser chỉ cho phép gửi event, không đọc được báo cáo.
 
 `WAU` và `MAU` là chỉ số riêng trong overview. Chúng đếm visitor hoạt động duy nhất trong 7 và 30 ngày lịch gần nhất, kết thúc ở ngày địa phương cuối cùng được tính trong query. Chúng không phải cùng khái niệm với việc chọn khoảng báo cáo 7 hoặc 30 ngày.
 

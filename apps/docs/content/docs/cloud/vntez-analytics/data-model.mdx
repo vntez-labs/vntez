@@ -29,9 +29,9 @@ A session ID is stored in `sessionStorage` for the current tab. A new session st
 
 ## Where Analytics reports are available
 
-The deployed Worker accepts event batches and provides project/key management, but it does not expose report query routes. Report handler files exist in the local Worker source, but `metrics.routes.ts` is not mounted by the router and migration `20261221000100_metrics_read_api.sql` is not deployed. The report routes cannot be called locally or in production yet.
+The deployed Worker accepts event batches and provides project/key management. Local Worker source mounts the report routes, and Console has per-app report screens and proxy routes. The report SQL migration `20261221000100_metrics_read_api.sql` has not been applied, and these Worker changes have not been deployed, so production reports are not available yet.
 
-The interactive API Reference lists the deployed production contract and does not include those report routes. Console can create the project and key and show setup code; it does not display Analytics reports. See [Reports and metrics](/docs/cloud/vntez-analytics/reports) for report definitions and example response shapes.
+The interactive API Reference lists the deployed production contract and does not include the local report or Console admin routes. See [Reports and metrics](/docs/cloud/vntez-analytics/reports) for the Console dashboard, report definitions, and response shapes.
 
 See [API routes and availability](/docs/cloud/vntez-analytics/api) for the exact route status.
 

@@ -7,7 +7,6 @@ import {
   isDeepEqual,
   normalizeNullableString,
 } from "@/lib/dirty-state"
-import type { WorkspaceTab } from "./types"
 
 /**
  * Normalizes an AppItem to its persisted contract fields for accurate dirty-state comparison.
@@ -69,7 +68,6 @@ export function isAppDraftDirty(
 interface WorkspaceState {
   persistedApp: AppItem | null
   app: AppItem | null
-  activeTab: WorkspaceTab
   isLoading: boolean
   isSaving: boolean
   isRotatingSecret: boolean
@@ -77,7 +75,6 @@ interface WorkspaceState {
   copiedField: string | null
   errorMessage: string | null
 
-  setActiveTab: (tab: WorkspaceTab) => void
   fetchApp: (id: string) => Promise<void>
   updateApp: (updates: Partial<AppItem>) => void
   discardChanges: () => void
@@ -89,15 +86,12 @@ interface WorkspaceState {
 export const useAppWorkspaceStore = create<WorkspaceState>((set, get) => ({
   persistedApp: null,
   app: null,
-  activeTab: "general",
   isLoading: true,
   isSaving: false,
   isRotatingSecret: false,
   isDirty: false,
   copiedField: null,
   errorMessage: null,
-
-  setActiveTab: (activeTab) => set({ activeTab }),
 
   fetchApp: async (id: string) => {
     const prev = get()

@@ -29,9 +29,9 @@ Session ID は現在の tab の `sessionStorage` に保存されます。event �
 
 ## Analytics report はどこで見られますか？
 
-deploy 済み Worker は event batch の収集と project/key 管理に対応しますが、report query route は公開していません。local Worker source には report handler file がありますが、router は `metrics.routes.ts` を mount しておらず、migration `20261221000100_metrics_read_api.sql` も deploy されていません。現在は local / production のどちらでも report route を呼び出せません。
+production Worker は event batch と project/key 管理に対応します。local Worker source は report route を mount し、Console local には app ごとの dashboard と proxy route があります。migration `20261221000100_metrics_read_api.sql` は未適用で Worker 変更も未 deploy のため、production report はまだ利用できません。
 
-Interactive API Reference は production に deploy 済みの contract を表示し、これらの report route は含みません。Console では project と key を作成し接続 code を表示できますが、Analytics report は表示しません。report の定義と response 形式は[レポートと指標](/ja/docs/cloud/vntez-analytics/reports)を参照してください。
+Interactive API Reference は production contract を表示するため、local の report route と Console admin route は含みません。dashboard と report 定義は[レポートと指標](/ja/docs/cloud/vntez-analytics/reports)を参照してください。
 
 ## Event payload
 

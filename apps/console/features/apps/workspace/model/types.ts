@@ -4,4 +4,5 @@ export type WorkspaceTab =
   | "permissions"
   | "docs"
   | "legal"
+  | "analytics"
   | "remote-config"

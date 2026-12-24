@@ -29,9 +29,9 @@ Session ID được lưu trong `sessionStorage` của tab hiện tại. Session 
 
 ## Có thể xem báo cáo Analytics ở đâu?
 
-Worker đang deploy nhận batch event và cung cấp API quản lý project/key, nhưng chưa cung cấp route truy vấn báo cáo. Source Worker có file handler báo cáo, nhưng router chưa mount `metrics.routes.ts` và migration `20261221000100_metrics_read_api.sql` chưa deploy. Hiện chưa gọi được các route này ở local hay production.
+Worker production nhận batch event và cung cấp API quản lý project/key. Worker source local đã mount report route; Console local cũng có dashboard và API proxy theo app. Migration `20261221000100_metrics_read_api.sql` chưa apply và Worker update chưa deploy, nên production chưa có report.
 
-API Reference tương tác liệt kê contract production đã deploy và không gồm các route báo cáo này. Console tạo project, key và hiển thị code tích hợp, nhưng chưa hiển thị báo cáo Analytics. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để biết định nghĩa và dạng response dự kiến.
+API Reference tương tác liệt kê contract production đã deploy nên chưa gồm report route hoặc Console admin route local. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để mở dashboard Console, xem định nghĩa report và dạng response.
 
 ## Payload event
 

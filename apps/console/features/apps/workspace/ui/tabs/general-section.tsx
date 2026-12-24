@@ -10,7 +10,7 @@ export function GeneralSection({
   children: ReactNode
 }) {
   return (
-    <section className="grid grid-cols-1 gap-4 rounded-xl bg-[#f1f5f9] p-5 sm:p-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10 dark:bg-white/[0.04]">
+    <section className="grid grid-cols-1 gap-4 rounded-xl border border-border/80 bg-card p-5 shadow-sm sm:p-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8">
       <div className="max-w-xs">
         <h2 className="text-sm font-semibold text-foreground">{title}</h2>
         {description && (

@@ -29,9 +29,9 @@ Session ID 保存在当前标签页的 `sessionStorage` 中。连续 30 分钟�
 
 ## 在哪里查看 Analytics 报表？
 
-已部署的 Worker 支持收集 event batch 和项目/key 管理，但尚未提供报表查询 route。本地 Worker 源码中有报表 handler 文件，但 router 尚未挂载 `metrics.routes.ts`，migration `20261221000100_metrics_read_api.sql` 也尚未部署。目前在本地和 production 都无法调用这些 route。
+production Worker 支持收集 event batch 和项目/key 管理。本地 Worker 源码已挂载报表 route，Console 本地也有按 app 的仪表盘和 proxy route。migration `20261221000100_metrics_read_api.sql` 尚未应用，Worker 更新也尚未部署，因此 production 报表暂不可用。
 
-交互式 API Reference 只列出 production 已部署的 contract，不包含这些报表 route。Console 可以创建 project、key 并显示接入代码，但不会展示 Analytics 报表。报表定义和预期 response 格式见[报表与指标](/zh/docs/cloud/vntez-analytics/reports)。
+交互式 API Reference 列出 production contract，因此不包含本地报表 route 或 Console admin route。仪表盘和报表定义见[报表与指标](/zh/docs/cloud/vntez-analytics/reports)。
 
 ## Event payload
 

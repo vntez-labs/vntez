@@ -2,6 +2,7 @@
 title: Gửi event bằng SDK
 description: Cài Analytics module, cấu hình batch, retry và giới hạn gửi từ trình duyệt.
 ---
+import { AnalyticsCodeExample } from "@/features/analytics/ui/analytics-code-example";
 
 Hướng dẫn này dùng API module đã phát hành trong `@vntez/sdk`.
 
@@ -33,59 +34,17 @@ export const analytics = getAnalytics(app);
 
 ## Ghi page view và thao tác UI trong Next.js
 
-`usePathname`, click handler và browser storage chạy trong Client Component. Chỉ render tracker sau khi app có consent; gọi `optOut()` khi người dùng rút consent và `optIn()` sau khi consent được cấp lại.
+`usePathname`, click handler và browser storage chạy trong Client Component. Hook dưới đây gửi một page view khi pathname đổi. Render nó bên trong phần app biết trạng thái consent Analytics.
 
-```tsx filename="app/components/analytics-page-view.tsx"
-'use client';
+<AnalyticsCodeExample example="page-tracking" />
 
-import { useEffect, useRef } from 'react';
-import { usePathname } from 'next/navigation';
-import { analytics } from '@/app/lib/analytics-client';
+Render `<AnalyticsPageViews />` một lần bên trong client component quản lý consent, sau khi người dùng đồng ý. Hook ghi route hiện tại khi mount và ghi một page view mỗi lần đổi route sau đó. Khi người dùng rút consent, unmount component và gọi `analytics.optOut()`; khi đồng ý lại, gọi `analytics.optIn()` rồi mount lại. Page view ghi nhận path nào được mở; `track()` ghi hành động do code app chủ động báo, không tự theo dõi button hay đoán thao tác thành công.
 
-export function AnalyticsPageView() {
-  const pathname = usePathname();
-  const lastSentPath = useRef<string | null>(null);
+Button dưới đây đợi API giỏ hàng xác nhận thành công rồi mới ghi event. App tự gửi request và biết thao tác có thành công hay không:
 
-  useEffect(() => {
-    if (!pathname || pathname === lastSentPath.current) return;
-    lastSentPath.current = pathname;
-    analytics.page(pathname);
-  }, [pathname]);
+<AnalyticsCodeExample example="cart-event" />
 
-  return null;
-}
-```
-
-Render `AnalyticsPageView` một lần từ root layout sau khi có consent; component nào gọi Analytics cũng chỉ render sau consent. Page view là một record cho biết path nào vừa được mở. `track()` ghi một hành động mà code của app chủ động báo; nó không tự theo dõi button hay tự biết thao tác có thành công không.
-
-Ví dụ button dưới đây đổi UI state trong app rồi ghi event. Với giỏ hàng thật, chỉ gọi `track()` sau khi API giỏ hàng xác nhận đã thêm sản phẩm:
-
-```tsx filename="app/components/add-to-cart-button.tsx"
-'use client';
-
-import { useState } from 'react';
-import { analytics } from '@/app/lib/analytics-client';
-
-export function AddToCartButton() {
-  const [added, setAdded] = useState(false);
-
-  function handleAddToCart() {
-    setAdded(true);
-    analytics.track('product_added_to_cart', {
-      product_id: 'sku-123',
-      quantity: 1,
-    });
-  }
-
-  return (
-    <button type="button" onClick={handleAddToCart}>
-      {added ? 'Đã thêm vào giỏ' : 'Thêm vào giỏ'}
-    </button>
-  );
-}
-```
-
-Ở đây, `product_added_to_cart` là tên event, cho biết hành động gì đã xảy ra. Object đứng sau là `properties`: vài thông tin giúp phân nhóm event như mã sản phẩm và số lượng. Không đưa tên, email, account ID, credential hoặc nội dung form của một người vào đây.
+Ở đây, `product_added_to_cart` là tên event. Object phía sau là `properties`: chi tiết nhỏ giúp phân nhóm event như mã sản phẩm và số lượng. Trong app đăng nhập, API cần xác thực sản phẩm và cập nhật cart; chỉ gửi event sau khi API trả thành công. Không đưa tên, email, account ID, credential hoặc nội dung form của một người vào đây.
 
 ## “Visitor” ở đây nghĩa là gì?
 
@@ -112,7 +71,7 @@ SDK **không** đọc IAM user ID, băm account ID, fingerprint thiết bị ho�
 - **Storage bị chặn:** nếu không đọc/ghi được `localStorage`, module giữ visitor ID trong memory nên ID không sống qua reload. Nếu `sessionStorage` không dùng được, SDK tạo session ID mới cho từng event.
 - **Đã đăng nhập:** trạng thái đăng nhập không thay đổi việc thu thập. Browser chưa đăng nhập vẫn có thể gửi event. SDK không gắn event với `AuthUser.id`.
 
-Vì vậy, “unique visitors” là số `visitor_id` khác nhau trong một khoảng thời gian. Số này gần đúng số browser profile, không phải số người đã xác minh hoặc IAM user. Source Worker có file route báo cáo, nhưng router chưa mount và database migration chưa deploy. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để biết các route dự kiến trả dữ liệu nào.
+Vì vậy, “unique visitors” là số `visitor_id` khác nhau trong một khoảng thời gian. Số này gần đúng số browser profile, không phải số người đã xác minh hoặc IAM user. Worker source local đã mount report route; cần apply migration SQL để query trả dữ liệu, và production cần deploy Worker mới. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để xem dashboard Console và định nghĩa report.
 
 ## Cấu hình batch
 
@@ -184,4 +143,4 @@ analytics.track('checkout_completed', { plan: 'pro' });
 analytics.track('report_exported', { format: 'csv' });
 ```
 
-Lời gọi đầu tạo `page_view`; các lời gọi sau chỉ ghi hành động đã đặt tên. Ví dụ, gọi `checkout_started` khi bắt đầu checkout và chỉ gọi `checkout_completed` sau khi thanh toán thành công. `track()` thêm event vào queue trong memory của SDK; điều đó chưa có nghĩa Worker đã lưu event. SDK sẽ gửi nhóm event đang chờ, thử lại khi request lỗi, và có thể mất event đang chờ nếu trang đóng trước khi gửi xong. Route báo cáo hiện chưa gọi được; xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để biết dữ liệu dự kiến và trạng thái.
+Lời gọi đầu tạo `page_view`; các lời gọi sau chỉ ghi hành động đã đặt tên. Ví dụ, gọi `checkout_started` khi bắt đầu checkout và chỉ gọi `checkout_completed` sau khi thanh toán thành công. `track()` thêm event vào queue trong memory của SDK; điều đó chưa có nghĩa Worker đã lưu event. SDK sẽ gửi nhóm event đang chờ, thử lại khi request lỗi, và có thể mất event đang chờ nếu trang đóng trước khi gửi xong. Worker source local đã mount route báo cáo nhưng cần apply SQL migration để query trả dữ liệu; production cũng cần deploy Worker mới. Xem [Báo cáo và chỉ số](/vi/docs/cloud/vntez-analytics/reports) để biết trạng thái và định nghĩa.

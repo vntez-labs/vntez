@@ -6,9 +6,9 @@ import { getLocale } from "@workspace/langs"
 import { Link } from "@/i18n/navigation"
 import { getServerWebCopy } from "@/i18n/copy-server"
 import { fetchLiveBlogPostBySlug } from "@workspace/ui/lib/content-service";
-import { BlogInteractions } from "../../../../features/blog/ui/post/blog-interactions";
-import { BlogCommentsSection } from "../../../../features/blog/ui/post/blog-comments-section";
-import { BlogMarkdownReader } from "../../../../features/blog/ui/post/blog-markdown-reader";
+import { BlogInteractions } from "@/features/blog/ui/post/blog-interactions";
+import { BlogCommentsSection } from "@/features/blog/ui/post/blog-comments-section";
+import { BlogMarkdownReader } from "@/features/blog/ui/post/blog-markdown-reader";
 import { BlogSourceLanguageNotice } from "@/features/blog/ui/blog-source-language-notice";
 import { createWebPageMetadata } from "@/lib/seo";
 

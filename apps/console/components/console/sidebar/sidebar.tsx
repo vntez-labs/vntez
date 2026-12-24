@@ -10,8 +10,9 @@ import { api } from "@workspace/ui/lib/api-client"
 import type { AppItem } from "@workspace/ui/lib/content-types"
 import { AppRegistryLogo } from "@/features/dashboard/ui/app-registry-logo"
 import { useAppWorkspaceStore } from "@/features/apps/workspace/model/app-workspace-store"
-import { APP_NAV_GROUPS } from "@/features/apps/workspace/model/app-navigation"
-import { getApplicationIdFromPathname } from "@/lib/navigation-context"
+import { APP_NAV_GROUPS, APP_WORKSPACE_TABS } from "@/features/apps/workspace/model/app-navigation"
+import type { WorkspaceTab } from "@/features/apps/workspace/model/types"
+import { getApplicationIdFromPathname, getApplicationWorkspaceTab } from "@/lib/navigation-context"
 import { queryKeys } from "@/lib/query-keys"
 import { NAV_ITEMS } from "../nav/items"
 import { ConsoleTooltip } from "../tooltip/tooltip"
@@ -19,17 +20,19 @@ import { ConsoleTooltip } from "../tooltip/tooltip"
 function AppSwitcher({
   appId,
   app,
+  activeTab,
   collapsed,
   onClose,
 }: {
   appId: string
   app?: AppItem
+  activeTab: WorkspaceTab
   collapsed: boolean
   onClose: () => void
 }) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
-  const { activeTab, isDirty } = useAppWorkspaceStore()
+  const { isDirty } = useAppWorkspaceStore()
   const appsQuery = useQuery({
     queryKey: queryKeys.apps.list,
     queryFn: async ({ signal }) => {
@@ -94,7 +97,9 @@ function AppSwitcher({
               {applications.map((item) => (
                 <Link
                   key={item.id}
-                  href={`/apps/${encodeURIComponent(item.id)}?tab=${activeTab}`}
+                  href={activeTab === "general"
+                    ? `/apps/${encodeURIComponent(item.id)}`
+                    : `/apps/${encodeURIComponent(item.id)}/${activeTab}`}
                   onClick={(e) => {
                     if (
                       item.id !== appId &&
@@ -147,20 +152,9 @@ export function ConsoleSidebar({
   const pathname = usePathname()
   const sidebarRef = useRef<HTMLElement>(null)
   const appId = getApplicationIdFromPathname(pathname)
-  const { app, activeTab, setActiveTab } = useAppWorkspaceStore()
+  const { app } = useAppWorkspaceStore()
+  const activeTab = APP_WORKSPACE_TABS.find((item) => item.id === (appId ? getApplicationWorkspaceTab(pathname, appId) : "general"))?.id ?? "general"
   const compact = collapsed && !mobileOpen
-
-  useEffect(() => {
-    if (!appId) return
-    const syncTab = () => {
-      const requested = new URLSearchParams(window.location.search).get("tab")
-      const validTab = APP_NAV_GROUPS.flatMap((group) => group.items).find((item) => item.id === requested)
-      setActiveTab(validTab?.id ?? "general")
-    }
-    syncTab()
-    window.addEventListener("popstate", syncTab)
-    return () => window.removeEventListener("popstate", syncTab)
-  }, [appId, setActiveTab])
 
   useEffect(() => {
     if (!mobileOpen) return
@@ -206,7 +200,7 @@ export function ConsoleSidebar({
         {appId ? (
           <>
             <div className="pt-2">
-              <AppSwitcher appId={appId} app={app ?? undefined} collapsed={compact} onClose={onClose} />
+              <AppSwitcher appId={appId} app={app ?? undefined} activeTab={activeTab} collapsed={compact} onClose={onClose} />
             </div>
             <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 pb-4">
               {APP_NAV_GROUPS.map((group) => (
@@ -218,19 +212,17 @@ export function ConsoleSidebar({
                       const Icon = (active ? item.activeIcon : item.icon) ?? IconSettings
                       return (
                         <ConsoleTooltip key={item.id} label={item.label} enabled={compact}>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActiveTab(item.id)
-                              window.history.pushState(null, "", `/apps/${encodeURIComponent(appId)}?tab=${item.id}`)
-                              onClose()
-                            }}
+                          <Link
+                            href={item.id === "general"
+                              ? `/apps/${encodeURIComponent(appId)}`
+                              : `/apps/${encodeURIComponent(appId)}/${item.id}`}
+                            onClick={onClose}
                             aria-current={active ? "page" : undefined}
                             className={`console-nav-link relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-medium ${active ? "" : "text-secondary-foreground hover:bg-accent/70 hover:text-foreground"}`}
                           >
                             <Icon size={18} strokeWidth={active ? 2.1 : 1.65} className={active ? "shrink-0 fill-primary/20 text-primary" : "shrink-0"} />
                             <span className="console-sidebar-label">{item.label}</span>
-                          </button>
+                          </Link>
                         </ConsoleTooltip>
                       )
                     })}
