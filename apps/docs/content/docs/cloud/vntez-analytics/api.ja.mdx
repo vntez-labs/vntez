@@ -81,7 +81,7 @@ Report response は `{ project_id, timezone, from, to, data }` です。query �
 
 ## Console の app-scoped admin route
 
-Console の Analytics section は自身の server route 経由で次の endpoint を呼び出します。`analytics:admin` が必要で、platform Console admin の IAM role のみに付与してください。Console server は proxy 前に global admin session も確認します。route は production に deploy 済みです。有効な access token がない request は `401` になります。
+Console は自身の server 経由でこれらの endpoint を呼び出します。app-scoped の `analytics:read` / `analytics:write` は一致する app にだけ適用されます。global Console Developer は所有する app だけを管理できます。Console Admin は複数 app を管理・閲覧でき、`analytics:admin` は Console app の Admin role 専用です。app role の既定値は Admin / Developer が read-write、Viewer が read-only、Member は Analytics 権限なしです。有効な access token がない request は `401` になります。
 
 | Method | Path | Effect |
 |---|---|---|

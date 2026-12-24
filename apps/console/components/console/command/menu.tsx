@@ -25,9 +25,11 @@ interface CommandEntry {
 export function ConsoleCommandMenu({
   open,
   onOpenChange,
+  isDeveloper = false,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  isDeveloper?: boolean
 }) {
   const router = useRouter()
   const { theme, setTheme } = useTheme()
@@ -85,7 +87,8 @@ export function ConsoleCommandMenu({
       window.open(url, "_blank", "noopener,noreferrer")
     }
 
-    const navEntries: CommandEntry[] = NAV_ITEMS.map((item) => ({
+    const visibleNavItems = isDeveloper ? NAV_ITEMS.filter((item) => item.href === "/apps") : NAV_ITEMS
+    const navEntries: CommandEntry[] = visibleNavItems.map((item) => ({
       id: `nav:${item.href}`,
       label: item.label,
       meta: item.group,
@@ -156,8 +159,12 @@ export function ConsoleCommandMenu({
       },
     ]
 
-    return [...navEntries, ...appEntries, ...actionEntries]
-  }, [apps, onOpenChange, router, setTheme, theme])
+    return [
+      ...navEntries,
+      ...appEntries,
+      ...actionEntries.filter((entry) => !isDeveloper || entry.id !== "action:new-post"),
+    ]
+  }, [apps, isDeveloper, onOpenChange, router, setTheme, theme])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()

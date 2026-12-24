@@ -143,10 +143,12 @@ function AppSwitcher({
 export function ConsoleSidebar({
   collapsed = false,
   mobileOpen = false,
+  isDeveloper = false,
   onClose,
 }: {
   collapsed?: boolean
   mobileOpen?: boolean
+  isDeveloper?: boolean
   onClose: () => void
 }) {
   const pathname = usePathname()
@@ -155,6 +157,7 @@ export function ConsoleSidebar({
   const { app } = useAppWorkspaceStore()
   const activeTab = APP_WORKSPACE_TABS.find((item) => item.id === (appId ? getApplicationWorkspaceTab(pathname, appId) : "general"))?.id ?? "general"
   const compact = collapsed && !mobileOpen
+  const visibleNavItems = isDeveloper ? NAV_ITEMS.filter((item) => item.href === "/apps") : NAV_ITEMS
 
   useEffect(() => {
     if (!mobileOpen) return
@@ -233,11 +236,11 @@ export function ConsoleSidebar({
           </>
         ) : (
           <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-4">
-            {[...new Set(NAV_ITEMS.map((item) => item.group))].map((group) => (
+            {[...new Set(visibleNavItems.map((item) => item.group))].map((group) => (
               <div key={group}>
                 <p className="console-sidebar-group px-2.5 pb-1.5 text-xs font-semibold tracking-wide text-muted-foreground">{group}</p>
                 <div className="space-y-0.5">
-                  {NAV_ITEMS.filter((item) => item.group === group).map((item) => {
+                  {visibleNavItems.filter((item) => item.group === group).map((item) => {
                     const active = isActivePath(item.href)
                     const Icon: TablerIcon = (active ? item.activeIcon : item.icon) ?? IconLayoutDashboard
                     return (

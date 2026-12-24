@@ -5,11 +5,11 @@ description: Ý nghĩa từng báo cáo Analytics, cách chọn khoảng ngày v
 
 ## Xem Analytics trong Console
 
-Report API, metrics migration và route admin theo app của Console đã hoạt động trên production. Server có thể đọc report bằng IAM token app-scoped với quyền `analytics:read`. Console dùng route admin riêng để setup project, cấp public collection key và hiện dashboard; luồng này cần quyền `analytics:admin`, chỉ cấp cho platform Console admin. Key đầy đủ chỉ hiện một lần khi tạo.
+Report API, metrics migration và route theo app của Console đã hoạt động trên production. Server có thể đọc report bằng IAM token app-scoped với quyền `analytics:read`. Console Admin có thể xem report nhiều app; Console Developer chỉ xem được app do mình sở hữu. Role mặc định của app được cấp read/write cho Admin và Developer, read-only cho Viewer, Member không có quyền Analytics. Key đầy đủ chỉ hiện một lần khi tạo.
 
 Dashboard hỗ trợ khoảng 7, 30 và 90 ngày; tổng visitor/session/page view/event; engagement và bounce; chuỗi theo ngày; top page; event có tên; retention D1/D7/D30. Chỉ số trống nghĩa là app chưa gửi event tương ứng. SDK chỉ ghi page view khi app gọi `analytics.page()` và chỉ ghi hành động khi app gọi `analytics.track()`.
 
-Report API app-scoped cần IAM access token có quyền `analytics:read`. Route admin Console đọc dữ liệu theo app yêu cầu `analytics:admin`; chỉ cấp quyền này cho IAM role của platform Console admin. Gọi report từ server và không đưa access token vào code trình duyệt. Xem [Endpoint API và response](/vi/docs/cloud/vntez-analytics/api).
+Report API app-scoped cần IAM access token có quyền `analytics:read`. Quyền `analytics:admin` trên role Admin của app Console cho phép Console Admin truy cập nhiều app; quyền này không được cấp mặc định cho role app khác. Console Developer chỉ truy cập Analytics của app mình sở hữu. Gọi report từ server và không đưa access token vào code trình duyệt. Xem [Endpoint API và response](/vi/docs/cloud/vntez-analytics/api).
 
 ## Các báo cáo trả lời câu hỏi gì?
 
@@ -33,7 +33,7 @@ Ví dụ request chuỗi theo ngày trong 7 ngày:
 GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
 ```
 
-Với tích hợp app-scoped, hãy gọi từ server bằng IAM access token của người dùng đã đăng nhập. `projectId` là ID Analytics project hiển thị trong Console. Route Console dùng `analytics:admin`; ví dụ route phía server có thể lấy chuỗi theo ngày như sau:
+Với tích hợp app-scoped, hãy gọi từ server bằng IAM access token của người dùng đã đăng nhập. `projectId` là ID Analytics project hiển thị trong Console; app-scoped token cần quyền `analytics:read`. Console áp dụng thêm quyền Admin hoặc quyền sở hữu app. Ví dụ route phía server có thể lấy chuỗi theo ngày như sau:
 
 ```ts
 const url = new URL(

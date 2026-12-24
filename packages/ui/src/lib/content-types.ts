@@ -42,7 +42,7 @@ export interface AppItem {
   ctaLink?: string;
   avatarUrl?: string | null;
   illustrationKey?: "storage" | "security" | "offline" | "supply-chain" | "telemetry" | "ecosystem" | "iam" | "sdk";
-  status: "pending" | "active" | "rejected" | "draft";
+  status: "active" | "inactive" | "draft";
   updatedAt: string;
   createdAt?: string | null;
   ownerId?: string | null;

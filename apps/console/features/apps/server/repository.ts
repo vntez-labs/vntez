@@ -12,6 +12,7 @@ export const STANDARD_APP_RESOURCES = [
   "database",
   "api",
   "settings",
+  "analytics",
 ];
 
 export const STANDARD_APP_ACTIONS = [
@@ -61,7 +62,7 @@ export function getAppSecretPrefix(secret: string): string {
   return secret.slice(0, 12);
 }
 
-function buildDefaultRolePerms(): Record<string, string[]> {
+function buildDefaultRolePerms(appId: string): Record<string, string[]> {
   const allPerms: string[] = [];
   STANDARD_APP_RESOURCES.forEach((r) => {
     STANDARD_APP_ACTIONS.forEach((a) => {
@@ -70,8 +71,15 @@ function buildDefaultRolePerms(): Record<string, string[]> {
   });
 
   return {
-    admin: allPerms,
+    admin: [
+      ...allPerms,
+      "analytics:read",
+      "analytics:write",
+      ...(appId === "vntez" ? ["analytics:admin"] : []),
+    ],
     developer: [
+      "analytics:read",
+      "analytics:write",
       "users:read:all",
       "database:read:all",
       "database:update:all",
@@ -88,6 +96,7 @@ function buildDefaultRolePerms(): Record<string, string[]> {
       "database:update:self",
     ],
     viewer: [
+      "analytics:read",
       "users:read:self",
       "files:read:self",
       "database:read:self",
@@ -104,11 +113,11 @@ export const APP_DOMAIN_RESOURCES: Record<string, string[]> = {
 };
 
 export function getDefaultAppPermissions(appId: string) {
-  const resources = APP_DOMAIN_RESOURCES[appId] || STANDARD_APP_RESOURCES;
+  const resources = [...new Set([...(APP_DOMAIN_RESOURCES[appId] || STANDARD_APP_RESOURCES), "analytics"])];
   return {
     roles: DEFAULT_APP_ROLES,
     resources,
-    rolePermissions: buildDefaultRolePerms(),
+    rolePermissions: buildDefaultRolePerms(appId),
   };
 }
 

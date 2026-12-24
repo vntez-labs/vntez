@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { verifyAdminSession } from "@/lib/admin-guard"
+import { verifyAppAccess } from "@/lib/admin-guard"
 import {
   getFullAppWorkspace,
   saveFullAppWorkspace,
@@ -64,7 +64,7 @@ const updateAppSchema = z.object({
       "sdk",
     ])
     .optional(),
-  status: z.enum(["active", "draft", "pending", "rejected"]).optional(),
+  status: z.enum(["active", "draft", "inactive"]).optional(),
   releaseDate: z.string().optional(),
   clientType: z.enum(["public", "confidential"]).nullable().optional(),
   redirectUris: z.array(z.string()).optional(),
@@ -79,14 +79,13 @@ const updateAppSchema = z.object({
 })
 
 export async function GET(_req: Request, { params }: RouteParams) {
-  const auth = await verifyAdminSession()
-  if (!auth.authorized) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status })
-  }
-
   const { id } = await params
   if (!id) {
     return NextResponse.json({ error: "Missing application ID" }, { status: 400 })
+  }
+  const auth = await verifyAppAccess(id)
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status })
   }
 
   const app = await getFullAppWorkspace(id)
@@ -98,14 +97,13 @@ export async function GET(_req: Request, { params }: RouteParams) {
 }
 
 export async function PUT(req: Request, { params }: RouteParams) {
-  const auth = await verifyAdminSession()
-  if (!auth.authorized) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status })
-  }
-
   const { id } = await params
   if (!id) {
     return NextResponse.json({ error: "Missing application ID" }, { status: 400 })
+  }
+  const auth = await verifyAppAccess(id)
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status })
   }
 
   try {
@@ -122,10 +120,6 @@ export async function PUT(req: Request, { params }: RouteParams) {
     const current = await getFullAppWorkspace(id)
     if (!current) {
       return NextResponse.json({ error: "Application not found" }, { status: 404 })
-    }
-
-    if (current.status === "pending" && body.status === "active") {
-      return NextResponse.json({ error: "Review pending submissions through the app requests approval flow" }, { status: 400 })
     }
 
     const db = getSupabaseAdminClient()
@@ -205,14 +199,13 @@ export async function PUT(req: Request, { params }: RouteParams) {
 }
 
 export async function DELETE(_req: Request, { params }: RouteParams) {
-  const auth = await verifyAdminSession()
-  if (!auth.authorized) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status })
-  }
-
   const { id } = await params
   if (!id) {
     return NextResponse.json({ error: "Missing application ID" }, { status: 400 })
+  }
+  const auth = await verifyAppAccess(id)
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status })
   }
 
   try {

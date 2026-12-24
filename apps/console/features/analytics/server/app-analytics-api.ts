@@ -1,16 +1,16 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { auth } from "@/app/api/auth/[...vntez]/route";
-import { verifyAdminSession } from "@/lib/admin-guard";
+import { verifyAppAccess } from "@/lib/admin-guard";
 import { ANALYTICS_ENDPOINT } from "@/lib/analytics";
 import { getFullAppWorkspace } from "@/features/apps/server/storage-service";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
-async function authorize(request: Request) {
-  const admin = await verifyAdminSession();
-  if (!admin.authorized) {
-    return { response: NextResponse.json({ error: admin.error }, { status: admin.status }) };
+async function authorize(request: Request, appId: string) {
+  const access = await verifyAppAccess(appId);
+  if (!access.authorized) {
+    return { response: NextResponse.json({ error: access.error }, { status: access.status }) };
   }
   const session = await auth.requireAuth(request);
   if (!session.authorized) {
@@ -31,16 +31,16 @@ async function forward(response: Response, cookie?: string) {
   return json({ error: message || "Analytics service returned an invalid response" }, response.status, cookie);
 }
 
-async function findAppId(context: RouteContext) {
-  const { id } = await context.params;
+async function findAppId(id: string) {
   const app = await getFullAppWorkspace(id);
   return app ? id : null;
 }
 
 export async function getAppAnalytics(request: Request, context: RouteContext) {
-  const access = await authorize(request);
+  const { id } = await context.params;
+  const access = await authorize(request, id);
   if ("response" in access) return access.response;
-  const appId = await findAppId(context);
+  const appId = await findAppId(id);
   if (!appId) return json({ error: "Application not found" }, 404, access.cookie);
 
   const days = new URL(request.url).searchParams.get("days") ?? "30";
@@ -57,9 +57,10 @@ export async function getAppAnalytics(request: Request, context: RouteContext) {
 }
 
 export async function updateAppAnalytics(request: Request, context: RouteContext) {
-  const access = await authorize(request);
+  const { id } = await context.params;
+  const access = await authorize(request, id);
   if ("response" in access) return access.response;
-  const appId = await findAppId(context);
+  const appId = await findAppId(id);
   if (!appId) return json({ error: "Application not found" }, 404, access.cookie);
 
   const input = await request.json().catch(() => null) as { action?: unknown; timezone?: unknown } | null;

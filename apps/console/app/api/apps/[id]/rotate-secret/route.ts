@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { verifyAdminSession } from "@/lib/admin-guard";
+import { verifyAppAccess } from "@/lib/admin-guard";
 import { generateAppSecret, getAppSecretPrefix, hashAppSecret } from "@/features/apps/server/repository";
 import { getSupabaseAdminClient } from "@/lib/supabase";
 import { logAudit } from "@/features/audit-logs/server/audit-log";
@@ -8,10 +8,10 @@ import { revokeOAuthRefreshTokens } from "@/lib/oauth-storage";
 interface RouteParams { params: Promise<{ id: string }> }
 
 export async function POST(_req: Request, { params }: RouteParams) {
-  const auth = await verifyAdminSession();
-  if (!auth.authorized) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { id } = await params;
   if (!id) return NextResponse.json({ error: "Thiếu ID ứng dụng" }, { status: 400 });
+  const auth = await verifyAppAccess(id);
+  if (!auth.authorized) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   try {
     const newSecret = generateAppSecret();

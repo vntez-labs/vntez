@@ -1,4 +1,4 @@
-export type AppDatabaseStatus = "pending" | "active" | "inactive" | "rejected" | "draft";
+export type AppDatabaseStatus = "active" | "inactive" | "draft";
 
 export interface AppDatabaseRow {
   id: string;
@@ -116,13 +116,3 @@ export interface AuditLogRow {
   changes: Record<string, unknown> | null;
   created_at: string;
 }
-
-export interface AppSubmissionInput {
-  name: string;
-  description: string;
-  contact_email: string;
-  homepage_url: string | null;
-  redirect_uris: string[];
-}
-
-export type AppSubmissionStatus = Extract<AppDatabaseStatus, "pending" | "active" | "rejected">;

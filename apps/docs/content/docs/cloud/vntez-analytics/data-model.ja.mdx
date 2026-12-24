@@ -29,7 +29,7 @@ Session ID は現在の tab の `sessionStorage` に保存されます。event �
 
 ## Analytics report はどこで見られますか？
 
-production Worker は event batch、project/key 管理、report route、Console dashboard 専用の app-scoped admin route に対応します。report API は適用済み metrics migration を使います。Console route には `analytics:admin` が必要です。
+production Worker は event batch、project/key 管理、report route、Console dashboard 専用の app route に対応します。report API は適用済み metrics migration を使います。app-scoped permission は一致する app に限られ、Console Admin は複数 app にアクセスでき、Console Developer は所有 app のみ管理できます。
 
 [interactive API Reference](/ja/api-reference/vntez-analytics)には production の collection、project、key、report route が含まれます。Console admin route は [API docs](/ja/docs/cloud/vntez-analytics/api) で別途説明しており、Console の server proxy から呼び出します。dashboard と report 定義は[レポートと指標](/ja/docs/cloud/vntez-analytics/reports)を参照してください。
 

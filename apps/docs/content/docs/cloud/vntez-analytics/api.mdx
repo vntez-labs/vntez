@@ -83,7 +83,7 @@ All report responses use `{ project_id, timezone, from, to, data }`. Queries are
 
 ## Per-app Console admin routes
 
-Console's Analytics section calls these routes through its own server route. They require `analytics:admin`, which should be assigned only to the IAM role used by platform Console administrators. The Console server also verifies its global admin session before proxying. The production routes are deployed; requests without a valid access token are rejected with `401`.
+Console calls these routes through its server. App-scoped `analytics:read` and `analytics:write` apply only to the matching app. A global Console Developer can manage only apps they own. Console Admin can manage and report across apps; `analytics:admin` is reserved for the Console app's Admin role. Default app roles get Analytics read/write for Admin and Developer, read-only for Viewer, and no Analytics access for Member. Requests without a valid access token are rejected with `401`.
 
 | Method | Path | Effect |
 |---|---|---|

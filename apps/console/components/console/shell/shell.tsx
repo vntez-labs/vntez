@@ -2,7 +2,7 @@
 
 import React, { useCallback, useState } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { IconBook as BookOpen, IconMenu as Menu, IconLayoutSidebarLeftCollapse as PanelLeftClose, IconSearch as Search } from "@workspace/ui/icons"
 import { useSidebarPreference } from "@/hooks/use-sidebar-preference"
 import { useAuthStore } from "@workspace/auth/store"
@@ -31,6 +31,7 @@ function resolveBreadcrumb(pathname: string): { parent?: { label: string; href: 
 
 export function ConsoleShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const router = useRouter()
   const { collapsed, toggle } = useSidebarPreference()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [commandOpen, setCommandOpen] = useState(false)
@@ -43,10 +44,17 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
   const activeWorkspaceTab = APP_WORKSPACE_TABS.find((item) => item.id === activeTab)
 
   const isAdmin = isGlobalAdmin(user)
+  const isDeveloper = user?.role === "developer" || user?.roles?.includes("developer") === true
+  const canManageApplications = pathname === "/apps" || pathname === "/apps/editor" || pathname.startsWith("/apps/")
 
-  if (!isLoading && user && !isAdmin) {
+  React.useEffect(() => {
+    if (!isLoading && isDeveloper && !canManageApplications) router.replace("/apps")
+  }, [canManageApplications, isDeveloper, isLoading, router])
+
+  if (!isLoading && user && !isAdmin && !isDeveloper) {
     return <ConsoleAccessDenied user={user} onLogout={logout} />
   }
+  if (!isLoading && isDeveloper && !canManageApplications) return null
 
   const crumb = resolveBreadcrumb(pathname)
 
@@ -55,6 +63,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
       <ConsoleSidebar
         collapsed={collapsed}
         mobileOpen={mobileOpen}
+        isDeveloper={isDeveloper && !isAdmin}
         onClose={closeMobile}
       />
       <div className="console-content flex w-full min-w-0 flex-1 flex-col">
@@ -163,7 +172,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
 
-      <ConsoleCommandMenu open={commandOpen} onOpenChange={setCommandOpen} />
+      <ConsoleCommandMenu open={commandOpen} onOpenChange={setCommandOpen} isDeveloper={isDeveloper && !isAdmin} />
     </div>
   )
 }

@@ -50,27 +50,34 @@ export function PermissionsTab() {
 
   const handleGrantAllForResource = (res: string) => {
     const nextSet = new Set(activePermsForRole);
-    STANDARD_APP_ACTIONS.forEach((act) => nextSet.add(`${res}:${act}`));
+    (res === "analytics" ? ["read", "write"] : STANDARD_APP_ACTIONS).forEach((act) => nextSet.add(`${res}:${act}`));
     updateApp({ rolePermissions: { ...rolePerms, [currentRole.id]: Array.from(nextSet) } });
   };
 
   const handleRevokeAllForResource = (res: string) => {
     const nextSet = new Set(activePermsForRole);
-    STANDARD_APP_ACTIONS.forEach((act) => nextSet.delete(`${res}:${act}`));
+    (res === "analytics" ? ["read", "write"] : STANDARD_APP_ACTIONS).forEach((act) => nextSet.delete(`${res}:${act}`));
     updateApp({ rolePermissions: { ...rolePerms, [currentRole.id]: Array.from(nextSet) } });
   };
 
   const handleGrantReadOnlyForResource = (res: string) => {
     const nextSet = new Set(activePermsForRole);
-    nextSet.add(`${res}:read:self`);
-    nextSet.add(`${res}:read:all`);
+    if (res === "analytics") {
+      nextSet.add("analytics:read");
+    } else {
+      nextSet.add(`${res}:read:self`);
+      nextSet.add(`${res}:read:all`);
+    }
     updateApp({ rolePermissions: { ...rolePerms, [currentRole.id]: Array.from(nextSet) } });
   };
 
   const handleToggleColumnAction = (act: string) => {
     const nextSet = new Set(activePermsForRole);
-    const allActiveForColumn = resources.every((r) => nextSet.has(`${r}:${act}`));
-    resources.forEach((r) => {
+    const targetResources = act === "read" || act === "write"
+      ? resources.filter((resource) => resource === "analytics")
+      : resources.filter((resource) => resource !== "analytics");
+    const allActiveForColumn = targetResources.length > 0 && targetResources.every((r) => nextSet.has(`${r}:${act}`));
+    targetResources.forEach((r) => {
       const key = `${r}:${act}`;
       if (allActiveForColumn) {
         nextSet.delete(key);
@@ -84,8 +91,9 @@ export function PermissionsTab() {
   const handleGrantAllRole = () => {
     const nextSet = new Set<string>();
     resources.forEach((r) => {
-      STANDARD_APP_ACTIONS.forEach((a) => nextSet.add(`${r}:${a}`));
+      (r === "analytics" ? ["read", "write"] : STANDARD_APP_ACTIONS).forEach((a) => nextSet.add(`${r}:${a}`));
     });
+    if (app.id === "vntez" && currentRole.id === "admin") nextSet.add("analytics:admin");
     updateApp({ rolePermissions: { ...rolePerms, [currentRole.id]: Array.from(nextSet) } });
   };
 
@@ -101,8 +109,12 @@ export function PermissionsTab() {
   const handleGrantReadOnly = () => {
     const nextSet = new Set<string>();
     resources.forEach((r) => {
-      nextSet.add(`${r}:read:self`);
-      nextSet.add(`${r}:read:all`);
+      if (r === "analytics") {
+        nextSet.add("analytics:read");
+      } else {
+        nextSet.add(`${r}:read:self`);
+        nextSet.add(`${r}:read:all`);
+      }
     });
     updateApp({ rolePermissions: { ...rolePerms, [currentRole.id]: Array.from(nextSet) } });
   };

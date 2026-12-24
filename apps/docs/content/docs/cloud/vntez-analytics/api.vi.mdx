@@ -83,7 +83,7 @@ Response báo cáo có dạng `{ project_id, timezone, from, to, data }`. Worker
 
 ## Route admin của Console theo app
 
-Analytics section trong Console gọi các route này từ server. Chúng cần quyền `analytics:admin`, chỉ cấp cho IAM role dùng bởi platform Console admin. Server Console cũng kiểm tra global admin session trước khi proxy. Route đã được deploy; request không có access token hợp lệ sẽ bị từ chối với `401`.
+Console gọi các route này từ server. Quyền `analytics:read` và `analytics:write` theo app chỉ áp dụng cho đúng app đó. Console Developer chỉ quản lý được app do mình sở hữu. Console Admin có thể xem và quản lý nhiều app; `analytics:admin` chỉ dành cho role Admin của app Console. Role mặc định của app được cấp read/write cho Admin và Developer, read-only cho Viewer, Member không có quyền Analytics. Request không có access token hợp lệ bị từ chối với `401`.
 
 | Method | Path | Tác dụng |
 |---|---|---|

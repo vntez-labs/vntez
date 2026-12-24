@@ -23,18 +23,31 @@ export function PermissionsMatrixGrid({
   onTogglePerm,
   onToggleColumnAction,
 }: PermissionsMatrixGridProps) {
+  const appResources = resources.filter((resource) => resource !== "analytics")
+  const analyticsResources = resources.includes("analytics") ? ["analytics"] : []
+
   return (
-    <PermissionMatrix
-      resources={resources}
-      actions={STANDARD_APP_ACTIONS}
-      roleLabel={appId}
-      formatResource={formatResourceName}
-      isGranted={(resource, action) =>
-        rolePerms.has(`${resource}:${action}`) ||
-        rolePerms.has("*:*")
-      }
-      onToggle={onTogglePerm}
-      onToggleColumn={onToggleColumnAction}
-    />
+    <div className="space-y-5">
+      <PermissionMatrix
+        resources={appResources}
+        actions={STANDARD_APP_ACTIONS}
+        roleLabel={appId}
+        formatResource={formatResourceName}
+        isGranted={(resource, action) => rolePerms.has(`${resource}:${action}`) || rolePerms.has("*:*")}
+        onToggle={onTogglePerm}
+        onToggleColumn={onToggleColumnAction}
+      />
+      {analyticsResources.length > 0 && (
+        <PermissionMatrix
+          resources={analyticsResources}
+          actions={["read", "write"]}
+          roleLabel={appId}
+          formatResource={formatResourceName}
+          isGranted={(resource, action) => rolePerms.has(`${resource}:${action}`)}
+          onToggle={onTogglePerm}
+          onToggleColumn={onToggleColumnAction}
+        />
+      )}
+    </div>
   )
 }

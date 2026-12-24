@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { verifyAdminSession } from "@/lib/admin-guard"
+import { verifyAdminSession, verifyAppAccess, verifyConsoleSession } from "@/lib/admin-guard"
 import { uploadAssetFile } from "@/features/storage/server/storage-content"
 import { deleteR2AssetByUrl } from "@/features/storage/server/r2-gc"
 import {
@@ -8,7 +8,7 @@ import {
 } from "@/features/apps/model/asset-validation"
 
 export async function POST(req: Request) {
-  const auth = await verifyAdminSession()
+  const auth = await verifyConsoleSession()
   if (!auth.authorized) {
     return NextResponse.json({ error: auth.error }, { status: auth.status })
   }
@@ -20,6 +20,13 @@ export async function POST(req: Request) {
 
     if (!file) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 })
+    }
+
+    if (appId && !auth.isAdmin) {
+      const appAccess = await verifyAppAccess(appId)
+      if (!appAccess.authorized && appAccess.status !== 404) {
+        return NextResponse.json({ error: appAccess.error }, { status: appAccess.status })
+      }
     }
 
     const validation = validateImageUploadFile(file)

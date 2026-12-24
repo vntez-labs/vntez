@@ -1,7 +1,7 @@
 import { toPublicApp } from "@workspace/ui/lib/public-app";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { verifyAdminSession } from "@/lib/admin-guard";
+import { verifyConsoleSession } from "@/lib/admin-guard";
 import { getStoredApps } from "@/features/storage/server/storage-content";
 import {
   fetchAppMetadataMap,
@@ -34,17 +34,20 @@ const createAppSchema = z.object({
 });
 
 export async function GET() {
-  const auth = await verifyAdminSession();
+  const auth = await verifyConsoleSession();
   if (!auth.authorized) return NextResponse.json({ error: auth.error }, { status: auth.status });
-  const [apps, metaMap, clientsResult] = await Promise.all([
+  const [storedApps, metaMap, clientsResult] = await Promise.all([
     getStoredApps(true),
     fetchAppMetadataMap().catch(() => ({} as Awaited<ReturnType<typeof fetchAppMetadataMap>>)),
     getSupabaseAdminClient().from("apps")
       .select("id, client_type, redirect_uris, is_internal, owner_id, contact_email, created_at, updated_at"),
   ]);
+  if (clientsResult.error) {
+    return NextResponse.json({ error: "Could not load application ownership." }, { status: 503 });
+  }
   const clients = new Map((clientsResult.data || []).map((item) => [item.id, item]));
 
-  const enriched = apps.map((a) => {
+  const enriched = storedApps.map((a) => {
     const meta = metaMap[a.id];
     const client = clients.get(a.id);
     return {
@@ -59,13 +62,13 @@ export async function GET() {
       createdAt: client?.created_at || null,
       updatedAt: client?.updated_at || a.updatedAt,
     };
-  });
+  }).filter((app) => auth.isAdmin || app.ownerId === auth.user.sub);
 
   return NextResponse.json({ success: true, apps: enriched });
 }
 
 export async function POST(req: Request) {
-  const authCheck = await verifyAdminSession();
+  const authCheck = await verifyConsoleSession();
   if (!authCheck.authorized) {
     return NextResponse.json(
       { error: authCheck.error },

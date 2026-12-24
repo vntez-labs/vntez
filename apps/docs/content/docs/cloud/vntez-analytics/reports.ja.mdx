@@ -5,11 +5,11 @@ description: Analytics report の意味、期間の指定方法、response の�
 
 ## Console で Analytics を見る
 
-report API、適用済み metrics migration、Console の project setup と dashboard が使う admin route は production で利用できます。app-scoped server request は `analytics:read` を持つ IAM token で report を読み取れます。Console admin route には `analytics:admin` が必要です。full public key は作成時に一度だけ表示されます。
+report API、適用済み metrics migration、Console の dashboard route は production で利用できます。app-scoped server request は `analytics:read` を持つ IAM token で report を読み取れます。Console Admin は複数 app を閲覧でき、Console Developer は所有 app だけを閲覧できます。app role の既定値は Admin / Developer が read-write、Viewer が read-only、Member は Analytics 権限なしです。full public key は作成時に一度だけ表示されます。
 
 dashboard は 7、30、90 日の範囲、visitor / session / page view / event、engagement と bounce、日別 series、top pages、named events、D1 / D7 / D30 retention を表示します。空の値は対応する event がまだ送られていないことを示します。SDK は `analytics.page()` と `analytics.track()` を明示的に呼んだ場合だけ記録します。
 
-app scoped report には `analytics:read` が必要です。Console の cross app admin route には `analytics:admin` が必要で、platform Console admin の IAM role のみに付与してください。report request は server から送り、access token を browser code に入れないでください。[API endpoint と response](/ja/docs/cloud/vntez-analytics/api)を参照してください。
+app scoped report には `analytics:read` が必要です。Console app の Admin role にある `analytics:admin` は cross-app access 用です。通常の app role には自動付与されません。Console Developer は所有 app のみアクセスできます。report request は server から送り、access token を browser code に入れないでください。[API endpoint と response](/ja/docs/cloud/vntez-analytics/api)を参照してください。
 
 ## 各 report で分かること
 
@@ -33,7 +33,7 @@ page view report は `page()` で送信した path を参照し、event report �
 GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
 ```
 
-app scoped integration では、ログイン中ユーザーの IAM access token を使って server から呼び出します。`projectId` は Console に表示される Analytics project ID です。Console route には `analytics:admin` を使います。server route から日別 series を取得する例：
+app scoped integration では、ログイン中ユーザーの IAM access token を使って server から呼び出します。`projectId` は Console に表示される Analytics project ID です。app-scoped request には `analytics:read` が必要です。Console proxy はさらに role と app ownership を確認します。server route から日別 series を取得する例：
 
 ```ts
 const url = new URL(

@@ -29,7 +29,7 @@ A session ID is stored in `sessionStorage` for the current tab. A new session st
 
 ## Where Analytics reports are available
 
-The production Worker accepts event batches, provides project and key management, serves report routes, and exposes the per-app admin routes used by Console. Console access requires the `analytics:admin` permission.
+The production Worker accepts event batches, provides project and key management, serves report routes, and exposes the per-app routes used by Console. App-scoped read/write permissions remain limited to the matching app; Console Admin can cross app boundaries, while a global Console Developer can manage only apps they own.
 
 The [interactive API Reference](/api-reference/vntez-analytics) includes the production collection, project, key, and report routes. See [Reports and metrics](/docs/cloud/vntez-analytics/reports) for the Console dashboard, report definitions, and response shapes.
 

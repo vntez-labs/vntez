@@ -36,9 +36,7 @@ export function toPublicApp(value: unknown, oauth?: Record<string, unknown>): Pu
     avatarUrl: text(row.avatarUrl ?? row.avatar_url) ?? null,
     illustrationKey: illustrations.includes(illustration ?? "")
       ? illustration as AppItem["illustrationKey"] : "ecosystem",
-    status: row.status === "pending" || row.status === "rejected" || row.status === "draft"
-      ? row.status
-      : row.status === "inactive" ? "draft" : "active",
+    status: row.status === "active" ? "active" : row.status === "inactive" ? "inactive" : "draft",
     updatedAt: text(row.updatedAt ?? row.updated_at) ?? new Date().toISOString(),
     clientType: row.clientType === "public" || row.clientType === "confidential"
       ? row.clientType

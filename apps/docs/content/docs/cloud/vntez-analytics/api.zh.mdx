@@ -81,7 +81,7 @@ Production router 在 `/v1/projects/:projectId` 下提供这些读取 route。�
 
 ## Console 的 app-scoped admin route
 
-Console Analytics section 从自己的 server route 调用这些 endpoint。它们需要 `analytics:admin`，仅授予 platform Console 管理员使用的 IAM role。Console server proxy 前还会验证 global admin session。Admin route 已部署到 production；没有有效 access token 的请求会返回 `401`。
+Console 通过自己的 server 调用这些 endpoint。app-scoped 的 `analytics:read` / `analytics:write` 只适用于匹配的 app。global Console Developer 只能管理自己拥有的 app。Console Admin 可以管理和查看多个 app；`analytics:admin` 仅属于 Console app 的 Admin role。app role 默认权限为 Admin / Developer 读写、Viewer 只读、Member 无 Analytics 权限。没有有效 access token 的 request 会返回 `401`。
 
 | 方法 | 路径 | 作用 |
 |---|---|---|

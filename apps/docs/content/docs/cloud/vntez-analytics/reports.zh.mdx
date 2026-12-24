@@ -5,11 +5,11 @@ description: Analytics 报表的含义、日期范围的计算方式，以及如
 
 ## 在 Console 查看 Analytics
 
-production report API、已应用的 metrics migration，以及 Console project setup 和 dashboard 使用的 admin route 均已可用。服务器可使用具有 `analytics:read` 的 app-scoped IAM token 查询报表。Console admin route 需要 `analytics:admin`。完整 public key 只在创建时显示一次。
+production report API、已应用的 metrics migration，以及 Console dashboard route 均已可用。服务器可使用具有 `analytics:read` 的 app-scoped IAM token 查询报表。Console Admin 可查看多个 app；Console Developer 只能查看自己拥有的 app。app role 默认权限为 Admin / Developer 读写、Viewer 只读、Member 无 Analytics 权限。完整 public key 只在创建时显示一次。
 
 dashboard 提供 7、30、90 天范围，visitor/session/page view/event 总量、互动和跳出率、每日趋势、热门页面、命名 event 以及 D1/D7/D30 留存。没有数据表示应用尚未发送对应 event。SDK 只记录应用显式调用 `analytics.page()` 和 `analytics.track()` 的数据。
 
-app scoped report 需要 `analytics:read`。Console 跨 app admin route 需要 `analytics:admin`，仅授予 platform Console 管理员使用的 IAM role。请从服务器发起 report 请求，不要把 access token 放在浏览器代码中。参见 [API endpoint 和 response](/zh/docs/cloud/vntez-analytics/api)。
+app scoped report 需要 `analytics:read`。Console app 的 Admin role 使用 `analytics:admin` 跨 app 访问；其他 app role 默认没有此权限。Console Developer 只能访问自己拥有的 app。请从服务器发起 report 请求，不要把 access token 放在浏览器代码中。参见 [API endpoint 和 response](/zh/docs/cloud/vntez-analytics/api)。
 
 ## 报表能回答什么问题？
 
@@ -33,7 +33,7 @@ page view 报表只读取通过 `page()` 发送的 path；event 报表只读取�
 GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
 ```
 
-app scoped integration 应在服务器端使用已登录用户的 IAM access token 调用。`projectId` 是 Console 中显示的 Analytics project ID。Console route 需要 `analytics:admin`。服务器 route 可以这样请求每日序列：
+app scoped integration 应在服务器端使用已登录用户的 IAM access token 调用。`projectId` 是 Console 中显示的 Analytics project ID。app-scoped request 需要 `analytics:read`；Console proxy 还会检查用户 role 和 app ownership。服务器 route 可以这样请求每日序列：
 
 ```ts
 const url = new URL(

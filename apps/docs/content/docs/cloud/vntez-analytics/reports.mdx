@@ -5,11 +5,11 @@ description: What each Analytics report means, how date ranges work, and how rep
 
 ## View analytics in Console
 
-Production report routes, the metrics migration, and the per-app Console admin routes are active. An app-scoped server request can read reports with an IAM token that has `analytics:read`. Console setup and cross-app reports require `analytics:admin`, reserved for the platform Console administrator role. The full public collection key is shown once when created.
+Production report routes, the metrics migration, and the per-app Console routes are active. An app-scoped server request can read reports with an IAM token that has `analytics:read`. Console Admin can report across apps; a Console Developer can report only for apps they own. Default app roles get Analytics read/write for Admin and Developer, read-only for Viewer, and no Analytics access for Member. The full public collection key is shown once when created.
 
 The dashboard offers 7-, 30-, and 90-day ranges, visitor/session/page-view/event totals, engagement and bounce rates, a selectable daily trend, top pages, named events, and D1/D7/D30 retention. Empty reports mean the app has not sent matching events yet. The SDK records page views only when your app calls `analytics.page()` and records named actions only when it calls `analytics.track()`.
 
-Report routes are available in production. Cross-app Console access uses the `analytics:admin` permission; grant it only to the IAM role used by platform Console administrators. App-scoped report requests use `analytics:read` and remain scoped to the token's app.
+Report routes are available in production. Cross-app Console access is reserved for Console Admin and uses `analytics:admin` on the Console app's Admin role. App-scoped report requests use `analytics:read` and remain scoped to the token's app. Console Developers are limited to apps they own.
 
 ## Reports and the questions they answer
 
@@ -33,7 +33,7 @@ Example request for a 7-day daily series:
 GET /v1/projects/{projectId}/timeseries?from=2026-12-16T00:00:00%2B07:00&to=2026-12-23T00:00:00%2B07:00
 ```
 
-Call these routes from your server with the signed-in user's IAM access token. `projectId` is the ID of the Analytics project shown in Console. For example, a server route can request a daily series like this:
+Call these routes from your server with the signed-in user's IAM access token. `projectId` is the ID of the Analytics project shown in Console. App-scoped requests need `analytics:read`; Console proxy requests are additionally limited by the caller's Console role and app ownership. For example, a server route can request a daily series like this:
 
 ```ts
 const url = new URL(

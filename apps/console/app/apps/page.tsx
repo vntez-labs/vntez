@@ -18,7 +18,6 @@ import type { AppItem } from "@workspace/ui/lib/content-types"
 import { queryKeys } from "@/lib/query-keys"
 import { AppCard } from "../../features/apps/ui/list/app-card"
 import { AppsTable, getOAuthState } from "../../features/apps/ui/list/apps-table"
-import { AppRequestsPanel } from "../../features/apps/ui/list/app-requests-panel"
 
 type StatusFilter = "all" | "active" | "inactive"
 type OAuthFilter = "all" | "configured" | "unconfigured"
@@ -184,8 +183,6 @@ function AppsManagementContent() {
           </div>
         </div>
       </div>
-
-      <AppRequestsPanel />
 
       {appsQuery.isLoading ? (
         <div className="console-panel p-4">

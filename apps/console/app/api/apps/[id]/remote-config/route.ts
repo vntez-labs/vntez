@@ -1,6 +1,6 @@
 import { toPublicConfig } from "@workspace/ui/lib/public-config";
 import { NextResponse } from "next/server";
-import { verifyAdminSession } from "@/lib/admin-guard";
+import { verifyAppAccess } from "@/lib/admin-guard";
 import { getSupabaseAdminClient } from "@/lib/supabase";
 import { getFullAppWorkspace } from "@/features/apps/server/storage-service";
 import { logAudit } from "@/features/audit-logs/server/audit-log";
@@ -36,6 +36,8 @@ export async function OPTIONS() {
 
 export async function GET(request: Request, { params }: RouteParams) {
   const { id } = await params;
+  const access = await verifyAppAccess(id);
+  if (!access.authorized) return json({ error: access.error }, access.status);
   const environment = parseEnvironment(new URL(request.url).searchParams.get("environment"));
   if (!environment) return json({ error: "Unsupported Remote Config environment" }, 400);
   const app = await getFullAppWorkspace(id);
@@ -81,8 +83,8 @@ async function loadVersionConfig(appId: string, environment: Environment, versio
   return (data?.config as Record<string, unknown> | undefined) || {};
 }
 
-async function requireAdmin(appId: string) {
-  const auth = await verifyAdminSession();
+async function requireAppAccess(appId: string) {
+  const auth = await verifyAppAccess(appId);
   if (!auth.authorized) return json({ error: auth.error }, auth.status);
   const app = await getFullAppWorkspace(appId);
   return app ? { auth, app } : json({ error: "Application not found" }, 404);
@@ -99,7 +101,7 @@ async function readBody(request: Request) {
 
 export async function PUT(request: Request, { params }: RouteParams) {
   const { id } = await params;
-  const access = await requireAdmin(id);
+  const access = await requireAppAccess(id);
   if (access instanceof Response) return access;
   const body = await readBody(request);
   const environment = typeof body?.environment === "string" ? parseEnvironment(body.environment) : null;
@@ -135,7 +137,7 @@ export async function PUT(request: Request, { params }: RouteParams) {
 
 export async function POST(request: Request, { params }: RouteParams) {
   const { id } = await params;
-  const access = await requireAdmin(id);
+  const access = await requireAppAccess(id);
   if (access instanceof Response) return access;
   const body = await readBody(request);
   const environment = typeof body?.environment === "string" ? parseEnvironment(body.environment) : null;

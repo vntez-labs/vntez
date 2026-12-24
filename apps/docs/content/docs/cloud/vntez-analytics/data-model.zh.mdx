@@ -29,7 +29,7 @@ Session ID 保存在当前标签页的 `sessionStorage` 中。连续 30 分钟�
 
 ## 在哪里查看 Analytics 报表？
 
-production Worker 支持收集 event batch、项目/key 管理、report route 和 Console dashboard 使用的 app-scoped admin route。report API 使用已应用的 metrics migration。Console route 需要 `analytics:admin` permission。
+production Worker 支持收集 event batch、项目/key 管理、report route 和 Console dashboard 使用的 app route。report API 使用已应用的 metrics migration。app-scoped permission 仅适用于匹配的 app；Console Admin 可访问多个 app，Console Developer 只能管理自己拥有的 app。
 
 [交互式 API Reference](/zh/api-reference/vntez-analytics)包含 production collection、project、key 和 report route。Console admin route 在 [API 文档](/zh/docs/cloud/vntez-analytics/api)中单独说明，并由 Console server proxy 调用。仪表盘和报表定义见[报表与指标](/zh/docs/cloud/vntez-analytics/reports)。
 
