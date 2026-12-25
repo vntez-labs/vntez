@@ -5,7 +5,7 @@ description: Read public, per-application runtime settings with @vntez/sdk.
 
 Use `getConfig` from `@vntez/sdk/config` to read the JSON configured for an IAM application. Create or select the app in [VNTEZ Console](https://vntez-console.vercel.app), open its **Remote Config** tab, enter a JSON object, and enable Remote Config. The SDK reads the config for the `clientId` passed to `initializeApp`.
 
-The Console workspace has separate development, staging, and production values with version history and restore. This needs `workers/iam/supabase/migrations/20261224000100_remote_config_environments.sql`; it is present in local source but has not been applied. The current published `@vntez/sdk@0.5.0` also still uses the previous Remote Config endpoint. Local SDK source now uses the deployed IAM Worker route and supports environment selection; these changes need a new SDK release before the example below works with a fresh registry install.
+The Console workspace has separate development, staging, and production values with version history and restore. This needs `workers/iam/supabase/migrations/20261224000100_remote_config_environments.sql`; it is present in local source but has not been applied. This guide uses the published SDK `0.6.0` API, which targets the IAM Worker route and supports environment selection.
 
 ## Install and initialize
 

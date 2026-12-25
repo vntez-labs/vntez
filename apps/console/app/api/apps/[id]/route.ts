@@ -1,18 +1,19 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { auth as vntezAuth } from "@/app/api/auth/[...vntez]/route"
 import { verifyAppAccess } from "@/lib/admin-guard"
 import {
   getFullAppWorkspace,
   saveFullAppWorkspace,
 } from "@/features/apps/server/storage-service"
-import { deleteAppDatabase, saveAppsSnapshot } from "@/features/apps/server/public-storage"
-import { getStoredApps } from "@/features/storage/server/storage-content"
-import { deleteR2AssetByUrl } from "@/features/storage/server/r2-gc"
+import { deleteAppWorkspaceData, prepareAppDeletion } from "@/features/apps/server/app-deletion"
+import { deleteR2AssetByKey, deleteR2AssetByUrl, extractR2KeyFromUrl } from "@/features/storage/server/r2-gc"
 import { logAudit } from "@/features/audit-logs/server/audit-log"
 import { DatabaseConflictError } from "@/features/database/model/errors"
 import { getSupabaseAdminClient } from "@/lib/supabase"
 import { generateAppSecret, getAppSecretPrefix, hashAppSecret } from "@/features/apps/server/repository"
-import { revokeOAuthRefreshTokens } from "@/lib/oauth-storage"
+import { deleteOAuthConsentsForClient, revokeOAuthRefreshTokens } from "@/lib/oauth-storage"
+import { deleteAppAnalyticsProject } from "@/features/analytics/server/app-analytics-api"
 import type { AppItem } from "@workspace/ui/lib/content-types"
 
 interface RouteParams {
@@ -157,6 +158,14 @@ export async function PUT(req: Request, { params }: RouteParams) {
       })
         .eq("id", id)
       if (error) throw error
+      await logAudit({
+        actorId: auth.user.sub,
+        appId: id,
+        action: "app.secret_created",
+        targetType: "app_secret",
+        targetId: id,
+        changes: { secret_prefix: updated.secretPrefix },
+      })
     }
     if ((body.status && body.status !== "active" && current.status === "active") ||
       (body.clientType !== undefined && body.clientType !== currentClientType)) {
@@ -198,7 +207,7 @@ export async function PUT(req: Request, { params }: RouteParams) {
   }
 }
 
-export async function DELETE(_req: Request, { params }: RouteParams) {
+export async function DELETE(request: Request, { params }: RouteParams) {
   const { id } = await params
   if (!id) {
     return NextResponse.json({ error: "Missing application ID" }, { status: 400 })
@@ -208,18 +217,45 @@ export async function DELETE(_req: Request, { params }: RouteParams) {
     return NextResponse.json({ error: auth.error }, { status: auth.status })
   }
 
+  const iam = await vntezAuth.requireAuth(request)
+  if (!iam.authorized) {
+    return NextResponse.json({ error: iam.error }, { status: iam.status })
+  }
+  const withCookie = (body: unknown, status: number) => {
+    const response = NextResponse.json(body, { status })
+    if (iam.setCookieHeader) response.headers.append("Set-Cookie", iam.setCookieHeader)
+    return response
+  }
+
+  let deletionStage = "prepare"
   try {
-    const apps = await getStoredApps(true)
-    const target = apps.find((a) => a.id === id)
-
+    const plan = await prepareAppDeletion(id)
+    deletionStage = "revoke_oauth_tokens"
     await revokeOAuthRefreshTokens({ clientId: id })
-    await deleteAppDatabase(id)
-    const remaining = apps.filter((a) => a.id !== id)
-    await saveAppsSnapshot(remaining)
+    deletionStage = "delete_oauth_consents"
+    await deleteOAuthConsentsForClient(id)
 
-    if (target?.avatarUrl) {
-      await deleteR2AssetByUrl(target.avatarUrl)
+    deletionStage = "delete_analytics"
+    const analytics = await deleteAppAnalyticsProject(id, iam.accessToken)
+    if (!analytics.ok) {
+      await logAudit({
+        actorId: auth.user?.sub ?? null,
+        appId: id,
+        action: "app.delete_failed",
+        targetType: "app",
+        targetId: id,
+        changes: { stage: deletionStage, status: analytics.status },
+      })
+      return withCookie({ error: analytics.error }, analytics.status)
     }
+
+    deletionStage = "delete_avatar"
+    const avatarKey = extractR2KeyFromUrl(plan.target.avatarUrl)
+    if (avatarKey && !(await deleteR2AssetByKey(avatarKey))) {
+      throw new Error("Could not delete the application avatar from storage")
+    }
+    deletionStage = "delete_workspace_records"
+    await deleteAppWorkspaceData(id, plan.remainingApps)
 
     await logAudit({
       actorId: auth.user?.sub ?? null,
@@ -227,12 +263,20 @@ export async function DELETE(_req: Request, { params }: RouteParams) {
       action: "app.deleted",
       targetType: "app",
       targetId: id,
-      changes: { name: target?.name ?? id },
+      changes: { name: plan.target.name, analyticsProjectDeleted: analytics.ok },
     })
 
-    return NextResponse.json({ success: true, id })
+    return withCookie({ success: true, id, analyticsDeleted: true }, 200)
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to delete application"
-    return NextResponse.json({ error: msg }, { status: 500 })
+    await logAudit({
+      actorId: auth.user?.sub ?? null,
+      appId: id,
+      action: "app.delete_failed",
+      targetType: "app",
+      targetId: id,
+      changes: { stage: deletionStage },
+    })
+    return withCookie({ error: msg }, 500)
   }
 }

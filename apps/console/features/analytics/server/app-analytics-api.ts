@@ -95,3 +95,25 @@ export async function updateAppAnalytics(request: Request, context: RouteContext
 
   return json({ error: "Unsupported analytics action" }, 400, access.cookie);
 }
+
+export async function deleteAppAnalyticsProject(appId: string, accessToken: string) {
+  try {
+    const response = await fetch(
+      `${ANALYTICS_ENDPOINT}/v1/admin/apps/${encodeURIComponent(appId)}/analytics`,
+      {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${accessToken}` },
+        cache: "no-store",
+      },
+    );
+    const body = await response.json().catch(() => null) as {
+      error?: string | { message?: string };
+    } | null;
+    const message = typeof body?.error === "string" ? body.error : body?.error?.message;
+    return response.ok
+      ? { ok: true as const }
+      : { ok: false as const, status: response.status, error: message || "Analytics cleanup failed" };
+  } catch {
+    return { ok: false as const, status: 502, error: "Analytics service is unavailable" };
+  }
+}

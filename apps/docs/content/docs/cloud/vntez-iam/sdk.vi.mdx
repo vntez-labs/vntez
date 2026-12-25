@@ -3,7 +3,7 @@ title: Tham chiếu @vntez/sdk
 description: Giải thích cấu hình từng trường, module Vntez, Analytics batching, route Next.js và xác minh JWT offline.
 ---
 
-Trang này mô tả API `@vntez/sdk@0.5.0`. Tích hợp mới nên dùng các entry point module `/app`, `/auth`, `/analytics`, `/config` và `/upload`. Root API `Vntez` vẫn được hỗ trợ để tương thích ứng dụng hiện có. `createAuthHandler` là tên chuẩn cho Next.js; `createVntezAuthHandler` vẫn được giữ làm alias deprecated.
+Trang này mô tả API đã phát hành của `@vntez/sdk@0.6.0`. Tích hợp mới nên dùng các entry point module `/app`, `/auth`, `/analytics`, `/config` và `/upload`. Root API `Vntez` vẫn được hỗ trợ để tương thích ứng dụng hiện có. Auth server cho Next.js dùng `initializeServerApp`, `getAuth(app)` và `createAuthHandler` từ `/next`; `createVntezAuthHandler` vẫn được giữ làm alias deprecated.
 
 ## Đường dẫn import (entry point)
 
@@ -17,7 +17,7 @@ Entry point là đường dẫn package được ghi trong câu lệnh `import`.
 | `@vntez/sdk/analytics` | `getAnalytics(app)` và `AnalyticsModule`. |
 | `@vntez/sdk/config` | `getConfig(app)` và `ConfigModule`. |
 | `@vntez/sdk/upload` | `getUpload(app)` và `UploadModule`. |
-| `@vntez/sdk/next` | Route đăng nhập Next.js và hàm kiểm tra đăng nhập/permission/role phía server. |
+| `@vntez/sdk/next` | `initializeServerApp`, `getAuth(app)` phía server, route đăng nhập Next.js và hàm kiểm tra đăng nhập/permission/role. |
 | `@vntez/sdk/server` | OAuth, cookie mã hóa, hàm kiểm tra role/permission và xác minh token phía server. |
 | `@vntez/sdk/verify` | Verifier RS256 Web Crypto phía server. |
 
@@ -72,16 +72,29 @@ await vntez.auth.signIn();
 
 ## Route đăng nhập Next.js
 
-Tạo một file `app/api/auth/[...vntez]/route.ts`:
+Đặt IAM credential và session secret trong một module chỉ chạy trên server, ví dụ `lib/vntez-auth.ts`:
 
 ```ts
-import { createAuthHandler } from '@vntez/sdk/next';
+import 'server-only';
+import { getAuth, initializeServerApp } from '@vntez/sdk/next';
 
-export const auth = createAuthHandler({
+const app = initializeServerApp({
   clientId: process.env.VNTEZ_CLIENT_ID!,
   clientSecret: process.env.VNTEZ_CLIENT_SECRET, // bỏ qua với public client
   iamUrl: process.env.VNTEZ_IAM_URL,
   sessionSecret: process.env.VNTEZ_SESSION_SECRET!,
+});
+
+export const auth = getAuth(app);
+```
+
+Route `app/api/auth/[...vntez]/route.ts` chỉ giữ cấu hình đường dẫn và chuyển hướng:
+
+```ts
+import { createAuthHandler } from '@vntez/sdk/next';
+import { auth as serverAuth } from '@/lib/vntez-auth';
+
+export const auth = createAuthHandler(serverAuth, {
   basePath: '/api/auth',
   defaultRedirect: '/',
   postLogoutPath: '/login',
@@ -90,7 +103,7 @@ export const auth = createAuthHandler({
 export const { GET, POST } = auth;
 ```
 
-### Các trường `VntezAuthHandlerConfig`
+### Các trường `VntezServerAppConfig`
 
 | Trường | Kiểu | Bắt buộc? | Mặc định / giới hạn | Dùng để làm gì |
 |---|---|---:|---|---|
@@ -98,12 +111,19 @@ export const { GET, POST } = auth;
 | `clientSecret` | `string` | Không | — | Secret của **confidential client** chạy phía server. Bỏ trường này với **public client**; không đưa vào browser. |
 | `iamUrl` | `string` | Không | `https://vntez-iam.vercel.app` | URL gốc của IAM; SDK tự nối đường dẫn OAuth vào. |
 | `sessionSecret` | `string` | Có | Tối thiểu 16 ký tự | Secret random do app giữ, dùng mã hóa session cookie và cookie đăng nhập tạm thời. Chỉ giữ ở server; khác `clientSecret` và không gửi sang IAM. |
-| `basePath` | `string` | Không | `/api/auth` | Prefix của route này. Callback URL là `<origin><basePath>/callback`; đăng ký đúng URL đó trong Console. |
-| `defaultRedirect` | `string` | Không | `/` | Path cùng site dùng sau login khi không có redirect hợp lệ. |
-| `postLogoutPath` | `string` | Không | `/login` | Trang cùng site mở sau khi logout IAM. IAM phải cho phép URL quay về này. |
-| `cookiePrefix` | `string` | Không | `vntez` | Tiền tố trong tên cookie session và cookie đăng nhập. Đổi nếu một host có nhiều VNTEZ session. |
 
-Hai trường luôn bắt buộc là `clientId` và `sessionSecret`. `clientSecret` phụ thuộc loại OAuth client; các trường còn lại có mặc định.
+Các giá trị môi trường `VNTEZ_CLIENT_ID`, `VNTEZ_CLIENT_SECRET` và `VNTEZ_SESSION_SECRET` được đặt trong `.env.local` phía server và cấu hình deployment. Chỉ confidential client cần `VNTEZ_CLIENT_SECRET`. `VNTEZ_IAM_URL` là tùy chọn, mặc định dùng issuer VNTEZ IAM. Tạo hoặc xoay client secret trong Console tại **Applications → app của bạn → OAuth & Credentials**; Console tự sinh session secret riêng trong snippet `.env.local`.
+
+`initializeServerApp(config, name?)` tạo hoặc trả về server app đã đặt tên. Gọi lại cùng tên và config trả về instance hiện có. `getAuth(app)` trả Auth server đã cache cho app đó.
+
+### Các trường `VntezAuthHandlerOptions`
+
+| Trường | Kiểu | Bắt buộc? | Mặc định | Dùng để làm gì |
+|---|---|---:|---|---|
+| `basePath` | `string` | Không | `/api/auth` | Prefix của route. Callback URL là `<origin><basePath>/callback`; đăng ký đúng URL đó trong Console. |
+| `defaultRedirect` | `string` | Không | `/` | Path cùng site dùng sau login khi không có redirect hợp lệ. |
+| `postLogoutPath` | `string` | Không | `/login` | Trang cùng site mở sau logout IAM; IAM phải cho phép URL quay về này. |
+| `cookiePrefix` | `string` | Không | `vntez` | Tiền tố cookie session và login; đổi nếu một host có nhiều VNTEZ session. |
 
 ### Route và cách session hoạt động
 
@@ -313,7 +333,7 @@ if (!file) throw new Error('Choose a file first');
 const result = await upload.single(file, 'avatar.png');
 ```
 
-Root API `Vntez` vẫn giữ `vntez.config` và `vntez.upload` để tương thích ứng dụng hiện có. `@vntez/sdk@0.5.0` đang phát hành vẫn gọi endpoint Remote Config cũ; source SDK local hiện dùng route IAM Worker mới và hỗ trợ environment. Cần release SDK mới để dùng các thay đổi này từ registry.
+Root API `Vntez` vẫn giữ `vntez.config` và `vntez.upload` để tương thích ứng dụng hiện có. SDK `0.6.0` đã phát hành dùng route Remote Config của IAM Worker, hỗ trợ environment và cung cấp server Auth app initialization.
 
 Với file lớn, `UploadModule` còn có `createMultipart`, `uploadPart`, `completeMultipart` và `abortMultipart`. `delete(key)` xóa file, `getInfo(key)` đọc metadata và `getUppyCompanion()` trả URL cùng authorization header cho Uppy Companion.
 

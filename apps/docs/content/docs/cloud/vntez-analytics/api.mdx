@@ -90,6 +90,9 @@ Console calls these routes through its server. App-scoped `analytics:read` and `
 | `GET` | `/v1/admin/apps/:appId/analytics?days={7/30/90}` | Return that app's project/key metadata and report bundle. Choose one value for `days`; returns `project: null` and `reports: null` before setup. |
 | `POST` | `/v1/admin/apps/:appId/analytics` | Create the one Analytics project for the app. Body: `{ "name": "AniVFX Analytics", "timezone": "Asia/Ho_Chi_Minh" }`. |
 | `POST` | `/v1/admin/apps/:appId/analytics/keys` | Create a public collection key. The full key is returned once. |
+| `DELETE` | `/v1/admin/apps/:appId/analytics` | Permanently delete the app's Analytics project, keys, and collected data. Console app deletion waits for this cleanup to succeed. |
+
+Deleting an app from Console removes its Analytics project and all project-owned records. The standalone `DELETE /v1/projects/:projectId` endpoint remains a disable operation and retains data.
 
 ## Errors and features not included
 

@@ -1,6 +1,6 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { getR2Client, getR2BucketName } from "@/lib/r2-client";
 import type { AppMetadata } from "./repository";
 
@@ -83,4 +83,13 @@ export async function saveEncryptedMetadata(body: string): Promise<boolean> {
     Body: Buffer.from(body), ContentType: "application/json", CacheControl: "no-store",
   }));
   return true;
+}
+
+export async function deleteAppMetadata(appId: string): Promise<void> {
+  const metadata = await fetchAppMetadataMap();
+  delete metadata[appId];
+  await saveEncryptedMetadata(encryptMetadata(metadata));
+  await getR2Client().send(new DeleteObjectCommand({
+    Bucket: getR2BucketName(), Key: "apps_meta.json",
+  }));
 }

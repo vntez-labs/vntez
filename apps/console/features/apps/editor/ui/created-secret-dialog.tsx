@@ -45,7 +45,7 @@ export function CreatedSecretDialog({
           clientType={clientType}
           redirectUri={redirectUri}
           secret={secret}
-          defaultTab={clientType === "confidential" ? "next" : "auth"}
+          defaultTab={clientType === "confidential" ? "server-auth" : "auth"}
         />
 
         <div className="flex items-center justify-end gap-2 border-t border-border pt-4">

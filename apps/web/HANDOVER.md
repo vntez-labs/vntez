@@ -26,7 +26,7 @@ The home page and shared brand/navigation UI live in `features/marketing`. Cloud
 
 ## Runtime variables
 
-IAM client/session values and server-only `SUPABASE_SECRET_KEY`; optional inquiry webhook and monitoring URL. Stable public URLs, contact channels, and browser-safe Supabase settings are constants. See the app README table for variable purposes. Keep Supabase secret and OAuth client secrets server-only.
+IAM client/session values and server-only `SUPABASE_SECRET_KEY`; optional inquiry webhook and monitoring URL. The server credentials are initialized in `lib/vntez-auth.ts`; the auth route only configures its paths. Get the IAM client ID and one-time client secret from **Applications → Web app → OAuth & Credentials** in Console. Generate `VNTEZ_SESSION_SECRET` separately for Web's encrypted cookies; it is not an IAM credential. Stable public URLs, contact channels, and browser-safe Supabase settings are constants. See the app README table for variable purposes. Keep Supabase secret and OAuth client secrets server-only.
 
 ## Constraints
 

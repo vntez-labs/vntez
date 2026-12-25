@@ -56,10 +56,15 @@ export function SdkSnippetPanel({
   const [pm, setPm] = useState<PackageManager>("bun")
   const [activeTab, setActiveTab] = useState<SnippetTabId>(defaultTab)
   const [sessionSecret, setSessionSecret] = useState<string>("")
+  const [sessionSecretError, setSessionSecretError] = useState(false)
   const { copiedKey, copy } = useCopiedKey()
 
   useEffect(() => {
-    setSessionSecret(generateSessionSecret())
+    try {
+      setSessionSecret(generateSessionSecret())
+    } catch {
+      setSessionSecretError(true)
+    }
     try {
       const saved = window.localStorage.getItem(PM_STORAGE_KEY)
       if (saved === "bun" || saved === "npm" || saved === "pnpm") {
@@ -76,6 +81,17 @@ export function SdkSnippetPanel({
       window.localStorage.setItem(PM_STORAGE_KEY, next)
     } catch {
       // Ignore storage access errors.
+    }
+  }
+
+  const handleRegenerateSessionSecret = () => {
+    try {
+      setSessionSecret(generateSessionSecret())
+      setSessionSecretError(false)
+      toast.success("Generated new session secret")
+    } catch {
+      setSessionSecretError(true)
+      toast.error("Secure random generation is unavailable")
     }
   }
 
@@ -156,10 +172,7 @@ export function SdkSnippetPanel({
             {current.id === "env" && (
               <button
                 type="button"
-                onClick={() => {
-                  setSessionSecret(generateSessionSecret())
-                  toast.success("Generated new session secret")
-                }}
+                onClick={handleRegenerateSessionSecret}
                 className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-white/10 px-2.5 text-xs font-medium text-slate-100 transition-colors hover:bg-white/20"
               >
                 <RefreshCw className="size-3.5" aria-hidden="true" />
@@ -168,8 +181,9 @@ export function SdkSnippetPanel({
             )}
             <button
               type="button"
+              disabled={current.id === "env" && !sessionSecret}
               onClick={() => void copy(current.source, current.id, current.label)}
-              className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-white/10 px-2.5 text-xs font-medium text-slate-100 transition-colors hover:bg-white/20"
+              className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-white/10 px-2.5 text-xs font-medium text-slate-100 transition-colors hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {copiedKey === current.id ? (
                 <Check className="size-3.5 text-emerald-400" aria-hidden="true" />
@@ -198,6 +212,11 @@ export function SdkSnippetPanel({
         {current.note && (
           <p className="border-t border-white/[0.08] bg-white/[0.03] px-4 py-2 text-xs text-slate-300">
             {current.note}
+          </p>
+        )}
+        {current.id === "env" && sessionSecretError && (
+          <p role="alert" className="border-t border-white/[0.08] px-4 py-2 text-xs text-amber-200">
+            This browser could not generate a secure value. Open Console in a modern browser over HTTPS and try again.
           </p>
         )}
       </div>

@@ -16,13 +16,13 @@ export async function POST(_req: Request, { params }: RouteParams) {
   try {
     const newSecret = generateAppSecret();
     const secretPrefix = getAppSecretPrefix(newSecret);
+    await revokeOAuthRefreshTokens({ clientId: id });
     const { data, error } = await getSupabaseAdminClient().from("apps")
       .update({ app_secret: hashAppSecret(newSecret), secret_prefix: secretPrefix, client_type: "confidential", updated_at: new Date().toISOString() })
       .eq("id", id).select("id").maybeSingle();
     if (error) throw error;
     if (!data) return NextResponse.json({ error: "Không tìm thấy ứng dụng" }, { status: 404 });
 
-    await revokeOAuthRefreshTokens({ clientId: id });
     await logAudit({
       actorId: auth.user.sub,
       appId: id,

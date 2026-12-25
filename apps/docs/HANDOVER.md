@@ -26,9 +26,10 @@ Home UI lives in `features/home`, API rendering in `features/api-reference`, and
 
 - Install snippets use `bun add @vntez/sdk` or `npm install @vntez/sdk` so new projects follow the registry `latest` tag. Repo dependencies remain pinned in manifests and lockfiles.
 - VNTEZ Docs is the maintained user-facing source for SDK setup, API, security, and Analytics guidance. Keep the SDK README as a short install and navigation page. Verify public API claims against `~/Workspace/lib/vntez-sdk/src/`, package exports, and generated declarations; keep release availability explicit where it affects a feature.
-- Published SDK version is `0.5.0`. The four SDK reference pages document the published API; dedicated Remote Config and Edge Storage SDK guides show how to configure and call the modular `/config` and `/upload` entry points.
+- SDK reference pages and snippets use the published `0.6.0` API, including server Auth app initialization. Dedicated Remote Config and Edge Storage SDK guides show how to configure and call the modular `/config` and `/upload` entry points.
 - The SDK checkout has its own handover at `~/Workspace/lib/vntez-sdk/HANDOVER.md`.
-- Analytics collection uses the browser module and public project key. Production report routes are available and the metrics migration is applied. The Console per-app setup/dashboard also calls `/v1/admin/apps/:appId/analytics`, which currently returns `404` in production; deploy the Worker admin routes before that Console flow can load. Report requests require server-side IAM permission checks.
+- Analytics collection uses the browser module and public project key. Production report routes and Console per-app admin routes are mounted; an unauthenticated request to `/v1/admin/apps/:appId/analytics` returned `401`. Report requests require server-side IAM permission checks.
+- Console app deletion now calls the local Analytics Worker `DELETE /v1/admin/apps/:appId/analytics` route. It needs Analytics migration `20261225000100_delete_analytics_project.sql` and a Worker deploy before it can succeed in production; those steps are blocked until Supabase account access is available.
 
 ## Constraints
 

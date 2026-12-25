@@ -162,9 +162,18 @@ export function OAuthTab() {
                   </p>
                 </div>
               ) : (
-                <p className="text-xs text-muted-foreground">
-                  Stored prefix: <code className="font-mono">{app.secretPrefix || "not generated"}</code>. The secret is hashed at rest. Rotate to reveal a new secret once.
-                </p>
+                <div className="space-y-1 text-xs text-muted-foreground">
+                  <p>
+                    Stored prefix: <code className="font-mono">{app.secretPrefix || "not generated"}</code>. The secret is hashed at rest.
+                  </p>
+                  {app.clientSecretUpdatedAt && (
+                    <p>Last generated or rotated: {new Date(app.clientSecretUpdatedAt).toLocaleString()}</p>
+                  )}
+                  {!app.clientSecretUpdatedAt && app.secretPrefix && (
+                    <p>Credential change time is unavailable for this older secret.</p>
+                  )}
+                  <p>Rotation revokes existing refresh sessions and reveals the new secret once.</p>
+                </div>
               )}
             </div>
           )}

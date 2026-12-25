@@ -17,7 +17,7 @@ export function PermissionCheckbox({
       disabled={disabled}
       aria-label={label}
       onCheckedChange={onCheckedChange}
-      className="size-5 rounded-[3px] shadow-none hover:border-primary"
+      className="size-[18px] cursor-pointer rounded-[5px] border-border/90 shadow-none transition-all duration-150 hover:border-primary hover:bg-primary/5 data-[state=checked]:border-primary data-[state=checked]:bg-primary disabled:cursor-not-allowed"
     />
   )
 }

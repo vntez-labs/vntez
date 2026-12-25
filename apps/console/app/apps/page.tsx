@@ -239,8 +239,7 @@ function AppsManagementContent() {
               <span className="font-semibold text-foreground">
                 {pendingDelete.name}
               </span>{" "}
-              (<span className="font-mono">{pendingDelete.id}</span>)? This
-              action cannot be undone.
+              (<span className="font-mono">{pendingDelete.id}</span>)? This also deletes its Analytics keys and collected data. This action cannot be undone.
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <Button

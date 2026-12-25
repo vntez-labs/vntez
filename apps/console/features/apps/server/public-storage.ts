@@ -7,6 +7,11 @@ import { getSupabaseAdminClient } from "@/lib/supabase";
 import { getR2Client, getR2BucketName } from "@/lib/r2-client";
 import { DatabaseConflictError, isUniqueViolation } from "../../database/model/errors";
 
+async function deleteRelatedRows(query: PromiseLike<{ error: unknown }>) {
+  const { error } = await query;
+  if (error) throw new Error("Failed to delete application-related database records");
+}
+
 export async function getStoredApps(includeNonActive = false): Promise<AppItem[]> {
   try {
     const source = includeNonActive ? getSupabaseAdminClient() : supabase;
@@ -91,6 +96,23 @@ export async function saveAppsSnapshot(apps: AppItem[]): Promise<void> {
 
 export async function deleteAppDatabase(id: string): Promise<void> {
   const admin = getSupabaseAdminClient();
+
+  const { data: roles, error: rolesError } = await admin.from("iam_roles")
+    .select("id").eq("app_id", id);
+  if (rolesError) throw new Error("Failed to load application roles for deletion");
+  const roleIds = (roles || []).map((role) => role.id);
+
+  await deleteRelatedRows(admin.from("iam_user_roles").delete().eq("app_id", id));
+  await deleteRelatedRows(admin.from("app_docs_pages").delete().eq("app_id", id));
+  await deleteRelatedRows(admin.from("app_legal_docs").delete().eq("app_id", id));
+  await deleteRelatedRows(admin.from("app_remote_config_versions").delete().eq("app_id", id));
+  await deleteRelatedRows(admin.from("app_remote_configs").delete().eq("app_id", id));
+  if (roleIds.length) {
+    await deleteRelatedRows(admin.from("iam_user_roles").delete().in("role_id", roleIds));
+    await deleteRelatedRows(admin.from("iam_role_permissions").delete().in("role_id", roleIds));
+    await deleteRelatedRows(admin.from("iam_roles").delete().in("id", roleIds));
+  }
+
   const { error } = await admin.from("apps").delete().eq("id", id);
   if (error) throw new Error("Failed to delete application from database");
 }

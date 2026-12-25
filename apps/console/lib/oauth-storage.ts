@@ -120,3 +120,9 @@ export async function revokeOAuthConsent(userId: string, clientId: string) {
     .delete().eq("user_id", userId).eq("client_id", clientId);
   if (error) throw error;
 }
+
+export async function deleteOAuthConsentsForClient(clientId: string) {
+  const { error } = await getSupabaseAdminClient().from("oauth_consents")
+    .delete().eq("client_id", clientId);
+  if (error) throw error;
+}

@@ -20,13 +20,13 @@ export function AppRegistryLogo({
   size?: "sm" | "md"
 }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
-  const dim = size === "sm" ? "size-7 text-[13px]" : "size-8 text-sm"
+  const dim = size === "sm" ? "size-7 text-[11px]" : "size-8 text-xs"
 
   if (!url || failedUrl === url) {
     return (
       <span
         aria-hidden="true"
-        className={`flex shrink-0 items-center justify-center font-display font-bold tracking-tight text-secondary-foreground ${dim}`}
+        className={`flex shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 font-display font-bold tracking-tight text-primary ${dim}`}
       >
         {getAppInitials(name)}
       </span>
@@ -44,7 +44,7 @@ export function AppRegistryLogo({
       loading="lazy"
       onError={() => setFailedUrl(url)}
       title={name}
-      className={`shrink-0 object-cover ${dim}`}
+      className={`shrink-0 rounded-lg border border-border/60 object-cover ${dim}`}
     />
   )
 }

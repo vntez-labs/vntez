@@ -1,6 +1,6 @@
 export type AppClientType = "public" | "confidential"
 export type PackageManager = "bun" | "npm" | "pnpm"
-export type SnippetTabId = "auth" | "next" | "verify" | "env"
+export type SnippetTabId = "auth" | "server-auth" | "next" | "verify" | "env"
 
 export const PACKAGE_MANAGERS: { id: PackageManager; label: string; command: string }[] = [
   { id: "bun", label: "bun", command: "bun add @vntez/sdk" },
@@ -18,7 +18,7 @@ export function generateSessionSecret(): string {
     globalThis.crypto.getRandomValues(bytes)
     return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")
   }
-  return ""
+  throw new Error("Secure random generation is unavailable in this browser")
 }
 
 export function buildBrowserAuthSnippet(appId: string, redirectUri?: string): string {
@@ -43,18 +43,32 @@ export function finishSignIn() {
 }`
 }
 
-export function buildNextRouteSnippet(clientType: AppClientType): string {
+export function buildServerAuthSnippet(clientType: AppClientType): string {
   const secretLine =
     clientType === "confidential"
       ? "  clientSecret: process.env.VNTEZ_CLIENT_SECRET,\n"
       : ""
 
-  return `import { createAuthHandler } from "@vntez/sdk/next";
+  return `import "server-only";
+import { getAuth, initializeServerApp } from "@vntez/sdk/next";
 
-export const { GET, POST } = createAuthHandler({
+const app = initializeServerApp({
   clientId: process.env.VNTEZ_CLIENT_ID!,
-${secretLine}  sessionSecret: process.env.VNTEZ_SESSION_SECRET!,
+${secretLine}  iamUrl: process.env.VNTEZ_IAM_URL,
+  sessionSecret: process.env.VNTEZ_SESSION_SECRET!,
+});
+
+export const auth = getAuth(app);`
+}
+
+export function buildNextRouteSnippet(_clientType: AppClientType): string {
+  return `import { createAuthHandler } from "@vntez/sdk/next";
+import { auth as serverAuth } from "@/lib/vntez-auth";
+
+export const auth = createAuthHandler(serverAuth, {
   basePath: "/api/auth",
+  defaultRedirect: "/",
+  postLogoutPath: "/login",
 });`
 }
 
@@ -85,7 +99,8 @@ export function buildEnvSnippet(
       : ""
 
   return `VNTEZ_CLIENT_ID=${safeId}
-${secretLine}VNTEZ_SESSION_SECRET=${sessionSecret || "generating..."}`
+${secretLine}VNTEZ_IAM_URL=https://vntez-iam.vercel.app
+VNTEZ_SESSION_SECRET=${sessionSecret || "generating..."}`
 }
 
 export interface SnippetDescriptor {
@@ -121,12 +136,22 @@ export function buildAppSnippets({
       source: buildBrowserAuthSnippet(appId, redirectUri),
     },
     {
+      id: "server-auth",
+      label: "Next.js Auth Config",
+      filename: "lib/vntez-auth.ts",
+      language: "typescript",
+      badge: "Server Credentials",
+      source: buildServerAuthSnippet(clientType),
+      note: "Requires @vntez/sdk 0.6.0 or later. Keep this module server-only.",
+    },
+    {
       id: "next",
       label: "Next.js",
       filename: "app/api/auth/[...vntez]/route.ts",
       language: "typescript",
       badge: "App Router",
       source: buildNextRouteSnippet(clientType),
+      note: "Import the server Auth capability from lib/vntez-auth.ts.",
     },
     {
       id: "verify",
@@ -143,7 +168,7 @@ export function buildAppSnippets({
       language: "dotenv",
       badge: "Environment",
       source: buildEnvSnippet(appId, clientType, secret, sessionSecret),
-      note: "Keep VNTEZ_SESSION_SECRET and any client secret strictly server-side.",
+      note: "Console generates this session secret securely. Save the same value on every server instance; regenerate only when rotating sessions.",
     },
   ]
 }

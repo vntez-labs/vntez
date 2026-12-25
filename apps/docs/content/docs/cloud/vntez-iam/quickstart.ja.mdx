@@ -59,22 +59,45 @@ bun add @vntez/sdk
 npm install @vntez/sdk
 ```
 
-これは現在公開されている SDK を install します。新しい integration では `initializeApp` と `getAuth` または `getAnalytics` を使用します。root `Vntez` API も互換性のため残っています。Next.js handler は `@vntez/sdk/next` の `createAuthHandler`、token verifier は `@vntez/sdk/verify` から利用できます。
+このガイドの Next.js server auth は公開済み SDK `0.6.0` の server-only `initializeServerApp` と `getAuth(app)` を使います。browser module は引き続き `initializeApp` と `getAuth`、`getAnalytics`、`getConfig`、`getUpload` を使います。root `Vntez` API も互換性のため残っています。
 </Step>
 
 <Step>
 ### Next.js 認証ルートを作成
 
-`app/api/auth/[...vntez]/route.ts` を1つ作成します。catch-all route は同じファイルで login、callback、logout など複数のパスを処理します。
+server-only credential module と route を作成します。credential module に IAM 設定をまとめ、route には handler path と redirect の設定だけを置きます。
 
 ```ts
-import { createAuthHandler } from '@vntez/sdk/next';
+// lib/vntez-auth.ts
+import 'server-only';
+import { getAuth, initializeServerApp } from '@vntez/sdk/next';
 
-export const auth = createAuthHandler({
+const app = initializeServerApp({
   clientId: process.env.VNTEZ_CLIENT_ID!,
   clientSecret: process.env.VNTEZ_CLIENT_SECRET, // Public client は省略
   iamUrl: process.env.VNTEZ_IAM_URL || 'https://vntez-iam.vercel.app',
   sessionSecret: process.env.VNTEZ_SESSION_SECRET!, // 16文字以上
+});
+
+export const auth = getAuth(app);
+```
+
+| 環境変数 | 用途と設定場所 |
+|---|---|
+| `VNTEZ_CLIENT_ID` | Console の **Applications → 対象 app → OAuth & Credentials** に表示される App ID。public 値で必須です。 |
+| `VNTEZ_CLIENT_SECRET` | 同じ Console page で一度だけ表示される secret。Confidential client のみ必要で、Public client は空にします。 |
+| `VNTEZ_SESSION_SECRET` | Console が `.env.local` snippet で app 専用のランダム値（16文字以上）を生成します。server environment に copy します。IAM は発行しません。 |
+| `VNTEZ_IAM_URL` | 任意の IAM issuer override。既定値は `https://vntez-iam.vercel.app`。 |
+
+値は `.env.local` と server deployment environment に設定します。Client ID と client secret は OAuth & Credentials にあり、**General** は app metadata 用です。Analytics project key は app の **Analytics** workspace で設定します。
+
+次に `app/api/auth/[...vntez]/route.ts` を作成します。
+
+```ts
+import { createAuthHandler } from '@vntez/sdk/next';
+import { auth as serverAuth } from '@/lib/vntez-auth';
+
+export const auth = createAuthHandler(serverAuth, {
   basePath: '/api/auth',
   defaultRedirect: '/',
   postLogoutPath: '/login',
@@ -85,16 +108,12 @@ export const { GET, POST } = auth;
 
 | 設定 | 必須 | 意味 |
 |---|---:|---|
-| `clientId` | はい | Console の Application ID。OAuth の `client_id` であり秘密ではありません。 |
-| `clientSecret` | いいえ | Confidential server client のみ。Public client では省略します。 |
-| `iamUrl` | いいえ | IAM issuer。既定値は `https://vntez-iam.vercel.app`。 |
-| `sessionSecret` | はい | アプリ独自のランダムな暗号化キー。16文字以上でサーバーだけに保存します。IAM には送信されません。 |
 | `basePath` | いいえ | route の接頭辞。既定は `/api/auth`。callback は `<origin><basePath>/callback` で、Console に完全一致で登録します。 |
 | `defaultRedirect` | いいえ | ログイン後の同一サイト内既定パス。既定は `/`。 |
 | `postLogoutPath` | いいえ | SSO logout 後に開く同一サイト内ページ。既定は `/login`。IAM の許可 URL に追加します。 |
 | `cookiePrefix` | いいえ | session / login cookie 名の接頭辞。既定は `vntez`。 |
 
-常に必須なのは `clientId` と `sessionSecret` です。`clientSecret` はクライアント種別によって必要です。`clientSecret` は IAM に Confidential client と証明する値、`sessionSecret` はアプリ内 cookie の暗号化キーです。
+`clientSecret` は IAM に Confidential client と証明する値、`sessionSecret` はアプリ内 cookie の暗号化キーです。IAM に接続できない間も有効期限内の session は利用できますが、login と token refresh には IAM が必要です。logout は必ず local cookie を削除し、IAM が token revoke を確認しない場合は response の `revoked` が `false` です。
 
 この route は `GET /api/auth/login`、`GET /api/auth/callback`、`GET /api/auth/me`、`POST /api/auth/refresh`、`POST /api/auth/logout` を提供します。logout は必ずローカル HttpOnly cookie を削除します。IAM が token revoke を確認できない場合、response の `revoked` は `false` です。
 </Step>

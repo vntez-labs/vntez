@@ -142,6 +142,16 @@ export async function POST(req: Request) {
       if (error) throw error;
     }
     await logAudit({ actorId: authCheck.user.sub, appId: id, action: "app.created", targetType: "app", targetId: id });
+    if (clientSecret) {
+      await logAudit({
+        actorId: authCheck.user.sub,
+        appId: id,
+        action: "app.secret_created",
+        targetType: "app_secret",
+        targetId: id,
+        changes: { secret_prefix: newApp.secretPrefix },
+      });
+    }
 
     return NextResponse.json({
       success: true,

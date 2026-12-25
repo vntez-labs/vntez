@@ -63,23 +63,45 @@ bun add @vntez/sdk
 npm install @vntez/sdk
 ```
 
-Lệnh này cài bản SDK hiện được publish. Tích hợp mới nên dùng `initializeApp` cùng `getAuth` hoặc `getAnalytics`; root API `Vntez` vẫn được giữ để tương thích. Next.js handler là `createAuthHandler` từ `@vntez/sdk/next`; token verifier vẫn có trong `@vntez/sdk/verify`.
+Auth server cho Next.js trong hướng dẫn này dùng SDK `0.6.0` đã phát hành: `initializeServerApp` và `getAuth(app)` chỉ chạy trên server. Browser module tiếp tục dùng `initializeApp` với `getAuth`, `getAnalytics`, `getConfig` hoặc `getUpload`; root API `Vntez` vẫn được giữ để tương thích.
 </Step>
 
 <Step>
 ### Tạo catch-all Auth Route (khuyến nghị cho Next.js)
 
-Tạo duy nhất file `app/api/auth/[...vntez]/route.ts`. Catch-all route là một file xử lý nhiều đường dẫn, gồm đăng nhập và callback. Route này xử lý đăng nhập (S256 PKCE), callback, cookie phiên được mã hóa mà JavaScript trên trình duyệt không đọc được, tự động làm mới `refresh_token`, thu hồi token và đăng xuất khỏi VNTEZ Single Sign-On (SSO).
+Tạo một module credential chỉ chạy trên server và một route. Module credential gom cấu hình IAM; route chỉ định vị trí handler và nơi chuyển hướng.
 
 ```typescript
-// app/api/auth/[...vntez]/route.ts
-import { createAuthHandler } from "@vntez/sdk/next";
+// lib/vntez-auth.ts
+import "server-only";
+import { getAuth, initializeServerApp } from "@vntez/sdk/next";
 
-export const auth = createAuthHandler({
+const app = initializeServerApp({
   clientId: process.env.VNTEZ_CLIENT_ID!,
   clientSecret: process.env.VNTEZ_CLIENT_SECRET, // bỏ dòng này với public client
   iamUrl: process.env.VNTEZ_IAM_URL || "https://vntez-iam.vercel.app",
   sessionSecret: process.env.VNTEZ_SESSION_SECRET!, // tối thiểu 16 ký tự
+});
+
+export const auth = getAuth(app);
+```
+
+| Biến môi trường | Mục đích và nơi lấy |
+|---|---|
+| `VNTEZ_CLIENT_ID` | App ID trong **Applications → app của bạn → OAuth & Credentials** ở Console. Đây là giá trị public và luôn bắt buộc. |
+| `VNTEZ_CLIENT_SECRET` | Secret chỉ hiển thị một lần từ cùng trang Console. Chỉ cần với confidential client; để trống với public client. |
+| `VNTEZ_SESSION_SECRET` | Console tự tạo giá trị random riêng cho app, tối thiểu 16 ký tự, trong snippet `.env.local`. Copy sang môi trường server; IAM không cấp giá trị này. |
+| `VNTEZ_IAM_URL` | Override issuer IAM tùy chọn. Mặc định là `https://vntez-iam.vercel.app`. |
+
+Đặt các giá trị này trong `.env.local` và môi trường deployment phía server. Client ID và client secret nằm ở trang OAuth & Credentials; **General** chỉ chứa metadata app. Analytics project key được cấu hình trong workspace **Analytics** của app.
+
+Tiếp theo tạo `app/api/auth/[...vntez]/route.ts`:
+
+```typescript
+import { createAuthHandler } from "@vntez/sdk/next";
+import { auth as serverAuth } from "@/lib/vntez-auth";
+
+export const auth = createAuthHandler(serverAuth, {
   basePath: "/api/auth",
   defaultRedirect: "/",
   postLogoutPath: "/login",
@@ -92,18 +114,12 @@ export const { GET, POST } = auth;
 
 | Trường | Bắt buộc | Ý nghĩa |
 |---|---:|---|
-| `clientId` | Có | Application ID lấy từ VNTEZ Console. IAM dùng giá trị này làm OAuth `client_id` và audience của access token. |
-| `clientSecret` | Không | Chỉ dùng với confidential client chạy phía server. Bỏ qua với public client. Không đặt secret vào code trình duyệt. |
-| `iamUrl` | Không | URL gốc của IAM; mặc định là `https://vntez-iam.vercel.app`. |
-| `sessionSecret` | Có | Khóa riêng của app để mã hóa cookie phiên và cookie đăng nhập tạm thời. Giữ ở server và dùng giá trị ngẫu nhiên dài ít nhất 16 ký tự. IAM không nhận giá trị này. |
 | `basePath` | Không | Tiền tố của route; mặc định là `/api/auth`. Callback URI là `<origin><basePath>/callback`. Đăng ký đúng URI này trong Console. |
 | `defaultRedirect` | Không | Đường dẫn dự phòng trong cùng website sau đăng nhập; mặc định là `/`. |
 | `postLogoutPath` | Không | Trang trong cùng website mở sau đăng xuất SSO; mặc định là `/login`. IAM cần cho phép URL quay về này. |
 | `cookiePrefix` | Không | Tiền tố tên cookie; mặc định là `vntez`. |
 
-`clientId` và `sessionSecret` luôn bắt buộc. `clientSecret` phụ thuộc loại client đã đăng ký; các tùy chọn còn lại có giá trị mặc định.
-
-Hai secret có mục đích khác nhau: `clientSecret` chứng minh confidential client với IAM, còn `sessionSecret` bảo vệ cookie do ứng dụng của bạn quản lý. Nếu IAM tạm thời không truy cập được, phiên đã tạo vẫn có thể dùng khi access token chưa hết hạn; đăng nhập và làm mới token vẫn cần IAM. Khi đăng xuất, SDK luôn xóa cookie phiên local và trả `revoked: false` nếu IAM chưa xác nhận thu hồi token.
+`clientSecret` chứng minh confidential client với IAM. `sessionSecret` bảo vệ cookie do ứng dụng của bạn quản lý. Nếu IAM tạm thời không truy cập được, phiên đã tạo vẫn có thể dùng khi access token chưa hết hạn; đăng nhập và làm mới token vẫn cần IAM. Khi đăng xuất, SDK luôn xóa cookie phiên local và trả `revoked: false` nếu IAM chưa xác nhận thu hồi token.
 
 Code phía client có thể gọi:
 

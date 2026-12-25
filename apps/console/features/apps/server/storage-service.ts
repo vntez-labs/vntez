@@ -20,11 +20,24 @@ export async function getFullAppWorkspace(id: string): Promise<AppItem | null> {
   let secretPrefix: string | null = null;
   let ownerId: string | null = null;
   let contactEmail: string | null = null;
+  let clientSecretUpdatedAt: string | null = null;
   const { data: clientData } = await supabase
     .from("apps")
     .select("secret_prefix, owner_id, contact_email, redirect_uris, client_type, created_at, updated_at")
     .eq("id", id)
     .maybeSingle();
+  try {
+    const { data: secretAudit, error: auditError } = await supabase.from("audit_logs")
+      .select("created_at")
+      .eq("target_id", id)
+      .in("action", ["app.secret_created", "app.secret_rotated"])
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (!auditError) clientSecretUpdatedAt = secretAudit?.created_at || null;
+  } catch {
+    clientSecretUpdatedAt = null;
+  }
   secretPrefix = clientData?.secret_prefix || null;
   ownerId = clientData?.owner_id || null;
   contactEmail = clientData?.contact_email || null;
@@ -147,6 +160,7 @@ export async function getFullAppWorkspace(id: string): Promise<AppItem | null> {
       : defaultMeta.redirectUris,
     isInternal: defaultMeta.isInternal,
     secretPrefix,
+    clientSecretUpdatedAt,
     roles,
     resources,
     rolePermissions,

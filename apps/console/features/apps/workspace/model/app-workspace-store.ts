@@ -10,7 +10,7 @@ import {
 
 /**
  * Normalizes an AppItem to its persisted contract fields for accurate dirty-state comparison.
- * Excludes transient/derived fields (`updatedAt`, `clientSecret`, `docsMdx`, `legal`).
+ * Excludes transient/derived fields (`updatedAt`, `clientSecret`, secret audit time, `docsMdx`, `legal`).
  */
 export function normalizeAppForComparison(app: AppItem | null): unknown {
   if (!app) return null
@@ -163,6 +163,7 @@ export const useAppWorkspaceStore = create<WorkspaceState>((set, get) => ({
         clientType: "confidential" as const,
         clientSecret: data.clientSecret,
         secretPrefix: data.secretPrefix,
+        clientSecretUpdatedAt: new Date().toISOString(),
       }
       const nextPersisted = persistedApp
         ? { ...persistedApp, clientType: "confidential" as const, secretPrefix: data.secretPrefix }

@@ -84,7 +84,7 @@ export function PermissionsToolbar({
           <button
             type="button"
             onClick={onGrantAll}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-[#f1f5f9] px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-200 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border/80 bg-background px-2.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-foreground"
           >
             <IconChecks className="size-3.5 text-primary" aria-hidden="true" />
             Grant All
@@ -92,7 +92,7 @@ export function PermissionsToolbar({
           <button
             type="button"
             onClick={onGrantReadOnly}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-[#f1f5f9] px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-200 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border/80 bg-background px-2.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-sky-500/40 hover:bg-sky-500/5 hover:text-foreground"
           >
             <IconEye className="size-3.5 text-sky-600" aria-hidden="true" />
             Read Only
@@ -100,7 +100,7 @@ export function PermissionsToolbar({
           <button
             type="button"
             onClick={onRevokeAll}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-red-50 px-2.5 text-xs font-medium text-destructive transition-colors hover:bg-red-100 dark:bg-destructive/15 dark:hover:bg-destructive/25"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-destructive/20 bg-red-50/70 px-2.5 text-xs font-medium text-destructive transition-colors hover:border-destructive/40 hover:bg-red-100/80 dark:bg-destructive/10 dark:hover:bg-destructive/20"
           >
             <IconCircleX className="size-3.5" aria-hidden="true" />
             Revoke All

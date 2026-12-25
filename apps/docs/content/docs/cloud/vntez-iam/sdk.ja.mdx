@@ -3,7 +3,7 @@ title: "@vntez/sdk リファレンス"
 description: VNTEZ SDK の import、初期設定、Next.js session、Analytics 収集、JWT 検証。
 ---
 
-このページでは `@vntez/sdk@0.5.0` API を説明します。新しい integration では `/app`、`/auth`、`/analytics`、`/config`、`/upload` の module entry point を使います。既存アプリとの互換性のため root `Vntez` API も引き続き利用できます。Next.js handler の標準名は `createAuthHandler` です。`createVntezAuthHandler` は deprecated alias として残っています。
+このページでは公開済みの `@vntez/sdk@0.6.0` API を説明します。新しい integration では `/app`、`/auth`、`/analytics`、`/config`、`/upload` の module entry point を使います。既存アプリとの互換性のため root `Vntez` API も引き続き利用できます。Next.js server Auth は `/next` の `initializeServerApp`、`getAuth(app)`、`createAuthHandler` を使います。`createVntezAuthHandler` は deprecated alias として残っています。
 
 ## Import path
 
@@ -17,7 +17,7 @@ Package の import path はコードの `from` に指定する値です。entry 
 | `@vntez/sdk/analytics` | Browser / 共通 | `getAnalytics(app)` と Analytics module。 |
 | `@vntez/sdk/config` | Browser / 共通 | `getConfig(app)` と `ConfigModule`。 |
 | `@vntez/sdk/upload` | Browser | `getUpload(app)` と `UploadModule`。 |
-| `@vntez/sdk/next` | Server | Next.js 認証 route と request 単位の権限チェック。 |
+| `@vntez/sdk/next` | Server | `initializeServerApp`、server `getAuth(app)`、Next.js 認証 route と request 単位の権限チェック。 |
 | `@vntez/sdk/server` | Server | OAuth request、暗号化 cookie、RBAC、token helper。 |
 | `@vntez/sdk/verify` | Server | Web Crypto による RS256 access token 検証。 |
 
@@ -64,16 +64,29 @@ Analytics だけを使う場合、`clientId` は不要です。Auth、Remote Con
 
 ## Next.js 認証 route
 
-`app/api/auth/[...vntez]/route.ts` に catch-all route を1つ作成します。
+IAM credential と session secret は server-only module にまとめます。例: `lib/vntez-auth.ts`。
 
 ```ts
-import { createAuthHandler } from '@vntez/sdk/next';
+import 'server-only';
+import { getAuth, initializeServerApp } from '@vntez/sdk/next';
 
-export const auth = createAuthHandler({
+const app = initializeServerApp({
   clientId: process.env.VNTEZ_CLIENT_ID!,
   clientSecret: process.env.VNTEZ_CLIENT_SECRET,
   iamUrl: process.env.VNTEZ_IAM_URL,
   sessionSecret: process.env.VNTEZ_SESSION_SECRET!,
+});
+
+export const auth = getAuth(app);
+```
+
+`app/api/auth/[...vntez]/route.ts` では route と redirect options だけを設定します。
+
+```ts
+import { createAuthHandler } from '@vntez/sdk/next';
+import { auth as serverAuth } from '@/lib/vntez-auth';
+
+export const auth = createAuthHandler(serverAuth, {
   basePath: '/api/auth',
   defaultRedirect: '/',
   postLogoutPath: '/login',
@@ -82,18 +95,25 @@ export const auth = createAuthHandler({
 export const { GET, POST } = auth;
 ```
 
-| `VntezAuthHandlerConfig` | 型 | 必須 | 既定値 / 条件 | 役割 |
+| `VntezServerAppConfig` | 型 | 必須 | 既定値 / 条件 | 役割 |
 |---|---|---:|---|---|
 | `clientId` | `string` | はい | — | Console の OAuth Application ID。secret ではありません。 |
 | `clientSecret` | `string` | いいえ | — | Confidential server client 用。Public client では省略し、browser code に含めません。 |
 | `iamUrl` | `string` | いいえ | `https://vntez-iam.vercel.app` | IAM issuer の base URL。 |
 | `sessionSecret` | `string` | はい | 16文字以上 | session と一時 login cookie を暗号化する server-only random secret。`clientSecret` とは別の値です。 |
+
+`VNTEZ_CLIENT_ID`、`VNTEZ_CLIENT_SECRET`、`VNTEZ_SESSION_SECRET` は server の `.env.local` と deployment environment に設定します。`VNTEZ_CLIENT_SECRET` は Confidential client だけに必要です。`VNTEZ_IAM_URL` は任意で、既定値は VNTEZ IAM issuer です。client secret は Console の **Applications → 対象 app → OAuth & Credentials** で作成または rotation します。Console は `.env.local` snippet で別の session secret を安全に生成します。
+
+`initializeServerApp(config, name?)` は名前付き server app を作成または取得します。同じ名前と設定なら既存 instance を返します。`getAuth(app)` はその app に cache された server Auth capability を返します。
+
+### `VntezAuthHandlerOptions`
+
+| Field | 型 | 必須 | 既定値 | 役割 |
+|---|---|---:|---|---|
 | `basePath` | `string` | いいえ | `/api/auth` | route prefix。callback URL は `<origin><basePath>/callback` なので Console に登録します。 |
 | `defaultRedirect` | `string` | いいえ | `/` | ログイン後の同一サイト内 fallback path。 |
 | `postLogoutPath` | `string` | いいえ | `/login` | IAM logout 後に開くページ。IAM の許可 return URL に含めます。 |
 | `cookiePrefix` | `string` | いいえ | `vntez` | session / login cookie 名の prefix。 |
-
-常に必須なのは `clientId` と `sessionSecret` です。`clientSecret` は OAuth client type に応じて設定します。
 
 | Route | 動作 |
 |---|---|

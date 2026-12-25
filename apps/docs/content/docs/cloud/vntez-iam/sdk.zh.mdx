@@ -3,7 +3,7 @@ title: "@vntez/sdk 参考"
 description: VNTEZ SDK 的导入路径、初始化配置、Next.js 会话、Analytics 收集与 JWT 验证。
 ---
 
-本页介绍 `@vntez/sdk@0.5.0` API。新集成应使用 `/app`、`/auth`、`/analytics`、`/config` 和 `/upload` 模块入口。root `Vntez` API 仍为兼容现有应用而保留。Next.js handler 的标准名称是 `createAuthHandler`；`createVntezAuthHandler` 仍作为 deprecated alias 提供。
+本页介绍已发布的 `@vntez/sdk@0.6.0` API。新集成应使用 `/app`、`/auth`、`/analytics`、`/config` 和 `/upload` 模块入口。root `Vntez` API 仍为兼容现有应用而保留。Next.js server Auth 使用 `/next` 中的 `initializeServerApp`、`getAuth(app)` 和 `createAuthHandler`；`createVntezAuthHandler` 仍作为 deprecated alias 提供。
 
 ## 导入路径
 
@@ -17,7 +17,7 @@ description: VNTEZ SDK 的导入路径、初始化配置、Next.js 会话、Anal
 | `@vntez/sdk/analytics` | 浏览器 / 通用 | `getAnalytics(app)` 与 Analytics module。 |
 | `@vntez/sdk/config` | 浏览器 / 通用 | `getConfig(app)` 与 `ConfigModule`。 |
 | `@vntez/sdk/upload` | 浏览器 | `getUpload(app)` 与 `UploadModule`。 |
-| `@vntez/sdk/next` | 服务器 | Next.js 认证路由和请求级权限检查。 |
+| `@vntez/sdk/next` | 服务器 | `initializeServerApp`、server `getAuth(app)`、Next.js 认证路由和请求级权限检查。 |
 | `@vntez/sdk/server` | 服务器 | OAuth 请求、加密 cookie、RBAC 和 token 工具。 |
 | `@vntez/sdk/verify` | 服务器 | 使用 Web Crypto 验证 RS256 access token。 |
 
@@ -64,16 +64,29 @@ const analytics = getAnalytics(app);
 
 ## Next.js 认证路由
 
-在 `app/api/auth/[...vntez]/route.ts` 中创建一个 catch-all 路由：
+将 IAM 和 session credential 放在一个仅服务器使用的模块中，例如 `lib/vntez-auth.ts`：
 
 ```ts
-import { createAuthHandler } from '@vntez/sdk/next';
+import 'server-only';
+import { getAuth, initializeServerApp } from '@vntez/sdk/next';
 
-export const auth = createAuthHandler({
+const app = initializeServerApp({
   clientId: process.env.VNTEZ_CLIENT_ID!,
   clientSecret: process.env.VNTEZ_CLIENT_SECRET,
   iamUrl: process.env.VNTEZ_IAM_URL,
   sessionSecret: process.env.VNTEZ_SESSION_SECRET!,
+});
+
+export const auth = getAuth(app);
+```
+
+然后在 `app/api/auth/[...vntez]/route.ts` 中只设置 route 路径和跳转行为：
+
+```ts
+import { createAuthHandler } from '@vntez/sdk/next';
+import { auth as serverAuth } from '@/lib/vntez-auth';
+
+export const auth = createAuthHandler(serverAuth, {
   basePath: '/api/auth',
   defaultRedirect: '/',
   postLogoutPath: '/login',
@@ -82,18 +95,25 @@ export const auth = createAuthHandler({
 export const { GET, POST } = auth;
 ```
 
-| `VntezAuthHandlerConfig` | 类型 | 必填 | 默认 / 限制 | 说明 |
+| `VntezServerAppConfig` | 类型 | 必填 | 默认 / 限制 | 说明 |
 |---|---|---:|---|---|
 | `clientId` | `string` | 是 | — | Console 中的 OAuth Application ID，不是 secret。 |
 | `clientSecret` | `string` | 否 | — | Confidential server client 才需要；Public client 省略，不能放进浏览器代码。 |
 | `iamUrl` | `string` | 否 | `https://vntez-iam.vercel.app` | IAM issuer 基础地址。 |
 | `sessionSecret` | `string` | 是 | 至少 16 个字符 | 应用自己的随机 server-only secret，用于加密 session 和登录临时 cookie；不要与 client secret 混用。 |
-| `basePath` | `string` | 否 | `/api/auth` | 此路由的前缀。callback 是 `<origin><basePath>/callback`，需在 Console 注册。 |
-| `defaultRedirect` | `string` | 否 | `/` | 登录后的同站点默认路径。 |
-| `postLogoutPath` | `string` | 否 | `/login` | IAM SSO logout 后的本地页面；必须是允许的返回地址。 |
-| `cookiePrefix` | `string` | 否 | `vntez` | session 与登录 cookie 的名称前缀。 |
 
-只有 `clientId` 与 `sessionSecret` 始终必填。`clientSecret` 取决于客户端种类。
+`VNTEZ_CLIENT_ID`、`VNTEZ_CLIENT_SECRET` 和 `VNTEZ_SESSION_SECRET` 放在服务器的 `.env.local` 与 deployment 环境中。只有 Confidential client 需要 `VNTEZ_CLIENT_SECRET`。`VNTEZ_IAM_URL` 为可选项，默认使用 VNTEZ IAM issuer。在 Console 的 **Applications → 你的 app → OAuth & Credentials** 中创建或轮换 client secret；Console 会在 `.env.local` snippet 中安全生成独立的 session secret。
+
+`initializeServerApp(config, name?)` 创建或返回命名 server app；使用相同名称和配置重复调用会返回同一实例。`getAuth(app)` 返回该 app 缓存的 server Auth capability。
+
+### `VntezAuthHandlerOptions`
+
+| 配置 | 类型 | 必填 | 默认 | 说明 |
+|---|---|---:|---|---|
+| `basePath` | `string` | 否 | `/api/auth` | route 前缀。callback 为 `<origin><basePath>/callback`，需要在 Console 注册。 |
+| `defaultRedirect` | `string` | 否 | `/` | 登录后的同站点默认路径。 |
+| `postLogoutPath` | `string` | 否 | `/login` | IAM SSO logout 后的本地页面，必须是允许的返回地址。 |
+| `cookiePrefix` | `string` | 否 | `vntez` | session 和登录 cookie 的名称前缀。 |
 
 | 路由 | 行为 |
 |---|---|

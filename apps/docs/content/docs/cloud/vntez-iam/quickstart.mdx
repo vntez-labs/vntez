@@ -63,23 +63,45 @@ bun add @vntez/sdk
 npm install @vntez/sdk
 ```
 
-The `0.5.0` SDK API uses `initializeApp` with `getAuth`, `getAnalytics`, `getConfig`, or `getUpload`; the root `Vntez` API remains available for compatibility. The Next.js handler is `createAuthHandler` from `@vntez/sdk/next`, and the token verifier remains available from `@vntez/sdk/verify`. This install command follows npm's `latest` tag.
+Next.js server auth in this guide uses the published SDK `0.6.0`: server-only `initializeServerApp` and `getAuth(app)`. Browser modules continue to use `initializeApp` with `getAuth`, `getAnalytics`, `getConfig`, or `getUpload`; the root `Vntez` API remains available for compatibility.
 </Step>
 
 <Step>
 ### Mount the single catch-all Auth Route (Recommended for Next.js)
 
-Create **one** file at `app/api/auth/[...vntez]/route.ts`. A catch-all route is one file that handles several paths, including login and callback. This route handles login (S256 PKCE), callback, encrypted session cookies that browser JavaScript cannot read, automatic `refresh_token` renewal, token revocation, and VNTEZ single sign-on (SSO) logout.
+Create one server-only credentials module and one route. The credentials module keeps IAM settings together; the route only defines where the handler is mounted and where it redirects.
 
 ```typescript
-// app/api/auth/[...vntez]/route.ts
-import { createAuthHandler } from "@vntez/sdk/next";
+// lib/vntez-auth.ts
+import "server-only";
+import { getAuth, initializeServerApp } from "@vntez/sdk/next";
 
-export const auth = createAuthHandler({
+const app = initializeServerApp({
   clientId: process.env.VNTEZ_CLIENT_ID!,
   clientSecret: process.env.VNTEZ_CLIENT_SECRET, // omit for public clients
   iamUrl: process.env.VNTEZ_IAM_URL || "https://vntez-iam.vercel.app",
   sessionSecret: process.env.VNTEZ_SESSION_SECRET!, // >= 16 chars
+});
+
+export const auth = getAuth(app);
+```
+
+| Environment variable | Purpose and source |
+|---|---|
+| `VNTEZ_CLIENT_ID` | The app ID shown in Console under **Applications → your app → OAuth & Credentials**. It is public and required. |
+| `VNTEZ_CLIENT_SECRET` | The one-time secret from the same Console page. Required only for a confidential client; leave it empty for a public client. |
+| `VNTEZ_SESSION_SECRET` | Console generates a random app-owned value with at least 16 characters in the `.env.local` snippet. Copy it to the server environment; IAM does not issue it. |
+| `VNTEZ_IAM_URL` | Optional IAM issuer override. The default is `https://vntez-iam.vercel.app`. |
+
+Store these values in `.env.local` and the server deployment environment. Client ID and client secret belong to the IAM **OAuth & Credentials** page; app metadata in **General** is separate. Analytics project keys are configured in the app's **Analytics** workspace.
+
+Then create `app/api/auth/[...vntez]/route.ts`:
+
+```typescript
+import { createAuthHandler } from "@vntez/sdk/next";
+import { auth as serverAuth } from "@/lib/vntez-auth";
+
+export const auth = createAuthHandler(serverAuth, {
   basePath: "/api/auth",
   defaultRedirect: "/",
   postLogoutPath: "/login",
@@ -92,18 +114,12 @@ export const { GET, POST } = auth;
 
 | Field | Required | Purpose |
 |---|---:|---|
-| `clientId` | Yes | The application ID from VNTEZ Console. IAM uses it as OAuth `client_id` and the access-token audience. |
-| `clientSecret` | No | Only for a confidential server-side OAuth client. Omit for a public client. Never put it in a browser app. |
-| `iamUrl` | No | IAM base URL; defaults to `https://vntez-iam.vercel.app`. |
-| `sessionSecret` | Yes | App-owned key material for encrypting the local session and OAuth transaction cookies. Keep it server-side and use a random value of at least 16 characters. IAM never receives this value. |
 | `basePath` | No | Catch-all route prefix; defaults to `/api/auth`. Callback URI is `<origin><basePath>/callback`. Register that exact callback in VNTEZ Console. |
 | `defaultRedirect` | No | Same-site fallback path after login; defaults to `/`. |
 | `postLogoutPath` | No | Same-site path after SSO logout; defaults to `/login`. It must be an allowed IAM logout return URL. |
 | `cookiePrefix` | No | Cookie-name prefix; defaults to `vntez`. |
 
-Only `clientId` and `sessionSecret` are always required. `clientSecret` depends on the registered client type; the remaining settings have defaults.
-
-Keep the two secrets separate: `clientSecret` proves the confidential OAuth client to IAM, while `sessionSecret` protects cookies owned by your application. If IAM cannot be reached, an already-created session can continue while its access token is unexpired; login and refresh still need IAM. Logout always clears the local session cookie and reports `revoked: false` if IAM did not confirm token revocation.
+`clientSecret` proves a confidential OAuth client to IAM. `sessionSecret` protects cookies owned by your app. If IAM cannot be reached, an existing session can continue while its access token is unexpired; login and refresh still need IAM. Logout always clears the local session cookie and reports `revoked: false` if IAM did not confirm token revocation.
 
 Client components then call:
 - Login: `window.location.href = "/api/auth/login"` (or `/api/auth/login?prompt=select_account`)

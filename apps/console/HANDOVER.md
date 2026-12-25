@@ -8,11 +8,15 @@ Keep domain state and mutations in the related feature store/lib instead of movi
 
 Dashboard and reusable permission matrix modules are under `features/dashboard` and `features/permissions`. The shared shell is grouped below `components/console/{access,account,appearance,command,nav,page-header,shell,sidebar,status,tooltip}`. Providers, editors, and analytics live in matching `components/providers`, `components/editors`, and `components/analytics` folders. Route-specific feature UI stays colocated below `app/<feature>`; keep route entry files thin and move shared domain behavior into the matching `features/<feature>/{ui,model,data,server}` slice.
 
-Analytics is selected from the global app picker and configured under each application's Analytics workspace. The project/key/report API is proxied through authenticated Console route handlers. Production report endpoints are live, but the Analytics Worker currently returns `404` for `/v1/admin/apps/:appId/analytics`; deploy the existing Worker admin routes before the Console setup/dashboard can load. Once available, the page issues a public key once and builds a Next.js snippet with `initializeApp` and `getAnalytics`. Analytics setup does not need the app's OAuth `clientId`.
+Analytics is selected from the global app picker and configured under each application's Analytics workspace. The project/key/report API is proxied through authenticated Console route handlers. Production report and per-app admin routes are mounted; an unauthenticated probe of `/v1/admin/apps/:appId/analytics` returned `401`. The new deletion route still needs its migration and Worker deploy before app deletion can purge Analytics data. Analytics setup does not need the app's OAuth `clientId`.
 
-The per-app Remote Config inspector generates a modular `initializeApp` + `getConfig` snippet. The `/config` and `/upload` entry points are available in published SDK `0.5.0`; manifests and lockfile pin Console to that release while copied install commands stay unpinned.
+The per-app Remote Config inspector generates a modular `initializeApp` + `getConfig` snippet using the published SDK `0.6.0` API.
 
-Every application also has an IAM snippet in the OAuth tab and immediately after creation. The canonical OAuth client ID is `apps.id`; do not use a generated alias from the older encrypted R2 metadata. `client_type`, `redirect_uris`, `is_internal`, owner, contact email, and timestamps are read from the `apps` row. Updating OAuth settings writes those columns directly. Confidential app secrets must be stored as `sha256:v1:<sha256-hex>` and are only revealed at creation/rotation; the browser receives the one-time raw value only in that explicit response. Accent color, supported platforms, and CTA link are non-column metadata stored in the encrypted R2 app metadata map.
+Every application also has IAM snippets in the OAuth tab and immediately after creation. The generated Next.js setup keeps credentials in `lib/vntez-auth.ts` through `initializeServerApp` and `getAuth(app)`; the route passes that capability to `createAuthHandler` with its path options. These snippets use the published SDK `0.6.0` API. The canonical OAuth client ID is `apps.id`; do not use a generated alias from the older encrypted R2 metadata. `client_type`, `redirect_uris`, `is_internal`, owner, contact email, and timestamps are read from the `apps` row. Updating OAuth settings writes those columns directly. Confidential app secrets must be stored as `sha256:v1:<sha256-hex>` and are only revealed at creation/rotation; the browser receives the one-time raw value only in that explicit response. Accent color, supported platforms, and CTA link are non-column metadata stored in the encrypted R2 app metadata map.
+
+Deleting an app revokes its OAuth refresh tokens and removes OAuth consents, Analytics project/keys/data, encrypted R2 metadata, the avatar, the public app snapshot entry, app-scoped roles, documents, and Remote Config rows before deleting the IAM `apps` row. The local Analytics Worker deletion is transactional and idempotent. Production needs Analytics migration `20261225000100_delete_analytics_project.sql` and a Worker deploy first. If any cleanup fails, the Console keeps the app row so an authorized owner or Console Admin can retry.
+
+The OAuth workspace shows the latest `app.secret_created` or `app.secret_rotated` audit timestamp. Older credentials may not have a credential-specific audit row, so their timestamp is shown as unavailable. Rotation revokes refresh sessions before writing the replacement secret.
 
 ## Shared code boundaries
 
@@ -21,6 +25,7 @@ Every application also has an IAM snippet in the OAuth tab and immediately after
 - Shared date parsing/formatting: `packages/common`.
 - Shared IAM session primitives: `packages/auth` and `@vntez/sdk`.
 - Console-specific workflows, R2, Supabase, encryption, and route guards stay in this app.
+- In an app's workspace, General holds app metadata, OAuth & Credentials holds IAM client identity, and Analytics holds that app's public Analytics project key. `VNTEZ_SESSION_SECRET` belongs to the integrating app's server deployment, not the IAM app row.
 
 ## Local work
 

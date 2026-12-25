@@ -1,3 +1,4 @@
+import { LandingMotion } from "@/features/marketing/ui/motion-primitives"
 import { Hero } from "@/features/marketing/ui/hero"
 import { ShowcaseCloud } from "@/features/marketing/ui/showcase-cloud"
 import { ShowcaseBusiness } from "@/features/marketing/ui/showcase-business"
@@ -9,15 +10,17 @@ import { PreFooterCta } from "@/features/marketing/ui/pre-footer-cta"
 
 export default function Page() {
   return (
-    <main>
-      <Hero />
-      <ShowcaseCloud />
-      <ShowcaseBusiness />
-      <ShowcaseProducts />
-      <ShowcaseServices />
-      <CredibilityStrip />
-      <AboutSection />
-      <PreFooterCta />
-    </main>
+    <LandingMotion>
+      <main>
+        <Hero />
+        <ShowcaseCloud />
+        <ShowcaseBusiness />
+        <ShowcaseProducts />
+        <ShowcaseServices />
+        <CredibilityStrip />
+        <AboutSection />
+        <PreFooterCta />
+      </main>
+    </LandingMotion>
   )
 }

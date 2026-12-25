@@ -48,6 +48,8 @@ export interface AppItem {
   ownerId?: string | null;
   contactEmail?: string | null;
   secretPrefix?: string | null;
+  /** Latest credential creation/rotation timestamp from the audit log. */
+  clientSecretUpdatedAt?: string | null;
   clientType?: "public" | "confidential" | null;
 
   // Consolidated OAuth 2.0 Credentials & Scopes

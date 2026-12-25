@@ -50,7 +50,7 @@ export function GeneralDeleteSection({
               Delete application?
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              This permanently deletes <span className="font-medium text-foreground">{appName}</span> and its configuration.
+              This permanently deletes <span className="font-medium text-foreground">{appName}</span>, its OAuth access, Analytics keys and collected data, and its stored configuration.
               <span className="mt-1 block font-mono text-xs">{appId}</span>
             </p>
             <div className="mt-5 flex justify-end gap-2">

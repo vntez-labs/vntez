@@ -1,14 +1,9 @@
 import { createAuthHandler } from "@vntez/sdk/next";
-import { requireEnv } from "@workspace/common/env";
-import { PUBLIC_CONFIG } from "@workspace/common/public-config";
+import { auth as serverAuth } from "@/lib/vntez-auth";
 
 export const runtime = "nodejs";
 
-export const auth = createAuthHandler({
-  clientId: requireEnv("VNTEZ_CLIENT_ID", process.env.VNTEZ_CLIENT_ID),
-  clientSecret: process.env.VNTEZ_CLIENT_SECRET,
-  iamUrl: PUBLIC_CONFIG.urls.iamIssuer,
-  sessionSecret: requireEnv("VNTEZ_SESSION_SECRET", process.env.VNTEZ_SESSION_SECRET, 16),
+export const auth = createAuthHandler(serverAuth, {
   basePath: "/api/auth",
   defaultRedirect: "/",
   postLogoutPath: "/login",

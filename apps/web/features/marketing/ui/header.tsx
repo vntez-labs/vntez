@@ -22,6 +22,7 @@ const NAV_ITEMS = [
 export function Header() {
   const t = useTranslations("Nav")
   const pathname = usePathname()
+  const isHome = pathname === "/"
   const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -36,10 +37,16 @@ export function Header() {
     setMobileMenuOpen(false)
   }, [pathname])
 
+  const hasSolidBg = scrolled || mobileMenuOpen
+
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-background/85 backdrop-blur-xl" : "bg-background/0"
+      className={`${
+        isHome ? "fixed inset-x-0" : "sticky"
+      } top-0 z-50 border-b transition-all duration-300 ${
+        hasSolidBg
+          ? "bg-white/95 dark:bg-background/90 backdrop-blur-xl border-border/50"
+          : "bg-transparent border-transparent"
       }`}
     >
       <div className="vntez-container h-16 flex items-center justify-between gap-4">

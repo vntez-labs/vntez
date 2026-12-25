@@ -59,22 +59,45 @@ bun add @vntez/sdk
 npm install @vntez/sdk
 ```
 
-此命令安装当前已发布的 SDK。新集成应使用 `initializeApp` 和 `getAuth` 或 `getAnalytics`；root `Vntez` API 仍为兼容旧代码而保留。Next.js handler 是 `@vntez/sdk/next` 中的 `createAuthHandler`，token verifier 仍可从 `@vntez/sdk/verify` 使用。
+本指南中的 Next.js server auth 使用已发布 SDK `0.6.0` API：仅服务器使用的 `initializeServerApp` 和 `getAuth(app)`。浏览器模块继续使用 `initializeApp` 和 `getAuth`、`getAnalytics`、`getConfig` 或 `getUpload`；root `Vntez` API 仍为兼容现有应用而保留。
 </Step>
 
 <Step>
 ### 添加 Next.js 登录路由
 
-创建唯一的 catch-all 文件 `app/api/auth/[...vntez]/route.ts`。Catch-all 表示同一文件处理登录、回调和退出等多个路径。
+创建一个仅服务器使用的 credential module 和一个 route。credential module 集中 IAM 配置；route 只设置 handler 路径与跳转行为。
 
 ```ts
-import { createAuthHandler } from '@vntez/sdk/next';
+// lib/vntez-auth.ts
+import 'server-only';
+import { getAuth, initializeServerApp } from '@vntez/sdk/next';
 
-export const auth = createAuthHandler({
+const app = initializeServerApp({
   clientId: process.env.VNTEZ_CLIENT_ID!,
   clientSecret: process.env.VNTEZ_CLIENT_SECRET, // Public client 不填写
   iamUrl: process.env.VNTEZ_IAM_URL || 'https://vntez-iam.vercel.app',
   sessionSecret: process.env.VNTEZ_SESSION_SECRET!, // 至少 16 个字符
+});
+
+export const auth = getAuth(app);
+```
+
+| 环境变量 | 用途和来源 |
+|---|---|
+| `VNTEZ_CLIENT_ID` | Console 的 **Applications → 你的 app → OAuth & Credentials** 中的 App ID。它是 public 值且必填。 |
+| `VNTEZ_CLIENT_SECRET` | 同一 Console 页面只显示一次的 secret。仅 Confidential client 需要；Public client 留空。 |
+| `VNTEZ_SESSION_SECRET` | Console 会在 `.env.local` snippet 中为应用生成至少 16 个字符的随机值。复制到服务器环境；IAM 不会提供此值。 |
+| `VNTEZ_IAM_URL` | 可选 IAM issuer override。默认 `https://vntez-iam.vercel.app`。 |
+
+将这些值配置在 `.env.local` 和服务器 deployment 环境。Client ID 与 client secret 来自 OAuth & Credentials；**General** 保存的是 app metadata。Analytics project key 在 app 的 **Analytics** workspace 中配置。
+
+然后创建 `app/api/auth/[...vntez]/route.ts`：
+
+```ts
+import { createAuthHandler } from '@vntez/sdk/next';
+import { auth as serverAuth } from '@/lib/vntez-auth';
+
+export const auth = createAuthHandler(serverAuth, {
   basePath: '/api/auth',
   defaultRedirect: '/',
   postLogoutPath: '/login',
@@ -85,16 +108,12 @@ export const { GET, POST } = auth;
 
 | 配置 | 必填 | 含义 |
 |---|---:|---|
-| `clientId` | 是 | Console 中的 Application ID，也就是 OAuth `client_id`。它不是密钥。 |
-| `clientSecret` | 否 | 仅 Confidential 服务器客户端使用；Public client 省略。 |
-| `iamUrl` | 否 | IAM issuer 地址，默认 `https://vntez-iam.vercel.app`。 |
-| `sessionSecret` | 是 | 应用自己的随机密钥，用于加密本地 session 与登录临时 cookie，至少 16 个字符，只能留在服务器。IAM 不会收到它。 |
 | `basePath` | 否 | 路由前缀，默认 `/api/auth`。Callback URL 为 `<网站地址><basePath>/callback`，必须在 Console 注册。 |
 | `defaultRedirect` | 否 | 登录后使用的同站点默认路径，默认 `/`。 |
 | `postLogoutPath` | 否 | SSO 退出后打开的同站点路径，默认 `/login`，且需加入 IAM 允许的退出返回地址。 |
 | `cookiePrefix` | 否 | 本地 session 和登录 cookie 名称前缀，默认 `vntez`。 |
 
-只有 `clientId` 和 `sessionSecret` 总是必填。`clientSecret` 取决于客户端类型，其余选项都有默认值。`clientSecret` 用于向 IAM 证明 Confidential OAuth 客户端；`sessionSecret` 只加密本应用的 cookie，两者用途不同。
+`clientSecret` 用于向 IAM 证明 Confidential OAuth 客户端；`sessionSecret` 只加密本应用的 cookie。如果 IAM 暂时不可用，未过期的现有 session 仍可继续使用；登录和 token refresh 仍需要 IAM。退出时 SDK 总会清除本地 cookie；若 IAM 未确认撤销 token，response 的 `revoked` 为 `false`。
 
 Next.js 路由提供 `GET /api/auth/login`、`GET /api/auth/callback`、`GET /api/auth/me`、`POST /api/auth/refresh` 和 `POST /api/auth/logout`。退出时 SDK 总会清除本地 HttpOnly cookie；若 IAM 没有确认撤销 refresh token，response 中 `revoked` 为 `false`。
 </Step>

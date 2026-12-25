@@ -88,6 +88,9 @@ Console 通过自己的 server 调用这些 endpoint。app-scoped 的 `analytics
 | `GET` | `/v1/admin/apps/:appId/analytics?days={7/30/90}` | 返回该 app 的 project/key metadata 与 report bundle；`days` 选择其中一个值。未 setup 时返回 `project: null` 和 `reports: null`。 |
 | `POST` | `/v1/admin/apps/:appId/analytics` | 为 app 创建唯一 Analytics project，body 包含 `name` 和可选 IANA `timezone`。 |
 | `POST` | `/v1/admin/apps/:appId/analytics/keys` | 为该 app 的 project 创建 public key；完整 key 只返回一次。 |
+| `DELETE` | `/v1/admin/apps/:appId/analytics` | 永久删除该 app 的 Analytics project、keys 和已收集数据。Console 只有在清理成功后才删除 app。 |
+
+在 Console 删除 app 会删除其 Analytics project 和所有 project-owned records。单独的 `DELETE /v1/projects/:projectId` 仍只会停止收集并保留数据。
 
 ## 错误与尚未实现的功能
 

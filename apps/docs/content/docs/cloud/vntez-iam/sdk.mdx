@@ -3,7 +3,7 @@ title: "@vntez/sdk Reference"
 description: Complete configuration and API reference for the modular VNTEZ SDK, Next.js sessions, analytics batching, and local JWT verification.
 ---
 
-This page documents the `@vntez/sdk@0.5.0` API. New integrations should use the modular `/app`, `/auth`, `/analytics`, `/config`, and `/upload` entry points. The root `Vntez` API remains available for compatibility with existing applications. `createAuthHandler` is the canonical Next.js handler name; `createVntezAuthHandler` remains as a deprecated alias.
+This page documents the published `@vntez/sdk@0.6.0` API. New integrations should use the modular `/app`, `/auth`, `/analytics`, `/config`, and `/upload` entry points. The root `Vntez` API remains available for compatibility with existing applications. Next.js server auth uses `initializeServerApp`, `getAuth(app)`, and `createAuthHandler` from `/next`; `createVntezAuthHandler` remains a deprecated alias.
 
 ## Import paths (entry points)
 
@@ -17,7 +17,7 @@ An entry point is the package path imported in code. Each path below exposes one
 | `@vntez/sdk/analytics` | Browser / universal | `getAnalytics(app)` and the `AnalyticsModule` type/class. |
 | `@vntez/sdk/config` | Browser / universal | `getConfig(app)` and the `ConfigModule` type/class. |
 | `@vntez/sdk/upload` | Browser | `getUpload(app)` and the `UploadModule` type/class. |
-| `@vntez/sdk/next` | Server only | Next.js auth route handler and request-based login/permission/role checks. |
+| `@vntez/sdk/next` | Server only | `initializeServerApp`, server `getAuth(app)`, Next.js route handler, and request-based login/permission/role checks. |
 | `@vntez/sdk/server` | Server only | OAuth helpers, encrypted cookie helpers, role/permission checks, and token verification. |
 | `@vntez/sdk/verify` | Server only | Dedicated Web Crypto RS256 verifier for VNTEZ access tokens. |
 
@@ -78,16 +78,29 @@ const auth = vntez.auth;
 
 ## Next.js catch-all route
 
-Create one route at `app/api/auth/[...vntez]/route.ts`:
+Keep IAM and session credentials in one server-only module, for example `lib/vntez-auth.ts`:
 
 ```ts
-import { createAuthHandler } from '@vntez/sdk/next';
+import 'server-only';
+import { getAuth, initializeServerApp } from '@vntez/sdk/next';
 
-export const auth = createAuthHandler({
+const app = initializeServerApp({
   clientId: process.env.VNTEZ_CLIENT_ID!,
   clientSecret: process.env.VNTEZ_CLIENT_SECRET, // omit for public clients
   iamUrl: process.env.VNTEZ_IAM_URL,
   sessionSecret: process.env.VNTEZ_SESSION_SECRET!,
+});
+
+export const auth = getAuth(app);
+```
+
+Then keep route-specific behavior in `app/api/auth/[...vntez]/route.ts`:
+
+```ts
+import { createAuthHandler } from '@vntez/sdk/next';
+import { auth as serverAuth } from '@/lib/vntez-auth';
+
+export const auth = createAuthHandler(serverAuth, {
   basePath: '/api/auth',
   defaultRedirect: '/',
   postLogoutPath: '/login',
@@ -96,7 +109,7 @@ export const auth = createAuthHandler({
 export const { GET, POST } = auth;
 ```
 
-### `VntezAuthHandlerConfig`
+### `VntezServerAppConfig`
 
 | Field | Type | Required? | Default / limit | What it controls |
 |---|---|---:|---|---|
@@ -104,12 +117,19 @@ export const { GET, POST } = auth;
 | `clientSecret` | `string` | No | — | Secret for a **confidential** server-side OAuth client. Omit it for a **public** client; never expose it to browser code. |
 | `iamUrl` | `string` | No | `https://vntez-iam.vercel.app` | Base URL of the IAM issuer. The SDK adds OAuth paths to it. |
 | `sessionSecret` | `string` | Yes | At least 16 characters | Random, app-owned secret that encrypts session and temporary login cookies. Keep it on the server. It is not sent to IAM and is separate from `clientSecret`. |
+
+The `VNTEZ_CLIENT_ID`, `VNTEZ_CLIENT_SECRET`, and `VNTEZ_SESSION_SECRET` environment variables belong in the server's `.env.local` and deployment environment. `VNTEZ_CLIENT_SECRET` is only needed for confidential clients. `VNTEZ_IAM_URL` is optional and defaults to the VNTEZ IAM issuer. The client secret is created or rotated in Console under **Applications → your app → OAuth & Credentials**; Console securely generates the separate session secret in the `.env.local` snippet.
+
+`initializeServerApp(config, name?)` returns the named server app, and repeated initialization with the same name and config returns the same instance. Use `getAuth(app)` to get its cached server Auth capability.
+
+### `VntezAuthHandlerOptions`
+
+| Field | Type | Required? | Default | What it controls |
+|---|---|---:|---|---|
 | `basePath` | `string` | No | `/api/auth` | Prefix where this route is mounted. Callback URL is `<site-origin><basePath>/callback`; register that exact URL in Console. |
 | `defaultRedirect` | `string` | No | `/` | Same-site path to use after login when no valid redirect path was supplied. |
 | `postLogoutPath` | `string` | No | `/login` | Same-site page to open after IAM logout. IAM must allow this return URL. |
 | `cookiePrefix` | `string` | No | `vntez` | Prefix used in local session and login cookie names. Change it if multiple VNTEZ sessions share one host. |
-
-Only `clientId` and `sessionSecret` are required by the handler. `clientSecret` is conditional on the OAuth client type; all other fields have defaults.
 
 ### Routes and session behavior
 
@@ -381,7 +401,7 @@ if (!file) throw new Error('Choose a file first');
 const result = await upload.single(file, 'avatar.png');
 ```
 
-The root `Vntez` API still exposes `vntez.config` and `vntez.upload` for existing applications. The published `@vntez/sdk@0.5.0` still calls the previous Remote Config endpoint; local SDK source now targets the IAM Worker route and supports environment selection. A new SDK release is needed before those changes are available from the registry.
+The root `Vntez` API still exposes `vntez.config` and `vntez.upload` for existing applications. The published SDK `0.6.0` targets the IAM Worker Remote Config route, supports environment selection, and provides server Auth app initialization.
 
 For larger files, `UploadModule` also provides `createMultipart`, `uploadPart`, `completeMultipart`, and `abortMultipart`. `delete(key)` removes an uploaded file, `getInfo(key)` reads its metadata, and `getUppyCompanion()` returns the URL and authorization headers for Uppy Companion.
 
